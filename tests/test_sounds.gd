@@ -142,6 +142,16 @@ func test_music_fallback_to_lava() -> bool:
 	return true
 
 
+func test_boss_music_lists() -> bool:
+	var root := FIX + "music"
+	eq(MusicScript.boss_list_for(root, "crystal_mines"), "crystal_mines/boss", "a world's own boss folder")
+	eq(MusicScript.boss_list_for(root, "lava_caves"), "boss", "else the shared boss folder")
+	eq(MusicScript.boss_list_for(FIX + "sfx", "lava_caves"), "", "no boss songs: the world's songs")
+	# the boss/ subfolder is not part of the world's own list
+	eq(MusicScript.songs_in(root, "crystal_mines").map(func(p): return String(p).get_file()), ["only.ogg"], "subfolder skipped")
+	return true
+
+
 func test_music_shuffle_never_repeats() -> bool:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
@@ -171,6 +181,13 @@ func test_real_music_folders() -> bool:
 		check(not songs.is_empty(), "%s has songs to play" % w)
 		var own := MusicScript.songs_in(MusicScript.DIR, w)
 		check(songs == (own if not own.is_empty() else lava), "%s plays its own or Lava" % w)
+		check(not own.is_empty(), "%s has its own songs" % w)
+		var boss := MusicScript.boss_list_for(MusicScript.DIR, w)
+		check(boss != "", "%s has boss music" % w)
+		for p in MusicScript.songs_in(MusicScript.DIR, boss):
+			check(load(p) is AudioStream, "%s loads" % p)
+	eq(MusicScript.boss_list_for(MusicScript.DIR, "bog"), "bog/boss", "the Bog's own boss song")
+	eq(MusicScript.boss_list_for(MusicScript.DIR, "lava_caves"), "boss", "Lava uses the shared boss song")
 	# the menu song loops in the stream itself
 	var s: AudioStream = load(menu[0])
 	MusicScript.set_loop(s, true)

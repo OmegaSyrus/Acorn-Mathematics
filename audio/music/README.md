@@ -10,6 +10,15 @@ Each playlist is a folder. Drop song files in; no code or lists to edit.
 | `bog/` | the Bog |
 | `mushroom_forest/` | Mushroom Forest |
 | `space/` | Space |
+| `<world>/boss/` | that world's boss fight (and its Bounce mode replay) |
+| `boss/` | any boss fight whose world has no `boss/` folder |
+
+Songs today (2026-11-28, Terrence's Suno takes, re-encoded to `.ogg` q3 to keep the APK
+small): Crystal Mines has Crystal Cave Adventure, Cave of Curiosity, Cave of Curious
+Gems and two Square Cave takes; the Bog has two Woodland Waltz takes and Forest Boss
+Battle as its boss; Mushroom Forest has Mushroom Overgrowth and Woodland Boss Battle as
+its boss; Space has three Asgard's Floating Isles takes and Space Boss Battle as its
+boss; Pixel Behemoth in `boss/` plays for the Lava Caves and Crystal Mines bosses.
 
 - Any file name works; `.mp3`, `.ogg` or `.wav` (Suno's `.mp3` is fine as it is).
 - A world plays every song in its folder in a random order, never the same song
