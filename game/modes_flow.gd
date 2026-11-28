@@ -119,7 +119,7 @@ func bounce_boss(world_id: String) -> void:
 	PlayLog.set_place({"world": world_id, "id": "bounce"}, int(board["level_id"]), host.play_grade)
 	PlayLog.place["fights"] = ScrollRun.fights_setting(host.save)
 	PlayLog.event("bounce_start")
-	Music.play_world(world_id)
+	Music.play_boss(world_id)
 	host.menu.visible = true
 	var b := BounceScreen.new()
 	b.world_id = world_id

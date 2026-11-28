@@ -734,7 +734,7 @@ func _start_duel(area: Dictionary, grade_id: int) -> void:
 ## screen) leads to the mini map; on a loss "Try" fights the boss again and
 ## "Map" goes to the mini map with the boss still saved for the map's "Go".
 func _start_boss(area: Dictionary, grade_id: int, again := false) -> void:
-	_play_level_music()
+	Music.play_boss(str(area.get("world", "lava_caves")))
 	menu.visible = true
 	var b := BounceScreen.new()
 	b.world_id = str(area.get("world", "lava_caves"))

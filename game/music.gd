@@ -6,10 +6,14 @@
 ## random order, never the same song twice in a row. A world whose folder
 ## has no songs plays the Lava Caves songs. The menu loops. Keeps playing
 ## while the in-game menu has the game paused. audio/music/README.md.
+##
+## Boss fights play audio/music/<world id>/boss/ when it has songs, else the
+## shared audio/music/boss/, else the world's own songs.
 extends Node
 
 const DIR := "res://audio/music/"
 const MENU_LIST := "menu"
+const BOSS := "boss"
 const FALLBACK_WORLD := "lava_caves"
 const WORLDS := ["lava_caves", "crystal_mines", "bog", "mushroom_forest", "space"]
 const AUDIO_EXT := ["mp3", "ogg", "wav"]
@@ -44,6 +48,24 @@ func play_lava() -> void:
 ## one list, so walking from one to the other doesn't restart the song.
 func play_world(world_id: String) -> void:
 	_start(list_name_for(DIR, world_id), songs_for(world_id))
+
+
+## A world's boss fight: its boss songs, or the world's songs when it has none.
+func play_boss(world_id: String) -> void:
+	var list := boss_list_for(DIR, world_id)
+	if list == "":
+		play_world(world_id)
+	else:
+		_start(list, songs_in(DIR, list))
+
+
+## The list a world's boss plays: "<world>/boss", the shared "boss", or ""
+## when neither has songs (the boss then plays the world's songs).
+static func boss_list_for(root: String, world_id: String) -> String:
+	for list in [world_id.path_join(BOSS), BOSS]:
+		if not songs_in(root, list).is_empty():
+			return list
+	return ""
 
 
 ## The song paths a world plays: its own folder, or the Lava songs.

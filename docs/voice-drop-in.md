@@ -116,8 +116,10 @@ running:
 | `audio/music/bog/` | the Bog |
 | `audio/music/mushroom_forest/` | Mushroom Forest |
 | `audio/music/space/` | Space |
+| `audio/music/<world>/boss/` | that world's boss fight |
+| `audio/music/boss/` | any boss fight whose world has no `boss/` folder |
 
-Any file name works (`.mp3`, `.ogg` or `.wav`). A world whose folder is empty plays the
+A boss with no boss songs at all plays its world's songs. Any file name works (`.mp3`, `.ogg` or `.wav`). A world whose folder is empty plays the
 Lava songs (and two such worlds share them, so the song carries on between them).
 One menu song loops seamlessly; several menu songs shuffle. Suno exports `.mp3`,
 which is fine as it is. Rebuild the APK after adding songs.
