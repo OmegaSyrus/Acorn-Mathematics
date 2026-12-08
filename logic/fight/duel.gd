@@ -11,9 +11,9 @@ extends "res://logic/fight/fight.gd"
 ## 2026-11-16). The math is always the level's; the rule changes how the
 ## dice are shown, walking from dots toward written numbers world by world:
 ##   total     Surtling Chief (Lava): the dice as dots, as in every fight.
-##   flash     Lantern Lord (Crystal Mines): his lantern lights the dice for
-##             a moment, then they go dark. A tap on a dark die lights it
-##             again, so it is a look-quick game, never a memory test.
+##   lantern   Lantern Lord (Crystal Mines): his lantern lights the dice and
+##             they stay lit as dots. They never go dark or turn into "?"
+##             (Terrence 2026-12-08: keep the pips, do not hide them).
 ##   pair      Wisp King and Queen (the Bog): two foes with hearts of their
 ##             own who take turns. A bash hits the one who just swung; the
 ##             duel is won when both are out.
@@ -30,9 +30,10 @@ extends "res://logic/fight/fight.gd"
 ## miniboss step is gone, so a crossing ends with its boss). The boss plays
 ## its world's rule a step harder:
 ##   - 6 hearts where a miniboss had 4 (Monsters.ROSTER), the hero still 3;
-##   - the flash lights the dice for a shorter moment (BOSS_FLASH_S);
+##   - the dots always stay in view (Terrence 2026-12-08: no rule hides the
+##     pips), so the Knocker King plays the lantern, dots lit;
 ##   - Jenny Greenteeth (the Bog) has no partner, so in place of the pair
-##     she pulls the dice under the bog water: the flash rule.
+##     she fights alone with plain dots (total).
 ## The math stays the level's own, as for the miniboss (no adaptive math:
 ## beating a world's boss is an accomplishment of that grade).
 
@@ -40,21 +41,17 @@ const Attack = preload("res://logic/fight/attack.gd")
 
 const MINIBOSS_HEARTS := 4
 const BOSS_HEARTS := 6
-## How long a flash lights the dice before they go dark: a miniboss's
-## lantern, and a boss's quicker one.
-const FLASH_S := 1.8
-const BOSS_FLASH_S := 1.3
 
 const RULES := {
 	"lava_miniboss": "total",
-	"crystal_miniboss": "flash",
+	"crystal_miniboss": "lantern",
 	"bog_miniboss": "pair",
 	"mushroom_miniboss": "count_on",
 	"space_miniboss": "numerals",
 	# the bosses (2026-12-08)
 	"skeleton_dragon": "total",
-	"knocker_king": "flash",
-	"jenny_greenteeth": "flash",
+	"knocker_king": "lantern",
+	"jenny_greenteeth": "total",
 	"green_man": "count_on",
 	"fenrir": "numerals",
 }
@@ -74,7 +71,7 @@ const PAIRS := {
 ## The words in the talk box as the duel starts.
 const OPENERS := {
 	"total": "Fight!",
-	"flash": "Look fast!",
+	"lantern": "Look!",
 	"pair": "Two foes!",
 	"count_on": "Count on!",
 	"numerals": "Read it!",
@@ -82,7 +79,6 @@ const OPENERS := {
 
 const PIPS := "pips"
 const NUMERAL := "numeral"
-const FLASH := "flash"
 
 var rule := "total"
 ## A boss duel (the end of a crossing), not a miniboss.
@@ -105,21 +101,14 @@ static func rule_of(miniboss_id: String) -> String:
 	return RULES.get(miniboss_id, "total")
 
 
-## How long the flash rule lights the dice before they go dark.
-func flash_seconds() -> float:
-	return BOSS_FLASH_S if is_boss else FLASH_S
-
-
 func opener() -> String:
 	return OPENERS.get(rule, "Fight!")
 
 
-## How die i of the current swing is shown: PIPS, NUMERAL or FLASH.
+## How die i of the current swing is shown: PIPS or NUMERAL.
 func die_face(i: int) -> String:
 	var many: bool = attack.dice.size() >= 2 or attack.kind == Attack.Kind.DIE_AND_TARGET
 	match rule:
-		"flash":
-			return FLASH
 		"count_on":
 			return NUMERAL if i == 0 and many else PIPS
 		"numerals":

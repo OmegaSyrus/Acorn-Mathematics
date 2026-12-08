@@ -127,7 +127,7 @@ var monster_break_row := Vector2.ZERO
 var shown_foe_hearts: Array = []
 ## Ellwynn's count-on lights these dice until the next swing re-rolls them.
 var _count_gen := 0
-var _swing := 0  # counts swings, so a late lantern flash can't darken the next one
+var _swing := 0  # counts swings, so a late prompt can't land on the next one
 var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
@@ -379,29 +379,13 @@ func _wind_up() -> void:
 
 
 ## The miniboss's rule on the landed dice (logic/fight/duel.gd): a die
-## written as its number, or the Lantern Lord's dice that go dark a moment
-## after they land. Covered dice peek at their dots when tapped.
+## written as its number (it peeks at its dots when tapped). Every other die
+## keeps its dots in view; no rule hides them (Terrence 2026-12-08).
 func _dress_dice(atk) -> void:
-	var flash := false
 	for i in atk.dice.size():
-		match fight.die_face(i):
-			Duel.NUMERAL:
-				dice[i].countable = false
-				dice[i].set_cover("numeral")
-			Duel.FLASH:
-				flash = true
-	if flash:
-		_lantern_out(_swing)
-
-
-func _lantern_out(swing: int) -> void:
-	await _wait(fight.flash_seconds())
-	if swing != _swing or revealed:
-		return
-	Beeper.tone(260.0, 0.1, -8.0)
-	for i in fight.attack.dice.size():
-		dice[i].countable = false
-		dice[i].set_cover("dark", 0.35)
+		if fight.die_face(i) == Duel.NUMERAL:
+			dice[i].countable = false
+			dice[i].set_cover("numeral")
 
 
 ## A pair foe out of hearts fades away; the other fights on.

@@ -1,7 +1,6 @@
 ## Stills for the boss duel (2026-12-08: the Match Bounce boss left the
 ## levels; each crossing ends with a duel against its boss). For each world:
-## the boss swinging, the flash gone dark (Crystal Mines, the Bog), and the
-## bucket pouring after the win.
+## the boss swinging and the bucket pouring after the win.
 ##   xvfb-run godot --path . --rendering-driver opengl3 res://tools/stills/boss_duel_stills.tscn -- --out=/tmp/shots
 extends Node2D
 
@@ -41,9 +40,6 @@ func _boss(world: String, boss: String) -> void:
 		await _frames(1)
 	await _frames(20)
 	_shot(world + "-boss")
-	if f.fight.rule == "flash":
-		await get_tree().create_timer(f.fight.flash_seconds() * FightScreen.SLOW + 0.8).timeout
-		_shot(world + "-boss-dark")
 	f.choice.active = false
 	f._boss_won()
 	await get_tree().create_timer(2.2).timeout
