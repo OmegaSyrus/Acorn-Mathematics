@@ -3,7 +3,6 @@
   "id": "space_scroll",
   "type": "scroll",
   "world": "space",
-  "miniboss": "space_miniboss",
   "boss": "fenrir",
   "name": "Space: the star track",
   "grades": [

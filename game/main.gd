@@ -16,7 +16,6 @@ const GameMenu := preload("res://game/ui/game_menu.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const SeededRng := preload("res://logic/core/rng.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 ## The Arena and Bounce modes (Phase 6): their screens and flow.
 const ModesFlow := preload("res://game/modes_flow.gd")
 const WorldMapScreen := preload("res://game/world_map_screen.gd")
@@ -661,7 +660,7 @@ func _start_scroll(area: Dictionary, grade_id: int, resume: bool) -> void:
 	run.fight_math = ScrollRun.fights_setting(save)
 	var s := ScrollScreen.new()
 	s.setup(run, save, debug_on)
-	# through the door: the miniboss, then the boss, then the mini map
+	# through the door: the boss, then the mini map
 	s.finished.connect(func():
 		# no heart lost on the way: the level's star (beside its clear mark)
 		if not run.hurt:
@@ -670,10 +669,11 @@ func _start_scroll(area: Dictionary, grade_id: int, resume: bool) -> void:
 	_swap.call_deferred(s)
 
 
-## One step after the crossing (AreaFlow): the miniboss duel, the boss fight
-## or the mini map. The step is saved before it starts, so the map's "Go"
+## One step after the crossing (AreaFlow): the boss duel (a miniboss duel
+## if an area still names one) or the mini map. The step is saved before it starts, so the map's "Go"
 ## (after the app closes) opens the same step again.
 func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
+	stage = AreaFlow.live_stage(area, stage)  # an old save's miniboss duel: the boss
 	var level := int(_grade(grade_id).get("num", play_grade))
 	_unlocked_before = AreaFlow.unlocked_list(save, Content.worlds(), level)
 	_beaten_before = AreaFlow.level_beaten(save, Content.worlds(), level)
@@ -730,30 +730,29 @@ func _start_duel(area: Dictionary, grade_id: int) -> void:
 	_swap.call_deferred(f)
 
 
-## The boss fight (Match Bounce). A win (the gem bucket is banked by the
-## screen) leads to the mini map; on a loss "Try" fights the boss again and
-## "Map" goes to the mini map with the boss still saved for the map's "Go".
-func _start_boss(area: Dictionary, grade_id: int, again := false) -> void:
-	Music.play_boss(str(area.get("world", "lava_caves")))
+## The boss fight: a duel with the world's boss, a step harder than the
+## miniboss duels were (Terrence 2026-12-08: the Match Bounce boss is gone
+## from the levels). A loss shows "Try again" and starts the duel over by
+## itself (FightScreen), so it only ends in a win: the bucket of the world's
+## currency (banked by the screen), then the mini map.
+func _start_boss(area: Dictionary, grade_id: int) -> void:
+	var world := str(area.get("world", "lava_caves"))
+	Music.play_boss(world)
 	menu.visible = true
-	var b := BounceScreen.new()
-	b.world_id = str(area.get("world", "lava_caves"))
-	b.again = again  # Try: no "here it is" line again
-	b.setup(SeededRng.new(_new_seed()), int(_grade(grade_id).get("boss_grade", grade_id)), debug_on)
-	b.save = save
+	var f := FightScreen.new()
+	f.save = save
+	var fg := _fight_of(grade_id)
+	f.setup(SeededRng.new(_new_seed()), int(fg["grade"]), str(area["boss"]), false, true, debug_on)
+	f.fight.set_top(int(fg["top"]))
 	# big bonuses come once: the first clear of a world at a Level, the most
 	# for the clear that finishes the Level; a replay pays small
-	var bonus := AreaFlow.boss_bonus(save, Content.worlds(), b.world_id, grade_id)
-	b.set_bonus(bonus)
-	b.done.connect(func(won: bool):
+	var bonus := AreaFlow.boss_bonus(save, Content.worlds(), world, grade_id)
+	f.set_bonus(bonus)
+	f.done.connect(func(won: bool):
 		if won:
 			_boss_win = bonus
-			_start_stage(area, grade_id, AreaFlow.next_stage(area, AreaFlow.BOSS))
-		elif b.to_map:
-			show_world_map.call_deferred(-1)
-		else:
-			_start_boss.call_deferred(area, grade_id, true))
-	_swap.call_deferred(b)
+		_start_stage(area, grade_id, AreaFlow.next_stage(area, AreaFlow.BOSS) if won else AreaFlow.BOSS))
+	_swap.call_deferred(f)
 
 
 var _unlocked_before := []

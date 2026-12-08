@@ -1,5 +1,5 @@
-## The fight graybox: one monster fight (or the miniboss duel) with
-## placeholder shapes. Drives Fight (all rules live there) and only animates
+## The fight graybox: one monster fight (or a duel: the boss at the end of a
+## crossing, or a miniboss) with placeholder shapes. Drives Fight (all rules live there) and only animates
 ## what it returns. Covers the area screen while it runs; drawn in the
 ## 960x540 design space with everything that matters inside x 120..840.
 ##
@@ -25,6 +25,12 @@ const CountHelp := preload("res://logic/core/count_help.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Tutor := preload("res://game/ui/tutor.gd")
 const FirstTurn := preload("res://logic/core/first_turn.gd")
+const GemBucket := preload("res://game/ui/gem_bucket.gd")
+const SaveStore := preload("res://game/save_store.gd")
+const EllwynnRef := preload("res://game/ellwynn.gd")
+const Store := preload("res://logic/core/store.gd")
+const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
+const BounceFight := preload("res://logic/bounce/bounce_fight.gd")
 
 ## Feet a little higher than before and the shields a little lower, so the
 ## monster's name fits under it (Terrence 2026-11-04). The monster's middle
@@ -38,9 +44,10 @@ const SHIELD_SIZE := Vector2(136, 118)
 const SHIELD_GAP := 160.0
 
 const INK := Color(0.96, 0.94, 0.9)
-## The Lantern Lord's flash: how long his lantern lights the dice before
-## they go dark (a tap lights a die again; logic/fight/duel.gd).
-const FLASH_S := 1.8
+## The boss (2026-12-08) looms on the right, drawn 1:1 and facing the hero
+## as its art does: its bottom edge sits here, its middle at BOSS_X.
+const BOSS_FEET_Y := 362.0
+const BOSS_X := 748.0
 ## The longest the next swing waits for Ellwynn's count-on after a wrong
 ## answer, so the dice she lights stay up (scroll_screen.gd has the same).
 const COUNT_HOLD_S := 6.0
@@ -84,6 +91,16 @@ const MONSTER_COLORS := {
 var hero_tex: Texture2D = Look.hero_texture()
 var fight
 var is_duel := false
+## The boss duel at the end of a crossing (2026-12-08): the boss's art in its
+## treasure room, and a bucket of the world's currency for the win.
+var is_boss := false
+var world_id := WorldTheme.DEFAULT
+## What the win pays (set_bonus): "first", "pass" or "replay".
+var bonus := "first"
+var win_gems := 10
+## false: stills and tests leave the profile file alone
+var persist := true
+var bucket: GemBucket
 var debug_on := false
 
 var dice: Array = []
@@ -110,7 +127,7 @@ var monster_break_row := Vector2.ZERO
 var shown_foe_hearts: Array = []
 ## Ellwynn's count-on lights these dice until the next swing re-rolls them.
 var _count_gen := 0
-var _swing := 0  # counts swings, so a late lantern flash can't darken the next one
+var _swing := 0  # counts swings, so a late prompt can't land on the next one
 var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
@@ -142,10 +159,27 @@ func setup(rng, grade: int, monster_id: String, first_strike := false, duel := f
 	debug_on = show_debug
 	if duel:
 		fight = Duel.new(rng, grade, monster_id, Monsters.hearts_of(monster_id))
+		is_boss = fight.is_boss
 	else:
 		fight = Fight.new(rng, grade, monster_id, Monsters.hearts_of(monster_id), first_strike)
 		if hero_hearts > 0:
 			fight.set_hero_hearts(hero_hearts)
+
+
+## What the boss pays (Phase 1, 2026-11-16: big bonuses come once): "first"
+## the first clear of a world at a Level, "pass" the clear that finishes a
+## Level, "replay" a world beaten there before. The amounts are the old
+## boss board's (content/bounce/tuning.json "screen"), so nothing changed.
+func set_bonus(kind: String) -> void:
+	bonus = kind
+	var cfg: Dictionary = BounceFight.load_tuning()["screen"]
+	match kind:
+		"pass":
+			win_gems = int(cfg.get("pass_gems", 30))
+		"replay":
+			win_gems = int(cfg.get("replay_gems", 3))
+		_:
+			win_gems = int(cfg.get("win_gems", 10))
 
 
 func _ready() -> void:
@@ -174,7 +208,16 @@ func _ready() -> void:
 	if is_duel and not fight.foes.is_empty():
 		for f in fight.foes:
 			foe_tex.append(load(PAIR_ART.get(f["id"], WorldTheme.MONSTER_ART["bog_miniboss"])))
-	bg_tex = load(WorldTheme.get_theme(WorldTheme.world_of_monster(fight.monster_id))["fight_bg"])
+	world_id = WorldTheme.world_of_monster(fight.monster_id)
+	var theme := WorldTheme.get_theme(world_id)
+	bg_tex = load(theme["fight_bg"])
+	if is_boss:
+		# the boss in its treasure room, the room the old boss board stood in
+		monster_tex = load(theme["boss_head"])
+		bg_tex = load(theme["treasure"])
+	bucket = GemBucket.new()
+	bucket.z_index = 2
+	add_child(bucket)
 	_sync_hearts()
 	_loop()
 
@@ -254,7 +297,11 @@ func _loop() -> void:
 			await _foe_fades(int(out["foe"]))
 		if out["state"] == Fight.State.WON:
 			await _monster_collapse()
-			if is_duel:
+			if is_boss:
+				await _celebrate()  # the win is clear before the bucket
+				await _boss_won()
+			elif is_duel:
+				await _celebrate()
 				await _boss_door()
 			done.emit(true)
 			return
@@ -263,6 +310,8 @@ func _loop() -> void:
 			if fight.on_loss == Fight.OnLoss.RESTART_DUEL:
 				# a green "Try again" button starts the duel over (Terrence 2026-11-12)
 				_say("")
+				if is_boss:
+					Ellwynn.cue_play("B3")  # "Oh no!"
 				await _wait(0.5)
 				retry_shown = true
 				choice.confirm = false
@@ -332,29 +381,13 @@ func _wind_up() -> void:
 
 
 ## The miniboss's rule on the landed dice (logic/fight/duel.gd): a die
-## written as its number, or the Lantern Lord's dice that go dark a moment
-## after they land. Covered dice peek at their dots when tapped.
+## written as its number (it peeks at its dots when tapped). Every other die
+## keeps its dots in view; no rule hides them (Terrence 2026-12-08).
 func _dress_dice(atk) -> void:
-	var flash := false
 	for i in atk.dice.size():
-		match fight.die_face(i):
-			Duel.NUMERAL:
-				dice[i].countable = false
-				dice[i].set_cover("numeral")
-			Duel.FLASH:
-				flash = true
-	if flash:
-		_lantern_out(_swing)
-
-
-func _lantern_out(swing: int) -> void:
-	await _wait(FLASH_S)
-	if swing != _swing or revealed:
-		return
-	Beeper.tone(260.0, 0.1, -8.0)
-	for i in fight.attack.dice.size():
-		dice[i].countable = false
-		dice[i].set_cover("dark", 0.35)
+		if fight.die_face(i) == Duel.NUMERAL:
+			dice[i].countable = false
+			dice[i].set_cover("numeral")
 
 
 ## A pair foe out of hearts fades away; the other fights on.
@@ -453,6 +486,64 @@ func _monster_collapse() -> void:
 	Beeper.play("poof")
 	Ellwynn.enemy_beaten()
 	await _wait(1.0)
+
+
+## The boss beaten: Ellwynn's "you beat it" (B2), then the bucket of the
+## world's currency pours into the corner. The gems go into the save at once
+## (and are written), so leaving early can't lose them.
+func _boss_won() -> void:
+	revealed = false
+	shields_shown = false
+	_count_gen += 1
+	for d in dice:
+		d.visible = false
+	_say("You won!")
+	Beeper.play("win")
+	Ellwynn.clear_prompt()
+	Ellwynn.boss_beaten(world_id)
+	var currency := Store.currency_of_world(Store.catalog(), world_id)
+	if not save.is_empty():
+		Store.add(save, currency, win_gems)
+		if persist:
+			SaveStore.write(save)
+	await _wait(0.6)
+	_say("+%d" % win_gems)
+	if bonus != "replay":
+		_big_bucket_moment()
+	var icon := CurrencyIcon.texture(currency)
+	await bucket.play(win_gems, icon if icon != null else preload("res://art/lava/gem.png"))
+	await _wait(0.8)
+
+
+## A big bucket is a boss moment (B4), after her "you beat it" (B2).
+func _big_bucket_moment() -> void:
+	if not Ellwynn.has_line("B4"):
+		return
+	await Ellwynn.wait_quiet(3.0)
+	if is_inside_tree():
+		Ellwynn.cue_play("B4")
+
+
+## How long the hero cheers after beating a miniboss, so the win is clear
+## before the boss door shows (Terrence 2026-12-08: "celebrate 2 seconds longer").
+const DUEL_CELEBRATE_S := 2.0
+
+
+## Miniboss beaten: the hero hops for joy for DUEL_CELEBRATE_S under
+## "You won!". Nothing is tappable meanwhile.
+func _celebrate() -> void:
+	revealed = false
+	shields_shown = false
+	for d in dice:
+		d.visible = false
+	_say("You won!")
+	var hops := maxi(1, int(round(DUEL_CELEBRATE_S / 0.4)))
+	var hop_s := DUEL_CELEBRATE_S / hops
+	for k in hops:
+		var up := func(t: float) -> void:
+			hero_lift = sin(t * PI) * 40.0
+		await create_tween().tween_method(up, 0.0, 1.0, hop_s).finished
+	hero_lift = 0.0
 
 
 ## After the miniboss: a door to the boss glows where it stood, with the
@@ -627,7 +718,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## the shields glow and the hand runs along them once they show.
 func _open_voice() -> void:
 	Ellwynn.clear_prompt()
-	if is_duel:
+	if is_boss:
+		Ellwynn.cue_play(EllwynnRef.world_cue("B1", world_id))  # the boss appears
+		tutor.begin("T13", _shields_rect, "sweep_down")
+	elif is_duel:
 		tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
 		tutor.begin("T13", _shields_rect, "sweep_down")
 	else:
@@ -687,6 +781,8 @@ func _draw() -> void:
 	# the lava cave arena, 320x180 pixel art drawn at 3x
 	draw_texture_rect(bg_tex, Rect2(0, 0, 960, 540), false)
 	Ambient.room(self, bg_tex.resource_path, _t)  # embers, glints, mist: behind everything
+	if is_boss:
+		_draw_boss()  # big, so behind the hearts and the talk box
 	var hero_row := Vector2(140, 30)
 	_draw_hearts(hero_row, shown_hero_hearts, fight.hero_max_hearts)
 	if door_alpha < 0.0 and _is_pair():
@@ -699,7 +795,7 @@ func _draw() -> void:
 	if door_alpha >= 0.0:
 		_draw_door(door_alpha)
 	_draw_hero(HERO_POS + Vector2(hero_dx, hero_sink * 90.0 - hero_lift))
-	if door_alpha < 0.0:
+	if door_alpha < 0.0 and not is_boss:
 		_draw_monster(font)
 	# the enemy's name in a fiery box, under it (the door to the boss says Boss)
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
@@ -707,6 +803,8 @@ func _draw() -> void:
 		name = str(fight.active_foe()["name"])
 	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 32.0
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
+	if is_boss:
+		name_x = BOSS_X
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
 	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
 	RoundBox.fire(self, box, _t, 12.0)
@@ -909,6 +1007,21 @@ func _draw_hero(base: Vector2) -> void:
 	var c := (base + low.lerp(high, shield_up)).round()
 	var stint := tint.lerp(Color(2.0, 2.0, 2.0, alpha), clang * shield_up)
 	draw_texture_rect(SHIELD_TEX, Rect2(c - ssize / 2.0, ssize), false, stint)
+
+
+## The boss: its art 1:1, facing the hero as drawn (no mirror). It lunges,
+## blinks red when hit and sinks away when beaten, like a monster.
+func _draw_boss() -> void:
+	if monster_tex == null:
+		return
+	var tint := Color.WHITE.lerp(HIT_RED, monster_flash)
+	tint.a = 1.0 - monster_sink * 0.8
+	var breathe := roundf(sin(_t * 1.6) * 3.0) if monster_state == "idle" else 0.0
+	var ts := monster_tex.get_size() * Look.CHAR_PX
+	var squash := Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
+	var size := ts * squash
+	var feet := Vector2(BOSS_X + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
+	draw_texture_rect(monster_tex, Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size), false, tint)
 
 
 func _draw_monster(font: Font) -> void:

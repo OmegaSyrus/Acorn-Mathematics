@@ -11,9 +11,9 @@ extends "res://logic/fight/fight.gd"
 ## 2026-11-16). The math is always the level's; the rule changes how the
 ## dice are shown, walking from dots toward written numbers world by world:
 ##   total     Surtling Chief (Lava): the dice as dots, as in every fight.
-##   flash     Lantern Lord (Crystal Mines): his lantern lights the dice for
-##             a moment, then they go dark. A tap on a dark die lights it
-##             again, so it is a look-quick game, never a memory test.
+##   lantern   Lantern Lord (Crystal Mines): his lantern lights the dice and
+##             they stay lit as dots. They never go dark or turn into "?"
+##             (Terrence 2026-12-08: keep the pips, do not hide them).
 ##   pair      Wisp King and Queen (the Bog): two foes with hearts of their
 ##             own who take turns. A bash hits the one who just swung; the
 ##             duel is won when both are out.
@@ -24,18 +24,40 @@ extends "res://logic/fight/fight.gd"
 ## A rule that needs two dice (count_on, numerals) shows dots when the
 ## swing has only one die: a numeral against numeral shields would be a
 ## matching game, not math.
+##
+## The boss duel (Terrence 2026-12-08: the Match Bounce boss "isn't
+## working"; the boss fight is now a slightly harder miniboss duel, and the
+## miniboss step is gone, so a crossing ends with its boss). The boss plays
+## its world's rule a step harder:
+##   - 6 hearts where a miniboss had 4 (Monsters.ROSTER), the hero still 3;
+##   - the dots always stay in view (Terrence 2026-12-08: no rule hides the
+##     pips), so the Knocker King plays the lantern, dots lit;
+##   - Jenny Greenteeth (the Bog) has no partner, so in place of the pair
+##     she fights alone with plain dots (total).
+## The math stays the level's own, as for the miniboss (no adaptive math:
+## beating a world's boss is an accomplishment of that grade).
 
 const Attack = preload("res://logic/fight/attack.gd")
 
 const MINIBOSS_HEARTS := 4
+const BOSS_HEARTS := 6
 
 const RULES := {
 	"lava_miniboss": "total",
-	"crystal_miniboss": "flash",
+	"crystal_miniboss": "lantern",
 	"bog_miniboss": "pair",
 	"mushroom_miniboss": "count_on",
 	"space_miniboss": "numerals",
+	# the bosses (2026-12-08)
+	"skeleton_dragon": "total",
+	"knocker_king": "lantern",
+	"jenny_greenteeth": "total",
+	"green_man": "count_on",
+	"fenrir": "numerals",
 }
+
+## The bosses, by id: these duels are the end of their crossing.
+const BOSSES := ["skeleton_dragon", "knocker_king", "jenny_greenteeth", "green_man", "fenrir"]
 
 ## The pair's two foes, the king first. Their hearts add up to the
 ## miniboss's (Monsters.ROSTER), so the duel is as long as the others.
@@ -49,7 +71,7 @@ const PAIRS := {
 ## The words in the talk box as the duel starts.
 const OPENERS := {
 	"total": "Fight!",
-	"flash": "Look fast!",
+	"lantern": "Look!",
 	"pair": "Two foes!",
 	"count_on": "Count on!",
 	"numerals": "Read it!",
@@ -57,9 +79,10 @@ const OPENERS := {
 
 const PIPS := "pips"
 const NUMERAL := "numeral"
-const FLASH := "flash"
 
 var rule := "total"
+## A boss duel (the end of a crossing), not a miniboss.
+var is_boss := false
 ## pair only: [{id, name, hearts, max}], and whose turn it is.
 var foes: Array = []
 var foe := 0
@@ -67,6 +90,7 @@ var foe := 0
 
 func _init(p_rng, p_grade: int, p_miniboss_id: String, p_hearts := MINIBOSS_HEARTS) -> void:
 	rule = rule_of(p_miniboss_id)
+	is_boss = BOSSES.has(p_miniboss_id)
 	super(p_rng, p_grade, p_miniboss_id, p_hearts)
 	choice_style = ChoiceStyle.NUMERALS
 	on_loss = OnLoss.RESTART_DUEL
@@ -81,12 +105,10 @@ func opener() -> String:
 	return OPENERS.get(rule, "Fight!")
 
 
-## How die i of the current swing is shown: PIPS, NUMERAL or FLASH.
+## How die i of the current swing is shown: PIPS or NUMERAL.
 func die_face(i: int) -> String:
 	var many: bool = attack.dice.size() >= 2 or attack.kind == Attack.Kind.DIE_AND_TARGET
 	match rule:
-		"flash":
-			return FLASH
 		"count_on":
 			return NUMERAL if i == 0 and many else PIPS
 		"numerals":

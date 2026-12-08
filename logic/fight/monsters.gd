@@ -44,6 +44,16 @@ const ROSTER := {
 	"moon_hobgoblin": {"name": "Moon Hobgoblin", "hearts": 2, "role": "monster"},
 	"fenrir_pup": {"name": "Fenrir's Pup", "hearts": 3, "role": "monster"},
 	"space_miniboss": {"name": "Ratatoskr", "hearts": 4, "role": "miniboss"},
+	# The bosses (Terrence 2026-12-08: the Match Bounce boss is gone; each
+	# crossing ends with a duel against its boss, a step harder than the
+	# miniboss duels were: more hearts, and the world's rule played harder).
+	# The minibosses above no longer stand in a crossing; their cards stay in
+	# the book for children who beat them before.
+	"skeleton_dragon": {"name": "Skeleton Dragon", "hearts": 6, "role": "boss"},
+	"knocker_king": {"name": "Knocker King", "hearts": 6, "role": "boss"},
+	"jenny_greenteeth": {"name": "Jenny Greenteeth", "hearts": 6, "role": "boss"},
+	"green_man": {"name": "The Green Man", "hearts": 6, "role": "boss"},
+	"fenrir": {"name": "Fenrir", "hearts": 6, "role": "boss"},
 }
 
 

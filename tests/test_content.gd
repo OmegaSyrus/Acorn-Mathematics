@@ -96,9 +96,11 @@ func _json_files(dir: String) -> Array:
 
 
 ## The mini map's worlds: the five in order, every playable one points at a
-## real area, and that area's miniboss is a duel fighter.
+## real area, and that area ends with its boss duel (2026-12-08: no miniboss
+## step, the boss is a duel fighter with its own art).
 func test_worlds() -> bool:
 	const Monsters := preload("res://logic/fight/monsters.gd")
+	const WorldTheme := preload("res://game/ui/world_theme.gd")
 	var worlds := Content.worlds()
 	var ids := []
 	for w in worlds:
@@ -109,9 +111,14 @@ func test_worlds() -> bool:
 			var a := Content.area(w["area"])
 			check(not a.is_empty(), "world %s area %s missing" % [w["id"], w["area"]])
 			check(a.get("world") == w["id"], "area %s is not in world %s" % [w["area"], w["id"]])
-			if a.has("miniboss"):
-				check(Monsters.ROSTER.has(a["miniboss"]) and Monsters.ROSTER[a["miniboss"]]["role"] == "miniboss",
-						"area %s miniboss %s" % [w["area"], a["miniboss"]])
+			check(not a.has("miniboss"), "area %s has no miniboss step" % w["area"])
+			var boss := str(a.get("boss", ""))
+			check(Monsters.ROSTER.has(boss) and Monsters.ROSTER[boss]["role"] == "boss",
+					"area %s boss %s is a duel fighter" % [w["area"], boss])
+			var th: Dictionary = WorldTheme.get_theme(str(w["id"]))
+			check(th.get("boss", "") == boss and ResourceLoader.exists(str(th["boss_head"])),
+					"world %s draws boss %s" % [w["id"], boss])
+			check(WorldTheme.world_of_monster(boss) == str(w["id"]), "boss %s fights in its own world" % boss)
 	return true
 
 

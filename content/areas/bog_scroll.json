@@ -3,7 +3,6 @@
   "id": "bog_scroll",
   "type": "scroll",
   "world": "bog",
-  "miniboss": "bog_miniboss",
   "boss": "jenny_greenteeth",
   "name": "The Bog: the crossing",
   "grades": [

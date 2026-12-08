@@ -3,7 +3,6 @@
   "id": "mushroom_scroll",
   "type": "scroll",
   "world": "mushroom_forest",
-  "miniboss": "mushroom_miniboss",
   "boss": "green_man",
   "name": "Mushroom Forest: the crossing",
   "grades": [

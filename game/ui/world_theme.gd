@@ -45,6 +45,7 @@ const MONSTER_ART := {
 ##   glow:       the lava shimmer over the bottom of the screen
 ##   ledge_tint: the start and far-shore ledges (basalt tile) tinted to fit
 ##   monsters:   ids that belong to this world (picks the fight room)
+##   boss:       the boss's fighter id (its duel ends the crossing, 2026-12-08)
 ##   boss_head / boss_arm and where they sit, the treasure room behind the boss
 ##   sky:        (Space) the colour above the backdrop at half size, in place
 ##               of the cave roof, with twinkling stars drawn over it
@@ -56,7 +57,7 @@ const THEMES := {
 		"stone_top": false, "waterline": 64.0, "sink_depth": 46.0,
 		"ceiling": [], "ceiling_step": 0.0,
 		"glow": true, "ledge_tint": Color(1, 1, 1),
-		"monsters": ["blorp", "craggy", "surtling", "mimic", "lava_miniboss"],
+		"boss": "skeleton_dragon", "monsters": ["blorp", "craggy", "surtling", "mimic", "lava_miniboss"],
 		"fight_bg": "res://art/lava/fight-bg.png",
 		"boss_head": "res://art/boss/skeleton-dragon.png", "head_at": Vector2(716, -34),
 		"boss_arm": "res://art/boss/bone-arm.png", "arm_at": Vector2(700, 196),
@@ -71,7 +72,7 @@ const THEMES := {
 				"res://art/crystal/ceiling-2.png", "res://art/crystal/ceiling-3.png"],
 		"ceiling_step": 240.0,
 		"glow": false, "ledge_tint": Color(0.62, 0.72, 0.95),
-		"monsters": ["knocker", "gem_dwarf", "svartalf", "crystal_miniboss"],
+		"boss": "knocker_king", "monsters": ["knocker", "gem_dwarf", "svartalf", "crystal_miniboss"],
 		"fight_bg": "res://art/crystal/fight-bg.png",
 		"boss_head": "res://art/crystal/knocker-king.png", "head_at": Vector2(700, -40),
 		"boss_arm": "res://art/crystal/king-hammer.png", "arm_at": Vector2(728, 300),
@@ -85,7 +86,7 @@ const THEMES := {
 		"stone_top": false, "waterline": 58.0, "sink_depth": 46.0,
 		"ceiling": [], "ceiling_step": 0.0,
 		"glow": false, "ledge_tint": Color(0.6, 0.62, 0.45),
-		"monsters": ["wispling", "nixie", "draugr", "tiddy_mun", "bog_miniboss"],
+		"boss": "jenny_greenteeth", "monsters": ["wispling", "nixie", "draugr", "tiddy_mun", "bog_miniboss"],
 		"fight_bg": "res://art/bog/fight-bg.png",
 		"boss_head": "res://art/bog/jenny-greenteeth.png", "head_at": Vector2(690, -40),
 		"boss_arm": "res://art/bog/jenny-arm.png", "arm_at": Vector2(700, 230),
@@ -101,7 +102,7 @@ const THEMES := {
 		"stone_top": true, "waterline": 0.0, "sink_depth": 150.0,
 		"ceiling": [], "ceiling_step": 0.0,
 		"glow": false, "ledge_tint": Color(0.55, 0.7, 0.4),
-		"monsters": ["pixie", "hobgoblin", "boggart", "mushroom_miniboss"],
+		"boss": "green_man", "monsters": ["pixie", "hobgoblin", "boggart", "mushroom_miniboss"],
 		"fight_bg": "res://art/mushroom/fight-bg.png",
 		"boss_head": "res://art/mushroom/green-man.png", "head_at": Vector2(690, -40),
 		"boss_arm": "res://art/mushroom/branch-arm.png", "arm_at": Vector2(712, 285),
@@ -118,7 +119,7 @@ const THEMES := {
 		"ceiling": [], "ceiling_step": 0.0,
 		"glow": false, "ledge_tint": Color(0.5, 0.45, 0.95),
 		"sky": Color(0.027, 0.024, 0.1), "stars": true,
-		"monsters": ["star_squirrel", "moon_hobgoblin", "fenrir_pup", "space_miniboss"],
+		"boss": "fenrir", "monsters": ["star_squirrel", "moon_hobgoblin", "fenrir_pup", "space_miniboss"],
 		"fight_bg": "res://art/space/fight-bg.png",
 		"boss_head": "res://art/space/fenrir.png", "head_at": Vector2(716, -44),
 		"boss_arm": "res://art/space/fenrir-paw.png", "arm_at": Vector2(738, 236),
@@ -135,7 +136,7 @@ static func get_theme(world_id: String) -> Dictionary:
 ## The world a monster belongs to (its fight room), Lava Caves if unknown.
 static func world_of_monster(monster_id: String) -> String:
 	for w in THEMES:
-		if THEMES[w]["monsters"].has(monster_id):
+		if THEMES[w]["monsters"].has(monster_id) or THEMES[w].get("boss", "") == monster_id:
 			return w
 	return DEFAULT
 

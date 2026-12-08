@@ -3,7 +3,6 @@
   "id": "crystal_scroll",
   "type": "scroll",
   "world": "crystal_mines",
-  "miniboss": "crystal_miniboss",
   "boss": "knocker_king",
   "name": "Crystal Mines: the crossing",
   "grades": [

@@ -1,4 +1,5 @@
-## The steps after a crossing: door, miniboss duel, boss, mini map.
+## The steps after a crossing: door, boss duel, mini map (the miniboss step
+## went on 2026-12-08).
 extends "res://tests/support/test_case.gd"
 
 const AreaFlow := preload("res://logic/path/area_flow.gd")
@@ -6,11 +7,21 @@ const Content := preload("res://logic/core/content.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 
 
-func test_lava_door_leads_to_duel_then_boss_then_map() -> bool:
+func test_every_door_leads_to_the_boss_then_the_map() -> bool:
+	for w in Content.worlds():
+		var area := Content.area(w["area"])
+		check(AreaFlow.next_stage(area, "") == AreaFlow.BOSS, "%s: door -> boss" % w["id"])
+		check(AreaFlow.next_stage(area, AreaFlow.BOSS) == AreaFlow.MAP, "%s: boss -> map" % w["id"])
+	return true
+
+
+## A save from before 2026-12-08 that stopped at the miniboss duel opens the
+## boss, not a duel with nobody in it.
+func test_an_old_saved_duel_opens_the_boss() -> bool:
 	var area := Content.area("lava_scroll")
-	check(AreaFlow.next_stage(area, "") == AreaFlow.DUEL, "door -> duel")
-	check(AreaFlow.next_stage(area, AreaFlow.DUEL) == AreaFlow.BOSS, "duel -> boss")
-	check(AreaFlow.next_stage(area, AreaFlow.BOSS) == AreaFlow.MAP, "boss -> map")
+	check(AreaFlow.live_stage(area, AreaFlow.DUEL) == AreaFlow.BOSS, "old duel -> boss")
+	check(AreaFlow.live_stage(area, AreaFlow.BOSS) == AreaFlow.BOSS, "boss stays boss")
+	check(AreaFlow.live_stage({"id": "x", "miniboss": "m", "boss": "b"}, AreaFlow.DUEL) == AreaFlow.DUEL, "an area with a miniboss keeps it")
 	return true
 
 
