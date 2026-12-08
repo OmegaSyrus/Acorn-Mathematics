@@ -8,8 +8,8 @@ const JsonUtil := preload("res://logic/core/json_util.gd")
 ## The permanent game id (docs/contract/README.md, Ids).
 const GAME := "acorn-math"
 const TITLE := "Acorn Mathematics"
-const APP := "0.43.0"
-const CODE := 63
+const APP := "0.45.0"
+const CODE := 65
 
 static var _cv := 0
 
