@@ -38,9 +38,6 @@ const SHIELD_SIZE := Vector2(136, 118)
 const SHIELD_GAP := 160.0
 
 const INK := Color(0.96, 0.94, 0.9)
-## The Lantern Lord's flash: how long his lantern lights the dice before
-## they go dark (a tap lights a die again; logic/fight/duel.gd).
-const FLASH_S := 1.8
 ## The longest the next swing waits for Ellwynn's count-on after a wrong
 ## answer, so the dice she lights stay up (scroll_screen.gd has the same).
 const COUNT_HOLD_S := 6.0
@@ -110,7 +107,7 @@ var monster_break_row := Vector2.ZERO
 var shown_foe_hearts: Array = []
 ## Ellwynn's count-on lights these dice until the next swing re-rolls them.
 var _count_gen := 0
-var _swing := 0  # counts swings, so a late lantern flash can't darken the next one
+var _swing := 0  # counts swings, so a late prompt can't land on the next one
 var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
@@ -333,29 +330,13 @@ func _wind_up() -> void:
 
 
 ## The miniboss's rule on the landed dice (logic/fight/duel.gd): a die
-## written as its number, or the Lantern Lord's dice that go dark a moment
-## after they land. Covered dice peek at their dots when tapped.
+## written as its number (it peeks at its dots when tapped). Every other die
+## keeps its dots in view; no rule hides them (Terrence 2026-12-08).
 func _dress_dice(atk) -> void:
-	var flash := false
 	for i in atk.dice.size():
-		match fight.die_face(i):
-			Duel.NUMERAL:
-				dice[i].countable = false
-				dice[i].set_cover("numeral")
-			Duel.FLASH:
-				flash = true
-	if flash:
-		_lantern_out(_swing)
-
-
-func _lantern_out(swing: int) -> void:
-	await _wait(FLASH_S)
-	if swing != _swing or revealed:
-		return
-	Beeper.tone(260.0, 0.1, -8.0)
-	for i in fight.attack.dice.size():
-		dice[i].countable = false
-		dice[i].set_cover("dark", 0.35)
+		if fight.die_face(i) == Duel.NUMERAL:
+			dice[i].countable = false
+			dice[i].set_cover("numeral")
 
 
 ## A pair foe out of hearts fades away; the other fights on.

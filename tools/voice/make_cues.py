@@ -94,7 +94,7 @@ rows = [
  ("F6","basic",2,Q,"","", {"when":"Fight lost, back to the start"}),
  ("F7","later",1,Q,"","", {"when":"Mimic chest snaps open"}),
  ("D1","basic",1,Q,"","", {"when":"Lava miniboss: Surtling Chief"}),
- ("D2","basic",1,T,"Look fast! The dice go dark. Tap one to light it.","", {"when":"Crystal miniboss: Svartalf Lantern Lord"}),
+ ("D2","basic",1,T,"The Lantern Lord! Look at his dice.","", {"when":"Crystal miniboss: Svartalf Lantern Lord"}),
  ("D3","basic",1,T,"Two foes! They take turns.","", {"when":"Bog miniboss: Wisp King and Queen"}),
  ("D4","basic",1,T,"Count on! Start from the number, then count the dots.","", {"when":"Mushroom miniboss: the Hedley Kow"}),
  ("D5","basic",1,T,"Read it! Tap a number to see the dots.","", {"when":"Space miniboss: Ratatoskr"}),

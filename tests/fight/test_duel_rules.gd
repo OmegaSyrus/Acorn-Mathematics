@@ -33,7 +33,7 @@ func test_every_miniboss_has_its_own_rule() -> bool:
 func test_die_faces_by_rule() -> bool:
 	var want := {
 		"lava_miniboss": [Duel.PIPS, Duel.PIPS],
-		"crystal_miniboss": [Duel.FLASH, Duel.FLASH],
+		"crystal_miniboss": [Duel.PIPS, Duel.PIPS],
 		"bog_miniboss": [Duel.PIPS, Duel.PIPS],
 		"mushroom_miniboss": [Duel.NUMERAL, Duel.PIPS],
 		"space_miniboss": [Duel.NUMERAL, Duel.NUMERAL],

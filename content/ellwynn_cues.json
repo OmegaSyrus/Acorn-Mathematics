@@ -645,7 +645,7 @@
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
-   "say": "Look fast! The dice go dark. Tap one to light it.",
+   "say": "The Lantern Lord! Look at his dice.",
    "bubble": ""
   },
   {

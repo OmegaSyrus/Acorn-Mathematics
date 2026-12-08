@@ -26,7 +26,7 @@ world by world.
 | World | Miniboss | Rule |
 | --- | --- | --- |
 | Lava Caves | Surtling Chief | Total: the dice as dots, as in every fight |
-| Crystal Mines | Svartalf Lantern Lord | Flash: the lantern lights the dice for 1.8 s, then they go dark; tapping a dark die lights it again |
+| Crystal Mines | Svartalf Lantern Lord | Lantern: the dice stay lit as dots and are never hidden (was Flash, dark "?" dice after 1.8 s; removed 2026-12-08 at Terrence's ask) |
 | The Bog | Wisp King and Queen | Pair: two foes with their own hearts (3 and 2) who take turns; a bash hits the one who just swung |
 | Mushroom Forest | The Hedley Kow | Count on: the first die is written as its number, the second stays as dots |
 | Space | Ratatoskr | Numerals: every die (and a Sapling target) is written as its number; a tap shows the dots |
@@ -34,7 +34,7 @@ world by world.
 Rules that need two dice show dots when a swing has one die, since a numeral
 against numeral shields would only be matching. When the answer is in, every
 cover lifts so the dots and the number show together. The talk box opens each
-duel with the rule's word: "Fight!", "Look fast!", "Two foes!", "Count on!",
+duel with the rule's word: "Fight!", "Look!", "Two foes!", "Count on!",
 "Read it!". Tests: `tests/fight/test_duel_rules.gd` (the perfect bot wins
 every duel, a guessing bot wins under 1%).
 
@@ -68,7 +68,7 @@ Earnings use the save's existing `currencies` field through `Store.add`.
 
 - Music for the four worlds still on the Lava songs: Phase 3, unless the songs
   arrive sooner.
-- Ellwynn has no lines yet for the miniboss rules (for example "Look fast!"
+- Ellwynn has no lines yet for the miniboss rules (for example "Look!"
   spoken): Phase 3.
 - The sprout stars and sapling stars stay closed: Phase 6 decides what grade
   stars become.
