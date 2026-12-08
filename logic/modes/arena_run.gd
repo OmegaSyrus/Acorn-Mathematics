@@ -29,7 +29,7 @@ const WON := "won"       # every fight won
 const LOST := "lost"     # a fight lost: Try starts the round over
 
 var level := 1
-var fight_math := ScrollRun.FIGHTS_STEP_BEFORE
+var fight_math := ScrollRun.FIGHTS_LEVEL
 var rng: Rng
 var monsters := []       # the round's monster ids, in fight order
 var at := 0              # the fight up next (0 = the first)
@@ -45,7 +45,7 @@ static var _world_of := {}
 
 ## pool: the monsters the book holds (Book.arena_monsters); level: the
 ## child's Level, 1 to 6; math: ScrollRun.fights_setting(save).
-func _init(pool: Array, p_level: int, seed_value: int, math := ScrollRun.FIGHTS_STEP_BEFORE) -> void:
+func _init(pool: Array, p_level: int, seed_value: int, math := ScrollRun.FIGHTS_LEVEL) -> void:
 	level = clampi(p_level, 1, Content.LEVEL_COUNT)
 	fight_math = math
 	rng = Rng.new(seed_value)

@@ -43,14 +43,25 @@ var problem := {}
 var phase := AWAIT_ROLL
 var events := []
 var _spaces := {}
-## What monster fights ask (Phase 2 of the ship plan, a Debug switch):
-## FIGHTS_STEP_BEFORE (the default) asks the step before's fight, so new
-## math shows up only on the stones; FIGHTS_OWN asks the stage's own fight.
-## The miniboss duel always asks the level's own. Not saved with the run:
-## main.gd sets it from the save on every start and resume.
+## What monster fights ask (a Debug switch, Phase 2 of the ship plan):
+## FIGHTS_LEVEL (the default since 2026-12-08, Terrence: "update the mini
+## bosses to match the update to the crossing difficulty") asks the level's
+## own fight, the same math as the crossing's own stones and the miniboss
+## duel, from the first monster on. FIGHTS_OWN asks the ramp stage's own
+## fight (the warm-up's for a monster met in the warm-up). FIGHTS_STEP_BEFORE
+## (the default 2026-11-12 to 2026-12-08) asks the step before's fight, so
+## new math showed up only on the stones: Crystal 1's monsters counted one
+## die while its stones added two. The miniboss duel always asks the level's
+## own. Not saved with the run: main.gd sets it from the save on every start
+## and resume.
+const FIGHTS_LEVEL := "level"
 const FIGHTS_STEP_BEFORE := "step_before"
 const FIGHTS_OWN := "own"
-var fight_math := FIGHTS_STEP_BEFORE
+const FIGHTS_ALL := [FIGHTS_LEVEL, FIGHTS_OWN, FIGHTS_STEP_BEFORE]
+## The save key of the switch. A new key (was "fight_math"), so a save that
+## had "step before" picked keeps no old pick and gets the new default.
+const FIGHTS_KEY := "monster_math"
+var fight_math := FIGHTS_LEVEL
 
 
 func _init(area_data: Dictionary, grade_data: Dictionary, seed_value: int) -> void:
@@ -127,17 +138,25 @@ func max_answer_now() -> int:
 
 
 ## The fight for a monster met now: the stage of the guess that walked
-## into it. A level asks the step before's fight ("monster_fight", set by
-## Content.levels(): fights ask the previous level's math, 2026-11-12),
-## unless the Debug fight switch says FIGHTS_OWN.
+## into it, as the fight switch says (fight_at).
 func fight_now() -> Dictionary:
-	return fight_of(stage(maxi(0, rolls - 1)), fight_math)
+	return fight_at(grade, maxi(0, rolls - 1), fight_math)
+
+
+## The fight a monster asks in level lv when guess k walked into it:
+## FIGHTS_LEVEL the level's own (its last ramp stage, the duel's math),
+## else fight_of the stage of guess k.
+static func fight_at(lv: Dictionary, k: int, math: String) -> Dictionary:
+	if math == FIGHTS_LEVEL:
+		return stage_of(lv, 999)["fight"]
+	return fight_of(stage_of(lv, k), math)
 
 
 ## The fight a monster asks in ramp stage st: the step before's
-## ("monster_fight"), or the stage's own when the switch says FIGHTS_OWN.
+## ("monster_fight"), or the stage's own when the switch says FIGHTS_OWN
+## (or FIGHTS_LEVEL, for a stage that is already the level's last).
 static func fight_of(st: Dictionary, math: String) -> Dictionary:
-	if math == FIGHTS_OWN:
+	if math == FIGHTS_OWN or math == FIGHTS_LEVEL:
 		return st["fight"]
 	return st.get("monster_fight", st["fight"])
 
@@ -153,14 +172,20 @@ static func monster_fight(area_data: Dictionary, grade_data: Dictionary, monster
 		if str(st.get("type", "")) == "monster" and str(st.get("monster", "")) == monster_id:
 			k = int(st["after"]) - 1
 			break
-	return fight_of(stage_of(grade_data, maxi(0, k)), math)
+	return fight_at(grade_data, maxi(0, k), math)
 
 
-## The Debug fight switch's setting kept in a save, checked (an unknown
-## value reads as the default).
+## The Debug fight switch's setting kept in a save, checked (no setting or
+## an unknown value reads as the default, FIGHTS_LEVEL).
 static func fights_setting(save: Dictionary) -> String:
-	var v := String(save.get("fight_math", FIGHTS_STEP_BEFORE))
-	return v if v == FIGHTS_OWN else FIGHTS_STEP_BEFORE
+	var v := String(save.get(FIGHTS_KEY, FIGHTS_LEVEL))
+	return v if FIGHTS_ALL.has(v) else FIGHTS_LEVEL
+
+
+## The switch's next setting, for the Debug button: level, own, step before.
+static func next_fights_setting(v: String) -> String:
+	var i := FIGHTS_ALL.find(v)
+	return FIGHTS_ALL[(i + 1) % FIGHTS_ALL.size()]
 
 
 func _lay_out() -> void:
