@@ -8,8 +8,9 @@
 ## - "Map: all open" unlocks every world on the map (save["debug_unlock"]);
 ##   Reset clears it with the rest of the save.
 ## - "Fights" (Phase 2 of the ship plan, 2026-11-28): monster fights ask the
-##   step before's math (the default) or the level's own (save["fight_math"],
-##   ScrollRun.FIGHTS_*). The play log notes which on every line.
+##   level's own math (the default since 2026-12-08, the crossing's and the
+##   duel's), the ramp stage's own, or the step before's
+##   (save["monster_math"], ScrollRun.FIGHTS_*). The play log notes which.
 ## - "Voice" (Phase 3, 2026-11-28): the stand-in voice (the tablet's own
 ##   text-to-speech reading a cue with no recording yet) on or off, for the
 ##   whole tablet (Ellwynn.set_stand_in_voice). On by default.
@@ -95,7 +96,7 @@ func _ready() -> void:
 				save["debug_unlock"] = not bool(save.get("debug_unlock", false))
 				Beeper.tone(660.0, 0.08)
 			"fights":
-				save["fight_math"] = ScrollRun.FIGHTS_STEP_BEFORE if ScrollRun.fights_setting(save) == ScrollRun.FIGHTS_OWN else ScrollRun.FIGHTS_OWN
+				save[ScrollRun.FIGHTS_KEY] = ScrollRun.next_fights_setting(ScrollRun.fights_setting(save))
 				Beeper.tone(660.0, 0.08)
 			"voice":
 				var ell := EllwynnRef.here(self)
@@ -126,9 +127,12 @@ func _draw() -> void:
 			"back":
 				_button(font, r, "Back", Color(0.3, 0.27, 0.26), 30)
 			"fights":
-				var own := ScrollRun.fights_setting(save) == ScrollRun.FIGHTS_OWN
-				_button(font, r, "Fights: own math" if own else "Fights: step before",
-						Color(0.55, 0.35, 0.15) if own else Color(0.2, 0.45, 0.6), 26)
+				var fm := ScrollRun.fights_setting(save)
+				var label := {ScrollRun.FIGHTS_LEVEL: "Fights: crossing", ScrollRun.FIGHTS_OWN: "Fights: per stage",
+						ScrollRun.FIGHTS_STEP_BEFORE: "Fights: step before"}
+				var tint := {ScrollRun.FIGHTS_LEVEL: Color(0.2, 0.5, 0.3), ScrollRun.FIGHTS_OWN: Color(0.55, 0.35, 0.15),
+						ScrollRun.FIGHTS_STEP_BEFORE: Color(0.2, 0.45, 0.6)}
+				_button(font, r, label[fm], tint[fm], 26)
 			"unlock":
 				var on := bool(save.get("debug_unlock", false))
 				_button(font, r, "Map: all open" if on else "Map: locked",
