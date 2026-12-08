@@ -97,7 +97,7 @@ func test_arena_math_is_the_paths() -> bool:
 		var area: Dictionary = areas.get(lv["world"], {})
 		if area.is_empty():
 			continue
-		for math in [ScrollRun.FIGHTS_STEP_BEFORE, ScrollRun.FIGHTS_OWN]:
+		for math in ScrollRun.FIGHTS_ALL:
 			var run := ScrollRun.new(area, lv, 77 + int(lv["id"]))
 			run.fight_math = math
 			while run.phase != ScrollRun.CLEARED:
@@ -111,7 +111,7 @@ func test_arena_math_is_the_paths() -> bool:
 					continue
 				var p := run.roll()
 				run.choose(p["answer_index"])
-	eq(met, 30 * 3 * 2, "every monster of every level, both switch settings")
+	eq(met, 30 * 3 * 3, "every monster of every level, every switch setting")
 	var a := ArenaRun.new(["blorp", "surtling", "craggy"], 3, 5, ScrollRun.FIGHTS_OWN)
 	eq(a.fight_now(), ArenaRun.fight_for(a.monster_now(), 3, ScrollRun.FIGHTS_OWN), "the run asks its Level and switch")
 	eq(a.level_id_now(), Content.level_id("lava_caves", 3), "Lava 3's id")
