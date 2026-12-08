@@ -16,7 +16,7 @@ const GameMenu := preload("res://game/ui/game_menu.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const SeededRng := preload("res://logic/core/rng.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-## The Arena and Bounce modes (Phase 6): their screens and flow.
+## The Arena mode (Phase 6): its screens and flow.
 const ModesFlow := preload("res://game/modes_flow.gd")
 const WorldMapScreen := preload("res://game/world_map_screen.gd")
 const DebugScreen := preload("res://game/debug_screen.gd")
@@ -437,7 +437,6 @@ func show_map() -> void:
 	m.who.connect(show_profile)
 	m.book.connect(show_book)
 	m.arena.connect(modes.arena)
-	m.bounce.connect(modes.bounce)
 	var p := ProfileStore.active()
 	m.player = {"nickname": p.get("nickname", ""), "picture": p.get("picture", "")}
 	_swap(m)

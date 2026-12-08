@@ -9,7 +9,6 @@ const Content := preload("res://logic/core/content.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 const StoreScreen := preload("res://game/store_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 const Look := preload("res://game/ui/look.gd")
@@ -66,22 +65,6 @@ func _ready() -> void:
 	s.queue_free()
 	await _frames(2)
 
-	Look.hero_id = "bolt_green"
-	var b := BounceScreen.new()
-	b.setup(SeededRng.new(11), 1)
-	b.save = {"gems": 20}
-	b.persist = false
-	stage.add_child(b)
-	while b.phase != "aiming":
-		await _frames(1)
-	await _frames(10)
-	b.phase = "won"
-	b._gem_bucket()
-	for at in [0.3, 0.9, 1.6, 2.6]:
-		while b.bucket_t < at:
-			await _frames(1)
-		_shot("treasure-5-bucket-%03d" % int(at * 100))
-	print("bucket banked: ", b.save["gems"])
 	get_tree().quit()
 
 

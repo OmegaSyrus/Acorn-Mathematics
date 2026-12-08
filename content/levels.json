@@ -1,6 +1,6 @@
 {
  "version": 2,
- "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). boss_grade: 1 match, 2 sum, 4 difference. zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size.",
+ "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size.",
  "bands": {
   "acorn": {
    "name": "Acorn",
@@ -61,7 +61,6 @@
     "grade": 1,
     "top": 6
    },
-   "boss_grade": 1,
    "zoom": 0.8,
    "warmup": {
     "move": {
@@ -98,8 +97,7 @@
    "fight": {
     "grade": 2,
     "top": 6
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 31,
@@ -121,8 +119,7 @@
    "fight": {
     "grade": 2,
     "top": 8
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 41,
@@ -144,8 +141,7 @@
    "fight": {
     "grade": 2,
     "top": 10
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 51,
@@ -167,8 +163,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 12,
@@ -191,8 +186,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 22,
@@ -216,8 +210,7 @@
    "fight": {
     "grade": 2,
     "top": 9
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 32,
@@ -241,8 +234,7 @@
    "fight": {
     "grade": 2,
     "top": 11
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 42,
@@ -266,8 +258,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 52,
@@ -292,7 +283,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 2,
    "track": true
   },
   {
@@ -318,8 +308,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 23,
@@ -345,7 +334,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -371,8 +359,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 43,
@@ -397,8 +384,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 53,
@@ -425,7 +411,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   },
   {
@@ -451,8 +436,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 24,
@@ -478,7 +462,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -504,8 +487,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 44,
@@ -531,8 +513,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 54,
@@ -558,7 +539,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   },
   {
@@ -584,8 +564,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 25,
@@ -615,7 +594,6 @@
     "grade": 3,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -649,8 +627,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 45,
@@ -683,8 +660,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 55,
@@ -722,7 +698,6 @@
     "grade": 3,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   },
   {
@@ -746,8 +721,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 26,
@@ -772,7 +746,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -798,8 +771,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 46,
@@ -822,8 +794,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 56,
@@ -848,7 +819,6 @@
     "grade": 3,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   }
  ]

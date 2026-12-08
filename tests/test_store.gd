@@ -71,7 +71,7 @@ func test_gem_items_are_the_lava_items() -> bool:
 func test_every_world_pays_its_own_currency() -> bool:
 	var cat := Store.catalog()
 	var seen := []
-	var bucket := int(load("res://logic/bounce/bounce_fight.gd").load_tuning()["screen"]["win_gems"])
+	var bucket := int(load("res://logic/fight/duel.gd").BUCKET["first"])
 	for w in Content.worlds():
 		var cid := Store.currency_of_world(cat, w["id"])
 		check(Store.is_open(cat, cid), "%s pays an open currency (%s)" % [w["id"], cid])

@@ -62,7 +62,6 @@ const THEMES := {
 		"boss_head": "res://art/boss/skeleton-dragon.png", "head_at": Vector2(716, -34),
 		"boss_arm": "res://art/boss/bone-arm.png", "arm_at": Vector2(700, 196),
 		"treasure": "res://art/boss/treasure-cave.png", "boss_label": "Dragon",
-		"board_tint": Color(1, 1, 1, 0.9),
 	},
 	"crystal_mines": {
 		"backdrop": "res://art/crystal/cave-bg.png",
@@ -77,7 +76,6 @@ const THEMES := {
 		"boss_head": "res://art/crystal/knocker-king.png", "head_at": Vector2(700, -40),
 		"boss_arm": "res://art/crystal/king-hammer.png", "arm_at": Vector2(728, 300),
 		"treasure": "res://art/crystal/treasure-room.png", "boss_label": "Knocker King",
-		"board_tint": Color(0.7, 0.75, 1.0, 0.9),
 	},
 	"bog": {
 		"backdrop": "res://art/bog/bog-bg.png",
@@ -91,7 +89,6 @@ const THEMES := {
 		"boss_head": "res://art/bog/jenny-greenteeth.png", "head_at": Vector2(690, -40),
 		"boss_arm": "res://art/bog/jenny-arm.png", "arm_at": Vector2(700, 230),
 		"treasure": "res://art/bog/treasure-room.png", "boss_label": "Jenny",
-		"board_tint": Color(0.75, 0.95, 0.7, 0.9),
 		"bubble": Color(0.65, 0.8, 0.5),
 	},
 	# Mushroom Forest (2026-11-12): giant mushroom caps seen side-on, the
@@ -107,7 +104,6 @@ const THEMES := {
 		"boss_head": "res://art/mushroom/green-man.png", "head_at": Vector2(690, -40),
 		"boss_arm": "res://art/mushroom/branch-arm.png", "arm_at": Vector2(712, 285),
 		"treasure": "res://art/mushroom/treasure-room.png", "boss_label": "Green Man",
-		"board_tint": Color(0.8, 1.0, 0.65, 0.9),
 		"bubble": Color(0.95, 0.9, 0.7),
 	},
 	# Space (2026-11-12): star stones float over the clouds; a wrong one falls
@@ -124,7 +120,6 @@ const THEMES := {
 		"boss_head": "res://art/space/fenrir.png", "head_at": Vector2(716, -44),
 		"boss_arm": "res://art/space/fenrir-paw.png", "arm_at": Vector2(738, 236),
 		"treasure": "res://art/space/treasure-room.png", "boss_label": "Fenrir",
-		"board_tint": Color(0.75, 0.7, 1.0, 0.9),
 	},
 }
 

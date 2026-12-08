@@ -18,10 +18,10 @@ signal grown_ups
 signal who
 ## The Book button (Phase 6): main.gd opens the monster book.
 signal book
-## The modes (Phase 6): Arena (fights only) and Bounce (beaten bosses again),
-## each tapped while open; main.gd opens them (game/modes_flow.gd).
+## The Arena mode (Phase 6, fights only), tapped while open; main.gd opens
+## it (game/modes_flow.gd). Bounce left the menu 2026-12-08 (Terrence: "it
+## doesn't work").
 signal arena
-signal bounce
 signal _answered(yes: bool)
 
 const SaveData := preload("res://logic/core/save_data.gd")
@@ -36,7 +36,7 @@ const SHOP_RECT := Rect2(624, 392, 200, 120)
 ## (Phase 6: 30 higher, to make room for the row of small buttons below.)
 const DIFF_RECT := Rect2(604, 166, 200, 96)
 ## The row of small buttons between the Level marks and Play (Phase 6):
-## Book first; two more modes fit after it at x 544 and 692, same size.
+## Book first, then the Arena at x 544 (one more fits at x 692, same size).
 const ROW_Y := 312.0
 const BOOK_RECT := Rect2(396, ROW_Y, 136, 60)
 const PLAY_RECT := Rect2(396, 392, 200, 120)
@@ -47,11 +47,10 @@ const MenuScene := preload("res://game/ui/menu_scene.gd")
 const Marks := preload("res://game/ui/marks.gd")
 const Content := preload("res://logic/core/content.gd")
 const Modes := preload("res://logic/modes/modes.gd")
-## The modes (Phase 6), in the row of small buttons between the Level marks
+## The Arena (Phase 6), in the row of small buttons between the Level marks
 ## and Play, after the Book's place at x 396. Locked ones show a lock and
 ## beep "no"; a mode just opened wears "New!" until first tapped.
 const ARENA_RECT := Rect2(544, 312, 136, 60)
-const BOUNCE_RECT := Rect2(692, 312, 136, 60)
 const EllwynnRef := preload("res://game/ellwynn.gd")
 
 ## Reset (Terrence 2026-11-07): a small grey button top right; it opens a
@@ -121,7 +120,6 @@ func _ready() -> void:
 	buttons.append({"rect": GATE_RECT, "label": "Grown-ups", "gate": true, "resume": false})
 	buttons.append({"rect": BOOK_RECT, "label": "Book", "book": true, "resume": false})
 	buttons.append({"rect": ARENA_RECT, "label": "Arena", "mode": Modes.ARENA, "resume": false})
-	buttons.append({"rect": BOUNCE_RECT, "label": "Bounce", "mode": Modes.BOUNCE, "resume": false})
 	if not player.is_empty():
 		WhoScreen.picture(str(player.get("picture", "")))  # loaded before _draw
 		buttons.append({"rect": PLAYER_RECT, "label": "", "who": true, "resume": false})
@@ -182,8 +180,6 @@ func _tap_mode(mode: String) -> bool:
 	Modes.mark_seen(save, mode)
 	if mode == Modes.ARENA:
 		arena.emit()
-	else:
-		bounce.emit()
 	return true
 
 

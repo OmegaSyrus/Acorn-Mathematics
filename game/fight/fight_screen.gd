@@ -30,7 +30,6 @@ const SaveStore := preload("res://game/save_store.gd")
 const EllwynnRef := preload("res://game/ellwynn.gd")
 const Store := preload("res://logic/core/store.gd")
 const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
-const BounceFight := preload("res://logic/bounce/bounce_fight.gd")
 
 ## Feet a little higher than before and the shields a little lower, so the
 ## monster's name fits under it (Terrence 2026-11-04). The monster's middle
@@ -168,18 +167,10 @@ func setup(rng, grade: int, monster_id: String, first_strike := false, duel := f
 
 ## What the boss pays (Phase 1, 2026-11-16: big bonuses come once): "first"
 ## the first clear of a world at a Level, "pass" the clear that finishes a
-## Level, "replay" a world beaten there before. The amounts are the old
-## boss board's (content/bounce/tuning.json "screen"), so nothing changed.
+## Level, "replay" a world beaten there before (Duel.BUCKET).
 func set_bonus(kind: String) -> void:
 	bonus = kind
-	var cfg: Dictionary = BounceFight.load_tuning()["screen"]
-	match kind:
-		"pass":
-			win_gems = int(cfg.get("pass_gems", 30))
-		"replay":
-			win_gems = int(cfg.get("replay_gems", 3))
-		_:
-			win_gems = int(cfg.get("win_gems", 10))
+	win_gems = int(Duel.BUCKET.get(kind, Duel.BUCKET["first"]))
 
 
 func _ready() -> void:

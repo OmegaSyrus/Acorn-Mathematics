@@ -10,7 +10,7 @@ Each playlist is a folder. Drop song files in; no code or lists to edit.
 | `bog/` | the Bog |
 | `mushroom_forest/` | Mushroom Forest |
 | `space/` | Space |
-| `<world>/boss/` | that world's boss fight (and its Bounce mode replay) |
+| `<world>/boss/` | that world's boss fight |
 | `boss/` | any boss fight whose world has no `boss/` folder |
 
 Songs today (2026-11-28, Terrence's Suno takes, re-encoded to `.ogg` q3 to keep the APK

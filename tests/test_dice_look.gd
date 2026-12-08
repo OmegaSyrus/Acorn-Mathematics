@@ -2,7 +2,6 @@ extends "res://tests/support/test_case.gd"
 ## Look-and-feel numbers Terrence asked for, and the art the 3D die needs.
 
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
-const BounceFight := preload("res://logic/bounce/bounce_fight.gd")
 
 
 func test_split_value_matches_the_drawn_dice() -> bool:
@@ -16,13 +15,6 @@ func test_split_value_matches_the_drawn_dice() -> bool:
 			check(f >= 1 and f <= 6, "face %d of %d is a die face" % [f, v])
 			sum += f
 		check(sum == v, "faces of %d add up" % v)
-	return true
-
-
-func test_last_heart_slow_mo_is_20_percent_faster() -> bool:
-	# 2026-10-28: was 0.25 of real time, Terrence asked for 20% faster
-	var scale: float = BounceFight.load_tuning()["screen"]["last_heart_time_scale"]
-	check(is_equal_approx(scale, 0.25 * 1.2), "slow-mo is 0.3, got %s" % scale)
 	return true
 
 

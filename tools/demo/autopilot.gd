@@ -5,17 +5,14 @@
 ##       --fixed-fps 30 res://tools/demo/demo.tscn -- --demo=crossing --seed=2
 ## --demo=crossing plays the 40-space lava crossing at Acorn from the map:
 ## a right hop, a wrong hop on purpose (sink and restart), then a clean run
-## with every chest and fight on the way. --demo=bounce plays one Match
-## Bounce boss fight (best aim; above Acorn, one wrong name on purpose).
-## Both crossing modes go on through the door: the Surtling Chief duel (one
+## with every chest and fight on the way.
+## Both modes go on through the door: the Surtling Chief duel (one
 ## wrong shield), the Skeleton Dragon boss, and the mini map. --demo=door
 ## starts at the door (a saved duel, picked up with the map's Go).
 extends Node2D
 
 const InputSetup := preload("res://game/input_setup.gd")
 const SeededRng := preload("res://logic/core/rng.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
-const BounceSim := preload("res://logic/bounce/bounce_sim.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
 const MainScene := preload("res://scenes/main.tscn")
@@ -26,7 +23,6 @@ const Content := preload("res://logic/core/content.gd")
 const THINK_S := 0.7      # pause before each tap, like a child looking
 const GLIDE_S := 0.45     # finger travel time
 const WRONG_HOP_TURN := 2 # the crossing turn that picks a wrong rock
-const WRONG_NAME_SHOT := 2 # the bounce shot that names a wrong face
 
 var mode := "crossing"
 var seed_value := 2
@@ -34,7 +30,6 @@ var finger: Node2D
 var finger_pos := Vector2(480, 300)
 var finger_down := false
 var ripple := 0.0
-var bounce_over := false
 
 
 func _ready() -> void:
@@ -50,10 +45,7 @@ func _ready() -> void:
 	layer.add_child(finger)
 	finger.draw.connect(_draw_finger)
 	seed(seed_value)
-	if mode == "bounce":
-		_bounce()
-	else:
-		_crossing(mode == "door")
+	_crossing(mode == "door")
 
 
 func _process(delta: float) -> void:
@@ -110,12 +102,6 @@ func _crossing(from_door := false) -> void:
 						pick = (pick + 1) % s.fight.attack.choices.size()
 					await _pick_with_go(s.choice, pick)
 			continue
-		if s is BounceScreen:
-			await _play_bounce(s)
-			if is_instance_valid(s) and s.phase == "lost":
-				await _wait(1.0)
-				await _tap_at(s, s.fail_buttons[0].get_center())  # Try
-			continue
 		if not (s is ScrollScreen):
 			await _wait(1.5)
 			get_tree().quit()
@@ -159,80 +145,6 @@ func _fight_in(s: Node) -> FightScreen:
 		if c is FightScreen:
 			return c
 	return null
-
-
-# --- Match Bounce -------------------------------------------------------------
-
-func _bounce() -> void:
-	InputSetup.register()
-	RenderingServer.set_default_clear_color(Color(0.05, 0.03, 0.03))
-	var stage := Node2D.new()
-	add_child(stage)
-	move_child(stage, 0)
-	stage.position = ((get_viewport_rect().size - Vector2(960, 540)) / 2.0).round()
-	var s := BounceScreen.new()
-	s.setup(SeededRng.new(seed_value), 1)
-	stage.add_child(s)
-	s.done.connect(func(_won): bounce_over = true)
-	await _play_bounce(s)
-	await _wait(2.0)
-	get_tree().quit()
-
-
-## Plays one Match Bounce fight until it is won or lost.
-func _play_bounce(s) -> void:
-	var shot := 0
-	await _wait(1.0)
-	while is_instance_valid(s) and s.is_inside_tree() and s.phase != "lost" and s.phase != "won":
-		await get_tree().process_frame
-		if s.phase == "naming" and s.choice.active:
-			shot += 1
-			await _wait(THINK_S + 0.3)
-			var f = s.fight
-			var idx: int = f.choices.find(f.answer_face)
-			if shot == WRONG_NAME_SHOT:
-				idx = (idx + 1) % f.choices.size()
-			await _tap_choice(s.choice, idx)
-			await _wait(0.4)
-			await _aim_and_fire(s, _best_aim(f))
-		elif s.phase == "aiming" and s.fight.auto_name():
-			# Acorn: the ball took the boss's roll, so go straight to aiming
-			await _wait(THINK_S)
-			await _aim_and_fire(s, _best_aim(s.fight))
-	if is_instance_valid(s) and s.phase == "won":
-		# the gem bucket plays, then the screen hands over
-		while is_instance_valid(s) and s.is_inside_tree():
-			await get_tree().process_frame
-
-
-## Touch the board below the launcher, drag to the aim, let go.
-func _aim_and_fire(s, aim: int) -> void:
-	var l: Vector2 = BounceSim.launcher(s.fight.board)
-	var a := deg_to_rad(aim / 10.0)
-	var start := l + Vector2(0, 200)
-	var goal := l + Vector2(sin(a), cos(a)) * 200.0
-	await _glide(_to_canvas(s, start))
-	_touch(true, finger_pos)
-	await _wait(0.15)
-	var steps := 18
-	for i in range(1, steps + 1):
-		var p: Vector2 = start.lerp(goal, float(i) / steps)
-		_drag(_to_canvas(s, p))
-		await get_tree().process_frame
-	await _wait(0.4)
-	_touch(false, finger_pos)
-
-
-func _best_aim(fight) -> int:
-	var best := 0
-	var best_damage := -1
-	for a in range(-650, 651, 25):
-		var sim = fight.preview_sim(a)
-		sim.run()
-		if sim.damage > best_damage:
-			best_damage = sim.damage
-			best = a
-	return best
 
 
 # --- fingers ----------------------------------------------------------------

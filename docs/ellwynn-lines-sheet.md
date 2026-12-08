@@ -123,7 +123,7 @@ herself.
 ## Region boss (she is seen, full body)
 
 **B1. The boss appears** · medium · 1 per boss
-- When: the Match Bounce fight starts. Lava Caves boss: the Large Skeleton Dragon.
+- When: the boss duel starts. Lava Caves boss: the Large Skeleton Dragon.
 - Your line: ____
 
 **B2. Boss beaten: congratulations** · long · 1 to 2 per boss

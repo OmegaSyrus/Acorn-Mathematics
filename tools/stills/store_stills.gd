@@ -11,7 +11,6 @@ const SaveData := preload("res://logic/core/save_data.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 const MapScreen := preload("res://game/map_screen.gd")
 const StoreScreen := preload("res://game/store_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
@@ -92,14 +91,6 @@ func _ready() -> void:
 	_shot("fight-slime-gold")
 	f.queue_free()
 	await _frames(2)
-	Look.hero_id = "phoenix"
-	var b := BounceScreen.new()
-	b.setup(SeededRng.new(11), 1)
-	stage.add_child(b)
-	while b.phase != "aiming":
-		await _frames(1)
-	await _frames(20)
-	_shot("boss-phoenix")
 	get_tree().quit()
 
 

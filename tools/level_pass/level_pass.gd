@@ -7,17 +7,13 @@
 ## map order; each world is its crossing (ScrollRun with the real monster
 ## fights, as tests/test_clear_chance.gd plays it), then its miniboss duel
 ## (Duel at the level's own fight; a loss restarts the duel), then its boss
-## (BounceFight on the world's board at the level's boss_grade; a loss is
-## "Try" and the boss again), then the world map and a tap on the next world.
-## Bots answer every stone, shield and boss name right with probability P
-## (100% and 85%); boss aim is random in [-650, 650], as the "right name,
-## random aim" bot in tests/bounce/test_bounce_bots.gd.
+## (a harder Duel since 2026-12-08; a loss is "Try" and the boss again), then
+## the world map and a tap on the next world. Bots answer every stone and
+## shield right with probability P (100% and 85%).
 ##
 ## Wall-clock time = the game's own animation timings (read from
 ## game/scroll_screen.gd, game/fight/fight_screen.gd with its SLOW = 1.6,
-## game/ui/die_view.gd, game/bounce/bounce_screen.gd, game/world_map_screen.gd;
-## the ball's flight is the real BounceSim time, with the 30% slow-mo on the
-## last heart) + a child's think time per tap (THINK below). Ellwynn's voice
+## game/ui/die_view.gd, game/world_map_screen.gd) + a child's think time per tap (THINK below). Ellwynn's voice
 ## never blocks play (say_right / say_answer are not awaited; the 1 s
 ## ANSWER_DELAY runs under the sink / slip-back animation), so voice lengths
 ## are reported but not added.
@@ -30,8 +26,6 @@ const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const Fight := preload("res://logic/fight/fight.gd")
 const Duel := preload("res://logic/fight/duel.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
-const BounceFight := preload("res://logic/bounce/bounce_fight.gd")
-const BounceSim := preload("res://logic/bounce/bounce_sim.gd")
 
 const OUT_PATH := "res://tools/level_pass/RESULTS.md"
 const BOTS := [1.0, 0.85]
@@ -43,7 +37,6 @@ const THINK_L1 := 3.0
 const THINK_PER_LEVEL := 0.0
 const GO_TAP := 0.5        # the green Go / Select after picking (confirm mode)
 const ROLL_TAP := 1.0      # tapping the tray to roll on the crossing
-const AIM := 2.0           # drag and let go on the boss board
 const DOOR_TAP := 1.5      # the crossing's door, the duel's boss door, "Try again"
 const MAP_TAP := 3.0       # picking the next world on the world map
 
@@ -76,9 +69,7 @@ const F_FOE_FADES := 0.7 * SLOW
 const F_COLLAPSE := (0.8 + 1.0) * SLOW
 const F_HERO_DOWN := (0.7 + 0.6) * SLOW
 const F_BOSS_DOOR := (0.5 + 0.6 + 0.3) * SLOW
-# bounce_screen.gd
-const B_AUTO_NAME := 0.3
-const B_SETTLE := 0.5
+# the boss win: 2 s celebration, then the gem bucket (fight_screen.gd)
 const B_WIN := 1.2 + (0.6 + 1.8 + 0.4) + 1.0  # wait, gem bucket, wait
 # world_map_screen.gd: a world newly unlocked shakes its lock off
 const MAP_UNLOCK := 0.5 + 0.8
@@ -277,7 +268,7 @@ func _duel(area: Dictionary, lv: Dictionary, seed_value: int) -> void:
 
 
 ## The boss (2026-12-08): a duel a step harder than the miniboss's (6
-## hearts), then the bucket. The Match Bounce boss is gone from the levels.
+## hearts), then the bucket.
 func _boss(area: Dictionary, lv: Dictionary, seed_value: int) -> void:
 	if not area.has("boss"):
 		return
