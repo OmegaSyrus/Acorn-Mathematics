@@ -13,7 +13,7 @@
     35,
     36
   ],
-  "_note": "Terrence 2026-11-08: the Bog is playable. Same run as the Lava crossing; the stones are tussocks, sunken logs and peat. Wispling, Nixie, Tiddy Mun (in place of a chest), Bog-draugr, then the Wisp King and Queen and Jenny Greenteeth. 2026-11-12: a second heart stone (step 7, the stone just past Tiddy Mun, was a chest): the Bog asks more questions that can cost a heart than the other crossings (four monsters). 2026-11-16 (Phase 1, one Level path): 8 guesses and one heart stone like the other worlds, three monsters (Tiddy Mun back to the chest it replaced), so every crossing leaves room for 3 misses and asks about the same number of questions.",
+  "_note": "Terrence 2026-11-08: the Bog is playable. Same run as the Lava crossing; the stones are tussocks, sunken logs and peat. Wispling, Nixie, Tiddy Mun (in place of a chest), Bog-draugr, then the Wisp King and Queen and Jenny Greenteeth. 2026-11-12: a second heart stone (step 7, the stone just past Tiddy Mun, was a chest): the Bog asks more questions that can cost a heart than the other crossings (four monsters). 2026-11-16 (Phase 1, one Level path): 8 guesses and one heart stone like the other worlds, three monsters (Tiddy Mun back to the chest it replaced), so every crossing leaves room for 3 misses and asks about the same number of questions. 2026-12-08 (Terrence): the miniboss stands mid-crossing (a duel; a loss is \"Try again\" on the spot), and the door leads straight to the boss duel.",
   "guesses": 8,
   "chest_gems": {
     "common": 1,
@@ -36,7 +36,8 @@
     },
     {
       "after": 4,
-      "type": "chest"
+      "type": "monster",
+      "monster": "bog_miniboss"
     },
     {
       "after": 5,

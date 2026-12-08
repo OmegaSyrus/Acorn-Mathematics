@@ -47,8 +47,8 @@ const ROSTER := {
 	# The bosses (Terrence 2026-12-08: the Match Bounce boss is gone; each
 	# crossing ends with a duel against its boss, a step harder than the
 	# miniboss duels were: more hearts, and the world's rule played harder).
-	# The minibosses above no longer stand in a crossing; their cards stay in
-	# the book for children who beat them before.
+	# The minibosses above stand mid-crossing (Terrence 2026-12-08, later
+	# the same day), so the boss duel at the door follows no miniboss.
 	"skeleton_dragon": {"name": "Skeleton Dragon", "hearts": 6, "role": "boss"},
 	"knocker_king": {"name": "Knocker King", "hearts": 6, "role": "boss"},
 	"jenny_greenteeth": {"name": "Jenny Greenteeth", "hearts": 6, "role": "boss"},
@@ -59,6 +59,11 @@ const ROSTER := {
 
 static func hearts_of(id: String) -> int:
 	return ROSTER[id]["hearts"]
+
+
+## A miniboss (a duel where it stands mid-crossing, 2026-12-08).
+static func is_miniboss(id: String) -> bool:
+	return ROSTER.has(id) and str(ROSTER[id]["role"]) == "miniboss"
 
 
 static func name_of(id: String) -> String:

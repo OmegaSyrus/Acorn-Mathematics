@@ -13,7 +13,7 @@
     55,
     56
   ],
-  "_note": "2026-11-12: Space is playable (world 5, the last). Same run as the other crossings (9 guesses); the stones are star stones numbered by their place on the track, a wrong one falls away into the dark. Star Squirrel, Moon Hobgoblin, Fenrir's Pup, then Ratatoskr and Fenrir. 2026-11-16 (Phase 1): 8 guesses (was 9), so 85% right clears 55-70% of tries.",
+  "_note": "2026-11-12: Space is playable (world 5, the last). Same run as the other crossings (9 guesses); the stones are star stones numbered by their place on the track, a wrong one falls away into the dark. Star Squirrel, Moon Hobgoblin, Fenrir's Pup, then Ratatoskr and Fenrir. 2026-11-16 (Phase 1): 8 guesses (was 9), so 85% right clears 55-70% of tries. 2026-12-08 (Terrence): the miniboss stands mid-crossing (a duel; a loss is \"Try again\" on the spot), and the door leads straight to the boss duel.",
   "guesses": 8,
   "chest_gems": {
     "common": 1,
@@ -36,7 +36,8 @@
     },
     {
       "after": 4,
-      "type": "chest"
+      "type": "monster",
+      "monster": "space_miniboss"
     },
     {
       "after": 5,

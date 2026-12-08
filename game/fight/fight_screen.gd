@@ -90,6 +90,10 @@ const MONSTER_COLORS := {
 var hero_tex: Texture2D = Look.hero_texture()
 var fight
 var is_duel := false
+## A miniboss met mid-crossing (Terrence 2026-12-08: "minibosses mid
+## crossing"): the win celebrates, then hands back to the crossing with no
+## boss door (the crossing's own door leads to the boss).
+var in_crossing := false
 ## The boss duel at the end of a crossing (2026-12-08): the boss's art in its
 ## treasure room, and a bucket of the world's currency for the win.
 var is_boss := false
@@ -293,7 +297,8 @@ func _loop() -> void:
 				await _boss_won()
 			elif is_duel:
 				await _celebrate()
-				await _boss_door()
+				if not in_crossing:
+					await _boss_door()
 			done.emit(true)
 			return
 		if out["state"] == Fight.State.LOST:

@@ -541,13 +541,22 @@ func _save_progress() -> void:
 ## A monster space: the fight screen covers the crossing until it ends. The
 ## fight draws from run.rng, so replays stay seeded. A loss starts the
 ## crossing again.
+## A miniboss space (Terrence 2026-12-08: minibosses mid-crossing) is its
+## duel: the world's rule, the level's own fight, 3 fresh hero hearts, and a
+## loss is "Try again" on the spot, so it only ends in a win; the crossing's
+## hearts are left as they were.
 func _fight() -> void:
 	_hide_dice()
 	_ask("")
 	var f := FightScreen.new()
 	f.save = save
-	var fg: Dictionary = run.fight_now()
-	f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, false, debug_on, run.hearts)
+	var mid_duel := Monsters.is_miniboss(run.current_monster())
+	var fg: Dictionary = run.duel_fight() if mid_duel else run.fight_now()
+	if mid_duel:
+		f.in_crossing = true
+		f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, true, debug_on)
+	else:
+		f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, false, debug_on, run.hearts)
 	f.fight.set_top(int(fg["top"]))
 	await _fade_to(1.0)
 	add_child(f)
@@ -558,7 +567,7 @@ func _fight() -> void:
 	f.queue_free()
 	var at := run.pos
 	var foe := run.current_monster()
-	var out := run.resolve_fight(won, f.fight.hero_hearts)
+	var out := run.resolve_fight(won, -1 if mid_duel else f.fight.hero_hearts)
 	if won:
 		# its card in the monster book, at this Level (the level's "num")
 		Book.record(save, foe, int(run.grade.get("num", 1)))

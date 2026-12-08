@@ -1,7 +1,6 @@
 ## The monster book (Phase 6, 2026-11-28), from the main menu's Book button.
 ## A page per world (the tabs along the top, in map order): a card for each
-## of its monsters (and its miniboss, for a child who beat one before the
-## minibosses left the crossings on 2026-12-08), in Monsters.ROSTER order. A card shows
+## of its monsters and its miniboss, in Monsters.ROSTER order. A card shows
 ## the fighter and its name once it has been beaten (Book.record), and a dark
 ## shape with a "?" before. Under the cards, the world's boss and a row of
 ## six trophies, one per Level, gold once the boss is beaten at that Level
@@ -65,10 +64,6 @@ func setup(profile: Dictionary) -> void:
 		var ids := []
 		for id in Monsters.ROSTER:
 			if WorldTheme.world_of_monster(id) == wid and WorldTheme.MONSTER_ART.has(id):
-				# the minibosses left the crossings (2026-12-08): a card only
-				# for a child who beat one before, never an empty slot
-				if str(Monsters.ROSTER[id]["role"]) == "miniboss" and not Book.has_card(save, id):
-					continue
 				ids.append(id)
 		if not ids.is_empty():
 			worlds.append(w)

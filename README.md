@@ -23,9 +23,9 @@ The old ten-task path is still there: `godot --path . -- --area=lava_1`.
 
 ### Through the door (Terrence, 2026-11-07)
 
-The door at the end of the crossing leads on: the Surtling Chief miniboss duel (numerals,
-a loss restarts only the duel), then the Skeleton Dragon boss (a harder duel since 2026-12-08;
-a win pours the gem bucket, a loss offers Try), then the mini map of the five worlds
+Since 2026-12-08 the Surtling Chief miniboss duel stands mid-crossing (a loss is "Try
+again" on the spot) and the door at the end of the crossing leads straight to the
+Skeleton Dragon boss (a harder duel; a win pours the gem bucket, a loss offers Try), then the mini map of the five worlds
 (`content/worlds.json`, `game/world_map_screen.gd`). Only worlds with an area are open;
 the rest show a lock until they are built. Tapping an open world opens its main menu.
 An area file names its `miniboss` and `boss`; `logic/path/area_flow.gd` orders the steps

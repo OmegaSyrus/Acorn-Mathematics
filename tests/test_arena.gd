@@ -103,6 +103,10 @@ func test_arena_math_is_the_paths() -> bool:
 			while run.phase != ScrollRun.CLEARED:
 				if run.phase == ScrollRun.AWAIT_FIGHT:
 					var mon := run.current_monster()
+					if Monsters.is_miniboss(mon):
+						# the mid-crossing duel (2026-12-08) is not an Arena fight
+						run.resolve_fight(true, -1)
+						continue
 					eq(ArenaRun.fight_for(mon, int(lv["num"]), math), run.fight_now(),
 							"%s %s at %s (%s)" % [mon, lv["world"], lv["name"], math])
 					eq(ScrollRun.monster_fight(area, lv, mon, math), run.fight_now(), "the shared helper")

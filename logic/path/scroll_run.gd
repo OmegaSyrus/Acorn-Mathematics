@@ -143,6 +143,13 @@ func fight_now() -> Dictionary:
 	return fight_at(grade, maxi(0, rolls - 1), fight_math)
 
 
+## The fight a miniboss duel asks mid-crossing: the level's own (its last
+## stage's), as the duel at the door asked before 2026-12-08 (main.gd
+## _fight_of), whatever the Debug fight switch says.
+func duel_fight() -> Dictionary:
+	return grade.get("fight", stage_of(grade, 999)["fight"])
+
+
 ## The fight a monster asks in level lv when guess k walked into it:
 ## FIGHTS_LEVEL the level's own (its last ramp stage, the duel's math),
 ## else fight_of the stage of guess k.
