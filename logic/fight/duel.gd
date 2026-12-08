@@ -11,9 +11,9 @@ extends "res://logic/fight/fight.gd"
 ## 2026-11-16). The math is always the level's; the rule changes how the
 ## dice are shown, walking from dots toward written numbers world by world:
 ##   total     Surtling Chief (Lava): the dice as dots, as in every fight.
-##   flash     Lantern Lord (Crystal Mines): his lantern lights the dice for
-##             a moment, then they go dark. A tap on a dark die lights it
-##             again, so it is a look-quick game, never a memory test.
+##   lantern   Lantern Lord (Crystal Mines): his lantern lights the dice and
+##             they stay lit as dots. They never go dark or turn into "?"
+##             (Terrence 2026-12-08: keep the pips, do not hide them).
 ##   pair      Wisp King and Queen (the Bog): two foes with hearts of their
 ##             own who take turns. A bash hits the one who just swung; the
 ##             duel is won when both are out.
@@ -31,7 +31,7 @@ const MINIBOSS_HEARTS := 4
 
 const RULES := {
 	"lava_miniboss": "total",
-	"crystal_miniboss": "flash",
+	"crystal_miniboss": "lantern",
 	"bog_miniboss": "pair",
 	"mushroom_miniboss": "count_on",
 	"space_miniboss": "numerals",
@@ -49,7 +49,7 @@ const PAIRS := {
 ## The words in the talk box as the duel starts.
 const OPENERS := {
 	"total": "Fight!",
-	"flash": "Look fast!",
+	"lantern": "Look!",
 	"pair": "Two foes!",
 	"count_on": "Count on!",
 	"numerals": "Read it!",
@@ -57,7 +57,6 @@ const OPENERS := {
 
 const PIPS := "pips"
 const NUMERAL := "numeral"
-const FLASH := "flash"
 
 var rule := "total"
 ## pair only: [{id, name, hearts, max}], and whose turn it is.
@@ -81,12 +80,10 @@ func opener() -> String:
 	return OPENERS.get(rule, "Fight!")
 
 
-## How die i of the current swing is shown: PIPS, NUMERAL or FLASH.
+## How die i of the current swing is shown: PIPS or NUMERAL.
 func die_face(i: int) -> String:
 	var many: bool = attack.dice.size() >= 2 or attack.kind == Attack.Kind.DIE_AND_TARGET
 	match rule:
-		"flash":
-			return FLASH
 		"count_on":
 			return NUMERAL if i == 0 and many else PIPS
 		"numerals":

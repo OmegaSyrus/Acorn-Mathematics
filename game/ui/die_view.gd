@@ -66,8 +66,7 @@ var numeral_alpha := 0.0:
 		numeral_alpha = v
 		queue_redraw()
 ## A cover over the landed face (Phase 0 miniboss rules, logic/fight/duel.gd):
-## "" none, "dark" (the Lantern Lord's lantern went out: a dark die with a
-## "?"), "numeral" (the die written as its number). cover_alpha fades it.
+## "" none or "numeral" (the die written as its number). cover_alpha fades it.
 var cover := "":
 	set(v):
 		cover = v
@@ -283,18 +282,13 @@ func _draw() -> void:
 				Color(1, 1, 1, numeral_alpha))
 
 
-## The cover over the face-on die: a dark die with a "?" (the lantern is
-## out), or a plain face with the die's number written big on it.
+## The cover over the face-on die: a plain face with the die's number
+## written big on it.
 func _draw_cover() -> void:
 	var r := Rect2(offset - Vector2(48, 48), Vector2(96, 96))
 	var a := cover_alpha
 	var font := ThemeDB.fallback_font
 	RoundBox.fill(self, r.grow(3), Color(ART_EDGE, a), 16.0)
-	if cover == "dark":
-		RoundBox.fill(self, r, Color(0.12, 0.11, 0.2, a), 14.0)
-		draw_string(font, r.position + Vector2(0, 68), "?", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 56,
-				Color(1.0, 0.85, 0.45, 0.8 * a))
-		return
 	var face := Color(0.96, 0.94, 0.88) if not slip else Color(0.82, 0.2, 0.14)
 	var ink := Color(0.08, 0.05, 0.06) if not slip else Color(1, 1, 1)
 	RoundBox.fill(self, r, Color(face, a), 14.0)
