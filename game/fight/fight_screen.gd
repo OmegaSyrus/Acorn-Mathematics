@@ -298,8 +298,10 @@ func _loop() -> void:
 		if out["state"] == Fight.State.WON:
 			await _monster_collapse()
 			if is_boss:
+				await _celebrate()  # the win is clear before the bucket
 				await _boss_won()
 			elif is_duel:
+				await _celebrate()
 				await _boss_door()
 			done.emit(true)
 			return
@@ -495,7 +497,7 @@ func _boss_won() -> void:
 	_count_gen += 1
 	for d in dice:
 		d.visible = false
-	_say("You win!")
+	_say("You won!")
 	Beeper.play("win")
 	Ellwynn.clear_prompt()
 	Ellwynn.boss_beaten(world_id)
@@ -520,6 +522,28 @@ func _big_bucket_moment() -> void:
 	await Ellwynn.wait_quiet(3.0)
 	if is_inside_tree():
 		Ellwynn.cue_play("B4")
+
+
+## How long the hero cheers after beating a miniboss, so the win is clear
+## before the boss door shows (Terrence 2026-12-08: "celebrate 2 seconds longer").
+const DUEL_CELEBRATE_S := 2.0
+
+
+## Miniboss beaten: the hero hops for joy for DUEL_CELEBRATE_S under
+## "You won!". Nothing is tappable meanwhile.
+func _celebrate() -> void:
+	revealed = false
+	shields_shown = false
+	for d in dice:
+		d.visible = false
+	_say("You won!")
+	var hops := maxi(1, int(round(DUEL_CELEBRATE_S / 0.4)))
+	var hop_s := DUEL_CELEBRATE_S / hops
+	for k in hops:
+		var up := func(t: float) -> void:
+			hero_lift = sin(t * PI) * 40.0
+		await create_tween().tween_method(up, 0.0, 1.0, hop_s).finished
+	hero_lift = 0.0
 
 
 ## After the miniboss: a door to the boss glows where it stood, with the
