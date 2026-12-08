@@ -1,7 +1,8 @@
 ## What follows a crossing (Terrence, 2026-11-07): through the door to the
 ## area's miniboss duel, then its boss fight, then the mini map to pick the
 ## next area. An area file names its "miniboss" and "boss"; either can be
-## left out and that step is skipped.
+## left out and that step is skipped. Since 2026-12-08 (Terrence) no crossing
+## names a miniboss: the door leads straight to the boss, now a duel.
 ##
 ## The step in progress is the saved run while it lasts:
 ##   {"area": "lava_scroll", "grade": 1, "stage": "duel"}
@@ -30,6 +31,14 @@ static func next_stage(area: Dictionary, stage: String) -> String:
 			continue
 		return s
 	return MAP
+
+
+## The step to play for a saved `stage`: a duel saved before the miniboss
+## went (2026-12-08) opens what follows it, the boss.
+static func live_stage(area: Dictionary, stage: String) -> String:
+	if stage == DUEL and not area.has("miniboss"):
+		return next_stage(area, DUEL)
+	return stage
 
 
 ## The saved run for a step between the door and the mini map.

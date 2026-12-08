@@ -1,10 +1,10 @@
 ## The grown-up Debug screen (Terrence 2026-11-08), from the Debug button
-## beside Reset on the main menu: test every world, level, miniboss and boss
-## without playing up to them.
+## beside Reset on the main menu: test every world, level and boss without
+## playing up to them.
 ## - "Level" 1 to 6 picks the level the jump uses (kept as the menu's Difficulty).
-## - Each built world has Walk (its crossing), Mini (the miniboss duel) and
-##   Boss (the boss fight). Each starts fresh at the picked level; what comes
-##   after it runs as usual (a won duel goes on to the boss, then the map).
+## - Each built world has Walk (its crossing) and Boss (the boss duel; the
+##   miniboss step is gone since 2026-12-08). Each starts fresh at the picked
+##   level; what comes after it runs as usual (a won boss goes to the map).
 ## - "Map: all open" unlocks every world on the map (save["debug_unlock"]);
 ##   Reset clears it with the rest of the save.
 ## - "Fights" (Phase 2 of the ship plan, 2026-11-28): monster fights ask the
@@ -21,7 +21,7 @@ extends Node2D
 
 signal back
 ## A jump: the world's area id, the level number (1 to 6) and "" (the
-## crossing), "duel" or "boss".
+## crossing) or "boss".
 signal jump(area_id: String, level: int, stage: String)
 ## "Teach again": main.gd clears this child's taught marks and saves.
 signal teach_again
@@ -42,8 +42,8 @@ const LEVEL_Y := 100.0
 const LEVEL_SIZE := Vector2(80, 64)
 ## Five rows, one per world (Mushroom Forest added 2026-11-12, room for Space).
 const ROW_Y := [176.0, 246.0, 316.0, 386.0, 456.0]
-const STAGES := [["Walk", ""], ["Mini", "duel"], ["Boss", "boss"]]
-const STAGE_X := [310.0, 440.0, 570.0]
+const STAGES := [["Walk", ""], ["Boss", "boss"]]
+const STAGE_X := [310.0, 440.0]
 const STAGE_SIZE := Vector2(120, 60)
 ## Ellwynn's switches, a column right of the jumps (inside the 4:3 band).
 const VOICE_RECT := Rect2(700, 176, 140, 60)
@@ -157,7 +157,7 @@ func _draw() -> void:
 					col = Color(0.55, 0.35, 0.15)
 				elif b["stage"] == "boss":
 					col = Color(0.62, 0.2, 0.18)
-				_button(font, r, STAGES[["", "duel", "boss"].find(b["stage"])][0], col, 30)
+				_button(font, r, STAGES[["", "boss"].find(b["stage"])][0], col, 30)
 	for r in worlds.size():
 		var w: Dictionary = worlds[r]
 		var c: Array = w.get("color", [1, 1, 1])

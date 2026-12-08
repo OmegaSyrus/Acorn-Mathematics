@@ -24,10 +24,26 @@ extends "res://logic/fight/fight.gd"
 ## A rule that needs two dice (count_on, numerals) shows dots when the
 ## swing has only one die: a numeral against numeral shields would be a
 ## matching game, not math.
+##
+## The boss duel (Terrence 2026-12-08: the Match Bounce boss "isn't
+## working"; the boss fight is now a slightly harder miniboss duel, and the
+## miniboss step is gone, so a crossing ends with its boss). The boss plays
+## its world's rule a step harder:
+##   - 6 hearts where a miniboss had 4 (Monsters.ROSTER), the hero still 3;
+##   - the flash lights the dice for a shorter moment (BOSS_FLASH_S);
+##   - Jenny Greenteeth (the Bog) has no partner, so in place of the pair
+##     she pulls the dice under the bog water: the flash rule.
+## The math stays the level's own, as for the miniboss (no adaptive math:
+## beating a world's boss is an accomplishment of that grade).
 
 const Attack = preload("res://logic/fight/attack.gd")
 
 const MINIBOSS_HEARTS := 4
+const BOSS_HEARTS := 6
+## How long a flash lights the dice before they go dark: a miniboss's
+## lantern, and a boss's quicker one.
+const FLASH_S := 1.8
+const BOSS_FLASH_S := 1.3
 
 const RULES := {
 	"lava_miniboss": "total",
@@ -35,7 +51,16 @@ const RULES := {
 	"bog_miniboss": "pair",
 	"mushroom_miniboss": "count_on",
 	"space_miniboss": "numerals",
+	# the bosses (2026-12-08)
+	"skeleton_dragon": "total",
+	"knocker_king": "flash",
+	"jenny_greenteeth": "flash",
+	"green_man": "count_on",
+	"fenrir": "numerals",
 }
+
+## The bosses, by id: these duels are the end of their crossing.
+const BOSSES := ["skeleton_dragon", "knocker_king", "jenny_greenteeth", "green_man", "fenrir"]
 
 ## The pair's two foes, the king first. Their hearts add up to the
 ## miniboss's (Monsters.ROSTER), so the duel is as long as the others.
@@ -60,6 +85,8 @@ const NUMERAL := "numeral"
 const FLASH := "flash"
 
 var rule := "total"
+## A boss duel (the end of a crossing), not a miniboss.
+var is_boss := false
 ## pair only: [{id, name, hearts, max}], and whose turn it is.
 var foes: Array = []
 var foe := 0
@@ -67,6 +94,7 @@ var foe := 0
 
 func _init(p_rng, p_grade: int, p_miniboss_id: String, p_hearts := MINIBOSS_HEARTS) -> void:
 	rule = rule_of(p_miniboss_id)
+	is_boss = BOSSES.has(p_miniboss_id)
 	super(p_rng, p_grade, p_miniboss_id, p_hearts)
 	choice_style = ChoiceStyle.NUMERALS
 	on_loss = OnLoss.RESTART_DUEL
@@ -75,6 +103,11 @@ func _init(p_rng, p_grade: int, p_miniboss_id: String, p_hearts := MINIBOSS_HEAR
 
 static func rule_of(miniboss_id: String) -> String:
 	return RULES.get(miniboss_id, "total")
+
+
+## How long the flash rule lights the dice before they go dark.
+func flash_seconds() -> float:
+	return BOSS_FLASH_S if is_boss else FLASH_S
 
 
 func opener() -> String:

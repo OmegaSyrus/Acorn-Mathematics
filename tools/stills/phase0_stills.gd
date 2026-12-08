@@ -52,7 +52,7 @@ func _duel(w: Array) -> void:
 	await _frames(20)
 	_shot(w[0] + "-duel")
 	if w[3] == "crystal_miniboss":
-		await get_tree().create_timer(FightScreen.FLASH_S * FightScreen.SLOW + 0.8).timeout
+		await get_tree().create_timer(f.fight.flash_seconds() * FightScreen.SLOW + 0.8).timeout
 		_shot(w[0] + "-duel-dark")
 	if w[3] == "bog_miniboss":
 		# the king is out; the queen fights on

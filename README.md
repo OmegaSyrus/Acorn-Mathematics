@@ -222,7 +222,7 @@ rules, 300 ms lockout, content checks.
 | `tools/ref/` | Python reference + vector generator | the C++ tests use the same vectors |
 | `game/` | Godot scenes, drawing, input, sound, file IO | no, rewritten on SDL3 |
 | `logic/fight`, `tests/fight` | owned by the fights thread | |
-| `logic/bounce`, `content/bounce`, `tests/bounce` | Match Bounce boss fight; see `logic/bounce/README.md` | yes, physics included |
+| `logic/bounce`, `content/bounce`, `tests/bounce` | Match Bounce, now only the Bounce mode on the main menu (since 2026-12-08 each crossing ends with a boss duel, `logic/fight/duel.gd`); see `logic/bounce/README.md` | yes, physics included |
 
 ## Screen
 

@@ -276,41 +276,20 @@ func _duel(area: Dictionary, lv: Dictionary, seed_value: int) -> void:
 	t += F_BOSS_DOOR + DOOR_TAP
 
 
+## The boss (2026-12-08): a duel a step harder than the miniboss's (6
+## hearts), then the bucket. The Match Bounce boss is gone from the levels.
 func _boss(area: Dictionary, lv: Dictionary, seed_value: int) -> void:
 	if not area.has("boss"):
 		return
-	var grade := int(lv.get("boss_grade", 1))
-	var tries := 0
-	while tries < 50:
-		tries += 1
-		var b := BounceFight.new(Rng.new(seed_value + 977 * tries), grade, {}, {}, str(area["world"]))
-		while not b.is_over():
-			var target: int = b.target
-			t += _roll_time(1 if target <= 6 else 2) if target <= 12 else 0.0
-			if b.auto_name():
-				b.name_for_child()
-				t += B_AUTO_NAME
-			else:
-				b.name_peg(_pick(b.choices.size(), b.choices.find(b.answer_face)))
-				t += think
-				c["boss_names"] += 1
-			t += AIM
-			var hearts_before: int = b.boss_hearts
-			var sim = b.fire(hand.randi_range(-650, 650))
-			var lethal_at := -1.0
-			while sim.ended == BounceSim.End.NONE:
-				sim.step()
-				if lethal_at < 0.0 and sim.damage >= hearts_before:
-					lethal_at = sim.t
-			t += sim.t if lethal_at < 0.0 else lethal_at + (sim.t - lethal_at) / 0.3
-			t += B_SETTLE
-			b.end_shot()
-			c["boss_shots"] += 1
-		if b.state == BounceFight.State.WON:
-			t += B_WIN
-			return
-		c["boss_losses"] += 1
-		t += DOOR_TAP  # the fail screen's Try
+	var fg: Dictionary = lv["fight"]
+	var f := Duel.new(Rng.new(seed_value), int(fg["grade"]), area["boss"], Monsters.hearts_of(area["boss"]))
+	f.set_top(int(fg["top"]))
+	t += F_OPEN
+	var losses_before: int = c["duel_losses"]
+	c["boss_names"] += _exchanges(f, true)
+	c["boss_losses"] += c["duel_losses"] - losses_before
+	c["duel_losses"] = losses_before
+	t += B_WIN
 
 
 func _pct(xs: Array, q: float) -> float:

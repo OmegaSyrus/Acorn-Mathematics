@@ -530,7 +530,7 @@ func _hide_dice() -> void:
 func _save_progress() -> void:
 	if run.phase == ScrollRun.CLEARED:
 		SaveData.add_mark(save, run.area["id"], run.grade["id"])
-		# through the door next: the miniboss (or what follows it), saved now
+		# through the door next: the boss (or what follows it), saved now
 		# so closing the app at the door still leads on, not back to the start
 		AreaFlow.enter(save, run.area, run.grade["id"], AreaFlow.next_stage(run.area, ""))
 	else:
@@ -581,7 +581,7 @@ func _fight() -> void:
 
 ## The crossing is done: a golden "GO!" arrow points at the door on the far
 ## shore, and tapping the door (or anywhere within about an inch of it) walks
-## the dragon through it, on to the miniboss (main.gd leads on from there).
+## the dragon through it, on to the boss (main.gd leads on from there).
 func _cleared() -> void:
 	_save_progress()
 	PlayLog.event("level_cleared", {"attempt": run.attempt, "gems": run.gems})
