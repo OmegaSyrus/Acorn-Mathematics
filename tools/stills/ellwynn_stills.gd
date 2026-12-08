@@ -6,7 +6,6 @@ extends Node2D
 
 const SeededRng := preload("res://logic/core/rng.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 
 var out_dir := "/tmp"
 
@@ -29,10 +28,6 @@ func _ready() -> void:
 	await _frames(30)
 	_shot("ellwynn-pop")
 	# the boss win
-	var b := BounceScreen.new()
-	b.setup(SeededRng.new(5), 1, false)
-	main.call("_swap", b)
-	await _frames(30)
 	Ellwynn._set_mode("boss")
 	Ellwynn.say("boss_win")
 	await _frames(40)

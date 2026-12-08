@@ -40,6 +40,11 @@ extends "res://logic/fight/fight.gd"
 const Attack = preload("res://logic/fight/attack.gd")
 
 const MINIBOSS_HEARTS := 4
+## The boss's gem bucket (the amounts the old boss board paid, kept the same
+## when it left; Phase 1 2026-11-16: big bonuses come once): "first" clear of
+## a world at a Level, "pass" the clear that finishes a Level, "replay" a
+## world beaten there before.
+const BUCKET := {"first": 10, "pass": 30, "replay": 3}
 const BOSS_HEARTS := 6
 
 const RULES := {

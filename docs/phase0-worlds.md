@@ -40,6 +40,9 @@ every duel, a guessing bot wins under 1%).
 
 ## Bosses: a board each
 
+> Removed 2026-12-08: the bosses are duels now and the Bounce mode is gone, so
+> the boards below no longer exist.
+
 Every boss already had its own art, room and gem bucket. Each now also plays
 on a board of its own (`content/bounce/boards/`): `crystal_1` a crystal
 lattice, `bog_1` two wavy rows of reeds, `mushroom_1` a mushroom cap,

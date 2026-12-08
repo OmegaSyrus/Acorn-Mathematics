@@ -46,7 +46,7 @@ inside a Level still open only by play.
   every world asks about the same number of questions (27 to 28 for a clean try).
 - **Bonuses.** The boss's gem bucket pays 10 the first time a world is beaten at a
   Level, 30 for the clear that finishes a Level, and 3 on a replay
-  (`content/bounce/tuning.json` `win_gems`, `pass_gems`, `replay_gems`;
+  (`Duel.BUCKET` in `logic/fight/duel.gd`, the old boss board's numbers;
   `AreaFlow.boss_bonus`).
 - **Bot check.** `tests/test_clear_chance.gd`: a bot answering 85% right (stones and
   fights) clears every crossing in one try 55% to 82% of the time (Terrence 2026-11-28:

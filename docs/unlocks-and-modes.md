@@ -65,19 +65,23 @@ Tests: `tests/test_unlocks.gd`.
 
 ## Modes
 
-Two modes on the main menu, in the row of small buttons between the Level
-marks and Play (after the Book): **Arena** and **Bounce**. Both open as the
-child meets them on the path and pay small, so the path stays the way forward
+> 2026-12-08: **Bounce was removed** (Terrence: "it doesn't work"), the same day
+> the Match Bounce boss became a duel. Only the Arena is left. Old saves may
+> still list "bounce" in `modes_seen`; nothing reads it, and the bounce play-log
+> events in old logs are history only.
+
+One mode on the main menu, in the row of small buttons between the Level
+marks and Play (after the Book): **Arena**. It opens as the
+child meets monsters on the path and pays small, so the path stays the way forward
 and the big bonuses stay on the path (a boss bucket pays 10 for the first
 clear of a world at a Level, 30 for the clear that finishes a Level and 3 on a
 replay; a crossing banks about 6 of the world's currency).
 
 - **Opening.** `logic/core/book.gd`: the Arena opens once 3 plain monsters
-  have a card in the book (`Book.arena_open`), Bounce once any boss is beaten
-  (`Book.bounce_open`). A locked button is grey with a padlock and a tap gives
+  have a card in the book (`Book.arena_open`). A locked button is grey with a padlock and a tap gives
   a soft "no" beep. A mode that has just opened wears a red "New!" until it is
   first tapped (`save["modes_seen"]`, `logic/modes/modes.gd`).
-- **Level.** Both play at the menu's Level (the child's Level, or one before it
+- **Level.** It plays at the menu's Level (the child's Level, or one before it
   they picked to replay). The math follows the Level only: no adaptive math.
 
 ### Arena (fights only)
@@ -121,24 +125,9 @@ monsters):
 Gates: always right clears every round, 85% right clears 45% to 85%, a random
 guesser at most 3%.
 
-### Bounce (bosses only)
-
-`logic/modes/modes.gd`, `game/bounce_picker_screen.gd`, `game/modes_flow.gd`.
-
-- The picker shows a card for each boss beaten at any Level (the boss's face
-  and the world's name). A tap plays that boss's board with the boss grade of
-  that world's level at the child's Level (`Modes.bounce_board`).
-- A win pays **2 of the world's currency** (`content/bounce/tuning.json`
-  `screen.mode_gems`, `BounceScreen.set_bonus("mode")`) and goes back to the
-  picker. It adds no mark or star, does not move the Level and leaves the saved
-  run alone.
-- A loss offers "Try" (the same boss again) and "Back" (the picker).
-- Play log: area `bounce`, the boss's world and level; event `bounce_start`,
-  then the boss's own `boss_won` / `boss_lost` and answers.
-
 ### Save
 
-- `modes_seen`: the modes tapped since they opened (`["arena", "bounce"]`), so
+- `modes_seen`: the modes tapped since they opened (`["arena"]`), so
   "New!" shows once. Not merged across devices; the newest snapshot's copy
   wins, like any field `SaveData.merge` does not know.
 

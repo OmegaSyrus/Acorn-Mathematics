@@ -13,7 +13,7 @@
     25,
     26
   ],
-  "_note": "Terrence 2026-11-08: the Crystal Mines are playable. Same run as the Lava crossing (9 guesses, stones = the answers added up); the stones are stalagmites, a wrong one collapses. Knocker, Svartalf, Gem Dwarf, then the Svartalf Lantern Lord and the Knocker King. 2026-11-16 (Phase 1): 8 guesses (was 9), so 85% right clears 55-70% of tries.",
+  "_note": "Terrence 2026-11-08: the Crystal Mines are playable. Same run as the Lava crossing (9 guesses, stones = the answers added up); the stones are stalagmites, a wrong one collapses. Knocker, Svartalf, Gem Dwarf, then the Svartalf Lantern Lord and the Knocker King. 2026-11-16 (Phase 1): 8 guesses (was 9), so 85% right clears 55-70% of tries. 2026-12-08 (Terrence): the miniboss stands mid-crossing (a duel; a loss is \"Try again\" on the spot), and the door leads straight to the boss duel.",
   "guesses": 8,
   "chest_gems": {
     "common": 1,
@@ -36,7 +36,8 @@
     },
     {
       "after": 4,
-      "type": "chest"
+      "type": "monster",
+      "monster": "crystal_miniboss"
     },
     {
       "after": 5,

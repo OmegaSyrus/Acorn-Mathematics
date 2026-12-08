@@ -1,8 +1,7 @@
 ## The boss's bucket (2026-11-06, Terrence): a wooden pail heaped with the
 ## world's currency drops in from the top, tips over and pours it out, and
 ## each one counts into the "+N" box. Code drawn. The boss duel plays it
-## after a win (game/fight/fight_screen.gd); the Bounce mode's board has its
-## own copy (game/bounce/bounce_screen.gd).
+## after a win (game/fight/fight_screen.gd).
 ##
 ## The owner banks the gems; this only shows them. play() returns when the
 ## pour is done.

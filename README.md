@@ -23,9 +23,9 @@ The old ten-task path is still there: `godot --path . -- --area=lava_1`.
 
 ### Through the door (Terrence, 2026-11-07)
 
-The door at the end of the crossing leads on: the Surtling Chief miniboss duel (numerals,
-a loss restarts only the duel), then the Skeleton Dragon boss (Match Bounce; a win pours
-the gem bucket, a loss offers Try or Map), then the mini map of the five worlds
+Since 2026-12-08 the Surtling Chief miniboss duel stands mid-crossing (a loss is "Try
+again" on the spot) and the door at the end of the crossing leads straight to the
+Skeleton Dragon boss (a harder duel; a win pours the gem bucket, a loss offers Try), then the mini map of the five worlds
 (`content/worlds.json`, `game/world_map_screen.gd`). Only worlds with an area are open;
 the rest show a lock until they are built. Tapping an open world opens its main menu.
 An area file names its `miniboss` and `boss`; `logic/path/area_flow.gd` orders the steps
@@ -136,8 +136,6 @@ the full table: `docs/level-path.md`.
 - Lava 2 to 6 play their first 2 of 7 guesses at the Lava level before's math;
   every Bog level ramps in 3 stages like the Crystal Mines.
 - The Bog has a second heart stone (step 7, just past Tiddy Mun).
-- Boss: 8 balls everywhere, 8 boss hearts at Acorn and 6 above, so naming right
-  wins most fights even with poor aim (`logic/bounce/README.md`).
 - `tests/test_clear_chance.gd` prints how often a player who is right 85% of the
   time clears each level's crossing in one try.
 
@@ -189,12 +187,11 @@ and Godot's Movie Maker writes the video (works headless in the cloud with xvfb)
 ```
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
     --write-movie crossing.avi --fixed-fps 30 res://tools/demo/demo.tscn -- --demo=crossing --seed=2
-... --write-movie bounce.avi ... -- --demo=bounce --seed=11
 ```
 
 The crossing demo picks a wrong rock on turn 2 and one wrong shield in the first
 fight, then goes through the door, the duel (one wrong shield) and the boss to the mini
-map; `--demo=door` starts at the door. The bounce demo names one wrong face. `tools/demo/find_seed.gd` lists seeds
+map; `--demo=door` starts at the door. `tools/demo/find_seed.gd` lists seeds
 whose crossing meets two or more fights. Delete the profile save first for a clean map.
 
 ## Tests
@@ -222,7 +219,6 @@ rules, 300 ms lockout, content checks.
 | `tools/ref/` | Python reference + vector generator | the C++ tests use the same vectors |
 | `game/` | Godot scenes, drawing, input, sound, file IO | no, rewritten on SDL3 |
 | `logic/fight`, `tests/fight` | owned by the fights thread | |
-| `logic/bounce`, `content/bounce`, `tests/bounce` | Match Bounce, now only the Bounce mode on the main menu (since 2026-12-08 each crossing ends with a boss duel, `logic/fight/duel.gd`); see `logic/bounce/README.md` | yes, physics included |
 
 ## Screen
 
@@ -250,8 +246,9 @@ lost, app paused and resumed) to `user://play_log.jsonl`. At about 1 MB it moves
 
 ## Not in this phase
 
-Match Bounce is played after the miniboss (and on its own with
-`godot --path . res://scenes/bounce.tscn -- --grade=1`). Real art and voice,
+Match Bounce (the Peggle-style boss board) is gone: the boss became a duel on
+2026-12-08 and the menu's Bounce mode was removed the same day (Terrence: "it
+doesn't work"). Real art and voice,
 Sapling and Oak generators, the parent area. The die is a real 3D cube projected in 2D
 (`game/ui/die_view.gd`); pre-rendered tumble frames can replace its `_draw` later.
 

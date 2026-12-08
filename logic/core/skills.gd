@@ -12,7 +12,7 @@ const LIST_PATH := "res://docs/contract/skills.json"
 
 
 ## where: stone, fight, duel or boss. shown: the play log's shown fields
-## (PlayLog.stone_shown, fight_shown, boss_shown). answer: the right number.
+## (PlayLog.stone_shown, fight_shown). answer: the right number.
 static func of(where: String, shown: Dictionary, answer: int) -> String:
 	if where == "boss":
 		return _boss(shown)

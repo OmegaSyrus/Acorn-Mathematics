@@ -262,7 +262,8 @@ func test_heart_stone_and_hearts_carry() -> bool:
 
 
 ## Terrence 2026-11-12: the lava crossing is shorter, 7 guesses.
-func test_lava_is_7_guesses() -> bool:
+## 8 guesses since the miniboss came back mid-crossing (2026-12-08; was 7).
+func test_lava_is_8_guesses() -> bool:
 	for i in 100:
 		var run := ScrollRun.new(Content.area("lava_scroll"), Content.grades()[1], 300 + i)
 		var guard := 0
@@ -273,5 +274,5 @@ func test_lava_is_7_guesses() -> bool:
 			else:
 				run.roll()
 				run.choose(run.problem["answer_index"])
-		check(run.rolls == 7 and run.phase == ScrollRun.CLEARED, "seed %d took %d rolls" % [300 + i, run.rolls])
+		check(run.rolls == 8 and run.phase == ScrollRun.CLEARED, "seed %d took %d rolls" % [300 + i, run.rolls])
 	return true

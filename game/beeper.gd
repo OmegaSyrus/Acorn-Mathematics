@@ -26,8 +26,7 @@ const VOICES := 10
 const IDS := [
 	"roll", "hop", "land", "stone_pick", "tap", "nope", "sink", "chest_open",
 	"gem", "coin", "bucket", "heart", "heart_land", "block", "hit", "poof",
-	"win", "good", "wrong", "door", "peg", "peg_mod", "whiff", "launch",
-	"buy", "select", "crack", "miss", "peek", "lantern", "reveal", "count",
+	"win", "good", "wrong", "door", "buy", "select", "crack", "miss", "peek", "lantern", "reveal", "count",
 	"mallet", "warble",
 ]
 
@@ -36,8 +35,8 @@ const IDS := [
 ## keep their pitch so the notes stay in tune.
 const JITTER := {
 	"roll": 0.06, "hop": 0.05, "land": 0.06, "stone_pick": 0.04, "tap": 0.03,
-	"peg": 0.03, "hit": 0.06, "block": 0.04, "whiff": 0.08, "miss": 0.08,
-	"crack": 0.05, "poof": 0.05, "launch": 0.04, "lantern": 0.05, "sink": 0.03,
+	"hit": 0.06, "block": 0.04, "miss": 0.08,
+	"crack": 0.05, "poof": 0.05, "lantern": 0.05, "sink": 0.03,
 }
 
 ## Beeper.tone(freq, dur, vol_db) call sites, routed to named sounds.
@@ -62,11 +61,8 @@ const JITTER := {
 ##   880:80:-8  scroll_screen chest opens               -> chest_open
 ##   880:80     area_screen   question repeated         -> tap, higher
 ##   1046*1.12^k:90  scroll_screen a gem lands          -> gem, pitch 1.12^k
-##   1046*1.06^k:70  bounce_screen a gem in the bucket  -> coin, pitch 1.06^k
-##   523:100    bounce_screen bucket starts filling     -> bucket
-##   150:40     bounce_screen ball ghosts through a peg -> whiff
-##   880:100    bounce_screen a +/-1 peg                -> peg_mod
-##   300:30     bounce_screen wall or bumper            -> peg
+##   1046*1.06^k:70  gem_bucket a gem in the bucket     -> coin, pitch 1.06^k
+##   523:100    gem_bucket    bucket starts filling     -> bucket
 ##   330:80 + 495:120  scroll_screen a space revealed   -> reveal
 ##   660:80 + 990:140  scroll_screen heart picked up    -> heart
 ##   1320:100   scroll_screen the heart lands           -> heart_land
@@ -90,9 +86,6 @@ const TONE_MAP := {
 	"880:80:-8": ["chest_open", 0.0, 1.0],
 	"880:80": ["tap", 0.0, 1.12],
 	"523:100": ["bucket", 0.0, 1.0],
-	"150:40": ["whiff", 0.0, 1.0],
-	"880:100": ["peg_mod", 0.0, 1.0],
-	"300:30": ["peg", 0.0, 1.0],
 	"495:120": ["reveal", 0.0, 1.0],
 	"990:140": ["heart", 0.0, 1.0],
 	"1320:100": ["heart_land", 0.0, 1.0],

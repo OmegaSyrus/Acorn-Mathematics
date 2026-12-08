@@ -256,7 +256,7 @@ at most two digits. Monsters: 3 under 70 spaces, 4 from 70. Chests: always 5.
 - **Duel** [decided]: the same swing, answered with big numerals; miniboss 3 hearts,
   hero 3 fresh hearts; a lost duel restarts the duel only. A lost monster fight, like a
   wrong stone, restarts the crossing (no gentle failing) [decided].
-- **Boss** (Match Bounce): "match 1 to 3" is today's Acorn board [built]; "match 1 to 6"
+- **Boss** (Match Bounce; removed 2026-12-08, bosses are duels now): "match 1 to 3" is today's Acorn board [built]; "match 1 to 6"
   is a new board file with six peg faces (data only); "sum" is ball + peg = target from
   the Crystal Mines on [decided: the Sprout boss is sum]; "difference" is
   ball - peg = target for the Oak levels (v0.19). Balls and boss hearts as

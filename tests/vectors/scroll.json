@@ -3358,6 +3358,7 @@
     "pick:3",
     "roll",
     "pick:3",
+    "lose",
     "roll",
     "pick:0",
     "roll",
@@ -3370,21 +3371,24 @@
     "win",
     "roll",
     "pick:0",
+    "win",
+    "roll",
+    "pick:1",
     "roll",
     "pick:1",
     "win",
     "roll",
-    "pick:1"
+    "pick:0"
    ],
    "log": [
     {
      "attempt": 1,
      "pos": 0,
      "result": "miss",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      6,
-      1
+      2,
+      3
      ],
      "pick": 0
     },
@@ -3414,10 +3418,10 @@
      "attempt": 2,
      "pos": 0,
      "result": "miss",
-     "op": "add",
+     "op": "sub",
      "dice": [
       2,
-      2
+      1
      ],
      "pick": 2
     },
@@ -3425,10 +3429,10 @@
      "attempt": 2,
      "pos": 0,
      "result": "miss",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      2,
-      2
+      6,
+      5
      ],
      "pick": 1
     },
@@ -3436,10 +3440,10 @@
      "attempt": 2,
      "pos": 0,
      "result": "sink",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      2,
-      2
+      6,
+      5
      ],
      "pick": 2
     },
@@ -3479,14 +3483,19 @@
     },
     {
      "attempt": 3,
-     "pos": 4,
-     "result": "sink",
+     "pos": 8,
+     "result": "monster",
      "op": "add",
      "dice": [
-      2,
-      1
+      1,
+      3
      ],
      "pick": 3
+    },
+    {
+     "attempt": 3,
+     "pos": 8,
+     "result": "fight_lost"
     },
     {
      "attempt": 4,
@@ -3494,8 +3503,8 @@
      "result": "hop",
      "op": "sub",
      "dice": [
-      6,
-      5
+      3,
+      2
      ],
      "pick": 0
     },
@@ -3521,8 +3530,8 @@
      "result": "heart",
      "op": "add",
      "dice": [
-      2,
-      2
+      1,
+      3
      ],
      "pick": 3
     },
@@ -3530,9 +3539,9 @@
      "attempt": 4,
      "pos": 11,
      "result": "monster",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      6,
+      2,
       2
      ],
      "pick": 3
@@ -3545,18 +3554,34 @@
     {
      "attempt": 4,
      "pos": 12,
-     "result": "chest",
+     "result": "monster",
      "op": "sub",
      "dice": [
-      4,
-      3
+      6,
+      5
      ],
-     "pick": 0,
-     "gems": 2
+     "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 12,
+     "result": "fight_won"
     },
     {
      "attempt": 4,
      "pos": 14,
+     "result": "chest",
+     "op": "add",
+     "dice": [
+      1,
+      1
+     ],
+     "pick": 1,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 16,
      "result": "monster",
      "op": "add",
      "dice": [
@@ -3567,19 +3592,19 @@
     },
     {
      "attempt": 4,
-     "pos": 14,
+     "pos": 16,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 16,
+     "pos": 17,
      "result": "goal",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      1,
-      1
+      3,
+      2
      ],
-     "pick": 1
+     "pick": 0
     }
    ],
    "final": {
@@ -3587,21 +3612,21 @@
     "grade": 1,
     "seed": 1,
     "attempt": 4,
-    "pos": 16,
-    "target": 16,
+    "pos": 17,
+    "target": 17,
     "looted": [
      1,
-     5
+     6
     ],
-    "gems": 3,
+    "gems": 2,
     "hearts": 4,
     "hearts_taken": [
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 330319623,
+    "rng_state": 4240982651,
     "answers": [
      1,
      2,
@@ -3609,7 +3634,8 @@
      4,
      1,
      2,
-     2
+     2,
+     1
     ]
    },
    "phase": "cleared"
@@ -3629,8 +3655,7 @@
     "pick:1",
     "roll",
     "pick:1",
-    "roll",
-    "pick:0",
+    "lose",
     "roll",
     "pick:2",
     "roll",
@@ -3638,89 +3663,87 @@
     "roll",
     "pick:3",
     "roll",
-    "pick:3",
-    "roll",
     "pick:0",
-    "win",
     "roll",
     "pick:3",
+    "win",
     "roll",
     "pick:4",
-    "win",
     "roll",
     "pick:0",
+    "win",
     "roll",
     "pick:2",
     "win",
     "roll",
-    "pick:1"
+    "pick:1",
+    "roll",
+    "pick:3",
+    "win",
+    "roll",
+    "pick:0"
    ],
    "log": [
     {
      "attempt": 1,
      "pos": 0,
      "result": "miss",
+     "op": "sub",
+     "dice": [
+      6,
+      1
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 1,
+     "pos": 0,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      6,
+      1
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 1,
+     "pos": 0,
+     "result": "sink",
      "op": "add",
      "dice": [
       4,
       1
      ],
-     "pick": 0
+     "pick": 1
     },
     {
-     "attempt": 1,
-     "pos": 0,
-     "result": "miss",
+     "attempt": 2,
+     "pos": 2,
+     "result": "chest",
      "op": "sub",
      "dice": [
-      6,
-      1
+      5,
+      3
      ],
-     "pick": 0
+     "pick": 1,
+     "gems": 1
     },
     {
-     "attempt": 1,
-     "pos": 0,
-     "result": "sink",
-     "op": "add",
+     "attempt": 2,
+     "pos": 4,
+     "result": "monster",
+     "op": "sub",
      "dice": [
-      2,
-      3
+      4,
+      2
      ],
      "pick": 1
     },
     {
      "attempt": 2,
-     "pos": 0,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      6,
-      3
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      6,
-      3
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "sink",
-     "op": "sub",
-     "dice": [
-      6,
-      3
-     ],
-     "pick": 0
+     "pos": 4,
+     "result": "fight_lost"
     },
     {
      "attempt": 3,
@@ -3748,35 +3771,34 @@
      "attempt": 3,
      "pos": 0,
      "result": "sink",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      1,
+      3,
       1
      ],
      "pick": 3
     },
     {
      "attempt": 4,
-     "pos": 4,
-     "result": "chest",
-     "op": "add",
+     "pos": 1,
+     "result": "hop",
+     "op": "sub",
      "dice": [
-      1,
+      4,
       3
      ],
-     "pick": 3,
-     "gems": 1
+     "pick": 0
     },
     {
      "attempt": 4,
      "pos": 5,
      "result": "monster",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      2,
-      1
+      1,
+      3
      ],
-     "pick": 0
+     "pick": 3
     },
     {
      "attempt": 4,
@@ -3785,69 +3807,85 @@
     },
     {
      "attempt": 4,
-     "pos": 9,
+     "pos": 10,
      "result": "heart",
      "op": "sub",
      "dice": [
       6,
-      2
-     ],
-     "pick": 3
-    },
-    {
-     "attempt": 4,
-     "pos": 14,
-     "result": "monster",
-     "op": "add",
-     "dice": [
-      2,
-      3
+      1
      ],
      "pick": 4
     },
     {
      "attempt": 4,
-     "pos": 14,
+     "pos": 11,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      4,
+      3
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 11,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 15,
-     "result": "chest",
-     "op": "sub",
-     "dice": [
-      6,
-      5
-     ],
-     "pick": 0,
-     "gems": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 18,
+     "pos": 14,
      "result": "monster",
      "op": "sub",
      "dice": [
-      5,
-      2
+      6,
+      3
      ],
      "pick": 2
     },
     {
      "attempt": 4,
-     "pos": 18,
+     "pos": 14,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 20,
-     "result": "goal",
-     "op": "add",
+     "pos": 16,
+     "result": "chest",
+     "op": "sub",
      "dice": [
-      1,
+      3,
       1
      ],
-     "pick": 1
+     "pick": 1,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 20,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      6,
+      2
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 4,
+     "pos": 20,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 21,
+     "result": "goal",
+     "op": "sub",
+     "dice": [
+      6,
+      5
+     ],
+     "pick": 0
     }
    ],
    "final": {
@@ -3855,11 +3893,11 @@
     "grade": 1,
     "seed": 2,
     "attempt": 4,
-    "pos": 20,
-    "target": 20,
+    "pos": 21,
+    "target": 21,
     "looted": [
      1,
-     5
+     6
     ],
     "gems": 2,
     "hearts": 4,
@@ -3867,17 +3905,18 @@
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 3141170346,
+    "rng_state": 963615059,
     "answers": [
-     4,
      1,
      4,
      5,
      1,
      3,
-     2
+     2,
+     4,
+     1
     ]
    },
    "phase": "cleared"
@@ -3900,15 +3939,11 @@
     "roll",
     "pick:0",
     "roll",
-    "pick:2",
-    "roll",
     "pick:0",
     "roll",
     "pick:3",
     "roll",
     "pick:0",
-    "roll",
-    "pick:3",
     "roll",
     "pick:4",
     "roll",
@@ -3921,11 +3956,14 @@
     "win",
     "roll",
     "pick:4",
-    "roll",
-    "pick:1",
     "win",
     "roll",
-    "pick:4"
+    "pick:1",
+    "roll",
+    "pick:4",
+    "win",
+    "roll",
+    "pick:2"
    ],
    "log": [
     {
@@ -3945,8 +3983,8 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      5,
-      4
+      3,
+      2
      ],
      "pick": 4
     },
@@ -3965,10 +4003,10 @@
      "attempt": 2,
      "pos": 0,
      "result": "miss",
-     "op": "sub",
+     "op": "add",
      "dice": [
       3,
-      2
+      1
      ],
      "pick": 1
     },
@@ -3979,87 +4017,65 @@
      "op": "sub",
      "dice": [
       5,
-      4
+      1
      ],
      "pick": 2
     },
     {
      "attempt": 2,
-     "pos": 1,
-     "result": "chest",
-     "op": "sub",
-     "dice": [
-      5,
-      4
-     ],
-     "pick": 0,
-     "gems": 1
-    },
-    {
-     "attempt": 2,
-     "pos": 1,
+     "pos": 0,
      "result": "sink",
      "op": "add",
      "dice": [
       3,
       1
      ],
-     "pick": 2
-    },
-    {
-     "attempt": 3,
-     "pos": 1,
-     "result": "hop",
-     "op": "sub",
-     "dice": [
-      2,
-      1
-     ],
      "pick": 0
     },
     {
      "attempt": 3,
-     "pos": 1,
+     "pos": 0,
      "result": "miss",
      "op": "add",
      "dice": [
       1,
       2
      ],
-     "pick": 3
+     "pick": 0
     },
     {
      "attempt": 3,
-     "pos": 1,
+     "pos": 0,
      "result": "miss",
      "op": "sub",
      "dice": [
       5,
       2
      ],
-     "pick": 0
+     "pick": 3
     },
     {
      "attempt": 3,
-     "pos": 1,
+     "pos": 0,
      "result": "sink",
      "op": "sub",
      "dice": [
       4,
       1
      ],
-     "pick": 3
+     "pick": 0
     },
     {
      "attempt": 4,
      "pos": 5,
-     "result": "hop",
-     "op": "sub",
+     "result": "chest",
+     "op": "add",
      "dice": [
-      6,
-      1
+      3,
+      2
      ],
-     "pick": 4
+     "pick": 4,
+     "gems": 1
     },
     {
      "attempt": 4,
@@ -4067,8 +4083,8 @@
      "result": "monster",
      "op": "add",
      "dice": [
-      3,
-      1
+      2,
+      2
      ],
      "pick": 3
     },
@@ -4081,10 +4097,10 @@
      "attempt": 4,
      "pos": 11,
      "result": "heart",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      5,
-      3
+      1,
+      1
      ],
      "pick": 1
     },
@@ -4092,10 +4108,10 @@
      "attempt": 4,
      "pos": 15,
      "result": "monster",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      1,
-      3
+      6,
+      2
      ],
      "pick": 3
     },
@@ -4107,41 +4123,57 @@
     {
      "attempt": 4,
      "pos": 20,
-     "result": "chest",
-     "op": "add",
-     "dice": [
-      4,
-      1
-     ],
-     "pick": 4,
-     "gems": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 22,
      "result": "monster",
-     "op": "add",
-     "dice": [
-      1,
-      1
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 22,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
-     "pos": 27,
-     "result": "goal",
      "op": "sub",
      "dice": [
       6,
       1
      ],
      "pick": 4
+    },
+    {
+     "attempt": 4,
+     "pos": 20,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 22,
+     "result": "chest",
+     "op": "sub",
+     "dice": [
+      4,
+      2
+     ],
+     "pick": 1,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 27,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      6,
+      1
+     ],
+     "pick": 4
+    },
+    {
+     "attempt": 4,
+     "pos": 27,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 30,
+     "result": "goal",
+     "op": "add",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 2
     }
    ],
    "final": {
@@ -4149,11 +4181,11 @@
     "grade": 1,
     "seed": 3,
     "attempt": 4,
-    "pos": 27,
-    "target": 27,
+    "pos": 30,
+    "target": 30,
     "looted": [
      1,
-     5
+     6
     ],
     "gems": 2,
     "hearts": 4,
@@ -4161,9 +4193,9 @@
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 1643606233,
+    "rng_state": 3388217077,
     "answers": [
      5,
      4,
@@ -4171,7 +4203,8 @@
      4,
      5,
      2,
-     5
+     5,
+     3
     ]
    },
    "phase": "cleared"
@@ -4194,28 +4227,35 @@
     "roll",
     "pick:2",
     "roll",
+    "pick:3",
+    "roll",
     "pick:2",
     "roll",
     "pick:2",
     "roll",
     "pick:4",
     "roll",
+    "pick:1",
+    "roll",
+    "pick:2",
+    "roll",
+    "pick:0",
+    "win",
+    "roll",
+    "pick:3",
+    "roll",
+    "pick:3",
+    "win",
+    "roll",
+    "pick:1",
+    "win",
+    "roll",
     "pick:3",
     "roll",
     "pick:0",
     "win",
     "roll",
-    "pick:2",
-    "roll",
-    "pick:0",
-    "win",
-    "roll",
-    "pick:2",
-    "roll",
-    "pick:0",
-    "win",
-    "roll",
-    "pick:4"
+    "pick:0"
    ],
    "log": [
     {
@@ -4224,8 +4264,8 @@
      "result": "miss",
      "op": "add",
      "dice": [
-      2,
-      1
+      1,
+      2
      ],
      "pick": 4
     },
@@ -4233,9 +4273,9 @@
      "attempt": 1,
      "pos": 0,
      "result": "miss",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      2,
+      4,
       1
      ],
      "pick": 3
@@ -4243,61 +4283,73 @@
     {
      "attempt": 1,
      "pos": 0,
+     "result": "sink",
+     "op": "add",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 2,
+     "pos": 0,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 2,
+     "pos": 1,
+     "result": "chest",
+     "op": "sub",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 0,
+     "gems": 1
+    },
+    {
+     "attempt": 2,
+     "pos": 1,
+     "result": "miss",
+     "op": "add",
+     "dice": [
+      4,
+      1
+     ],
+     "pick": 2
+    },
+    {
+     "attempt": 2,
+     "pos": 1,
      "result": "sink",
      "op": "sub",
      "dice": [
       6,
-      3
-     ],
-     "pick": 0
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "miss",
-     "op": "add",
-     "dice": [
-      1,
       1
      ],
      "pick": 3
     },
     {
-     "attempt": 2,
-     "pos": 0,
-     "result": "miss",
+     "attempt": 3,
+     "pos": 3,
+     "result": "hop",
      "op": "add",
      "dice": [
-      1,
+      2,
       1
      ],
-     "pick": 0
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "sink",
-     "op": "sub",
-     "dice": [
-      4,
-      2
-     ],
      "pick": 2
     },
     {
      "attempt": 3,
-     "pos": 0,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      5,
-      4
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 3,
-     "pos": 0,
+     "pos": 3,
      "result": "miss",
      "op": "sub",
      "dice": [
@@ -4308,57 +4360,111 @@
     },
     {
      "attempt": 3,
-     "pos": 0,
+     "pos": 3,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 4
+    },
+    {
+     "attempt": 3,
+     "pos": 3,
      "result": "sink",
      "op": "sub",
      "dice": [
       4,
       3
      ],
-     "pick": 4
+     "pick": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 3,
+     "result": "hop",
+     "op": "add",
+     "dice": [
+      1,
+      2
+     ],
+     "pick": 2
     },
     {
      "attempt": 4,
      "pos": 4,
-     "result": "chest",
-     "op": "sub",
-     "dice": [
-      6,
-      2
-     ],
-     "pick": 3,
-     "gems": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 5,
      "result": "monster",
      "op": "sub",
      "dice": [
-      3,
-      2
+      4,
+      3
      ],
      "pick": 0
     },
     {
      "attempt": 4,
-     "pos": 5,
+     "pos": 4,
      "result": "fight_won"
     },
     {
      "attempt": 4,
      "pos": 8,
      "result": "heart",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      2,
+      5,
       1
      ],
-     "pick": 2
+     "pick": 3
     },
     {
      "attempt": 4,
-     "pos": 9,
+     "pos": 12,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      1,
+      3
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 4,
+     "pos": 12,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 14,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      5,
+      3
+     ],
+     "pick": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 14,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 18,
+     "result": "chest",
+     "op": "add",
+     "dice": [
+      1,
+      3
+     ],
+     "pick": 3,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 19,
      "result": "monster",
      "op": "sub",
      "dice": [
@@ -4369,47 +4475,19 @@
     },
     {
      "attempt": 4,
-     "pos": 9,
+     "pos": 19,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 12,
-     "result": "chest",
-     "op": "add",
-     "dice": [
-      1,
-      2
-     ],
-     "pick": 2,
-     "gems": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 13,
-     "result": "monster",
+     "pos": 20,
+     "result": "goal",
      "op": "sub",
      "dice": [
-      4,
-      3
+      2,
+      1
      ],
      "pick": 0
-    },
-    {
-     "attempt": 4,
-     "pos": 13,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
-     "pos": 18,
-     "result": "goal",
-     "op": "add",
-     "dice": [
-      3,
-      2
-     ],
-     "pick": 4
     }
    ],
    "final": {
@@ -4417,11 +4495,11 @@
     "grade": 1,
     "seed": 4,
     "attempt": 4,
-    "pos": 18,
-    "target": 18,
+    "pos": 20,
+    "target": 20,
     "looted": [
      1,
-     5
+     6
     ],
     "gems": 2,
     "hearts": 4,
@@ -4429,17 +4507,18 @@
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 4073947074,
+    "rng_state": 2013936390,
     "answers": [
+     3,
+     1,
+     4,
+     4,
+     2,
      4,
      1,
-     3,
-     1,
-     3,
-     1,
-     5
+     1
     ]
    },
    "phase": "cleared"
@@ -4462,8 +4541,6 @@
     "roll",
     "pick:3",
     "roll",
-    "pick:4",
-    "roll",
     "pick:2",
     "roll",
     "pick:0",
@@ -4483,6 +4560,9 @@
     "win",
     "roll",
     "pick:2",
+    "win",
+    "roll",
+    "pick:3",
     "roll",
     "pick:3",
     "win",
@@ -4494,10 +4574,10 @@
      "attempt": 1,
      "pos": 0,
      "result": "miss",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      4,
-      2
+      1,
+      1
      ],
      "pick": 4
     },
@@ -4505,9 +4585,9 @@
      "attempt": 1,
      "pos": 0,
      "result": "miss",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      3,
+      1,
       1
      ],
      "pick": 0
@@ -4516,39 +4596,16 @@
      "attempt": 1,
      "pos": 0,
      "result": "sink",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      1,
-      1
+      6,
+      4
      ],
      "pick": 4
     },
     {
      "attempt": 2,
-     "pos": 4,
-     "result": "chest",
-     "op": "add",
-     "dice": [
-      1,
-      3
-     ],
-     "pick": 3,
-     "gems": 1
-    },
-    {
-     "attempt": 2,
-     "pos": 4,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      2,
-      1
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 2,
-     "pos": 4,
+     "pos": 0,
      "result": "miss",
      "op": "sub",
      "dice": [
@@ -4559,33 +4616,45 @@
     },
     {
      "attempt": 2,
-     "pos": 4,
+     "pos": 0,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 1
+    },
+    {
+     "attempt": 2,
+     "pos": 0,
      "result": "sink",
+     "op": "sub",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 3,
+     "pos": 3,
+     "result": "chest",
+     "op": "add",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 2,
+     "gems": 1
+    },
+    {
+     "attempt": 3,
+     "pos": 3,
+     "result": "miss",
      "op": "sub",
      "dice": [
       6,
-      5
-     ],
-     "pick": 4
-    },
-    {
-     "attempt": 3,
-     "pos": 3,
-     "result": "hop",
-     "op": "add",
-     "dice": [
-      2,
-      1
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 3,
-     "pos": 3,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      4,
       1
      ],
      "pick": 0
@@ -4596,8 +4665,8 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      5,
-      2
+      6,
+      1
      ],
      "pick": 0
     },
@@ -4607,7 +4676,7 @@
      "result": "sink",
      "op": "add",
      "dice": [
-      2,
+      4,
       1
      ],
      "pick": 0
@@ -4645,8 +4714,8 @@
      "result": "heart",
      "op": "add",
      "dice": [
-      2,
-      3
+      3,
+      2
      ],
      "pick": 4
     },
@@ -4656,8 +4725,8 @@
      "result": "monster",
      "op": "sub",
      "dice": [
-      6,
-      5
+      3,
+      2
      ],
      "pick": 0
     },
@@ -4669,39 +4738,55 @@
     {
      "attempt": 4,
      "pos": 14,
-     "result": "chest",
-     "op": "sub",
-     "dice": [
-      6,
-      3
-     ],
-     "pick": 2,
-     "gems": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 18,
      "result": "monster",
      "op": "add",
      "dice": [
       1,
+      2
+     ],
+     "pick": 2
+    },
+    {
+     "attempt": 4,
+     "pos": 14,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 18,
+     "result": "chest",
+     "op": "add",
+     "dice": [
+      1,
       3
+     ],
+     "pick": 3,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 22,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      2,
+      2
      ],
      "pick": 3
     },
     {
      "attempt": 4,
-     "pos": 18,
+     "pos": 22,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 22,
+     "pos": 26,
      "result": "goal",
      "op": "add",
      "dice": [
-      1,
-      3
+      2,
+      2
      ],
      "pick": 3
     }
@@ -4711,11 +4796,11 @@
     "grade": 1,
     "seed": 5,
     "attempt": 4,
-    "pos": 22,
-    "target": 22,
+    "pos": 26,
+    "target": 26,
     "looted": [
      1,
-     5
+     6
     ],
     "gems": 2,
     "hearts": 4,
@@ -4723,15 +4808,16 @@
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 3942103278,
+    "rng_state": 476472382,
     "answers": [
      4,
      1,
      5,
      1,
      3,
+     4,
      4,
      4
     ]
@@ -4758,26 +4844,31 @@
     "roll",
     "pick:2",
     "roll",
-    "pick:3",
-    "roll",
-    "pick:1",
-    "roll",
-    "pick:1",
-    "roll",
-    "pick:0",
-    "win",
-    "roll",
-    "pick:3",
-    "roll",
-    "pick:0",
-    "win",
-    "roll",
-    "pick:0",
-    "roll",
     "pick:2",
+    "roll",
+    "pick:3",
+    "roll",
+    "pick:1",
+    "roll",
+    "pick:4",
+    "roll",
+    "pick:1",
     "win",
     "roll",
-    "pick:4"
+    "pick:0",
+    "roll",
+    "pick:3",
+    "win",
+    "roll",
+    "pick:3",
+    "win",
+    "roll",
+    "pick:4",
+    "roll",
+    "pick:4",
+    "win",
+    "roll",
+    "pick:2"
    ],
    "log": [
     {
@@ -4786,8 +4877,8 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      3,
-      2
+      2,
+      1
      ],
      "pick": 2
     },
@@ -4808,41 +4899,53 @@
      "result": "sink",
      "op": "sub",
      "dice": [
-      3,
-      2
+      2,
+      1
      ],
      "pick": 3
     },
     {
      "attempt": 2,
-     "pos": 0,
+     "pos": 3,
+     "result": "chest",
+     "op": "add",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 2,
+     "gems": 1
+    },
+    {
+     "attempt": 2,
+     "pos": 3,
      "result": "miss",
      "op": "sub",
      "dice": [
-      3,
-      2
+      4,
+      3
      ],
      "pick": 2
     },
     {
      "attempt": 2,
-     "pos": 0,
+     "pos": 3,
      "result": "miss",
      "op": "sub",
      "dice": [
-      5,
-      4
+      2,
+      1
      ],
      "pick": 2
     },
     {
      "attempt": 2,
-     "pos": 0,
+     "pos": 3,
      "result": "sink",
      "op": "sub",
      "dice": [
-      3,
-      2
+      4,
+      3
      ],
      "pick": 2
     },
@@ -4853,7 +4956,7 @@
      "op": "sub",
      "dice": [
       6,
-      5
+      1
      ],
      "pick": 2
     },
@@ -4861,10 +4964,10 @@
      "attempt": 3,
      "pos": 0,
      "result": "miss",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      4,
-      3
+      3,
+      2
      ],
      "pick": 3
     },
@@ -4872,7 +4975,7 @@
      "attempt": 3,
      "pos": 0,
      "result": "sink",
-     "op": "sub",
+     "op": "add",
      "dice": [
       3,
       2
@@ -4881,97 +4984,112 @@
     },
     {
      "attempt": 4,
-     "pos": 2,
-     "result": "chest",
-     "op": "add",
-     "dice": [
-      1,
-      1
-     ],
-     "pick": 1,
-     "gems": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 3,
-     "result": "monster",
-     "op": "sub",
-     "dice": [
-      2,
-      1
-     ],
-     "pick": 0
-    },
-    {
-     "attempt": 4,
-     "pos": 3,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
-     "pos": 7,
-     "result": "heart",
-     "op": "add",
-     "dice": [
-      1,
-      3
-     ],
-     "pick": 3
-    },
-    {
-     "attempt": 4,
-     "pos": 8,
-     "result": "monster",
-     "op": "sub",
-     "dice": [
-      4,
-      3
-     ],
-     "pick": 0
-    },
-    {
-     "attempt": 4,
-     "pos": 8,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
-     "pos": 9,
-     "result": "chest",
-     "op": "sub",
-     "dice": [
-      2,
-      1
-     ],
-     "pick": 0,
-     "gems": 1
-    },
-    {
-     "attempt": 4,
-     "pos": 12,
-     "result": "monster",
-     "op": "add",
-     "dice": [
-      1,
-      2
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 4,
-     "pos": 12,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
-     "pos": 17,
-     "result": "goal",
+     "pos": 5,
+     "result": "hop",
      "op": "sub",
      "dice": [
       6,
       1
      ],
      "pick": 4
+    },
+    {
+     "attempt": 4,
+     "pos": 7,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      1,
+      1
+     ],
+     "pick": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 7,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 8,
+     "result": "heart",
+     "op": "sub",
+     "dice": [
+      3,
+      2
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 12,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      2,
+      2
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 4,
+     "pos": 12,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 16,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      5,
+      1
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 4,
+     "pos": 16,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 21,
+     "result": "chest",
+     "op": "add",
+     "dice": [
+      1,
+      4
+     ],
+     "pick": 4,
+     "gems": 2
+    },
+    {
+     "attempt": 4,
+     "pos": 26,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      4,
+      1
+     ],
+     "pick": 4
+    },
+    {
+     "attempt": 4,
+     "pos": 26,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 29,
+     "result": "goal",
+     "op": "add",
+     "dice": [
+      1,
+      2
+     ],
+     "pick": 2
     }
    ],
    "final": {
@@ -4979,29 +5097,30 @@
     "grade": 1,
     "seed": 6,
     "attempt": 4,
-    "pos": 17,
-    "target": 17,
+    "pos": 29,
+    "target": 29,
     "looted": [
      1,
-     5
+     6
     ],
-    "gems": 2,
+    "gems": 3,
     "hearts": 4,
     "hearts_taken": [
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 730955532,
+    "rng_state": 3144624488,
     "answers": [
+     5,
      2,
      1,
      4,
-     1,
-     1,
-     3,
-     5
+     4,
+     5,
+     5,
+     3
     ]
    },
    "phase": "cleared"
@@ -5030,24 +5149,25 @@
     "roll",
     "pick:2",
     "roll",
-    "pick:4",
-    "roll",
-    "pick:1",
-    "roll",
     "pick:0",
-    "win",
-    "roll",
-    "pick:0",
-    "roll",
-    "pick:1",
-    "win",
-    "roll",
-    "pick:3",
     "roll",
     "pick:2",
     "win",
     "roll",
-    "pick:4"
+    "pick:1",
+    "roll",
+    "pick:0",
+    "win",
+    "roll",
+    "pick:0",
+    "win",
+    "roll",
+    "pick:1",
+    "roll",
+    "pick:3",
+    "win",
+    "roll",
+    "pick:2"
    ],
    "log": [
     {
@@ -5065,10 +5185,10 @@
      "attempt": 1,
      "pos": 0,
      "result": "miss",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      2,
-      2
+      5,
+      1
      ],
      "pick": 0
     },
@@ -5076,133 +5196,111 @@
      "attempt": 1,
      "pos": 0,
      "result": "sink",
-     "op": "add",
-     "dice": [
-      3,
-      1
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      4,
-      2
-     ],
-     "pick": 3
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      4,
-      2
-     ],
-     "pick": 3
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "sink",
-     "op": "add",
-     "dice": [
-      1,
-      1
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 3,
-     "pos": 0,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      2,
-      1
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 3,
-     "pos": 1,
-     "result": "chest",
-     "op": "sub",
-     "dice": [
-      3,
-      2
-     ],
-     "pick": 0,
-     "gems": 1
-    },
-    {
-     "attempt": 3,
-     "pos": 1,
-     "result": "miss",
-     "op": "add",
-     "dice": [
-      1,
-      1
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 3,
-     "pos": 1,
-     "result": "sink",
-     "op": "sub",
-     "dice": [
-      4,
-      2
-     ],
-     "pick": 4
-    },
-    {
-     "attempt": 4,
-     "pos": 2,
-     "result": "hop",
      "op": "sub",
      "dice": [
       5,
-      3
+      1
      ],
      "pick": 1
     },
     {
-     "attempt": 4,
-     "pos": 3,
-     "result": "monster",
+     "attempt": 2,
+     "pos": 0,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      4,
+      3
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 2,
+     "pos": 0,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      4,
+      3
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 2,
+     "pos": 0,
+     "result": "sink",
      "op": "sub",
      "dice": [
       5,
       4
      ],
-     "pick": 0
+     "pick": 2
     },
     {
-     "attempt": 4,
-     "pos": 3,
-     "result": "fight_won"
+     "attempt": 3,
+     "pos": 0,
+     "result": "miss",
+     "op": "add",
+     "dice": [
+      1,
+      3
+     ],
+     "pick": 1
     },
     {
-     "attempt": 4,
-     "pos": 4,
-     "result": "heart",
+     "attempt": 3,
+     "pos": 0,
+     "result": "miss",
      "op": "sub",
      "dice": [
-      6,
-      5
+      5,
+      1
      ],
      "pick": 0
     },
     {
+     "attempt": 3,
+     "pos": 0,
+     "result": "sink",
+     "op": "sub",
+     "dice": [
+      6,
+      2
+     ],
+     "pick": 2
+    },
+    {
+     "attempt": 4,
+     "pos": 1,
+     "result": "chest",
+     "op": "sub",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 0,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 4,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 2
+    },
+    {
+     "attempt": 4,
+     "pos": 4,
+     "result": "fight_won"
+    },
+    {
      "attempt": 4,
      "pos": 6,
-     "result": "monster",
+     "result": "heart",
      "op": "add",
      "dice": [
       1,
@@ -5212,7 +5310,34 @@
     },
     {
      "attempt": 4,
-     "pos": 6,
+     "pos": 7,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      4,
+      3
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 7,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 8,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      3,
+      2
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 8,
      "result": "fight_won"
     },
     {
@@ -5221,38 +5346,38 @@
      "result": "chest",
      "op": "sub",
      "dice": [
-      6,
-      2
+      3,
+      1
      ],
-     "pick": 3,
+     "pick": 1,
      "gems": 1
     },
     {
      "attempt": 4,
-     "pos": 13,
+     "pos": 14,
      "result": "monster",
      "op": "add",
      "dice": [
-      1,
+      2,
       2
      ],
-     "pick": 2
+     "pick": 3
     },
     {
      "attempt": 4,
-     "pos": 13,
+     "pos": 14,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 18,
+     "pos": 17,
      "result": "goal",
      "op": "sub",
      "dice": [
-      6,
+      4,
       1
      ],
-     "pick": 4
+     "pick": 2
     }
    ],
    "final": {
@@ -5260,11 +5385,11 @@
     "grade": 1,
     "seed": 7,
     "attempt": 4,
-    "pos": 18,
-    "target": 18,
+    "pos": 17,
+    "target": 17,
     "looted": [
      1,
-     5
+     6
     ],
     "gems": 2,
     "hearts": 4,
@@ -5272,17 +5397,18 @@
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 2310174675,
+    "rng_state": 3549962685,
     "answers": [
+     1,
+     3,
      2,
      1,
      1,
      2,
      4,
-     3,
-     5
+     3
     ]
    },
    "phase": "cleared"
@@ -5311,22 +5437,25 @@
     "roll",
     "pick:3",
     "roll",
-    "pick:2",
-    "roll",
-    "pick:2",
-    "win",
-    "roll",
-    "pick:2",
+    "pick:0",
     "roll",
     "pick:0",
     "win",
     "roll",
-    "pick:3",
+    "pick:2",
+    "roll",
+    "pick:1",
+    "win",
     "roll",
     "pick:2",
     "win",
     "roll",
-    "pick:0"
+    "pick:1",
+    "roll",
+    "pick:0",
+    "win",
+    "roll",
+    "pick:4"
    ],
    "log": [
     {
@@ -5335,8 +5464,8 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      2,
-      1
+      6,
+      5
      ],
      "pick": 2
     },
@@ -5346,8 +5475,8 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      2,
-      1
+      4,
+      3
      ],
      "pick": 2
     },
@@ -5357,18 +5486,18 @@
      "result": "sink",
      "op": "sub",
      "dice": [
+      2,
+      1
+     ],
+     "pick": 4
+    },
+    {
+     "attempt": 2,
+     "pos": 0,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
       5,
-      4
-     ],
-     "pick": 4
-    },
-    {
-     "attempt": 2,
-     "pos": 0,
-     "result": "miss",
-     "op": "sub",
-     "dice": [
-      2,
       1
      ],
      "pick": 4
@@ -5379,8 +5508,8 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      2,
-      1
+      6,
+      2
      ],
      "pick": 1
     },
@@ -5388,10 +5517,10 @@
      "attempt": 2,
      "pos": 0,
      "result": "sink",
-     "op": "sub",
+     "op": "add",
      "dice": [
       3,
-      2
+      1
      ],
      "pick": 1
     },
@@ -5401,7 +5530,7 @@
      "result": "miss",
      "op": "add",
      "dice": [
-      1,
+      2,
       1
      ],
      "pick": 0
@@ -5412,7 +5541,7 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      3,
+      4,
       1
      ],
      "pick": 3
@@ -5421,55 +5550,28 @@
      "attempt": 3,
      "pos": 0,
      "result": "sink",
-     "op": "add",
+     "op": "sub",
      "dice": [
-      1,
-      1
+      6,
+      3
      ],
      "pick": 3
     },
     {
      "attempt": 4,
-     "pos": 3,
+     "pos": 1,
      "result": "chest",
      "op": "sub",
      "dice": [
-      5,
-      2
+      6,
+      5
      ],
-     "pick": 2,
+     "pick": 0,
      "gems": 1
     },
     {
      "attempt": 4,
-     "pos": 6,
-     "result": "monster",
-     "op": "add",
-     "dice": [
-      2,
-      1
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 4,
-     "pos": 6,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
-     "pos": 9,
-     "result": "heart",
-     "op": "add",
-     "dice": [
-      1,
-      2
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 4,
-     "pos": 10,
+     "pos": 2,
      "result": "monster",
      "op": "sub",
      "dice": [
@@ -5480,24 +5582,39 @@
     },
     {
      "attempt": 4,
-     "pos": 10,
+     "pos": 2,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 14,
-     "result": "chest",
+     "pos": 5,
+     "result": "heart",
      "op": "sub",
      "dice": [
-      6,
-      2
+      4,
+      1
      ],
-     "pick": 3,
-     "gems": 2
+     "pick": 2
     },
     {
      "attempt": 4,
-     "pos": 17,
+     "pos": 7,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      4,
+      2
+     ],
+     "pick": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 7,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 10,
      "result": "monster",
      "op": "sub",
      "dice": [
@@ -5508,7 +5625,35 @@
     },
     {
      "attempt": 4,
-     "pos": 17,
+     "pos": 10,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 12,
+     "result": "chest",
+     "op": "sub",
+     "dice": [
+      5,
+      3
+     ],
+     "pick": 1,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 13,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      6,
+      5
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 13,
      "result": "fight_won"
     },
     {
@@ -5517,10 +5662,10 @@
      "result": "goal",
      "op": "sub",
      "dice": [
-      4,
-      3
+      6,
+      1
      ],
-     "pick": 0
+     "pick": 4
     }
    ],
    "final": {
@@ -5532,25 +5677,26 @@
     "target": 18,
     "looted": [
      1,
-     5
+     6
     ],
-    "gems": 3,
+    "gems": 2,
     "hearts": 4,
     "hearts_taken": [
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 1654994992,
+    "rng_state": 4263284391,
     "answers": [
-     3,
-     3,
-     3,
      1,
-     4,
+     1,
      3,
-     1
+     2,
+     3,
+     2,
+     1,
+     5
     ]
    },
    "phase": "cleared"
@@ -5574,6 +5720,8 @@
     "roll",
     "pick:1",
     "roll",
+    "pick:3",
+    "roll",
     "pick:2",
     "roll",
     "pick:3",
@@ -5581,12 +5729,6 @@
     "pick:1",
     "roll",
     "pick:4",
-    "lose",
-    "roll",
-    "pick:3",
-    "roll",
-    "pick:0",
-    "win",
     "roll",
     "pick:1",
     "roll",
@@ -5598,7 +5740,15 @@
     "pick:3",
     "win",
     "roll",
-    "pick:0"
+    "pick:0",
+    "win",
+    "roll",
+    "pick:1",
+    "roll",
+    "pick:4",
+    "win",
+    "roll",
+    "pick:3"
    ],
    "log": [
     {
@@ -5607,11 +5757,11 @@
      "result": "chest",
      "op": "sub",
      "dice": [
-      2,
-      1
+      4,
+      3
      ],
      "pick": 0,
-     "gems": 2
+     "gems": 1
     },
     {
      "attempt": 1,
@@ -5647,7 +5797,7 @@
      "op": "sub",
      "dice": [
       6,
-      1
+      4
      ],
      "pick": 2
     },
@@ -5658,111 +5808,90 @@
      "op": "add",
      "dice": [
       1,
-      4
+      1
      ],
      "pick": 0
     },
     {
      "attempt": 2,
-     "pos": 0,
+     "pos": 2,
+     "result": "hop",
+     "op": "sub",
+     "dice": [
+      3,
+      1
+     ],
+     "pick": 1
+    },
+    {
+     "attempt": 2,
+     "pos": 2,
      "result": "sink",
-     "op": "sub",
-     "dice": [
-      6,
-      1
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 3,
-     "pos": 0,
-     "result": "miss",
-     "op": "add",
-     "dice": [
-      3,
-      1
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 3,
-     "pos": 4,
-     "result": "hop",
-     "op": "add",
-     "dice": [
-      2,
-      2
-     ],
-     "pick": 3
-    },
-    {
-     "attempt": 3,
-     "pos": 4,
-     "result": "miss",
-     "op": "add",
-     "dice": [
-      2,
-      3
-     ],
-     "pick": 1
-    },
-    {
-     "attempt": 3,
-     "pos": 9,
-     "result": "monster",
-     "op": "sub",
-     "dice": [
-      6,
-      1
-     ],
-     "pick": 4
-    },
-    {
-     "attempt": 3,
-     "pos": 9,
-     "result": "fight_lost"
-    },
-    {
-     "attempt": 4,
-     "pos": 4,
-     "result": "hop",
-     "op": "add",
-     "dice": [
-      3,
-      1
-     ],
-     "pick": 3
-    },
-    {
-     "attempt": 4,
-     "pos": 5,
-     "result": "monster",
      "op": "sub",
      "dice": [
       4,
       3
      ],
-     "pick": 0
+     "pick": 3
     },
     {
-     "attempt": 4,
-     "pos": 5,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
-     "pos": 7,
-     "result": "heart",
+     "attempt": 3,
+     "pos": 3,
+     "result": "hop",
      "op": "add",
      "dice": [
-      1,
+      2,
       1
+     ],
+     "pick": 2
+    },
+    {
+     "attempt": 3,
+     "pos": 3,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      3,
+      2
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 3,
+     "pos": 3,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      5,
+      4
+     ],
+     "pick": 1
+    },
+    {
+     "attempt": 3,
+     "pos": 3,
+     "result": "sink",
+     "op": "sub",
+     "dice": [
+      2,
+      1
+     ],
+     "pick": 4
+    },
+    {
+     "attempt": 4,
+     "pos": 2,
+     "result": "hop",
+     "op": "sub",
+     "dice": [
+      5,
+      3
      ],
      "pick": 1
     },
     {
      "attempt": 4,
-     "pos": 11,
+     "pos": 6,
      "result": "monster",
      "op": "sub",
      "dice": [
@@ -5773,24 +5902,23 @@
     },
     {
      "attempt": 4,
-     "pos": 11,
+     "pos": 6,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 15,
-     "result": "chest",
-     "op": "sub",
+     "pos": 10,
+     "result": "heart",
+     "op": "add",
      "dice": [
-      6,
-      2
+      3,
+      1
      ],
-     "pick": 3,
-     "gems": 1
+     "pick": 3
     },
     {
      "attempt": 4,
-     "pos": 19,
+     "pos": 14,
      "result": "monster",
      "op": "add",
      "dice": [
@@ -5801,19 +5929,63 @@
     },
     {
      "attempt": 4,
-     "pos": 19,
+     "pos": 14,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 20,
-     "result": "goal",
+     "pos": 15,
+     "result": "monster",
      "op": "sub",
      "dice": [
       3,
       2
      ],
      "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 15,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 17,
+     "result": "chest",
+     "op": "sub",
+     "dice": [
+      4,
+      2
+     ],
+     "pick": 1,
+     "gems": 1
+    },
+    {
+     "attempt": 4,
+     "pos": 22,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      4,
+      1
+     ],
+     "pick": 4
+    },
+    {
+     "attempt": 4,
+     "pos": 22,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 26,
+     "result": "goal",
+     "op": "sub",
+     "dice": [
+      5,
+      1
+     ],
+     "pick": 3
     }
    ],
    "final": {
@@ -5821,29 +5993,30 @@
     "grade": 1,
     "seed": 9,
     "attempt": 4,
-    "pos": 20,
-    "target": 20,
+    "pos": 26,
+    "target": 26,
     "looted": [
      1,
-     5
+     6
     ],
-    "gems": 3,
+    "gems": 2,
     "hearts": 4,
     "hearts_taken": [
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 992704321,
+    "rng_state": 192915468,
     "answers": [
-     4,
-     1,
      2,
      4,
      4,
      4,
-     1
+     1,
+     2,
+     5,
+     4
     ]
    },
    "phase": "cleared"
@@ -5865,7 +6038,8 @@
     "pick:3",
     "roll",
     "pick:1",
-    "lose",
+    "roll",
+    "pick:2",
     "roll",
     "pick:1",
     "roll",
@@ -5873,22 +6047,27 @@
     "roll",
     "pick:1",
     "roll",
+    "pick:2",
+    "roll",
     "pick:3",
     "roll",
-    "pick:2",
+    "pick:0",
     "win",
     "roll",
     "pick:3",
+    "roll",
+    "pick:1",
+    "win",
     "roll",
     "pick:2",
     "win",
     "roll",
     "pick:4",
     "roll",
-    "pick:3",
+    "pick:4",
     "win",
     "roll",
-    "pick:3"
+    "pick:4"
    ],
    "log": [
     {
@@ -5897,8 +6076,8 @@
      "result": "miss",
      "op": "sub",
      "dice": [
-      5,
-      2
+      6,
+      3
      ],
      "pick": 0
     },
@@ -5926,42 +6105,48 @@
     },
     {
      "attempt": 2,
-     "pos": 5,
-     "result": "chest",
+     "pos": 0,
+     "result": "miss",
      "op": "add",
      "dice": [
       1,
-      4
+      1
      ],
-     "pick": 4,
-     "gems": 2
+     "pick": 4
     },
     {
      "attempt": 2,
-     "pos": 5,
+     "pos": 0,
      "result": "miss",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      5,
-      3
+      1,
+      1
      ],
      "pick": 3
     },
     {
      "attempt": 2,
-     "pos": 7,
-     "result": "monster",
+     "pos": 2,
+     "result": "chest",
      "op": "sub",
      "dice": [
-      5,
-      3
+      6,
+      4
      ],
-     "pick": 1
+     "pick": 1,
+     "gems": 1
     },
     {
      "attempt": 2,
-     "pos": 7,
-     "result": "fight_lost"
+     "pos": 2,
+     "result": "sink",
+     "op": "sub",
+     "dice": [
+      5,
+      4
+     ],
+     "pick": 2
     },
     {
      "attempt": 3,
@@ -5970,77 +6155,104 @@
      "op": "sub",
      "dice": [
       6,
-      2
+      1
      ],
      "pick": 1
     },
     {
      "attempt": 3,
-     "pos": 0,
-     "result": "miss",
+     "pos": 5,
+     "result": "hop",
      "op": "sub",
      "dice": [
       6,
-      2
+      1
      ],
      "pick": 4
     },
     {
      "attempt": 3,
-     "pos": 0,
+     "pos": 5,
+     "result": "miss",
+     "op": "sub",
+     "dice": [
+      6,
+      2
+     ],
+     "pick": 1
+    },
+    {
+     "attempt": 3,
+     "pos": 5,
      "result": "sink",
+     "op": "sub",
+     "dice": [
+      5,
+      1
+     ],
+     "pick": 2
+    },
+    {
+     "attempt": 4,
+     "pos": 4,
+     "result": "hop",
+     "op": "sub",
+     "dice": [
+      5,
+      1
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 4,
+     "pos": 5,
+     "result": "monster",
+     "op": "sub",
+     "dice": [
+      4,
+      3
+     ],
+     "pick": 0
+    },
+    {
+     "attempt": 4,
+     "pos": 5,
+     "result": "fight_won"
+    },
+    {
+     "attempt": 4,
+     "pos": 9,
+     "result": "heart",
      "op": "add",
      "dice": [
       3,
+      1
+     ],
+     "pick": 3
+    },
+    {
+     "attempt": 4,
+     "pos": 11,
+     "result": "monster",
+     "op": "add",
+     "dice": [
+      1,
       1
      ],
      "pick": 1
     },
     {
      "attempt": 4,
-     "pos": 4,
-     "result": "hop",
-     "op": "add",
-     "dice": [
-      2,
-      2
-     ],
-     "pick": 3
-    },
-    {
-     "attempt": 4,
-     "pos": 7,
-     "result": "monster",
-     "op": "add",
-     "dice": [
-      1,
-      2
-     ],
-     "pick": 2
-    },
-    {
-     "attempt": 4,
-     "pos": 7,
-     "result": "fight_won"
-    },
-    {
-     "attempt": 4,
      "pos": 11,
-     "result": "heart",
-     "op": "sub",
-     "dice": [
-      6,
-      2
-     ],
-     "pick": 3
+     "result": "fight_won"
     },
     {
      "attempt": 4,
      "pos": 14,
      "result": "monster",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      5,
+      1,
       2
      ],
      "pick": 2
@@ -6056,38 +6268,38 @@
      "result": "chest",
      "op": "add",
      "dice": [
-      1,
-      4
+      3,
+      2
      ],
      "pick": 4,
      "gems": 1
     },
     {
      "attempt": 4,
-     "pos": 23,
+     "pos": 24,
      "result": "monster",
      "op": "add",
      "dice": [
       1,
-      3
+      4
      ],
-     "pick": 3
+     "pick": 4
     },
     {
      "attempt": 4,
-     "pos": 23,
+     "pos": 24,
      "result": "fight_won"
     },
     {
      "attempt": 4,
-     "pos": 27,
+     "pos": 29,
      "result": "goal",
-     "op": "sub",
+     "op": "add",
      "dice": [
-      5,
-      1
+      2,
+      3
      ],
-     "pick": 3
+     "pick": 4
     }
    ],
    "final": {
@@ -6095,29 +6307,30 @@
     "grade": 1,
     "seed": 10,
     "attempt": 4,
-    "pos": 27,
-    "target": 27,
+    "pos": 29,
+    "target": 29,
     "looted": [
      1,
-     5
+     6
     ],
-    "gems": 3,
+    "gems": 2,
     "hearts": 4,
     "hearts_taken": [
      3
     ],
     "hurt": true,
-    "rolls": 7,
+    "rolls": 8,
     "phase": "cleared",
-    "rng_state": 1229292942,
+    "rng_state": 4219443469,
     "answers": [
      4,
-     3,
+     1,
      4,
+     2,
      3,
      5,
-     4,
-     4
+     5,
+     5
     ]
    },
    "phase": "cleared"

@@ -1,6 +1,6 @@
-## Stills of the modes (Phase 6, 2026-11-28): the main menu with Arena and
-## Bounce locked, just opened ("New!") and seen, the Arena between fights
-## (mid-round, won, lost) and the Bounce picker. Own saves in memory.
+## Stills of the modes (Phase 6, 2026-11-28): the main menu with the Arena
+## locked, just opened ("New!") and seen, and the Arena between fights
+## (mid-round, won, lost). Own saves in memory.
 ##   godot --headless --path . --import
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 res://tools/stills/modes_stills.tscn -- --out=/tmp/shots
 extends Node2D
@@ -11,7 +11,6 @@ const Content := preload("res://logic/core/content.gd")
 const MapScreen := preload("res://game/map_screen.gd")
 const ArenaRun := preload("res://logic/modes/arena_run.gd")
 const ArenaScreen := preload("res://game/arena_screen.gd")
-const BouncePickerScreen := preload("res://game/bounce_picker_screen.gd")
 const Modes := preload("res://logic/modes/modes.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 
@@ -29,7 +28,7 @@ func _ready() -> void:
 	add_child(stage)
 	stage.position = ((get_viewport_rect().size - Vector2(960, 540)) / 2.0).round()
 	Ellwynn.offset = stage.position
-	# the menu: both locked, then both just opened, then both seen
+	# the menu: the Arena locked, then just opened, then seen
 	var fresh := _save()
 	await _menu(fresh, "modes-menu-locked")
 	var open := _save()
@@ -39,7 +38,6 @@ func _ready() -> void:
 		SaveData.add_mark(open, String(w["id"]), Content.level_id(String(w["id"]), 1))
 	await _menu(open, "modes-menu-new")
 	Modes.mark_seen(open, Modes.ARENA)
-	Modes.mark_seen(open, Modes.BOUNCE)
 	await _menu(open, "modes-menu-open")
 	Ellwynn.menu_leave()
 	# the Arena between fights: two won, hearts 2 of 3
@@ -57,15 +55,6 @@ func _ready() -> void:
 	for i in ArenaRun.ROUND_FIGHTS:
 		won.resolve(true, 2)
 	await _show(_arena(won, won.reward(open)), "modes-arena-won")
-	# the Bounce picker: every boss beaten
-	var p := BouncePickerScreen.new()
-	p.setup(open)
-	await _show(p, "modes-bounce-picker")
-	var one := _save()
-	SaveData.add_mark(one, "lava_caves", 1)
-	var p1 := BouncePickerScreen.new()
-	p1.setup(one)
-	await _show(p1, "modes-bounce-picker-one")
 	get_tree().quit()
 
 

@@ -9,7 +9,6 @@ const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 const StoreScreen := preload("res://game/store_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 
@@ -37,7 +36,6 @@ func _ready() -> void:
 	stage.position = ((get_viewport_rect().size - Vector2(960, 540)) / 2.0).round()
 	for w in WORLDS:
 		await _duel(w)
-		await _boss(w)
 		await _crossing(w)
 	await _store()
 	get_tree().quit()
@@ -60,19 +58,6 @@ func _duel(w: Array) -> void:
 		await _frames(10)
 		_shot(w[0] + "-duel-queen")
 	f.queue_free()
-	await _frames(2)
-
-
-func _boss(w: Array) -> void:
-	var b := BounceScreen.new()
-	b.world_id = w[2]
-	b.setup(SeededRng.new(11), 2)
-	stage.add_child(b)
-	while b.phase != "naming" or not b.choice.active:
-		await _frames(1)
-	await _frames(20)
-	_shot(w[0] + "-boss")
-	b.queue_free()
 	await _frames(2)
 
 
