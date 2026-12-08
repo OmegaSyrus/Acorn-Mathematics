@@ -251,7 +251,6 @@ func _on_face(v: int, px: Vector2, lift := 1.001) -> Vector2:
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, HALF * 1.45), HALF * 0.9, Color(0, 0, 0, 0.25))
 	if glow > 0.0 and face_on:
 		RoundBox.fill(self, Rect2(offset - Vector2(58, 58), Vector2(116, 116)), Color(LIT, 0.55 * glow), 22.0)
 	var front := []

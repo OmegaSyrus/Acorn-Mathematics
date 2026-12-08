@@ -1288,6 +1288,7 @@ func _draw_stone_numbers() -> void:
 	var most := maxi(run.max_answer_now(), int(run.grade.get("move", {}).get("max_answer", 0)))
 	var m := mini(most, run.length() - stone_from)
 	var rails_on := bool(run.stage_now().get("rails", false))
+	var bog := str(run.area.get("world", WorldTheme.DEFAULT)) == "bog"
 	# at half size the numbers stay big on screen (font 40, landmarks 48)
 	var k := 1.0 if zoom >= 1.0 else 40.0 / 48.0 / zoom
 	for d in range(0 if track and stone_from > 0 else 1, m + 1):
@@ -1295,8 +1296,9 @@ func _draw_stone_numbers() -> void:
 		if i == sink_space:
 			continue
 		var shore := i >= run.length()
-		# no gold ring on 5 when the stones only go to 6 (Lava 1)
-		var landmark := zoom < 1.0 and d % 5 == 0 and most > 6
+		# no gold ring on 5 when the stones only go to 6 (Lava 1), and none at
+		# all in the Bog: 5 looks like every other number (Terrence 2026-12-08)
+		var landmark := zoom < 1.0 and d % 5 == 0 and most > 6 and not bog
 		var label := str(d)
 		if track:
 			label = str(i)
