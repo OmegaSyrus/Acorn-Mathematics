@@ -1286,7 +1286,7 @@ func _draw_stars() -> void:
 ## like the numerals on the fight shields (dark with a light outline).
 ## On a "track" level (Space) each star stone shows its place on the track
 ## instead, and so does the stone the hero stands on: "I'm on 23, the dice
-## make 7, which stone is 30?" The landmarks are places 10, 20, 30...
+## make 7, which stone is 30?"
 func _draw_stone_numbers() -> void:
 	if stone_from < 0:
 		return
@@ -1297,32 +1297,31 @@ func _draw_stone_numbers() -> void:
 	var most := maxi(run.max_answer_now(), int(run.grade.get("move", {}).get("max_answer", 0)))
 	var m := mini(most, run.length() - stone_from)
 	var rails_on := bool(run.stage_now().get("rails", false))
-	var bog := str(run.area.get("world", WorldTheme.DEFAULT)) == "bog"
-	# at half size the numbers stay big on screen (font 40, landmarks 48)
+	# at half size the numbers stay big on screen (font 40)
 	var k := 1.0 if zoom >= 1.0 else 40.0 / 48.0 / zoom
 	for d in range(0 if track and stone_from > 0 else 1, m + 1):
 		var i := stone_from + d
 		if i == sink_space:
 			continue
 		var shore := i >= run.length()
-		# no gold ring on 5 when the stones only go to 6 (Lava 1), and none at
-		# all in the Bog: 5 looks like every other number (Terrence 2026-12-08)
-		var landmark := zoom < 1.0 and d % 5 == 0 and most > 6 and not bog
+		# no gold ring, gold ink or bigger text on 5, 10, 15 (or 10, 20, 30 on
+		# a track) in any world: every number looks the same (Terrence
+		# 2026-12-09). Rail levels still number every 5th stop, plainly.
 		var label := str(d)
+		var marker := d % 5 == 0
 		if track:
 			label = str(i)
-			landmark = zoom < 1.0 and i % 10 == 0
-		if rails_on and not (d == 1 or landmark or shore):
+			marker = i % 10 == 0
+		if rails_on and not (d == 1 or marker or shore):
 			continue  # a blank rail stop: count on from 1, 5, 10, 15
 		var c := Vector2(_space_x(i), STONE_NUM_Y)
 		if shore:
 			c.y = FEET_Y + 40.0  # the far shore: on the ledge face
-		var fs := int(48.0 * k * (1.2 if landmark else 1.0))
+		var fs := int(48.0 * k)
 		if track:
 			# under the star stone (the hero covers its top), smaller past 99
 			c.y = FEET_Y + 78.0 if not shore else c.y
-			# two digits side by side at 60 a step: a little smaller, landmarks
-			# marked by their ring and gold ink, not by size
+			# two digits side by side at 60 a step: a little smaller
 			fs = int(48.0 * k * (0.84 if label.length() == 2 else 1.0))
 			if label.length() > 2:
 				fs = int(48.0 * k * 0.6)
@@ -1332,10 +1331,6 @@ func _draw_stone_numbers() -> void:
 		var at := c + Vector2(-w / 2.0, fs * 0.36)
 		var ink := Color(0.08, 0.06, 0.05)
 		var rim := Color(1, 0.95, 0.85)
-		if landmark:
-			world.draw_arc(Vector2(c.x, c.y if track else WATER_Y - 14.0), (36.0 if track else 46.0) * k, 0.0, TAU, 32, Color(1.0, 0.8, 0.2, 0.8), 5.0 * k)
-			ink = Color(0.35, 0.22, 0.0)
-			rim = Color(1.0, 0.85, 0.3)
 		if track and d == 0:
 			# the hero's own stone: gold, so "I'm on 23" reads at a glance
 			ink = Color(0.25, 0.14, 0.0)
