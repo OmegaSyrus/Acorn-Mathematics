@@ -57,6 +57,13 @@ var hero_max_hearts: int = HERO_HEARTS
 var attack
 ## A level's fight top (docs/difficulty-plan.md 1.5), 0 = the grade's own.
 var top := 0
+## How many dice a Sprout swing adds and their highest face, 0 = the
+## grade's own (two dice, 1 to 6). The Level 1 ramp sheet's fights.
+var dice_count := 0
+var die_max := 0
+## Ellwynn counts every pip, from one, as the child taps them and after a
+## wrong answer (the Lava dragon at Level 1, logic/fight/level_look.gd).
+var count_all := false
 var exchange_count: int = 0
 var right_count: int = 0
 var wrong_count: int = 0
@@ -142,8 +149,16 @@ func set_top(t: int) -> void:
 		_wind_up()
 
 
+## A level's fight entry {grade, top, dice, die_max}: caps and dice for
+## the swings, then draws the first swing again.
+func set_math(fg: Dictionary) -> void:
+	dice_count = int(fg.get("dice", 0))
+	die_max = int(fg.get("die_max", 0))
+	set_top(int(fg.get("top", 0)))
+
+
 func _wind_up() -> void:
-	attack = AttackGen.generate(rng, grade, top)
+	attack = AttackGen.generate(rng, grade, top, dice_count, die_max)
 	state = State.WIND_UP
 
 

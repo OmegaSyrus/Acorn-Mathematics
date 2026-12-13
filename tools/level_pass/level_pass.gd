@@ -203,7 +203,7 @@ func _monster_fight(run: ScrollRun) -> void:
 	var mon := run.current_monster()
 	var f := Fight.new(run.rng, int(fg["grade"]), mon, Monsters.hearts_of(mon))
 	f.set_hero_hearts(run.hearts)
-	f.set_top(int(fg["top"]))
+	f.set_math(fg)
 	c["fights"] += 1
 	t += FADE + FADE + F_OPEN
 	var q := _exchanges(f, false)
@@ -261,7 +261,7 @@ func _duel(area: Dictionary, lv: Dictionary, seed_value: int) -> void:
 		return
 	var fg: Dictionary = lv["fight"]
 	var f := Duel.new(Rng.new(seed_value), int(fg["grade"]), area["miniboss"], Monsters.hearts_of(area["miniboss"]))
-	f.set_top(int(fg["top"]))
+	f.set_math(fg)
 	t += F_OPEN
 	c["duel_q"] += _exchanges(f, true)
 	t += F_BOSS_DOOR + DOOR_TAP
@@ -274,7 +274,7 @@ func _boss(area: Dictionary, lv: Dictionary, seed_value: int) -> void:
 		return
 	var fg: Dictionary = lv["fight"]
 	var f := Duel.new(Rng.new(seed_value), int(fg["grade"]), area["boss"], Monsters.hearts_of(area["boss"]))
-	f.set_top(int(fg["top"]))
+	f.set_math(fg)
 	t += F_OPEN
 	var losses_before: int = c["duel_losses"]
 	c["boss_names"] += _exchanges(f, true)

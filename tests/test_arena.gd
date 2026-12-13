@@ -167,7 +167,7 @@ func _round(run: ArenaRun, hand: Rng, p_right: float) -> bool:
 		var mon := run.monster_now()
 		var f := Fight.new(Rng.new(run.fight_seed()), int(fg["grade"]), mon, Monsters.hearts_of(mon))
 		f.set_hero_hearts(run.hearts)
-		f.set_top(int(fg["top"]))
+		f.set_math(fg)
 		while not f.is_over():
 			var n: int = f.attack.choices.size()
 			var pick: int

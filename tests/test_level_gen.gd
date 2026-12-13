@@ -149,7 +149,9 @@ func test_each_step_adds_one_thing() -> bool:
 			_:
 				check(_allowed_signs(mv) != _allowed_signs(pm) or mv.get("options") != pm.get("options")
 						or mv.get("constraint") != pm.get("constraint"), "%s changes the dice" % name)
-				if _is_patterns(mv) and _is_patterns(pm):
+				# Level 1 follows Terrence's ramp sheet (2026-12-13), which
+				# raises the top with the new die
+				if _is_patterns(mv) and _is_patterns(pm) and int(lv["num"]) > 1:
 					check(int(mv["max_answer"]) <= int(pm["max_answer"]), "%s adds %s and a bigger top" % [name, new])
 		var w := String(lv["world"])
 		var n := int(lv["num"])
@@ -219,7 +221,7 @@ func test_fights_ask_the_step_before() -> bool:
 		eq(lv["monster_fight"], want, "%s monster fight" % lv["name"])
 		for st in lv["ramp"]:
 			check(int(st["monster_fight"]["top"]) <= int(path[k - 1]["fight"]["top"]), "%s stage fight top" % lv["name"])
-	eq(levels[Content.level_id("crystal_mines", 1)]["monster_fight"], {"grade": 1, "top": 6},
+	eq(levels[Content.level_id("crystal_mines", 1)]["monster_fight"], {"grade": 1, "top": 4},
 			"Crystal 1 fights ask Lava 1 (one die)")
 	eq(levels[Content.level_id("lava_caves", 2)]["monster_fight"], {"grade": 2, "top": 12},
 			"Lava 2 fights ask Space 1")

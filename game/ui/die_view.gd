@@ -232,6 +232,20 @@ func light_all() -> void:
 
 
 ## All pips dark again and no glow.
+## The pips lit on every shown die of `dice`, added up: the running total
+## Ellwynn says as the child taps pips (Terrence 2026-12-13: "count the
+## total pips selected", not each die from one).
+static func lit_total(dice: Array) -> int:
+	var n := 0
+	for d in dice:
+		if not is_instance_valid(d) or not d.visible:
+			continue
+		for l in d.lit:
+			if l:
+				n += 1
+	return n
+
+
 func clear_lit() -> void:
 	for i in lit.size():
 		lit[i] = false

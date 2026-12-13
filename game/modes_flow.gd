@@ -68,7 +68,7 @@ func _arena_fight(run: ArenaRun) -> void:
 	host.menu.visible = true
 	var f := FightScreen.new()
 	f.setup(SeededRng.new(run.fight_seed()), int(fg["grade"]), mon, false, false, host.debug_on, run.hearts)
-	f.fight.set_top(int(fg["top"]))
+	f.fight.set_math(fg)
 	f.done.connect(func(won: bool):
 		var out := run.resolve(won, f.fight.hero_hearts)
 		var paid := 0

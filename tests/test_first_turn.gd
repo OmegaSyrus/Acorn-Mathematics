@@ -52,7 +52,7 @@ func test_world_cues_by_world_order() -> bool:
 ## line, and each line is one the sheet lists for it.
 func test_level_cues_follow_the_path() -> bool:
 	var levels := Content.levels()
-	var want := {1: "", 21: "N1", 31: "N2", 12: "N3", 22: "N4", 52: "N5", 23: "N6", 14: "N7",
+	var want := {1: "", 21: "N1", 31: "N4", 41: "N2", 51: "N7", 12: "N3", 22: "N4", 52: "N5", 23: "N6", 14: "N7",
 			15: "N8", 45: "N9", 16: "N10", 46: "N11", 56: "N11"}
 	for id in want:
 		eq(FirstTurn.level_cue(levels[id]), want[id], "level %d" % id)
@@ -75,8 +75,9 @@ func test_new_math_from_the_roll() -> bool:
 	# Crystal 1: its warm-up is Lava 1's one die, then two dice
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [2], "signs": "+"}, _stage(lv[21], true), lv[21]), [], "warm-up")
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [2, 3], "signs": "++"}, _stage(lv[21], false), lv[21]), ["N1"], "two dice")
-	# Bog 1: two dice to 8, the top goes up
-	eq(FirstTurn.new_math_cues({"op": "add", "dice": [4, 3], "signs": "++"}, _stage(lv[31], false), lv[31])[0], "N2", "bigger numbers")
+	# Bog 1: three dice (the ramp sheet, 2026-12-13); Mushroom 1: the top goes up
+	eq(FirstTurn.new_math_cues({"op": "add", "dice": [4, 3, 2], "signs": "+++"}, _stage(lv[31], false), lv[31])[0], "N4", "three dice in the Bog")
+	eq(FirstTurn.new_math_cues({"op": "add", "dice": [6, 5, 4], "signs": "+++"}, _stage(lv[41], false), lv[41])[0], "N2", "bigger numbers")
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [4, 3], "signs": "++"}, _stage(lv[31], true), lv[31]), ["N1"], "Bog 1 warm-up: no N2")
 	# Lava 2: the red die
 	eq(FirstTurn.new_math_cues({"op": "sub", "dice": [5, 2], "signs": "+-"}, _stage(lv[12], false), lv[12]), ["N3", "N1"], "take-away first")

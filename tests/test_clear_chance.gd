@@ -66,7 +66,7 @@ func _one_try(area: Dictionary, lv: Dictionary, seed_value: int, hand: Rng) -> b
 			var mon := run.current_monster()
 			var f := Fight.new(run.rng, int(fg["grade"]), mon, Monsters.hearts_of(mon))
 			f.set_hero_hearts(run.hearts)
-			f.set_top(int(fg["top"]))
+			f.set_math(fg)
 			while not f.is_over():
 				f.choose(_pick(hand, f.attack.choices.size(), f.attack.answer_index))
 				if not f.is_over():

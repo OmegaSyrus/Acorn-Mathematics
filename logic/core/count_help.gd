@@ -72,6 +72,28 @@ static func plan(dice: Array, signs: String) -> Array:
 	return out
 
 
+## Every pip counted from one, die after die, each lighting as it is said
+## ("one, two, three, four, five"): the Lava dragon at Level 1 (the ramp
+## sheet: "Ellwynn counts all pips"). [] for no dice, a face over 6, or a
+## count longer than MAX_ALL.
+const MAX_ALL := 24
+
+
+static func plan_all(dice: Array) -> Array:
+	var out := []
+	var v := 0
+	for i in dice.size():
+		var f := int(dice[i])
+		if f < 1 or f > 6:
+			return []
+		for j in f:
+			v += 1
+			out.append({"n": v, "die": i, "pip": j})
+	if out.is_empty() or v > MAX_ALL:
+		return []
+	return out
+
+
 ## The number the plan ends on (the answer), -1 for no plan.
 static func plan_answer(steps: Array) -> int:
 	for k in range(steps.size() - 1, -1, -1):
@@ -83,9 +105,9 @@ static func plan_answer(steps: Array) -> int:
 ## The signs of a fight's attack: Sprout's two dice are added, Oak's red
 ## slip die taken away. Other kinds (one die, Sapling's missing number) have
 ## no plain count.
-static func fight_signs(kind: int) -> String:
+static func fight_signs(kind: int, n := 2) -> String:
 	if kind == Attack.Kind.TWO_DICE:
-		return "++"
+		return "+".repeat(maxi(2, n))
 	if kind == Attack.Kind.MOVE_AND_SLIP:
 		return "+-"
 	return ""

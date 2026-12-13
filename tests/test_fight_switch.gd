@@ -66,8 +66,8 @@ func test_monsters_match_the_crossing_by_default() -> bool:
 	var area := Content.area("crystal_scroll")
 	for s in area["steps"]:
 		if s["type"] == "monster":
-			eq(ScrollRun.monster_fight(area, c1, s["monster"], ScrollRun.FIGHTS_LEVEL), {"grade": 2, "top": 6},
-					"Crystal 1 %s adds two dice to 6" % s["monster"])
+			eq(ScrollRun.monster_fight(area, c1, s["monster"], ScrollRun.FIGHTS_LEVEL), {"grade": 2, "top": 8},
+					"Crystal 1 %s adds two dice to 8" % s["monster"])
 	for lv in levels.values():
 		var aid := ""
 		for w in Content.worlds():

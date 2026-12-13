@@ -1,6 +1,6 @@
 {
  "version": 2,
- "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size. Level 1 skill ramp (Terrence 2026-12-13): a level may set \"dice\" (numbers = every die written as its number, no dots), \"rule\" (its miniboss duel's), \"dice_numbers\" (false = dots only), \"shields\" (numbers or dots) and a \"boss\" entry (fight, rule, shields, dice_numbers) that previews the next world's idea; a level's own \"warmup\" replaces the step before's (logic/fight/level_look.gd).",
+ "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size. Level 1 skill ramp (Terrence 2026-12-13): a level may set \"dice\" (numbers = every die written as its number, no dots), \"rule\" (its miniboss duel's), \"dice_numbers\" (false = dots only), \"shields\" (numbers or dots) and a \"boss\" entry (fight, rule, shields, dice_numbers) that previews the next world's idea; a level's own \"warmup\" replaces the step before's (logic/fight/level_look.gd). Level 1 follows Terrence's Difficulty Ramp sheet (2026-12-13, second pass; replaces the numbers-alone ramp): every world counts pips; a level may set \"miniboss\" {fight} for its miniboss duel; a fight may set \"dice\" (3 or 4 added) and \"die_max\", and a move \"die_max\" (highest face of each die); the Lava boss has \"count_all\" (Ellwynn counts every pip).",
  "bands": {
   "acorn": {
    "name": "Acorn",
@@ -48,18 +48,18 @@
    "name": "Lava 1",
    "band": "acorn",
    "new": "start",
-   "adds": "one die",
+   "adds": "one die, counting pips to 4",
    "move": {
     "draw": "patterns",
     "patterns": [
      "+"
     ],
     "min_answer": 1,
-    "max_answer": 6
+    "max_answer": 4
    },
    "fight": {
     "grade": 1,
-    "top": 6
+    "top": 4
    },
    "zoom": 0.8,
    "warmup": {
@@ -76,12 +76,22 @@
      "top": 6
     }
    },
+   "miniboss": {
+    "fight": {
+     "grade": 1,
+     "top": 6
+    },
+    "_why": "counting pips to 6 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
    "boss": {
     "fight": {
      "grade": 2,
-     "top": 5
+     "top": 8,
+     "dice": 2,
+     "die_max": 4
     },
-    "_why": "the dragon brings in very easy adding: two dice, sums to 5 (Terrence 2026-12-13)"
+    "count_all": true,
+    "_why": "counting pips on 2 dice, up to 4 on each; Ellwynn counts all the pips (Terrence's Difficulty Ramp sheet, 2026-12-13)"
    }
   },
   {
@@ -92,20 +102,19 @@
    "name": "Crystal 1",
    "band": "acorn",
    "new": "die",
-   "adds": "two dice, adding to 6, numbers under the dice as in Lava",
+   "adds": "two dice, counting pips to 8",
    "move": {
     "draw": "patterns",
     "patterns": [
      "++"
     ],
     "min_answer": 2,
-    "max_answer": 6
+    "max_answer": 8
    },
    "fight": {
     "grade": 2,
-    "top": 6
+    "top": 8
    },
-   "shields": "numbers",
    "warmup": {
     "move": {
      "draw": "patterns",
@@ -120,10 +129,24 @@
      "top": 5
     }
    },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12
+    },
+    "_why": "2 dice to 12 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
    "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 9,
+     "dice": 3,
+     "die_max": 3
+    },
     "shields": "dots",
     "dice_numbers": false,
-    "_why": "small sums in dots only, no numbers (Terrence 2026-12-13)"
+    "_why": "3 dice, up to 3 on each (Terrence's Difficulty Ramp sheet, 2026-12-13)"
    }
   },
   {
@@ -133,26 +156,42 @@
    "num": 1,
    "name": "Bog 1",
    "band": "acorn",
-   "new": "top",
-   "adds": "two dice to 8, dots only (no numbers under the dice)",
+   "new": "die",
+   "adds": "three dice, up to 4 on each, dots only (no numbers under the dice)",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++"
+     "+++"
     ],
-    "min_answer": 2,
-    "max_answer": 8
+    "min_answer": 3,
+    "max_answer": 12,
+    "die_max": 4
    },
    "fight": {
     "grade": 2,
-    "top": 8
+    "top": 12,
+    "dice": 3,
+    "die_max": 4
    },
    "dice_numbers": false,
    "shields": "dots",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 3
+    },
+    "_why": "3 dice to 12 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
    "boss": {
-    "rule": "numerals",
+    "fight": {
+     "grade": 2,
+     "top": 15,
+     "dice": 3,
+     "die_max": 5
+    },
     "shields": "numbers",
-    "_why": "a first taste of adding from the numbers alone, the Mushroom Forest's step (Terrence 2026-12-13)"
+    "_why": "3 dice, up to 5 on each (Terrence's Difficulty Ramp sheet, 2026-12-13)"
    }
   },
   {
@@ -163,24 +202,40 @@
    "name": "Mushroom 1",
    "band": "acorn",
    "new": "top",
-   "adds": "two dice to 10 from the numbers alone: dice written as numbers, no dots",
+   "adds": "three dice to 16, counting pips (dots only)",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++"
+     "+++"
     ],
-    "min_answer": 2,
-    "max_answer": 10
+    "min_answer": 3,
+    "max_answer": 16
    },
    "fight": {
     "grade": 2,
-    "top": 10
+    "top": 16,
+    "dice": 3
    },
-   "dice": "numbers",
+   "dice_numbers": false,
    "shields": "numbers",
-   "rule": "numerals",
+   "rule": "total",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "dice": 3
+    },
+    "_why": "3 dice to 18; the Hedley Kow shows dots, no counting on at Level 1 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
    "boss": {
-    "rule": "numerals"
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 4,
+     "die_max": 3
+    },
+    "rule": "total",
+    "_why": "4 dice, up to 3 on each; the Green Man shows dots (Terrence's Difficulty Ramp sheet, 2026-12-13)"
    }
   },
   {
@@ -190,19 +245,43 @@
    "num": 1,
    "name": "Space 1",
    "band": "acorn",
-   "new": "top",
-   "adds": "two dice to 12",
+   "new": "die",
+   "adds": "four dice, up to 4 on each, counting pips (dots only)",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++"
+     "++++"
     ],
-    "min_answer": 2,
-    "max_answer": 12
+    "min_answer": 4,
+    "max_answer": 16,
+    "die_max": 4
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 16,
+    "dice": 4,
+    "die_max": 4
+   },
+   "dice_numbers": false,
+   "shields": "numbers",
+   "rule": "total",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 20,
+     "dice": 4,
+     "die_max": 5
+    },
+    "_why": "4 dice, up to 5 on each; Ratatoskr shows dots (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "dice": 4
+    },
+    "rule": "total",
+    "_why": "4 dice to 24; Fenrir shows dots (Terrence's Difficulty Ramp sheet, 2026-12-13)"
    }
   },
   {

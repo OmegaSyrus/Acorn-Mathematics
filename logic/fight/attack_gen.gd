@@ -51,12 +51,16 @@ static func near_miss_tiers(attack) -> Array:
 
 ## top > 0 caps the answer (a level's fight top, docs/difficulty-plan.md
 ## 1.5): rolls over it are rolled again, and choices stay at or under it.
-static func generate(rng, grade: int, top := 0):
+## dice > 2 or die_max 1..5 (Sprout only; the Level 1 ramp sheet, Terrence
+## 2026-12-13): that many dice added, each face 1 to die_max ("3 dice, up
+## to 4 on each"). 0 keeps the grade's own dice, so every older roll is
+## drawn the same.
+static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0):
 	# How many of the three wrong choices sit below the answer.
 	var below_count: int = rng.randi_range(0, CHOICE_COUNT - 1)
 	var above_count: int = CHOICE_COUNT - 1 - below_count
 	for roll in MAX_ROLLS:
-		var attack = _roll(rng, grade)
+		var attack = _roll(rng, grade, dice, die_max)
 		if attack == null:
 			return null
 		if top > 0 and attack.answer > top:
@@ -77,9 +81,22 @@ static func generate(rng, grade: int, top := 0):
 
 
 ## Rolls the monster's dice for the grade and works out the answer.
-static func _roll(rng, grade: int):
+static func _roll(rng, grade: int, dice := 0, die_max := 0):
 	var attack = Attack.new()
 	attack.grade = grade
+	if grade == GradesLib.Grade.SPROUT and (dice > 2 or (die_max > 0 and die_max < 6)):
+		var n := maxi(2, dice)
+		var dm := clampi(die_max if die_max > 0 else 6, 1, 6)
+		var faces: Array[int] = []
+		var sum := 0
+		for i in n:
+			var f: int = rng.randi_range(1, dm)
+			faces.append(f)
+			sum += f
+		attack.kind = Attack.Kind.TWO_DICE
+		attack.dice.assign(faces)
+		attack.answer = sum
+		return attack
 	match grade:
 		GradesLib.Grade.ACORN:
 			attack.kind = Attack.Kind.ONE_DIE
@@ -114,7 +131,8 @@ static func _roll(rng, grade: int):
 ## A value that appears in two tiers counts only in the nearer one.
 static func _side(attack, below: bool) -> Array:
 	var a: int = attack.answer
-	var top := max_value(attack.grade)
+	# three or four dice reach past 12 (Mushroom and Space, Level 1)
+	var top := maxi(max_value(attack.grade), 6 * attack.dice.size())
 	if attack.top > 0:
 		top = mini(top, attack.top)
 	var seen: Array[int] = []

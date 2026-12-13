@@ -584,7 +584,7 @@ func _fight() -> void:
 		f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, true, debug_on)
 	else:
 		f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, false, debug_on, run.hearts)
-	f.fight.set_top(int(fg["top"]))
+	f.fight.set_math(fg)
 	LevelLook.apply(f.fight, run.grade)
 	await _fade_to(1.0)
 	add_child(f)
@@ -903,12 +903,13 @@ func _on_stone_selected(_i: int) -> void:
 
 
 ## A pip tapped (Terrence 2026-11-17): it lights, and Ellwynn counts it
-## out loud; no beep and no number in the bubble. Phase 2: she goes quiet
-## once two monsters are beaten in this crossing (CountHelp); the pips
-## still light.
-func _on_pip_tapped(count: int) -> void:
+## out loud; no beep and no number in the bubble. She says the running total
+## of the pips lit on all the dice, not each die from one (Terrence
+## 2026-12-13). Phase 2: she goes quiet once two monsters are beaten in this
+## crossing (CountHelp); the pips still light.
+func _on_pip_tapped(_count: int) -> void:
 	if CountHelp.counts_aloud(run.monsters_beaten()):
-		Ellwynn.say_count(count)
+		Ellwynn.say_count(DieView.lit_total(dice))
 		tutor.numbers(0.0, 0.9)
 	# counting the dots was the step
 	tutor.finish("T3")

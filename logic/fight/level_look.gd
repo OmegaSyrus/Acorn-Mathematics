@@ -14,16 +14,21 @@ extends RefCounted
 ##                          the miniboss duel are drawn. Left out: a one-die
 ##                          fight shows numbers, a two-dice fight dots, a
 ##                          duel numbers (as before).
-##   "boss": {...}          the boss duel at the end of the crossing, which
-##                          brings in the next world's idea early:
-##       "fight"   {grade, top}  its math, else the level's own;
+##   "miniboss": {"fight": {...}}  the miniboss duel's math, else the
+##                          level's own.
+##   "boss": {...}          the boss duel at the end of the crossing:
+##       "fight"   {grade, top, dice, die_max}  its math, else the level's;
+##       "count_all" true   Ellwynn counts every pip from one as the child
+##                 taps them and after a wrong answer (the Lava dragon);
 ##       "rule"    a Duel rule (total, lantern, count_on, numerals), else
 ##                 the boss's own;
 ##       "shields", "dice_numbers"  as above, else the level's.
-## Level 1 (2026-12-13): the Lava dragon brings very easy adding, the
-## Crystal boss small sums in dots only, the Bog dots only, the Bog boss a
-## first taste of the numbers alone, the Mushroom Forest the numbers alone
-## (Terrence: dots to count while confidence grows, numbers as the goal).
+## A fight entry may also set "dice" (how many dice a Sprout swing adds, 3
+## or 4) and "die_max" (their highest face): see AttackGen.generate.
+## Level 1 follows Terrence's Difficulty Ramp sheet (2026-12-13, second
+## pass): every world counts pips, the crossing, the minibosses and the
+## boss each with their own dice (content/levels.json); the numbers-alone
+## look ("dice": "numbers") is no longer used at Level 1.
 
 const Fight = preload("res://logic/fight/fight.gd")
 
@@ -39,6 +44,11 @@ static func boss_of(lv: Dictionary) -> Dictionary:
 ## The fight a boss duel asks: the boss's own math, else `own`.
 static func boss_fight(lv: Dictionary, own: Dictionary) -> Dictionary:
 	return boss_of(lv).get("fight", own)
+
+
+## The fight a miniboss duel asks: the level's "miniboss" entry, else `own`.
+static func miniboss_fight(lv: Dictionary, own: Dictionary) -> Dictionary:
+	return lv.get("miniboss", {}).get("fight", own)
 
 
 ## Whether the crossing's dice are written as numbers (no dots).
@@ -61,6 +71,7 @@ static func apply(fight, lv: Dictionary, boss := false) -> void:
 	if src.has("rule") and "rule" in fight:
 		fight.rule = str(src["rule"])
 	fight.dice_as_numbers = dice_as_numbers(src)
+	fight.count_all = boss and bool(src.get("count_all", false))
 	fight.dice_numbers = bool(src.get("dice_numbers", true))
 	match str(src.get("shields", "")):
 		NUMBERS:

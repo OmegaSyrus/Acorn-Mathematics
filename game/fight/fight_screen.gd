@@ -38,6 +38,10 @@ const HERO_POS := Vector2(250, 350)
 const MONSTER_POS := Vector2(728, 350)
 const MONSTER_SIZE := Vector2(150, 170)
 const DICE_Y := 128.0
+## The most dice a swing shows (the Level 1 ramp sheet: Space has four).
+const MAX_DICE := 4
+## Gap between dice centres for three or four dice.
+const MANY_DICE_GAP := 150.0
 const SHIELD_Y := 472.0
 const SHIELD_SIZE := Vector2(136, 118)
 const SHIELD_GAP := 160.0
@@ -179,7 +183,7 @@ func set_bonus(kind: String) -> void:
 
 func _ready() -> void:
 	z_index = 5
-	for i in 2:
+	for i in MAX_DICE:
 		var d := DieView.new()
 		d.visible = false
 		add_child(d)
@@ -591,8 +595,12 @@ func _say(text: String) -> void:
 
 ## A pip tapped in a fight (Terrence 2026-11-17): it lights up, and that's
 ## all: no beep, no number, no voice. (On the crossing Ellwynn counts.)
+## A fight with count_all (the Lava dragon at Level 1, the ramp sheet:
+## "Ellwynn counts all pips") has her say the running total of the pips lit
+## on every die.
 func _on_pip_tapped(_count: int) -> void:
-	pass
+	if fight.count_all:
+		Ellwynn.say_count(DieView.lit_total(dice))
 
 
 ## After a wrong answer (Phase 2): Ellwynn counts on from the first die
@@ -607,7 +615,15 @@ func _say_wrong(answer: int) -> void:
 		for i in atk.dice.size():
 			dots = dots and fight.die_face(i) == Duel.PIPS
 	if dots and int(atk.answer) == answer:
-		steps = CountHelp.plan(Array(atk.dice), CountHelp.fight_signs(atk.kind))
+		if fight.count_all:
+			steps = CountHelp.plan_all(Array(atk.dice))
+			# a fresh count from one: the taps' lights go out first
+			for e in dice:
+				if is_instance_valid(e):
+					e.countable = false
+					e.clear_lit()
+		else:
+			steps = CountHelp.plan(Array(atk.dice), CountHelp.fight_signs(atk.kind, atk.dice.size()))
 	Ellwynn.say_counting(steps, answer, _count_step.bind(_count_gen))
 	tutor.numbers(Ellwynn.ANSWER_DELAY, 1.6 + Ellwynn.COUNT_STEP_S * steps.size())
 
@@ -766,6 +782,12 @@ func _dice_xs(atk) -> Array:
 		return [200.0]
 	if atk.dice.size() == 2:
 		return [400.0, 560.0]
+	if atk.dice.size() > 2:
+		var n: int = atk.dice.size()
+		var out := []
+		for i in n:
+			out.append(480.0 + (i - (n - 1) / 2.0) * MANY_DICE_GAP)
+		return out
 	return [480.0]
 
 
@@ -850,6 +872,12 @@ func _draw_target(font: Font) -> void:
 	if atk.dice.size() == 2 and dice[1].face_on:
 		var op := "-" if atk.kind == Attack.Kind.MOVE_AND_SLIP else "+"
 		DiceDraw.draw_op(self, Vector2(480, DICE_Y), op, 40.0, _t)
+	elif atk.dice.size() > 2:
+		# three or four dice added: a "+" in each gap
+		var xs := _dice_xs(atk)
+		for i in range(1, atk.dice.size()):
+			if dice[i].face_on:
+				DiceDraw.draw_op(self, Vector2((xs[i - 1] + xs[i]) / 2.0, DICE_Y), "+", 30.0, _t)
 	if atk.kind != Attack.Kind.DIE_AND_TARGET:
 		return
 	DiceDraw.draw_op(self, Vector2(282, DICE_Y), "+", 32.0, _t)

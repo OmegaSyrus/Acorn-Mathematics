@@ -5,7 +5,7 @@ extends RefCounted
 ## How the attack is shown (see the grade table in the plan, section 05).
 enum Kind {
 	ONE_DIE,        ## Acorn: one die, match its count.
-	TWO_DICE,       ## Sprout: two dice, the total.
+	TWO_DICE,       ## Sprout: two dice (or three or four, Level 1), the total.
 	DIE_AND_TARGET, ## Sapling: a die and a target, the missing number.
 	MOVE_AND_SLIP,  ## Oak: a move die and a red slip die, the difference.
 }
