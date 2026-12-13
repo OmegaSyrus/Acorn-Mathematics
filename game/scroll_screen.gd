@@ -151,6 +151,11 @@ var run: ScrollRun
 var save: Dictionary
 var debug_on := false
 
+## The world's backdrop, behind the stones: always drawn at its own 2x art
+## grid over the whole 960x540 screen, top to bottom, even on the half-size
+## crossing (Terrence 2026-12-13: no dark band above it; the dice and talk
+## boxes are see-through panels over it, like the boss duels).
+var back: Node2D
 var world: Node2D
 var hud: Node2D
 var overlay: Node2D
@@ -162,6 +167,7 @@ var theme: Dictionary
 var stone_tex: Array = []
 var ceiling_tex: Array = []
 var backdrop_tex: Texture2D  # a 320x180 tile at 3x, or null for the Lava strip
+var stone_word := "stone"   # what the hero hops on here: "Which rock is safe?"
 
 var cam_x := 0.0
 ## The level's view (docs/difficulty-plan.md 3.2): 1 at Lava 1, else half size,
@@ -169,7 +175,7 @@ var cam_x := 0.0
 var zoom := 1.0
 var step := STEP
 var hero_screen_x := HERO_SCREEN_X
-var world_y := 0.0      # the world's screen y (244 at half size)
+var world_y := 0.0      # the world's screen y (226 at half size)
 var rails := false      # Crystal Mines: only 1, 5, 10, 15 and the far shore numbered
 ## Drag to scroll (3.3): while the stones are offered, a drag moves the
 ## camera; it never picks. drag_off is in world units on top of the follow.
@@ -256,6 +262,8 @@ func _ready() -> void:
 		ceiling_tex.append(load(p))
 	if theme["backdrop"] != "strip":
 		backdrop_tex = load(theme["backdrop"])
+	stone_word = WorldTheme.stone_word(str(run.area.get("world", WorldTheme.DEFAULT)))
+	Ellwynn.stone_word = stone_word
 	tex["hero"] = Look.hero_texture()  # the robot dragon or the store hero in use
 	tex["hero-half"] = Look.hero_texture_half()
 	zoom = float(run.grade.get("zoom", 0.5 if run.is_level() else 1.0))
@@ -265,8 +273,13 @@ func _ready() -> void:
 		var screen_step := clampf(floorf(660.0 / most), 60.0, 110.0)
 		step = screen_step / zoom
 		hero_screen_x = 150.0
-		# the lava line sits at screen y 470 at any zoom (244 at half size)
-		world_y = roundf(470.0 - WATER_Y * zoom)
+		# the stones meet the water at screen y 452 at any zoom, where the
+		# full-size backdrop behind them has its water line (226 at half size)
+		world_y = roundf(WATER_Y - WATER_Y * zoom)
+	back = Node2D.new()
+	back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	add_child(back)
+	back.draw.connect(_draw_back)
 	world = Node2D.new()
 	world.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	world.scale = Vector2(zoom, zoom)
@@ -339,7 +352,7 @@ func _loop() -> void:
 		_say("")
 		var p := run.roll()
 		await _roll_dice(p)
-		_ask("Which stone\nis safe?")
+		_ask("Which %s\nis safe?" % stone_word)
 		stone_rects_world = []
 		for d in p["choices"]:
 			stone_rects_world.append(run.pos + d)
@@ -963,7 +976,7 @@ func _tray_voice() -> void:
 ## The stones light up: for a new child the taught step (the whole row
 ## glows, the hand runs along it and never rests on one stone), else a
 ## first-time math line once per child (two dice, the red die ...), else
-## "Which stone is safe?".
+## "Which rock is safe?" (the world's own word, WorldTheme stone_word).
 func _stones_voice(p: Dictionary) -> void:
 	# the hand runs along under the row, its finger just inside it
 	if tutor.begin("T4", _row_rect, "sweep_up", -1.0, true, Vector2(0, -30)):
@@ -1024,6 +1037,7 @@ func _process(delta: float) -> void:
 	cam_x = lerpf(cam_x, _cam_target(), minf(1.0, delta * 6.0))
 	gem_pop = maxf(0.0, gem_pop - delta * 4.0)
 	world.position.x = -roundf(cam_x * zoom)
+	back.position.x = world.position.x
 	if offering and choice.active:
 		choice.rects = _stone_rects()
 	if hero_frame.begins_with("idle") or hero_frame == "blink":
@@ -1042,6 +1056,7 @@ func _process(delta: float) -> void:
 	if _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
 		_corner_down_ms = -1
 		debug_on = not debug_on
+	back.queue_redraw()
 	world.queue_redraw()
 	hud.queue_redraw()
 	overlay.queue_redraw()
@@ -1150,54 +1165,51 @@ func _drag_max() -> float:
 
 # --- drawing ---------------------------------------------------------------
 
-func _draw_world() -> void:
-	if zoom < 1.0:
-		# above the strip at half size: dark cave rock fading into it
-		var roof := Rect2(-2000, -world_y / zoom - 20, _world_w() + 4000, world_y / zoom + 20)
-		var lt: Color = theme["ledge_tint"]
-		if theme.has("sky"):
-			# Space: open night sky above the backdrop, no cave roof
-			world.draw_rect(roof, theme["sky"])
-		else:
-			world.draw_texture_rect(tex["tile-wall-basalt"], roof, true, Color(lt.r * 0.42, lt.g * 0.42, lt.b * 0.42))
-			# a soft dark edge where the roof meets the backdrop
-			for k in 6:
-				world.draw_rect(Rect2(roof.position.x, -24.0 + k * 4.0, roof.size.x, 4.0), Color(0, 0, 0, 0.5 - k * 0.08))
-		world.draw_rect(Rect2(-2000, 540, _world_w() + 4000, 200), Color(0.06, 0.04, 0.07))
+## The backdrop and its little moving details, in screen units (the layer
+## scrolls with the stones). At half size the stones are drawn half size over
+## it but the backdrop keeps its full 2x size, so it fills the screen from the
+## top down and its water line (y 452) is where the stones sit.
+func _draw_back() -> void:
+	var view_l := roundf(cam_x * zoom) - 60.0
+	var w := _world_w() * zoom + 1920.0
 	if backdrop_tex == null:
 		var strip: Texture2D = tex["strip"]
 		var ss := bg_scale(strip)
 		var sw := strip.get_width() * ss
-		var k := -1 if zoom < 1.0 else 0
-		while k * sw < _world_w():
+		var k := -1
+		while k * sw < w:
 			# every other copy mirrored so the seam matches
-			if k % 2 == 0:
-				world.draw_texture_rect(strip, Rect2(Vector2(k * sw, 0), strip.get_size() * ss), false)
+			if (k + 2) % 2 == 0:
+				back.draw_texture_rect(strip, Rect2(Vector2(k * sw, 0), strip.get_size() * ss), false)
 			else:
-				world.draw_set_transform(Vector2((k + 1) * sw, 0), 0.0, Vector2(-1, 1))
-				world.draw_texture_rect(strip, Rect2(Vector2.ZERO, strip.get_size() * ss), false)
-				world.draw_set_transform(Vector2.ZERO)
+				back.draw_set_transform(Vector2((k + 1) * sw, 0), 0.0, Vector2(-1, 1))
+				back.draw_texture_rect(strip, Rect2(Vector2.ZERO, strip.get_size() * ss), false)
+				back.draw_set_transform(Vector2.ZERO)
 			k += 1
 	else:
 		# a seamless backdrop tile (320x180 at 3x or 480x270 at 2x), tiled along the crossing
 		var bs := bg_scale(backdrop_tex)
-		world.draw_set_transform(Vector2.ZERO, 0.0, Vector2(bs, bs))
-		world.draw_texture_rect(backdrop_tex, Rect2(-1920 / bs, 0, (_world_w() + 1920) / bs, backdrop_tex.get_height()), true)
-		world.draw_set_transform(Vector2.ZERO)
-	if theme.get("stars", false):
-		_draw_stars()
+		back.draw_set_transform(Vector2.ZERO, 0.0, Vector2(bs, bs))
+		back.draw_texture_rect(backdrop_tex, Rect2(-1920 / bs, 0, w / bs, backdrop_tex.get_height()), true)
+		back.draw_set_transform(Vector2.ZERO)
 	if theme["glow"]:
 		# a little shimmer on the lava
 		var glow := 0.05 + 0.05 * sin(_t * 2.2)
-		world.draw_rect(Rect2(0, 380, _world_w(), 160), Color(1.0, 0.7, 0.2, glow))
+		back.draw_rect(Rect2(-1920, 380, w, 160), Color(1.0, 0.7, 0.2, glow))
 	# the world's little moving details (bubbles, glints, mist), behind
 	# everything else so no stone, number or character is ever covered
+	Ambient.crossing(back, str(run.area.get("world", WorldTheme.DEFAULT)), _t, view_l, view_l + 1080.0,
+			str(theme["backdrop"]), -1920.0, 1.0)
+
+
+func _draw_world() -> void:
+	if theme.get("stars", false):
+		_draw_stars()
 	var view_l := roundf(cam_x * zoom) / zoom - 60.0
 	var view_r := view_l + 960.0 / zoom + 120.0
-	Ambient.crossing(world, str(run.area.get("world", WorldTheme.DEFAULT)), _t, view_l, view_r,
-			str(theme["backdrop"]), -1920.0, zoom)
-	# stalactites hanging from the ceiling, scrolling with the stones
+	# stalactites hanging from the top of the screen, scrolling with the stones
 	if not ceiling_tex.is_empty():
+		world.draw_set_transform(Vector2(0, -world_y / zoom))
 		var step: float = theme["ceiling_step"]
 		var k := 0
 		var x := SPACE0_X - step / 2.0
@@ -1207,6 +1219,7 @@ func _draw_world() -> void:
 			x += step
 			k += 1
 		Ambient.ceiling_drips(world, _t, view_l, view_r, theme["ceiling"], SPACE0_X - step / 2.0, step, zoom)
+		world.draw_set_transform(Vector2.ZERO)
 	# the ledges at the start and the far shore
 	var wall: Texture2D = tex["tile-wall-basalt"]
 	var start_ledge := Rect2(-40 - (1200.0 if zoom < 1.0 else 0.0), FEET_Y, SPACE0_X + 56 + (1200.0 if zoom < 1.0 else 0.0), 200)
@@ -1496,7 +1509,7 @@ func _grow_poly(pts: PackedVector2Array, px: float) -> PackedVector2Array:
 func _draw_bubble(font: Font) -> void:
 	if bubble == "" or tray_waiting:
 		return
-	RoundBox.fire(hud, BUBBLE, _t, 18.0)
+	RoundBox.glass(hud, BUBBLE, theme["panel_rim"], 18.0, Color(RoundBox.GLASS, 0.6))
 	var w := BUBBLE.size.x - 8.0
 	var line := bubble.replace("\n", " ")  # one line in the long box
 	if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_FONT).x <= w:
@@ -1516,8 +1529,8 @@ func _draw_hud() -> void:
 	if cleared_banner:
 		_draw_cleared(font)
 		return
-	# dice tray
-	RoundBox.fire(hud, TRAY, _t, 18.0)
+	# dice tray: see-through over the world (Terrence 2026-12-13)
+	RoundBox.glass(hud, TRAY, theme["panel_rim"], 18.0)
 	if tray_waiting:
 		var a := 0.5 + 0.5 * sin(_t * 5.0)
 		RoundBox.frame(hud, TRAY.grow(3), Color(1.0, 0.92, 0.3, a), 4.0, 20.0)

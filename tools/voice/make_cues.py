@@ -56,7 +56,7 @@ rows = [
  ("P1","basic",1,T,"Pick a world!","", {"when":"World map opens"}),
  ("P2","later",1,T,"Locked! Beat the one before it first.","", {"when":"A locked world tapped"}),
  ("P3","basic",2,T,"Roll!","", {"when":"Dice tray waits on a crossing"}),
- ("P4","basic",2,T,"Which stone is safe?","", {"when":"Dice landed, stones offered"}),
+ ("P4","basic",2,T,"Which {stone} is safe?","", {"when":"Dice landed, stones offered"}),
  ("P5","basic",1,T,"Roll again!","", {"when":"Roll the same guess again after a miss"}),
  ("P6","basic",1,T,"Go!","", {"when":"Far shore reached, golden arrow"}),
  ("P7","basic",2,T,"Block!","", {"when":"Fight: the monster swings"}),

@@ -30,6 +30,18 @@ static func _shape(radius: float) -> void:
 	_box.anti_aliasing = true
 
 
+## A see-through panel over a world's backdrop (the crossing's dice and talk
+## boxes, Terrence 2026-12-13): the art shows through a dark tint, enough to
+## keep the outlined text and the dice easy to read, with a rim in the
+## world's colour.
+const GLASS := Color(0.03, 0.02, 0.06, 0.5)
+
+
+static func glass(ci: CanvasItem, r: Rect2, rim: Color, radius := RADIUS, tint := GLASS) -> void:
+	fill(ci, r, tint, radius)
+	frame(ci, r, Color(rim, 0.9), 3.0, radius)
+
+
 ## The fiery panel behind the text boxes at the top (2026-10-29, Terrence):
 ## a dark ember fill with low flames licking up from the bottom, in chunky
 ## pixels to match the art, with a rounded outline. The flames flicker

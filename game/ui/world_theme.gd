@@ -50,8 +50,12 @@ const MONSTER_ART := {
 ##   sky:        (Space) the colour above the backdrop at half size, in place
 ##               of the cave roof, with twinkling stars drawn over it
 ##   stars:      twinkling stars over the whole crossing
+##   stone_word: what the hero hops on, in the talk box ("Which rock is
+##               safe?") and Ellwynn's stand-in voice (Terrence 2026-12-13)
+##   panel_rim:  the rim of the see-through dice and talk boxes on the crossing
 const THEMES := {
 	"lava_caves": {
+		"stone_word": "rock", "panel_rim": Color(0.95, 0.55, 0.2),
 		"backdrop": "res://art/lava/strip.png",
 		"stones": ["res://art/lava/rock-1.png", "res://art/lava/rock-2.png", "res://art/lava/rock-3.png"],
 		"stone_top": false, "waterline": 64.0, "sink_depth": 46.0,
@@ -64,6 +68,7 @@ const THEMES := {
 		"treasure": "res://art/boss/treasure-cave.png", "boss_label": "Dragon",
 	},
 	"crystal_mines": {
+		"stone_word": "stalagmite", "panel_rim": Color(0.7, 0.62, 1.0),
 		"backdrop": "res://art/crystal/cave-bg.png",
 		"stones": ["res://art/crystal/stalagmite-1.png", "res://art/crystal/stalagmite-wide.png", "res://art/crystal/stalagmite-0.png"],
 		"stone_top": true, "waterline": 0.0, "sink_depth": 150.0,
@@ -78,6 +83,7 @@ const THEMES := {
 		"treasure": "res://art/crystal/treasure-room.png", "boss_label": "Knocker King",
 	},
 	"bog": {
+		"stone_word": "tussock", "panel_rim": Color(0.62, 0.8, 0.42),
 		"backdrop": "res://art/bog/bog-bg.png",
 		"stones": ["res://art/bog/tussock-0.png", "res://art/bog/log-0.png", "res://art/bog/peat-1.png",
 				"res://art/bog/tussock-1.png", "res://art/bog/log-1.png", "res://art/bog/peat-0.png"],
@@ -94,6 +100,7 @@ const THEMES := {
 	# Mushroom Forest (2026-11-12): giant mushroom caps seen side-on, the
 	# stems running off the bottom; a wrong cap drops into the leaf litter.
 	"mushroom_forest": {
+		"stone_word": "mushroom", "panel_rim": Color(0.95, 0.72, 0.5),
 		"backdrop": "res://art/mushroom/forest-bg.png",
 		"stones": ["res://art/mushroom/cap-rose.png", "res://art/mushroom/cap-brown.png", "res://art/mushroom/cap-red.png"],
 		"stone_top": true, "waterline": 0.0, "sink_depth": 150.0,
@@ -109,6 +116,7 @@ const THEMES := {
 	# Space (2026-11-12): star stones float over the clouds; a wrong one falls
 	# away into the dark with the hero on it (like a stalagmite, no water)
 	"space": {
+		"stone_word": "star", "panel_rim": Color(1.0, 0.86, 0.4),
 		"backdrop": "res://art/space/space-bg.png",
 		"stones": ["res://art/space/stone-0.png", "res://art/space/stone-1.png", "res://art/space/stone-2.png"],
 		"stone_top": true, "waterline": 0.0, "sink_depth": 170.0,
@@ -122,6 +130,11 @@ const THEMES := {
 		"treasure": "res://art/space/treasure-room.png", "boss_label": "Fenrir",
 	},
 }
+
+
+## What the hero hops on in this world, for "Which ___ is safe?".
+static func stone_word(world_id: String) -> String:
+	return str(get_theme(world_id).get("stone_word", "stone"))
 
 
 static func get_theme(world_id: String) -> Dictionary:

@@ -290,7 +290,7 @@
    "need": "basic",
    "versions": 2,
    "fallback": "tts",
-   "say": "Which stone is safe?",
+   "say": "Which {stone} is safe?",
    "bubble": ""
   },
   {
