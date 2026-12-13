@@ -1,6 +1,6 @@
 ## The main menu (Terrence 2026-11-07): "Level: 1" (Phase 1, 2026-11-16:
-## the child's Level, tap it to step back through the Levels they have
-## reached to replay one; it was "Difficulty"), a big Play that goes
+## the child's Level; a drop-down list since 2026-12-13, tap it to pick any
+## Level they have reached to replay one; it was "Difficulty"), a big Play that goes
 ## to the map of the worlds, the Shop and the grown-up Reset. A crossing in
 ## progress picks up again from its world on the map.
 extends Node2D
@@ -16,7 +16,8 @@ signal debug
 signal grown_ups
 ## The player button (top left): main.gd opens the profile page (S3).
 signal who
-## The Book button (Phase 6): main.gd opens the monster book.
+## The Scrapbook button (Phase 6; "Book" until 2026-12-13): main.gd opens
+## the monster book.
 signal book
 ## The Arena mode (Phase 6, fights only), tapped while open; main.gd opens
 ## it (game/modes_flow.gd). Bounce left the menu 2026-12-08 (Terrence: "it
@@ -29,28 +30,32 @@ const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
 
-## The store button, bottom right (inside the 4:3 band, x 120..840), with
-## the gem count on it.
+## The store button, bottom right (inside the 4:3 band, x 120..840). Just
+## "Shop", no gem count (Terrence 2026-12-13).
 const SHOP_RECT := Rect2(624, 392, 200, 120)
 ## Right of Ellwynn (bottom left, x 150..310): buttons stay right of x 380.
 ## (Phase 6: 30 higher, to make room for the row of small buttons below.)
 const DIFF_RECT := Rect2(604, 166, 200, 96)
-## The row of small buttons between the Level marks and Play (Phase 6):
-## Book first, then the Arena at x 544 (one more fits at x 692, same size).
+## The row of small buttons between the Level box and Play (Phase 6):
+## the Scrapbook (as wide as Play, 2026-12-13, so the longer word fits),
+## then the Arena lined up over the Shop.
 const ROW_Y := 312.0
-const BOOK_RECT := Rect2(396, ROW_Y, 136, 60)
+const BOOK_RECT := Rect2(396, ROW_Y, 200, 60)
 const PLAY_RECT := Rect2(396, 392, 200, 120)
-const GEM_TEX := preload("res://art/lava/gem.png")
 const Pointer := preload("res://game/ui/pointer.gd")
 ## The oak on the hill, birds and wandering animals (drawn behind the buttons).
 const MenuScene := preload("res://game/ui/menu_scene.gd")
-const Marks := preload("res://game/ui/marks.gd")
 const Content := preload("res://logic/core/content.gd")
 const Modes := preload("res://logic/modes/modes.gd")
-## The Arena (Phase 6), in the row of small buttons between the Level marks
-## and Play, after the Book's place at x 396. Locked ones show a lock and
+## The Arena (Phase 6), in the row of small buttons between the Level box
+## and Play, after the Scrapbook, over the Shop. Locked ones show a lock and
 ## beep "no"; a mode just opened wears "New!" until first tapped.
-const ARENA_RECT := Rect2(544, 312, 136, 60)
+const ARENA_RECT := Rect2(624, ROW_Y, 136, 60)
+## The Level drop-down (Terrence 2026-12-13): one row per Level reached, 64
+## tall (over the 56 touch minimum), opening under the Level box; a long
+## list moves up so its last row stays above LIST_BOTTOM.
+const ROW_H := 64.0
+const LIST_BOTTOM := 530.0
 const EllwynnRef := preload("res://game/ellwynn.gd")
 
 ## Reset (Terrence 2026-11-07): a small grey button top right; it opens a
@@ -86,7 +91,7 @@ var choice: ChoiceWidget
 var asking := false      # the reset question is up
 var holding := false     # a finger is down on "Yes"
 var hold_t := 0.0
-var _mark_worlds: Array = []  # [{id, color, ids}] the built worlds, for the marks under the difficulty
+var list_open := false   # the Level drop-down is showing
 ## The player shown on the player button: {nickname, picture} (main.gd sets it).
 var player := {}
 
@@ -96,10 +101,6 @@ func setup(profile: Dictionary, grade_table: Dictionary, area: String) -> void:
 	grades = grade_table
 	area_id = area
 	Look.apply(save)  # the store's hero and dice, for the screens to come
-	for w in Content.worlds():
-		if w.has("area"):
-			_mark_worlds.append({"id": String(w["id"]), "color": w.get("color", [0.8, 0.6, 0.4]),
-					"ids": Content.level_ids(String(w["id"]))})
 
 
 func _ready() -> void:
@@ -118,7 +119,7 @@ func _ready() -> void:
 	buttons.append({"rect": RESET_RECT, "label": "Reset", "reset": true, "resume": false})
 	buttons.append({"rect": DEBUG_RECT, "label": "Debug", "debug": true, "resume": false})
 	buttons.append({"rect": GATE_RECT, "label": "Grown-ups", "gate": true, "resume": false})
-	buttons.append({"rect": BOOK_RECT, "label": "Book", "book": true, "resume": false})
+	buttons.append({"rect": BOOK_RECT, "label": "Scrapbook", "book": true, "resume": false})
 	buttons.append({"rect": ARENA_RECT, "label": "Arena", "mode": Modes.ARENA, "resume": false})
 	if not player.is_empty():
 		WhoScreen.picture(str(player.get("picture", "")))  # loaded before _draw
@@ -161,8 +162,7 @@ func _ready() -> void:
 			first = i
 			continue
 		if buttons[i].get("difficulty", false):
-			_next_difficulty()
-			if ell != null:
+			if await _pick_level() and ell != null:
 				ell.cue_play("M7")
 			first = i
 			continue
@@ -183,15 +183,37 @@ func _tap_mode(mode: String) -> bool:
 	return true
 
 
-## Tapping the difficulty steps to the next open one (round again after the last).
-func _next_difficulty() -> void:
+## The Level drop-down: tapping the Level box lists every Level reached;
+## tapping one picks it, tapping anywhere else closes the list. True when a
+## different Level was picked. With one Level there is nothing to list.
+func _pick_level() -> bool:
 	if available.size() < 2:
 		Beeper.tone(330.0, 0.08)
-		return
-	grade_id = available[(available.find(grade_id) + 1) % available.size()]
-	save["difficulty"] = grade_id
-	Beeper.tone(660.0, 0.08)
+		return false
+	Beeper.tone(660.0, 0.06)
+	list_open = true
 	queue_redraw()
+	var rects := []
+	for k in available.size():
+		rects.append(_row_rect(k))
+	rects.append(Rect2(-480, -100, 1920, 740))  # outside the list: close it
+	choice.present(rects, available.find(grade_id))
+	var i: int = await choice.picked
+	list_open = false
+	var changed := i < available.size() and int(available[i]) != grade_id
+	if changed:
+		grade_id = int(available[i])
+		save["difficulty"] = grade_id
+		Beeper.tone(880.0, 0.08)
+	queue_redraw()
+	return changed
+
+
+## Row k of the open Level list: under the Level box, as wide as it.
+func _row_rect(k: int) -> Rect2:
+	var top := DIFF_RECT.end.y + 4.0
+	top = minf(top, LIST_BOTTOM - ROW_H * available.size())
+	return Rect2(DIFF_RECT.position.x, top + ROW_H * k, DIFF_RECT.size.x, ROW_H)
 
 
 ## The reset question. True once "Yes" has been held down long enough;
@@ -279,6 +301,8 @@ func _draw() -> void:
 	var stickers := "stickers: %d" % save["stickers"].size()
 	draw_string_outline(font, Vector2(330, 520), stickers, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, TITLE_EDGE)
 	draw_string(font, Vector2(330, 520), stickers, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.85, 0.82, 0.76))
+	if list_open:
+		_draw_level_list(font)
 	if asking:
 		_draw_reset_question(font)
 
@@ -304,8 +328,8 @@ func _draw_reset_question(font: Font) -> void:
 		draw_arc(c, 62.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(hold_t / HOLD_S, 0.0, 1.0), 48, Color(1.0, 0.82, 0.35), 8.0)
 
 
-## "Level:" and the Level's number in a box after it; a gold dot
-## when an area has been beaten at it.
+## "Level:" and the Level's number in a box after it, with a down arrow
+## when there is more than one Level to pick from (the drop-down).
 func _draw_difficulty(font: Font, r: Rect2) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
 	var at := Vector2(r.position.x - 224, r.position.y + r.size.y / 2 + 12)
@@ -313,31 +337,40 @@ func _draw_difficulty(font: Font, r: Rect2) -> void:
 	draw_string(font, at, "Level:", HORIZONTAL_ALIGNMENT_RIGHT, 210, 34, ink)
 	RoundBox.fill(self, r, Color(0.42, 0.36, 0.33), 18.0)
 	var gname: String = grades[grade_id]["name"] if grades.has(grade_id) else "?"
-	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
-			r.size.x, 34, ink)
-	_draw_level_marks(r)
-
-
-## Under the difficulty: one mark per built world at this level, in the
-## world's color until it is beaten (then gold), with the no-heart-lost star
-## beside it (game/ui/marks.gd).
-func _draw_level_marks(r: Rect2) -> void:
-	var step := Marks.pair_width() + 10
-	var n := _mark_worlds.size()
-	if n == 0:
+	if available.size() < 2:
+		draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
+				r.size.x, 34, ink)
 		return
-	var x0 := roundf(r.get_center().x - (step * (n - 1) + Marks.pair_width()) / 2.0)
-	var y := r.end.y + 12.0
-	RoundBox.fill(self, Rect2(x0 - 8, y - 6, step * (n - 1) + Marks.pair_width() + 16, Marks.SIZE + 12),
-			Color(0.07, 0.04, 0.08, 0.55), 6.0)
-	for k in n:
-		var w: Dictionary = _mark_worlds[k]
-		var ids: Array = w["ids"]
-		var id: int = ids[grade_id - 1] if grade_id >= 1 and grade_id <= ids.size() else 0
-		var rgb: Array = w["color"]
-		var tint := Color(rgb[0], rgb[1], rgb[2]).darkened(0.25)
-		Marks.draw_pair(self, Vector2(x0 + k * step, y), id > 0 and SaveData.has_mark(save, w["id"], id),
-				id > 0 and SaveData.has_star(save, w["id"], id), tint)
+	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 18.0)
+	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
+			r.size.x - 56, 34, ink)
+	_draw_arrow(r.position + Vector2(r.size.x - 40, r.size.y / 2), not list_open, ink)
+
+
+## A filled triangle 24 wide: pointing down (list shut) or up (list open).
+func _draw_arrow(c: Vector2, down: bool, ink: Color) -> void:
+	var s := 1.0 if down else -1.0
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -7 * s), c + Vector2(12, -7 * s), c + Vector2(0, 8 * s)]), ink)
+
+
+## The open Level list: a dark panel of rows under the Level box, the
+## Level now picked in gold.
+func _draw_level_list(font: Font) -> void:
+	var ink := Color(0.96, 0.94, 0.9)
+	var all := Rect2(_row_rect(0).position, Vector2(DIFF_RECT.size.x, ROW_H * available.size()))
+	RoundBox.fill(self, all.grow(4), Color(0.16, 0.11, 0.1), 16.0)
+	RoundBox.frame(self, all.grow(4), Color(1.0, 0.82, 0.35), 3.0, 16.0)
+	for k in available.size():
+		var r := _row_rect(k)
+		var gid := int(available[k])
+		var here := gid == grade_id
+		if here:
+			RoundBox.fill(self, r.grow(-3), Color(0.62, 0.46, 0.16), 12.0)
+		elif k > 0:
+			draw_line(r.position + Vector2(14, 0), r.position + Vector2(r.size.x - 14, 0), Color(0.42, 0.36, 0.33), 2.0)
+		var gname: String = grades[gid]["name"] if grades.has(gid) else str(gid)
+		draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
+				r.size.x, 34, Color(1.0, 0.9, 0.55) if here else ink)
 
 
 ## A mode button: orange when open (with a red "New!" tag until first
@@ -389,7 +422,8 @@ func _draw_player(font: Font) -> void:
 			r.size.x - FACE.x - 24, 24, Color(0.96, 0.94, 0.9))
 
 
-## The Book button: a red-brown box with a little closed book and "Book".
+## The Scrapbook button: a red-brown box with a little closed book and
+## "Scrapbook" (was "Book" until 2026-12-13).
 func _draw_book(font: Font, r: Rect2) -> void:
 	RoundBox.fill(self, r, Color(0.56, 0.26, 0.2), 14.0)
 	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 14.0)
@@ -398,15 +432,19 @@ func _draw_book(font: Font, r: Rect2) -> void:
 	draw_rect(b, Color(0.3, 0.62, 0.38))
 	draw_rect(Rect2(b.position + Vector2(4, 0), Vector2(2, b.size.y)), Color(0.18, 0.4, 0.24))
 	draw_rect(Rect2(b.position + Vector2(10, 9), Vector2(13, 9)), Color(1.0, 0.82, 0.35))
-	draw_string(font, r.position + Vector2(50, 40), "Book", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(0.96, 0.94, 0.9))
+	# the word shrinks a little if a font runs wide, never cut off
+	var room := r.size.x - 58
+	var size := 28
+	while size > 20 and font.get_string_size("Scrapbook", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		size -= 1
+	draw_string(font, r.position + Vector2(50, 40), "Scrapbook", HORIZONTAL_ALIGNMENT_CENTER, room, size,
+			Color(0.96, 0.94, 0.9))
 
 
-## The Shop button: a gem-purple box, "Shop", and the gems to spend.
+## The Shop button: a gem-purple box and "Shop" (no gem count, Terrence
+## 2026-12-13; the Shop itself shows the gems).
 func _draw_shop(font: Font, r: Rect2) -> void:
 	RoundBox.fill(self, r, Color(0.46, 0.28, 0.6), 18.0)
 	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 18.0)
-	draw_string(font, r.position + Vector2(0, 50), "Shop", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 40, Color(0.96, 0.94, 0.9))
-	var gem_at := r.position + Vector2(r.size.x / 2.0 - 58, 62)
-	draw_texture_rect(GEM_TEX, Rect2(gem_at + Vector2(4, 4), Vector2(40, 40)), false)
-	draw_string(font, gem_at + Vector2(54, 38), str(int(save.get("gems", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 36,
-			Color(1.0, 0.86, 0.5))
+	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 16), "Shop", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 48,
+			Color(0.96, 0.94, 0.9))
