@@ -257,7 +257,8 @@ func _loop() -> void:
 		for d in dice:
 			if d.visible:
 				d.lift_cover()
-				d.show_numeral()
+				if fight.dice_numbers:
+					d.show_numeral()
 		_say(str(out["answer"]))
 		# she says the right number every time (Terrence 2026-11-17): after a
 		# right guess straight away and then "Woo-hoo!"; after a wrong one

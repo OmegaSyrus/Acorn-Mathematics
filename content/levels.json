@@ -1,6 +1,6 @@
 {
  "version": 2,
- "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size.",
+ "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size. Level 1 skill ramp (Terrence 2026-12-13): a level may set \"dice_numbers\" (false = dots only), \"shields\" (numbers or dots) and a \"boss\" entry (fight, rule, shields, dice_numbers) that previews the next world's idea; a level's own \"warmup\" replaces the step before's (logic/fight/level_look.gd).",
  "bands": {
   "acorn": {
    "name": "Acorn",
@@ -75,6 +75,13 @@
      "grade": 1,
      "top": 6
     }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 5
+    },
+    "_why": "the dragon brings in very easy adding: two dice, sums to 5 (Terrence 2026-12-13)"
    }
   },
   {
@@ -85,7 +92,7 @@
    "name": "Crystal 1",
    "band": "acorn",
    "new": "die",
-   "adds": "two dice, adding to 6",
+   "adds": "two dice, adding to 6, numbers under the dice as in Lava",
    "move": {
     "draw": "patterns",
     "patterns": [
@@ -97,6 +104,26 @@
    "fight": {
     "grade": 2,
     "top": 6
+   },
+   "shields": "numbers",
+   "warmup": {
+    "move": {
+     "draw": "patterns",
+     "patterns": [
+      "++"
+     ],
+     "min_answer": 2,
+     "max_answer": 5
+    },
+    "fight": {
+     "grade": 2,
+     "top": 5
+    }
+   },
+   "boss": {
+    "shields": "dots",
+    "dice_numbers": false,
+    "_why": "small sums in dots only, no numbers (Terrence 2026-12-13)"
    }
   },
   {
@@ -107,7 +134,7 @@
    "name": "Bog 1",
    "band": "acorn",
    "new": "top",
-   "adds": "two dice to 8",
+   "adds": "two dice to 8, dots only (no numbers under the dice)",
    "move": {
     "draw": "patterns",
     "patterns": [
@@ -119,6 +146,13 @@
    "fight": {
     "grade": 2,
     "top": 8
+   },
+   "dice_numbers": false,
+   "shields": "dots",
+   "boss": {
+    "rule": "count_on",
+    "shields": "numbers",
+    "_why": "previews the Mushroom Forest's counting on: the first die written as its number (Terrence 2026-12-13)"
    }
   },
   {

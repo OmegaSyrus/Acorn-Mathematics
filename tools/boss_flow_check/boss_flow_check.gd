@@ -18,7 +18,9 @@ const Store := preload("res://logic/core/store.gd")
 
 var main: Node2D
 var failures := 0
-## -- --shots=/dir saves a still of each miniboss on its crossing stone.
+## -- --shots=/dir saves a still of each miniboss on its crossing stone, and
+## (2026-12-13, the Level 1 skill ramp) of each boss's shields, a crossing
+## roll after the warm-up and a monster fight's shields.
 var shot_dir := ""
 
 
@@ -56,9 +58,14 @@ func _play_boss(world: String, boss: String) -> void:
 	var cur := Store.currency_of_world(Store.catalog(), world)
 	var before := Store.balance(main.save, cur)
 	var t := 0
+	var boss_shot := false
 	while is_instance_valid(f) and main.screen == f and t < 20000:
 		await get_tree().process_frame
 		t += 1
+		if shot_dir != "" and not boss_shot and is_instance_valid(f) and f.choice.active and f.door_alpha < 0.0:
+			boss_shot = true
+			await _frames(30)
+			get_viewport().get_texture().get_image().save_png(shot_dir.path_join(world + "-boss.png"))
 		if is_instance_valid(f) and f.choice.active and not f.retry_shown:
 			if f.door_alpha >= 0.0:
 				f.choice.picked.emit(0)
@@ -78,6 +85,8 @@ func _play_crossing(world: String, area: Dictionary) -> void:
 	var mid := ""
 	var door_seen := false
 	var shot_taken := false
+	var fight_shot := false
+	var roll_shot := false
 	var t := 0
 	while t < 60000:
 		await get_tree().process_frame
@@ -98,8 +107,16 @@ func _play_crossing(world: String, area: Dictionary) -> void:
 				if f.door_alpha >= 0.0:
 					door_seen = true
 			if f.choice.active and not f.retry_shown:
+				if shot_dir != "" and not fight_shot and not f.is_duel:
+					fight_shot = true
+					await _frames(30)
+					get_viewport().get_texture().get_image().save_png(shot_dir.path_join(world + "-fight.png"))
 				f.choice.picked.emit(f.fight.attack.answer_index)
 			continue
+		if shot_dir != "" and not roll_shot and s.run.rolls > 3 and s.choice.active and s.run.problem.has("answer_index"):
+			roll_shot = true
+			await _frames(30)
+			get_viewport().get_texture().get_image().save_png(shot_dir.path_join(world + "-crossing.png"))
 		if shot_dir != "" and not shot_taken and s.run.phase == "await_fight" and Monsters.is_miniboss(s.run.current_monster()):
 			shot_taken = true
 			await _frames(8)

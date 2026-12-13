@@ -16,6 +16,7 @@ const GameMenu := preload("res://game/ui/game_menu.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const SeededRng := preload("res://logic/core/rng.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
+const LevelLook := preload("res://logic/fight/level_look.gd")
 ## The Arena mode (Phase 6): its screens and flow.
 const ModesFlow := preload("res://game/modes_flow.gd")
 const WorldMapScreen := preload("res://game/world_map_screen.gd")
@@ -721,6 +722,7 @@ func _start_duel(area: Dictionary, grade_id: int) -> void:
 	var fg := _fight_of(grade_id)
 	f.setup(SeededRng.new(_new_seed()), int(fg["grade"]), area["miniboss"], false, true, debug_on)
 	f.fight.set_top(int(fg["top"]))
+	LevelLook.apply(f.fight, _grade(grade_id))
 	f.done.connect(func(won: bool):
 		if won:
 			# the miniboss's card in the monster book (saved by _start_stage)
@@ -740,9 +742,11 @@ func _start_boss(area: Dictionary, grade_id: int) -> void:
 	menu.visible = true
 	var f := FightScreen.new()
 	f.save = save
-	var fg := _fight_of(grade_id)
+	# the boss brings in the next world's idea (logic/fight/level_look.gd)
+	var fg := LevelLook.boss_fight(_grade(grade_id), _fight_of(grade_id))
 	f.setup(SeededRng.new(_new_seed()), int(fg["grade"]), str(area["boss"]), false, true, debug_on)
 	f.fight.set_top(int(fg["top"]))
+	LevelLook.apply(f.fight, _grade(grade_id), true)
 	# big bonuses come once: the first clear of a world at a Level, the most
 	# for the clear that finishes the Level; a replay pays small
 	var bonus := AreaFlow.boss_bonus(save, Content.worlds(), world, grade_id)

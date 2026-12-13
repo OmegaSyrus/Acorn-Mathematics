@@ -38,6 +38,9 @@ var rng
 var grade: int
 var monster_id: String
 var choice_style: int = ChoiceStyle.DICE
+## Whether each die's number shows under it after the answer (logic/fight/
+## level_look.gd: the Bog and the Crystal boss show dots only).
+var dice_numbers := true
 var on_loss: int = OnLoss.RESTART_AREA
 
 var hero_hearts: int = HERO_HEARTS

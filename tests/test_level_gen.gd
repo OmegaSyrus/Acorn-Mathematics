@@ -179,7 +179,7 @@ func test_every_level_warms_up_at_the_step_before() -> bool:
 			continue
 		eq(int(r[0]["guesses"]), 3, "%s warms up for 3 guesses" % name)
 		check(bool(r[0].get("warmup", false)), "%s marks its warm-up" % name)
-		var before: Dictionary = lv["warmup"] if k == 0 else path[k - 1]
+		var before: Dictionary = lv["warmup"] if k == 0 or lv.has("warmup") else path[k - 1]
 		eq(_allowed_signs(r[0]["move"]), _allowed_signs(before["move"]), "%s warms up with the step before's dice" % name)
 		eq(int(r[0]["move"]["max_answer"]), int(before["move"]["max_answer"]), "%s warm-up top" % name)
 		eq(r[0]["fight"], before["fight"], "%s warm-up fight" % name)

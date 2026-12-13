@@ -21,6 +21,7 @@ const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Look := preload("res://game/ui/look.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
+const LevelLook := preload("res://logic/fight/level_look.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const GameMenu := preload("res://game/ui/game_menu.gd")
 const WorldTheme := preload("res://game/ui/world_theme.gd")
@@ -498,7 +499,8 @@ func _roll_dice(p: Dictionary) -> void:
 	for i in n:
 		if i == hidden_place:
 			continue
-		dice[i].show_numeral()
+		if LevelLook.dice_numbers(run.grade):
+			dice[i].show_numeral()
 		dice[i].countable = true
 	await _tween_prop("op_alpha", 1.0, 0.2)
 
@@ -565,6 +567,7 @@ func _fight() -> void:
 	else:
 		f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, false, debug_on, run.hearts)
 	f.fight.set_top(int(fg["top"]))
+	LevelLook.apply(f.fight, run.grade)
 	await _fade_to(1.0)
 	add_child(f)
 	await _fade_to(0.0)
