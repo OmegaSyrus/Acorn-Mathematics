@@ -1551,21 +1551,13 @@ func _draw_hud() -> void:
 	_draw_hearts()
 	_draw_gems(font)
 	_draw_chest_gems()
-	# progress along the crossing: one tick per space
+	# progress along the crossing: a plain bar that fills as the hero goes
+	# (Terrence 2026-12-13: no dots for monsters, chests or hearts)
 	var n := run.length()
 	RoundBox.fill(hud, BAR.grow(3), Color(0.1, 0.05, 0.1, 0.8), 8.0)
 	if run.pos > 0:
-		RoundBox.fill(hud, Rect2(BAR.position, Vector2(BAR.size.x * run.pos / n, BAR.size.y)), Color(0.4, 0.85, 0.65), 5.0)
-	for i in range(1, n + 1):
-		var x := BAR.position.x + BAR.size.x * i / n
-		var s := run.space_at(i)
-		if s.get("type") == "chest" and not run.is_looted(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(1.0, 0.8, 0.2))
-		elif s.get("type") == "monster" and not beaten.has(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(0.9, 0.2, 0.2))
-		elif s.get("type") == "heart" and not run.is_heart_taken(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(1.0, 0.45, 0.6))
-
+		RoundBox.fill(hud, Rect2(BAR.position, Vector2(BAR.size.x * minf(1.0, float(run.pos) / n), BAR.size.y)),
+				Color(0.4, 0.85, 0.65), 5.0)
 
 ## The face-down die (Bog, plan 3.4): a die-sized tile with a "?", red when
 ## it is a take-away die; it turns over once the right stone is picked.
