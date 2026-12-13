@@ -41,6 +41,9 @@ var choice_style: int = ChoiceStyle.DICE
 ## Whether each die's number shows under it after the answer (logic/fight/
 ## level_look.gd: the Bog and the Crystal boss show dots only).
 var dice_numbers := true
+## Whether the dice are written as their numbers instead of dots (a tap
+## peeks at the dots; the Mushroom Forest at Level 1, level_look.gd).
+var dice_as_numbers := false
 var on_loss: int = OnLoss.RESTART_AREA
 
 var hero_hearts: int = HERO_HEARTS
@@ -142,3 +145,9 @@ func set_top(t: int) -> void:
 func _wind_up() -> void:
 	attack = AttackGen.generate(rng, grade, top)
 	state = State.WIND_UP
+
+
+## How die i of the current swing is shown: "pips" or "numeral". The duel's
+## rules add to this (logic/fight/duel.gd).
+func die_face(_i: int) -> String:
+	return "numeral" if dice_as_numbers else "pips"
