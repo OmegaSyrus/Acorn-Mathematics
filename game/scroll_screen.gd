@@ -499,6 +499,11 @@ func _roll_dice(p: Dictionary) -> void:
 	for i in n:
 		if i == hidden_place:
 			continue
+		if LevelLook.dice_as_numbers(run.grade):
+			# the numbers alone (Mushroom 1): the die written as its number,
+			# a tap peeks at its dots
+			dice[i].set_cover("numeral", 0.2)
+			continue
 		if LevelLook.dice_numbers(run.grade):
 			dice[i].show_numeral()
 		dice[i].countable = true

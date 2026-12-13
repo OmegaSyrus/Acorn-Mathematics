@@ -65,7 +65,7 @@ func test_crystal_1_shows_dice_like_lava_and_the_boss_dots_only() -> bool:
 	return true
 
 
-func test_bog_1_dots_only_and_the_boss_counts_on() -> bool:
+func test_bog_1_dots_only_and_the_boss_shows_numbers() -> bool:
 	var lv := _lv(31)
 	check(not LevelLook.dice_numbers(lv), "Bog 1 crossing: no numbers under the dice")
 	var f := _fight(lv, "nixie")
@@ -76,16 +76,37 @@ func test_bog_1_dots_only_and_the_boss_counts_on() -> bool:
 	eq(mini.choice_style, Fight.ChoiceStyle.DICE, "the Wisp pair's shields: dots")
 	eq(mini.rule, "pair", "the pair keeps its rule")
 	var d := _boss(lv, "jenny_greenteeth")
-	eq(d.rule, "count_on", "the Bog boss previews the Mushroom's counting on")
+	eq(d.rule, "numerals", "the Bog boss: a first taste of the numbers alone")
 	eq(d.choice_style, Fight.ChoiceStyle.NUMERALS, "the Bog boss's shields: numbers")
 	eq(d.die_face(0), Duel.NUMERAL, "the first die is written as its number")
-	eq(d.die_face(1), Duel.PIPS, "the second die stays dots")
+	eq(d.die_face(1), Duel.NUMERAL, "the second die too")
+	return true
+
+
+func test_mushroom_1_adds_from_the_numbers_alone() -> bool:
+	var lv := _lv(41)
+	check(LevelLook.dice_as_numbers(lv), "Mushroom 1 crossing: dice written as numbers")
+	eq(int(lv["move"]["max_answer"]), 10, "sums to 10")
+	var f := _fight(lv, "pixie")
+	check(f.dice_as_numbers, "Mushroom 1 fights: dice as numbers")
+	eq(f.choice_style, Fight.ChoiceStyle.NUMERALS, "number shields")
+	for i in 2:
+		eq(f.die_face(i), "numeral", "fight die %d written as its number" % i)
+	var mini := Duel.new(SeededRng.new(6), 2, "mushroom_miniboss", 4)
+	LevelLook.apply(mini, lv)
+	eq(mini.rule, "numerals", "Hedley Kow writes every die as a number at Level 1")
+	eq(mini.die_face(0), Duel.NUMERAL, "no counting on: die 1 a number")
+	eq(mini.die_face(1), Duel.NUMERAL, "die 2 a number")
+	var d := _boss(lv, "green_man")
+	eq(d.rule, "numerals", "the Green Man: numbers alone")
+	eq(d.die_face(1), Duel.NUMERAL, "the Green Man's second die is a number")
 	return true
 
 
 func test_later_levels_keep_the_old_look() -> bool:
-	for id in [41, 51, 12, 22, 32]:
+	for id in [51, 12, 22, 32, 42]:
 		var lv := _lv(id)
 		check(not lv.has("boss"), "%s has no boss override" % lv["name"])
+		check(not LevelLook.dice_as_numbers(lv), "%s keeps the dots" % lv["name"])
 		check(LevelLook.dice_numbers(lv), "%s keeps numbers under the dice" % lv["name"])
 	return true

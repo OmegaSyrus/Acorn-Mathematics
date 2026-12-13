@@ -113,6 +113,8 @@ func opener() -> String:
 ## How die i of the current swing is shown: PIPS or NUMERAL.
 func die_face(i: int) -> String:
 	var many: bool = attack.dice.size() >= 2 or attack.kind == Attack.Kind.DIE_AND_TARGET
+	if dice_as_numbers and many:
+		return NUMERAL
 	match rule:
 		"count_on":
 			return NUMERAL if i == 0 and many else PIPS

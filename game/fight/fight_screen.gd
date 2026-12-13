@@ -367,8 +367,7 @@ func _wind_up() -> void:
 	for i in atk.dice.size():
 		dice[i].countable = true
 	_swing += 1
-	if is_duel:
-		_dress_dice(atk)
+	_dress_dice(atk)
 	monster_state = "idle"
 	if bashing:
 		hero_dx = 0.0
@@ -382,7 +381,7 @@ func _wind_up() -> void:
 ## keeps its dots in view; no rule hides them (Terrence 2026-12-08).
 func _dress_dice(atk) -> void:
 	for i in atk.dice.size():
-		if fight.die_face(i) == Duel.NUMERAL:
+		if fight.die_face(i) == Duel.NUMERAL:  # a duel's rule, or a Mushroom 1 fight
 			dice[i].countable = false
 			dice[i].set_cover("numeral")
 
