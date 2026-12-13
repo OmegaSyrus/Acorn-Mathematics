@@ -136,5 +136,19 @@ static func world_of_monster(monster_id: String) -> String:
 	return DEFAULT
 
 
+## Most fighter art faces right and is mirrored on screen so it faces the
+## hero on its left. These were drawn already facing left, so they are drawn
+## as they are (Terrence 2026-12-13: whoever you fight always faces you).
+## Checked by eye against every crossing, fight, miniboss and boss sprite;
+## the boss heads are drawn unmirrored and all face left already.
+const FACES_LEFT := ["gem_dwarf", "wispling", "nixie", "hobgoblin", "wisp_queen"]
+
+
+## -1.0 when the fighter's art must be mirrored to face left (toward the
+## hero), 1.0 when it already does. Multiply a draw rect's width by it.
+static func face_left_sign(monster_id: String) -> float:
+	return 1.0 if FACES_LEFT.has(monster_id) else -1.0
+
+
 static func monster_texture(monster_id: String) -> Texture2D:
 	return load(MONSTER_ART.get(monster_id, MONSTER_ART["blorp"]))

@@ -85,8 +85,11 @@ const WRONG_RED := Color(1.0, 0.3, 0.25)
 const HAPPY_JUMPS := 4
 ## The hero's hearts (3 lives) in the upper left (Terrence 2026-11-12);
 ## Ellwynn's answer pop-in sits just below them. Up to 5 fit left of the boxes.
-const HEARTS_AT := Vector2(144, 30)
-const HEART_GAP := 34.0
+## Drawn 1.2x (Terrence 2026-12-13: treasure, enemy and heart symbols about
+## 20% larger in every crossing); five still end left of the boxes at x 292.
+const HEARTS_AT := Vector2(138, 30)
+const HEART_GAP := 35.0
+const HUD_HEART_SCALE := 1.2
 const GEMS_Y := 26.0
 const GEMS_FONT := 30
 ## The chest gems' animation, in seconds per gem (see _draw_chest_gems).
@@ -128,7 +131,11 @@ const NAME_Y := WATER_Y + 22.0
 ## markers too, so every rock looks the same until it is reached.
 const MARKERS_AHEAD := true
 const MARKER_Y := WATER_Y - 104.0  # above the rock, clear of its number
-const MARKER_SCALE := 1.0  # 60x60 markers drawn 1:1 (art grid plan P3)
+## 60x60 markers were drawn 1:1 (art grid plan P3); Terrence 2026-12-13 asked
+## for treasure, enemy and heart symbols about 20% larger in every crossing.
+const MARKER_SCALE := 1.2
+## The heart over a heart stone: 2x was the old size, now 20% more.
+const STONE_HEART_SCALE := 2.4
 ## The way out on the far shore, this far past the last space.
 const GOAL_DX := 200.0
 ## About an inch on the tablet, in design units. The game always shows 540
@@ -1231,7 +1238,7 @@ func _draw_world() -> void:
 		var bob := sin(_t * 2.5 + i * 0.7) * 3.0
 		if kind == "heart":
 			# a heart floats over a heart stone (2x, whole pixels), gently pulsing
-			var hs := HEART_TEX.get_size() * (2.0 if fmod(_t, 1.2) > 0.15 else 2.25)
+			var hs := HEART_TEX.get_size() * STONE_HEART_SCALE * (1.0 if fmod(_t, 1.2) > 0.15 else 1.125)
 			world.draw_texture_rect(HEART_TEX, Rect2(Vector2(_space_x(i), MARKER_Y + bob) - hs / 2.0, hs), false)
 			continue
 		var m: Texture2D = tex["marker-treasure" if kind == "chest" else "marker-enemy"]
@@ -1247,8 +1254,10 @@ func _draw_world() -> void:
 		var size: Vector2 = _art_size(t) * Look.CHAR_PX * _pop()
 		var breathe := sin(_t * 2.0) * 2.0
 		var c := Vector2(_space_x(revealed) + 84, FEET_Y + 6)
-		# the art faces right; a negative width mirrors it to face the dragon
-		world.draw_texture_rect(_art(t), Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(-size.x, size.y + breathe)), false)
+		# most art faces right; a negative width mirrors it to face the dragon
+		# (WorldTheme.FACES_LEFT are drawn as they are, in the same place)
+		var flip := WorldTheme.face_left_sign(str(s["monster"]))
+		world.draw_texture_rect(_art(t), Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
 		# its name underneath, in a fiery box
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)
 		_draw_name(Monsters.name_of(str(s["monster"])), Vector2(c.x + size.x, NAME_Y), reveal)
@@ -1605,11 +1614,12 @@ func _draw_hearts() -> void:
 		var full := i < have
 		if heart_break >= 0.0 and i == have - 1:
 			full = false  # drawn breaking below
-		hud.draw_texture(HEART_TEX if full else HEART_EMPTY_TEX, c - Vector2(16, 16))
+		var hs := HEART_TEX.get_size() * HUD_HEART_SCALE
+		hud.draw_texture_rect(HEART_TEX if full else HEART_EMPTY_TEX, Rect2(c - hs / 2.0, hs), false)
 	if heart_break >= 0.0 and have > 0:
 		var c := HEARTS_AT + Vector2(HEART_GAP * (have - 1), 0)
 		var q := heart_break
-		var k := 2.0 if q < 0.15 else 3.0
+		var k := (2.0 if q < 0.15 else 3.0) * HUD_HEART_SCALE
 		var shake := roundf(sin(q * 90.0) * 3.0) if q < 0.5 else 0.0
 		var drop := 0.0 if q < 0.5 else roundf((q - 0.5) * (q - 0.5) * 480.0)
 		var a := 1.0 if q < 0.5 else 1.0 - (q - 0.5) * 2.0
@@ -1620,7 +1630,7 @@ func _draw_hearts() -> void:
 		var to := HEARTS_AT + Vector2(HEART_GAP * have, 0)
 		var q := heart_fly
 		var p := heart_from.lerp(to, q * q) + Vector2(0, -sin(q * PI) * 90.0)
-		var k := 2.0 if q < 0.7 else 1.0
+		var k := STONE_HEART_SCALE if q < 0.7 else HUD_HEART_SCALE
 		var hs := HEART_TEX.get_size() * k
 		hud.draw_texture_rect(HEART_TEX, Rect2(p.round() - hs / 2.0, hs), false)
 

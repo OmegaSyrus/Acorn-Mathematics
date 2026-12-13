@@ -976,7 +976,8 @@ func _draw_pair() -> void:
 			c.x += monster_dx
 		c.y += sink * 60.0 - breathe
 		var ts := t.get_size() * Look.CHAR_PX * Vector2(1.0 + sink * 0.3, 1.0 - sink * 0.7)
-		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(-ts.x, ts.y))
+		var fid: String = str(fight.foes[k]["id"]) if k < fight.foes.size() else ""
+		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(ts.x * WorldTheme.face_left_sign(fid), ts.y))
 		var tint := Color.WHITE if active else Color(0.78, 0.78, 0.86)
 		if active:
 			tint = tint.lerp(HIT_RED, monster_flash)
@@ -1032,10 +1033,11 @@ func _draw_monster(font: Font) -> void:
 	var c := MONSTER_POS + Vector2(monster_dx, monster_sink * 60.0 - breathe)
 	var r := Rect2(c - Vector2(size.x / 2.0, size.y), size)
 	if monster_tex != null:
-		# the art faces right; a negative width mirrors it to face the hero
+		# most art faces right; a negative width mirrors it to face the hero
+		# (WorldTheme.FACES_LEFT are drawn as they are)
 		var ts := monster_tex.get_size() * Look.CHAR_PX * Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
 		# a mirrored rect spans position .. position + |size|, so this centers it on c
-		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(-ts.x, ts.y))
+		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(ts.x * WorldTheme.face_left_sign(fight.monster_id), ts.y))
 		var tint := Color.WHITE.lerp(HIT_RED, monster_flash)
 		tint.a = col.a
 		draw_texture_rect(monster_tex, tr, false, tint)
