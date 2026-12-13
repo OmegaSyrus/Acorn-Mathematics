@@ -1554,21 +1554,13 @@ func _draw_hud() -> void:
 	_draw_hearts()
 	_draw_gems(font)
 	_draw_chest_gems()
-	# progress along the crossing: one tick per space
+	# progress along the crossing: a plain bar that fills as the hero goes
+	# (Terrence 2026-12-13: no dots for monsters, chests or hearts)
 	var n := run.length()
 	RoundBox.fill(hud, BAR.grow(3), Color(0.1, 0.05, 0.1, 0.8), 8.0)
 	if run.pos > 0:
-		RoundBox.fill(hud, Rect2(BAR.position, Vector2(BAR.size.x * run.pos / n, BAR.size.y)), Color(0.4, 0.85, 0.65), 5.0)
-	for i in range(1, n + 1):
-		var x := BAR.position.x + BAR.size.x * i / n
-		var s := run.space_at(i)
-		if s.get("type") == "chest" and not run.is_looted(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(1.0, 0.8, 0.2))
-		elif s.get("type") == "monster" and not beaten.has(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(0.9, 0.2, 0.2))
-		elif s.get("type") == "heart" and not run.is_heart_taken(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(1.0, 0.45, 0.6))
-
+		RoundBox.fill(hud, Rect2(BAR.position, Vector2(BAR.size.x * minf(1.0, float(run.pos) / n), BAR.size.y)),
+				Color(0.4, 0.85, 0.65), 5.0)
 
 ## The face-down die (Bog, plan 3.4): a die-sized tile with a "?", red when
 ## it is a take-away die; it turns over once the right stone is picked.
@@ -1638,15 +1630,32 @@ func _draw_hearts() -> void:
 		hud.draw_texture_rect(HEART_TEX, Rect2(p.round() - hs / 2.0, hs), false)
 
 
-## The crossing done: the area's name in a box to the right of the door,
-## and the gems. The door itself is the way out.
+## The crossing done (Terrence 2026-12-13): "Yay!" and "You made it
+## across the Lava Caves" (the world's name) in a box to the right of the
+## door, and the gems. The door itself is the way out.
 func _draw_cleared(font: Font) -> void:
-	var box := Rect2(496, 190, 336, 120)  # inside the 4:3 view (x 120..840)
+	var box := Rect2(496, 176, 336, 150)  # inside the 4:3 view (x 120..840)
 	RoundBox.fill(hud, box, Color(0.1, 0.05, 0.1, 0.85), 24.0)
-	hud.draw_string(font, box.position + Vector2(0, 50), run.area["name"], HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 26, Color(1.0, 0.85, 0.3))
-	hud.draw_string_outline(font, box.position + Vector2(0, 100), "Yes!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 40, 7, DARK)
-	hud.draw_string(font, box.position + Vector2(0, 100), "Yes!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 40, INK)
+	hud.draw_string_outline(font, box.position + Vector2(0, 56), "Yay!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 44, 7, DARK)
+	hud.draw_string(font, box.position + Vector2(0, 56), "Yay!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 44, INK)
+	var gold := Color(1.0, 0.85, 0.3)
+	hud.draw_string(font, box.position + Vector2(0, 98), "You made it across", HORIZONTAL_ALIGNMENT_CENTER,
+			box.size.x, 28, gold)
+	hud.draw_string(font, box.position + Vector2(0, 132), across_name(run.area), HORIZONTAL_ALIGNMENT_CENTER,
+			box.size.x, 28, gold)
 	_draw_gems(font)
+
+
+## What the cleared box says the hero crossed: "the" and the world's name
+## from the area's name ("Lava Caves: the crossing" -> "the Lava Caves",
+## "The Bog: ..." -> "the Bog"); Space has no "the".
+static func across_name(area: Dictionary) -> String:
+	var world := String(area.get("name", "")).get_slice(":", 0).strip_edges()
+	if world.begins_with("The "):
+		world = world.substr(4)
+	if world == "Space" or world.is_empty():
+		return world
+	return "the " + world
 
 
 ## The gem count just left of the menu button in the top right corner; a
