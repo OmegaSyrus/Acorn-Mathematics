@@ -61,6 +61,9 @@ var top := 0
 ## grade's own (two dice, 1 to 6). The Level 1 ramp sheet's fights.
 var dice_count := 0
 var die_max := 0
+## The red die's highest face: > 0 makes every swing green dice minus one
+## red die (the Level 2 ramp sheet, AttackGen.generate).
+var red_max := 0
 ## Ellwynn counts every pip, from one, as the child taps them and after a
 ## wrong answer (the Lava dragon at Level 1, logic/fight/level_look.gd).
 var count_all := false
@@ -149,16 +152,17 @@ func set_top(t: int) -> void:
 		_wind_up()
 
 
-## A level's fight entry {grade, top, dice, die_max}: caps and dice for
+## A level's fight entry {grade, top, dice, die_max, red_max}: caps and dice for
 ## the swings, then draws the first swing again.
 func set_math(fg: Dictionary) -> void:
 	dice_count = int(fg.get("dice", 0))
 	die_max = int(fg.get("die_max", 0))
+	red_max = int(fg.get("red_max", 0))
 	set_top(int(fg.get("top", 0)))
 
 
 func _wind_up() -> void:
-	attack = AttackGen.generate(rng, grade, top, dice_count, die_max)
+	attack = AttackGen.generate(rng, grade, top, dice_count, die_max, red_max)
 	state = State.WIND_UP
 
 

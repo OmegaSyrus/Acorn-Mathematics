@@ -43,6 +43,27 @@ static func face(skin_id: String, value: int, slip := false) -> Texture2D:
 	return tex
 
 
+## The Level 2 ramp sheet's dice (Terrence 2026-12-14): a plain white face
+## with green pips (added), red pips (taken away) or black pips (the result
+## after the "="), the same whatever skin is equipped so the colours mean
+## the same thing every time.
+const PIP_LOOKS := {
+	"green": "#1f9e3a",
+	"red": "#d42a1c",
+	"black": "#141014",
+}
+
+
+static func pip_face(pips: String, value: int) -> Texture2D:
+	var key := "pips:%s:%d" % [pips, value]
+	if _cache.has(key):
+		return _cache[key]
+	var look := {"style": "plain", "face": "#f6f2e6", "shade": "#c9bfa6", "pip": PIP_LOOKS.get(pips, "#141014")}
+	var tex := ImageTexture.create_from_image(_build(look, value, false))
+	_cache[key] = tex
+	return tex
+
+
 static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 	var style: String = look["style"]
 	var face := Color(look["face"])

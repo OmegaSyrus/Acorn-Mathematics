@@ -46,6 +46,13 @@ static func near_miss_tiers(attack) -> Array:
 		Attack.Kind.MOVE_AND_SLIP:
 			primary.append_array(attack.dice)
 			secondary.append(attack.dice[0] + attack.dice[1])
+		Attack.Kind.PLUS_MINUS:
+			# the green total (forgot to take away) first, the red die later
+			var green := 0
+			for i in attack.dice.size() - 1:
+				green += attack.dice[i]
+			primary.append(green)
+			secondary.append(attack.dice[attack.dice.size() - 1])
 	return [primary, secondary, [a - 3, a + 3]]
 
 
@@ -55,12 +62,22 @@ static func near_miss_tiers(attack) -> Array:
 ## 2026-12-13): that many dice added, each face 1 to die_max ("3 dice, up
 ## to 4 on each"). 0 keeps the grade's own dice, so every older roll is
 ## drawn the same.
-static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0):
+## red_max > 0 (the Level 2 ramp sheet, Terrence 2026-12-14): green dice
+## (dice of them, default one, each 1 to die_max) minus one red die (1 to
+## red_max), the answer at least 1 ("positive up to 4, negative 1-3").
+static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0, red_max := 0):
 	# How many of the three wrong choices sit below the answer.
-	var below_count: int = rng.randi_range(0, CHOICE_COUNT - 1)
+	var most_below := CHOICE_COUNT - 1
+	if red_max > 0:
+		# a take-away's answers stop at the green dice's most less one (Lava
+		# 2's crossing: 1 to 3), so the answer can't always be the biggest
+		var top_answer := maxi(1, dice) * clampi(die_max if die_max > 0 else 6, 1, 6) - 1
+		most_below = clampi(top_answer - 1, 0, CHOICE_COUNT - 1)
+	var below_count: int = rng.randi_range(0, most_below)
 	var above_count: int = CHOICE_COUNT - 1 - below_count
 	for roll in MAX_ROLLS:
-		var attack = _roll(rng, grade, dice, die_max)
+		var attack = _roll_take_away(rng, grade, dice, die_max, red_max) if red_max > 0 \
+				else _roll(rng, grade, dice, die_max)
 		if attack == null:
 			return null
 		if top > 0 and attack.answer > top:
@@ -77,6 +94,35 @@ static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0):
 			attack.answer_index = choices.find(attack.answer)
 			return attack
 	assert(false, "AttackGen: no roll fits the near-miss rules")
+	return null
+
+
+## Green dice minus a red die, rolled again until the answer is at least 1
+## (every pair that fits is as likely as any other).
+static func _roll_take_away(rng, grade: int, dice: int, die_max: int, red_max: int):
+	var n := maxi(1, dice)
+	var dm := clampi(die_max if die_max > 0 else 6, 1, 6)
+	var rm := clampi(red_max, 1, 6)
+	if n * dm <= 1:
+		push_error("AttackGen: green dice can't stay above the red one")
+		return null
+	for t in MAX_ROLLS:
+		var faces: Array[int] = []
+		var green := 0
+		for i in n:
+			var f: int = rng.randi_range(1, dm)
+			faces.append(f)
+			green += f
+		var red: int = rng.randi_range(1, rm)
+		if green - red < 1:
+			continue
+		faces.append(red)
+		var attack = Attack.new()
+		attack.grade = grade
+		attack.kind = Attack.Kind.PLUS_MINUS
+		attack.dice.assign(faces)
+		attack.answer = green - red
+		return attack
 	return null
 
 

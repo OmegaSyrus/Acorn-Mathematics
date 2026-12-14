@@ -22,6 +22,7 @@ const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const CountHelp := preload("res://logic/core/count_help.gd")
+const ResultDice := preload("res://game/ui/result_dice.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Tutor := preload("res://game/ui/tutor.gd")
 const FirstTurn := preload("res://logic/core/first_turn.gd")
@@ -111,6 +112,14 @@ var bucket: GemBucket
 var debug_on := false
 
 var dice: Array = []
+## A Level 2 swing (Attack PLUS_MINUS, the ramp sheet 2026-12-14): green-pip
+## dice, a red-pip die taken away, "=" and the black result die, which
+## follows the pips tapped (game/ui/result_dice.gd).
+var signed := false
+var result: ResultDice
+var _signed_lay := {}
+## The row the Level 2 dice, signs and result dice share.
+const SIGNED_ROW := Vector2(160, 800)
 var choice: ChoiceWidget
 var shields_shown := false
 var retry_shown := false
@@ -190,6 +199,8 @@ func _ready() -> void:
 		d.pip_tapped.connect(_on_pip_tapped)
 		d.peeked.connect(func() -> void: Beeper.tone(880.0, 0.06, -8.0))
 		dice.append(d)
+	result = ResultDice.new()
+	add_child(result)
 	choice = ChoiceWidget.new()
 	choice.show_highlight = false
 	# tap a shield to pick it, then the green Go button, the same as the
@@ -268,6 +279,8 @@ func _loop() -> void:
 		# right guess straight away and then "Woo-hoo!"; after a wrong one
 		# from her portrait, counting on from the first die (Phase 2)
 		if out["right"]:
+			if signed:
+				result.show_value(int(out["answer"]), 1)
 			Ellwynn.say_right(int(out["answer"]))
 			tutor.numbers(0.0, 2.2)
 		else:
@@ -351,13 +364,25 @@ func _wind_up() -> void:
 		monster_state = "wind_up"
 		await _tween_prop("monster_dx", -18.0, 0.25)
 	var atk = fight.attack
+	signed = atk.kind == Attack.Kind.PLUS_MINUS
+	result.clear()
+	if signed:
+		var green := 0
+		for i in atk.dice.size() - 1:
+			green += int(atk.dice[i])
+		_signed_lay = ResultDice.row_layout(atk.dice.size(), ResultDice.slots(green), SIGNED_ROW.x, SIGNED_ROW.y)
+		result.position = Vector2(_signed_lay["res"], DICE_Y)
+		result.place(_signed_lay["scale"], _signed_lay["gap"])
 	var xs := _dice_xs(atk)
+	var sc: float = _signed_lay["scale"] if signed else 1.0
 	for i in dice.size():
 		var d: DieView = dice[i]
 		d.visible = i < atk.dice.size()
 		if not d.visible:
 			continue
-		d.slip = atk.kind == Attack.Kind.MOVE_AND_SLIP and i == 1
+		d.slip = (atk.kind == Attack.Kind.MOVE_AND_SLIP and i == 1) or (signed and i == atk.dice.size() - 1)
+		d.pips = ("red" if d.slip else "green") if signed else ""
+		d.scale = Vector2(sc, sc)
 		d.position = Vector2(xs[i], DICE_Y)
 		d.roll_to(atk.dice[i], 0.12 * i)
 	Beeper.roll()
@@ -599,6 +624,10 @@ func _say(text: String) -> void:
 ## "Ellwynn counts all pips") has her say the running total of the pips lit
 ## on every die.
 func _on_pip_tapped(_count: int) -> void:
+	if signed:
+		# Level 2: the black die after the "=" shows green less red (quiet,
+		# like every fight's taps)
+		result.show_value(DieView.lit_signed(dice))
 	if fight.count_all:
 		Ellwynn.say_count(DieView.lit_total(dice))
 
@@ -624,6 +653,9 @@ func _say_wrong(answer: int) -> void:
 					e.clear_lit()
 		else:
 			steps = CountHelp.plan(Array(atk.dice), CountHelp.fight_signs(atk.kind, atk.dice.size()))
+	if signed and steps.is_empty():
+		# no count to follow: the result die rolls to the answer
+		result.show_value(answer, 1)
 	Ellwynn.say_counting(steps, answer, _count_step.bind(_count_gen))
 	tutor.numbers(Ellwynn.ANSWER_DELAY, 1.6 + Ellwynn.COUNT_STEP_S * steps.size())
 
@@ -649,6 +681,8 @@ func _count_step(st: Dictionary, gen: int) -> bool:
 		d.light_all()
 	else:
 		d.light_pip(int(st["pip"]))
+	if signed:
+		result.show_value(DieView.lit_signed(dice))
 	return true
 
 
@@ -778,6 +812,8 @@ func _shield_rects() -> Array:
 
 ## Where the attack dice sit. Sapling leaves room for "+ ? =" and the target.
 func _dice_xs(atk) -> Array:
+	if atk.kind == Attack.Kind.PLUS_MINUS and not _signed_lay.is_empty():
+		return _signed_lay["xs"]
 	if atk.kind == Attack.Kind.DIE_AND_TARGET:
 		return [200.0]
 	if atk.dice.size() == 2:
@@ -869,6 +905,9 @@ func _draw_target(font: Font) -> void:
 	var atk = fight.attack
 	if not dice[0].visible or not dice[0].face_on:
 		return
+	if signed:
+		_draw_signed(font, atk)
+		return
 	if atk.dice.size() == 2 and dice[1].face_on:
 		var op := "-" if atk.kind == Attack.Kind.MOVE_AND_SLIP else "+"
 		DiceDraw.draw_op(self, Vector2(480, DICE_Y), op, 40.0, _t)
@@ -892,6 +931,26 @@ func _draw_target(font: Font) -> void:
 		draw_string(font, Vector2(432, DICE_Y + 26), str(atk.target), HORIZONTAL_ALIGNMENT_CENTER, 120, 72, INK)
 		return
 	DiceDraw.draw_value(self, Vector2(492, DICE_Y), 56.0, atk.target)
+
+
+## Level 2: "+" between the green dice, "-" before the red one, "=", then
+## the black result die (a faint "?" until a green pip is tapped).
+func _draw_signed(font: Font, atk) -> void:
+	var lay := _signed_lay
+	var n: int = atk.dice.size()
+	if not dice[n - 1].visible or not dice[n - 1].face_on:
+		return
+	var sc: float = lay["scale"]
+	for k in lay["ops"].size():
+		DiceDraw.draw_op(self, Vector2(lay["ops"][k], DICE_Y), "-" if k == n - 2 else "+", 40.0 * sc, _t)
+	var fs: int = lay["font"]
+	var eq_x: float = lay["eq"]
+	draw_string_outline(font, Vector2(eq_x - 40, DICE_Y + fs * 0.3), "=", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8, Color(0.08, 0.04, 0.06))
+	draw_string(font, Vector2(eq_x - 40, DICE_Y + fs * 0.3), "=", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, INK)
+	if result.value <= 0:
+		var ans_x: float = lay["res"]
+		draw_string_outline(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8, Color(0.08, 0.04, 0.06, 0.5))
+		draw_string(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, Color(INK, 0.45))
 
 
 func _draw_shields(font: Font) -> void:

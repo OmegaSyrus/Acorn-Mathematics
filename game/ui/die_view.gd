@@ -53,6 +53,12 @@ var slip := false:
 	set(v):
 		slip = v
 		_load_art()
+## The Level 2 ramp sheet's pip colours (DiceSkins.pip_face): "" the skin,
+## "green" a die added, "red" a die taken away, "black" the result die.
+var pips := "":
+	set(v):
+		pips = v
+		_load_art()
 ## The store skin to draw; "" uses the equipped one (Look.dice_id).
 var skin := "":
 	set(v):
@@ -76,6 +82,7 @@ var cover_alpha := 0.0:
 		cover_alpha = v
 		queue_redraw()
 var _peek_tw: Tween
+var _turn_tw: Tween
 var q := Quaternion.IDENTITY
 var offset := Vector2.ZERO
 var lit := []
@@ -105,7 +112,10 @@ func _ready() -> void:
 func _load_art() -> void:
 	face_art = {}
 	for v in range(1, 7):
-		face_art[v] = DiceSkins.face(skin if skin != "" else Look.dice_id, v, slip)
+		if pips != "":
+			face_art[v] = DiceSkins.pip_face(pips, v)
+		else:
+			face_art[v] = DiceSkins.face(skin if skin != "" else Look.dice_id, v, slip)
 	queue_redraw()
 
 
@@ -120,6 +130,8 @@ static func face_quat(v: int) -> Quaternion:
 
 
 func show_still(v: int) -> void:
+	if _turn_tw != null and _turn_tw.is_valid():
+		_turn_tw.kill()
 	value = v
 	q = face_quat(v)
 	face_on = true
@@ -170,6 +182,34 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 	face_on = true
 	queue_redraw()
 	landed.emit()
+
+
+## The result die's roll (Terrence 2026-12-14: "the die after the = sign
+## should rotate, like a die rolling"): a quick tumble where it stands that
+## lands face on at v. Tap counting stays off on it.
+func turn_to(v: int, dur := 0.45) -> void:
+	if _turn_tw != null and _turn_tw.is_valid():
+		_turn_tw.kill()
+	value = v
+	_reset_lit()
+	face_on = false
+	var q_final := face_quat(v)
+	var axis := Vector3(_cosmetic.randf_range(-1, 1), _cosmetic.randf_range(-1, 1), 0.3).normalized()
+	var spin := TAU + _cosmetic.randf_range(0.3, 1.2)
+	var hop := func(t: float) -> void:
+		var e := 1.0 - pow(1.0 - t, 2.0)
+		q = q_final * Quaternion(axis, spin * (1.0 - e))
+		offset = Vector2(0, -sin(t * PI) * 14.0)
+		queue_redraw()
+	_turn_tw = create_tween()
+	_turn_tw.tween_method(hop, 0.0, 1.0, dur)
+	await _turn_tw.finished
+	if value != v:
+		return
+	q = q_final
+	offset = Vector2.ZERO
+	face_on = true
+	queue_redraw()
 
 
 func show_numeral() -> void:
@@ -246,6 +286,20 @@ static func lit_total(dice: Array) -> int:
 	return n
 
 
+## The Level 2 count: pips lit on the green dice, less the pips lit on
+## the red ones (slip), over every shown die of `dice`. What the black
+## result die after the "=" shows; it can be below zero.
+static func lit_signed(dice: Array) -> int:
+	var n := 0
+	for d in dice:
+		if not is_instance_valid(d) or not d.visible:
+			continue
+		for l in d.lit:
+			if l:
+				n += -1 if d.slip else 1
+	return n
+
+
 func clear_lit() -> void:
 	for i in lit.size():
 		lit[i] = false
@@ -283,8 +337,16 @@ func _draw() -> void:
 				var ring := PackedVector2Array()
 				for s in 12:
 					var a := TAU * s / 12.0
-					ring.append(_on_face(value, pts[i] + Vector2(cos(a), sin(a)) * 9.0, 1.002))
+					ring.append(_on_face(value, pts[i] + Vector2(cos(a), sin(a)) * (11.0 if pips != "" else 9.0), 1.002))
 				draw_colored_polygon(ring, LIT)
+				if pips != "":
+					# a gold ring round the pip: its colour (green or red)
+					# still shows once tapped
+					var dot := PackedVector2Array()
+					for k in 12:
+						var b := TAU * k / 12.0
+						dot.append(_on_face(value, pts[i] + Vector2(cos(b), sin(b)) * 6.0, 1.003))
+					draw_colored_polygon(dot, Color(DiceSkins.PIP_LOOKS.get(pips, "#141014")))
 	if cover != "" and cover_alpha > 0.0 and face_on:
 		_draw_cover()
 	if numeral_alpha > 0.0 and face_on:

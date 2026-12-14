@@ -52,7 +52,7 @@ func test_world_cues_by_world_order() -> bool:
 ## line, and each line is one the sheet lists for it.
 func test_level_cues_follow_the_path() -> bool:
 	var levels := Content.levels()
-	var want := {1: "", 21: "N1", 31: "N4", 41: "N2", 51: "N7", 12: "N3", 22: "N4", 52: "N5", 23: "N6", 14: "N7",
+	var want := {1: "", 21: "N1", 31: "N4", 41: "N2", 51: "N7", 12: "N3", 22: "N2", 32: "N4", 42: "N2", 52: "N5", 23: "N6", 14: "N7",
 			15: "N8", 45: "N9", 16: "N10", 46: "N11", 56: "N11"}
 	for id in want:
 		eq(FirstTurn.level_cue(levels[id]), want[id], "level %d" % id)
@@ -81,8 +81,8 @@ func test_new_math_from_the_roll() -> bool:
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [4, 3], "signs": "++"}, _stage(lv[31], true), lv[31]), ["N1"], "Bog 1 warm-up: no N2")
 	# Lava 2: the red die
 	eq(FirstTurn.new_math_cues({"op": "sub", "dice": [5, 2], "signs": "+-"}, _stage(lv[12], false), lv[12]), ["N3", "N1"], "take-away first")
-	# Crystal 2: three dice
-	eq(FirstTurn.new_math_cues({"op": "add", "dice": [1, 2, 3], "signs": "+++"}, _stage(lv[22], false), lv[22])[0], "N4", "three dice")
+	# Bog 2: two green dice and the red one (the ramp sheet, 2026-12-14)
+	eq(FirstTurn.new_math_cues({"op": "sub", "dice": [4, 3, 2], "signs": "++-"}, _stage(lv[32], false), lv[32])[0], "N4", "three dice")
 	# Space 2: the star track, on its own stage only
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [1, 2, 3], "signs": "+++"}, _stage(lv[52], false), lv[52])[0], "N5", "track")
 	check(not FirstTurn.new_math_cues({"op": "add", "dice": [1, 2], "signs": "++"}, _stage(lv[52], true), lv[52]).has("N5"), "no track in its warm-up")

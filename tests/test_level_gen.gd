@@ -140,6 +140,11 @@ func test_each_step_adds_one_thing() -> bool:
 				eq(mv["patterns"], pm["patterns"], "%s: same signs as %s" % [name, prev["name"]])
 				check(int(mv["max_answer"]) > int(pm["max_answer"]), "%s raises the top" % name)
 			"rails", "track":
+				if int(lv["num"]) == 2:
+					# Level 2's ramp sheet (2026-12-14) adds a green die in
+					# Space as the star track comes in
+					check(bool(lv.get(new, false)) and not bool(prev.get(new, false)), "%s turns on the %s" % [name, new])
+					continue
 				var a: Dictionary = mv.duplicate()
 				var b: Dictionary = pm.duplicate()
 				eq(a, b, "%s: the same math as %s" % [name, prev["name"]])
@@ -151,7 +156,8 @@ func test_each_step_adds_one_thing() -> bool:
 						or mv.get("constraint") != pm.get("constraint"), "%s changes the dice" % name)
 				# Level 1 follows Terrence's ramp sheet (2026-12-13), which
 				# raises the top with the new die
-				if _is_patterns(mv) and _is_patterns(pm) and int(lv["num"]) > 1:
+				# and so does Level 2's (2026-12-14)
+				if _is_patterns(mv) and _is_patterns(pm) and int(lv["num"]) > 2 and int(prev["num"]) > 2:
 					check(int(mv["max_answer"]) <= int(pm["max_answer"]), "%s adds %s and a bigger top" % [name, new])
 		var w := String(lv["world"])
 		var n := int(lv["num"])
@@ -223,8 +229,10 @@ func test_fights_ask_the_step_before() -> bool:
 			check(int(st["monster_fight"]["top"]) <= int(path[k - 1]["fight"]["top"]), "%s stage fight top" % lv["name"])
 	eq(levels[Content.level_id("crystal_mines", 1)]["monster_fight"], {"grade": 1, "top": 4},
 			"Crystal 1 fights ask Lava 1 (one die)")
-	eq(levels[Content.level_id("lava_caves", 2)]["monster_fight"], {"grade": 2, "top": 12},
-			"Lava 2 fights ask Space 1")
+	# Level 2's take-away is smaller than Space 1's four dice, so it keeps
+	# its own (the ramp sheet, 2026-12-14)
+	eq(levels[Content.level_id("lava_caves", 2)]["monster_fight"], levels[Content.level_id("lava_caves", 2)]["fight"],
+			"Lava 2 fights keep the take-away")
 	return true
 
 

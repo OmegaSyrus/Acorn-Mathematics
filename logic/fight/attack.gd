@@ -8,11 +8,13 @@ enum Kind {
 	TWO_DICE,       ## Sprout: two dice (or three or four, Level 1), the total.
 	DIE_AND_TARGET, ## Sapling: a die and a target, the missing number.
 	MOVE_AND_SLIP,  ## Oak: a move die and a red slip die, the difference.
+	PLUS_MINUS,     ## Level 2 ramp sheet: green dice added, the last (red) die taken away.
 }
 
 var grade: int
 var kind: int
-## The dice the monster swings with. Oak: [move, slip].
+## The dice the monster swings with. Oak: [move, slip]. PLUS_MINUS: the
+## green dice, then the red one.
 var dice: Array[int] = []
 ## Sapling only: the number the die must reach. 0 otherwise.
 var target: int = 0

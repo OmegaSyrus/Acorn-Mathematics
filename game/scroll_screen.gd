@@ -23,6 +23,7 @@ const Look := preload("res://game/ui/look.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
 const LevelLook := preload("res://logic/fight/level_look.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
+const ResultDice := preload("res://game/ui/result_dice.gd")
 const GameMenu := preload("res://game/ui/game_menu.gd")
 const WorldTheme := preload("res://game/ui/world_theme.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
@@ -187,6 +188,12 @@ var stone_rects_world: Array = []
 var hidden_place := -1  # the face-down die (Bog), -1 = none
 var hidden_total := 0
 var signs := ""
+## A Level 2 roll (the ramp sheet, Terrence 2026-12-14): green-pip dice
+## added, red-pip dice taken away and the black result die after the "="
+## (game/ui/result_dice.gd), which follows the pips the child taps.
+var signed := false
+var result: ResultDice
+var _signed_lay := {}
 ## Ellwynn's count-on after a wrong stone (CountHelp): the dice it lights
 ## belong to this roll; a new roll or hidden dice bump it, so a late step
 ## finds stale dice and the count stops.
@@ -305,6 +312,8 @@ func _ready() -> void:
 		hud.add_child(d)
 		d.pip_tapped.connect(_on_pip_tapped)
 		dice.append(d)
+	result = ResultDice.new()
+	hud.add_child(result)
 	hud_choice = ChoiceWidget.new()
 	hud.add_child(hud_choice)
 	overlay = Node2D.new()
@@ -389,6 +398,9 @@ func _loop() -> void:
 		answer_shown = int(p["choices"][pick])
 		answer_right = out["right"]
 		if out["right"]:
+			if signed:
+				# the black die ends on the answer
+				result.show_value(int(p["answer"]), 1)
 			# she says the right number as the dragon moves on, then
 			# "Woo-hoo!" (Terrence 2026-11-17)
 			Ellwynn.say_right(int(p["answer"]))
@@ -490,6 +502,16 @@ func _roll_dice(p: Dictionary) -> void:
 	signs = str(p.get("signs", "+" + ("-" if p["op"] == "sub" else "+")))
 	hidden_place = int(p.get("hidden", -1))
 	hidden_total = int(p.get("total", 0))
+	signed = bool(p.get("signed", false)) and hidden_place < 0
+	result.clear()
+	if signed:
+		var green := 0
+		for i in n:
+			if signs[i] == "+":
+				green += int(p["dice"][i])
+		_signed_lay = ResultDice.row_layout(n, ResultDice.slots(green), TRAY.position.x, TRAY.end.x)
+		result.position = Vector2(_signed_lay["res"], DICE_Y)
+		result.place(_signed_lay["scale"], _signed_lay["gap"])
 	var lay := tray_layout(n)
 	for i in dice.size():
 		var d: DieView = dice[i]
@@ -497,6 +519,7 @@ func _roll_dice(p: Dictionary) -> void:
 		if i >= n:
 			continue
 		d.slip = signs[i] == "-"
+		d.pips = ("red" if d.slip else "green") if signed else ""
 		d.position = Vector2(lay["xs"][i], DICE_Y)
 		d.scale = Vector2(lay["scale"], lay["scale"])
 		if i == hidden_place:
@@ -526,6 +549,9 @@ func _roll_dice(p: Dictionary) -> void:
 ## Where the dice, signs, "=" and answer sit in the tray for n dice (plan 3.4,
 ## kept inside the tray, x 292 to 696). Two dice are today's layout.
 func tray_layout(n: int) -> Dictionary:
+	if signed and not _signed_lay.is_empty():
+		# Level 2: the result dice after the "=" (ResultDice.row_layout)
+		return _signed_lay.merged({"ans": _signed_lay["res"]})
 	if n == 1:
 		# one die (Lava 1, Phase 1): the die where the sign sits, then "= ?"
 		return {"scale": 1.0, "xs": [OP_X], "ops": [], "eq": OP_X + 74.0, "ans": OP_X + 146.0, "font": 72}
@@ -547,6 +573,7 @@ func tray_layout(n: int) -> Dictionary:
 func _hide_dice() -> void:
 	_count_gen += 1
 	answer_shown = -1
+	result.clear()
 	hidden_place = -1
 	for d in dice:
 		d.visible = false
@@ -908,7 +935,15 @@ func _on_stone_selected(_i: int) -> void:
 ## 2026-12-13). Phase 2: she goes quiet once two monsters are beaten in this
 ## crossing (CountHelp); the pips still light.
 func _on_pip_tapped(_count: int) -> void:
-	if CountHelp.counts_aloud(run.monsters_beaten()):
+	if signed:
+		# Level 2: the black die after the "=" shows green less red, and
+		# she says that number, the one on the result die ("four, three")
+		var v := DieView.lit_signed(dice)
+		result.show_value(v)
+		if v >= 0 and CountHelp.counts_aloud(run.monsters_beaten()):
+			Ellwynn.say_count(v)
+			tutor.numbers(0.0, 0.9)
+	elif CountHelp.counts_aloud(run.monsters_beaten()):
 		Ellwynn.say_count(DieView.lit_total(dice))
 		tutor.numbers(0.0, 0.9)
 	# counting the dots was the step
@@ -924,6 +959,9 @@ func _say_wrong(answer: int) -> void:
 	var p := _shown_problem
 	if hidden_place < 0 and not p.is_empty() and int(p.get("answer", -1)) == answer:
 		steps = CountHelp.plan(p["dice"], signs)
+	if signed and steps.is_empty():
+		# no count to follow: the result die rolls to the answer
+		result.show_value(answer, 1)
 	Ellwynn.say_counting(steps, answer, _count_step.bind(_count_gen))
 	tutor.numbers(Ellwynn.ANSWER_DELAY, 1.6 + Ellwynn.COUNT_STEP_S * steps.size())
 
@@ -950,6 +988,8 @@ func _count_step(st: Dictionary, gen: int) -> bool:
 		d.light_all()
 	else:
 		d.light_pip(int(st["pip"]))
+	if signed:
+		result.show_value(DieView.lit_signed(dice))
 	return true
 
 
@@ -1565,9 +1605,19 @@ func _draw_hud() -> void:
 		elif answer_shown >= 0:
 			col = RIGHT_GREEN if answer_right else WRONG_RED
 		var ans_x: float = lay["ans"]
-		hud.draw_string_outline(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8,
-				Color(DARK, op_alpha))
-		hud.draw_string(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, col)
+		var ans_y := DICE_Y + fs * 0.36
+		if signed and result.value > 0:
+			# the black result die holds the place: no "?", and the stone
+			# picked is written under it, like the numbers under the dice
+			if answer_shown < 0:
+				ans = ""
+			ans_x += result.middle_x()
+			fs = int(clampf(46.0 * float(lay["scale"]), 24.0, 40.0))
+			ans_y = DICE_Y + 82.0 * float(lay["scale"])
+		if ans != "":
+			hud.draw_string_outline(font, Vector2(ans_x - 40, ans_y), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8,
+					Color(DARK, op_alpha))
+			hud.draw_string(font, Vector2(ans_x - 40, ans_y), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, col)
 	_draw_bubble(font)
 	_draw_drag_arrows()
 	_draw_hearts()

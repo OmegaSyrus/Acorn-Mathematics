@@ -29,6 +29,9 @@ extends RefCounted
 ## pass): every world counts pips, the crossing, the minibosses and the
 ## boss each with their own dice (content/levels.json); the numbers-alone
 ## look ("dice": "numbers") is no longer used at Level 1.
+## Level 2 follows the same sheet (2026-12-14): a fight or move with
+## "red_max" is green dice minus one red die; its dice show green and red
+## pips and a black result die after the "=" (game/ui/result_dice.gd).
 
 const Fight = preload("res://logic/fight/fight.gd")
 

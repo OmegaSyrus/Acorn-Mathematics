@@ -183,7 +183,8 @@ func test_space_1_counts_pips() -> bool:
 
 
 func test_later_levels_keep_the_old_look() -> bool:
-	for id in [12, 22, 32, 42, 52]:
+	# Level 2 follows the ramp sheet too (2026-12-14, test_level2_ramp.gd)
+	for id in [13, 23, 33, 43, 53]:
 		var lv := _lv(id)
 		check(not lv.has("boss"), "%s has no boss override" % lv["name"])
 		check(not lv.has("miniboss"), "%s has no miniboss override" % lv["name"])
