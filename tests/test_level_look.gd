@@ -115,6 +115,7 @@ func test_crystal_1() -> bool:
 	eq(s["sizes"].keys(), [3], "the Crystal boss: three dice")
 	eq(s["face"], 3, "up to 3 on each")
 	check(not d.dice_numbers, "no numbers under the boss's dice")
+	eq(d.choice_style, Fight.ChoiceStyle.NUMERALS, "the Crystal boss's shields show numbers (Terrence 2026-12-14)")
 	return true
 
 

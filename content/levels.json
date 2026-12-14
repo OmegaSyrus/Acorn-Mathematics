@@ -144,9 +144,9 @@
      "dice": 3,
      "die_max": 3
     },
-    "shields": "dots",
+    "shields": "numbers",
     "dice_numbers": false,
-    "_why": "3 dice, up to 3 on each (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+    "_why": "3 dice, up to 3 on each (Terrence's Difficulty Ramp sheet, 2026-12-13); the shields show numbers, the dice stay dots (Terrence 2026-12-14)"
    }
   },
   {
