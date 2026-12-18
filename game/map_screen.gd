@@ -29,6 +29,7 @@ const SaveData := preload("res://logic/core/save_data.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
+const Trophy := preload("res://game/ui/trophy.gd")
 
 ## The store button, bottom right (inside the 4:3 band, x 120..840). Just
 ## "Shop", no gem count (Terrence 2026-12-13).

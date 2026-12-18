@@ -20,6 +20,9 @@ const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
+const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const GoldenMonster := preload("res://game/ui/golden_monster.gd")
+const ShieldImpact := preload("res://game/fight/shield_impact.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const CountHelp := preload("res://logic/core/count_help.gd")
 const ResultDice := preload("res://game/ui/result_dice.gd")
@@ -133,8 +136,10 @@ var hero_dx := 0.0
 var hero_flash := 0.0
 var hero_sink := 0.0
 var clang := 0.0
+var impact := ShieldImpact.new()
 var bubble := ""
 var monster_tex: Texture2D
+var golden := false
 ## The pair duel (the Bog): each foe's art and how far it has faded out
 ## once beaten (0 standing, 1 gone).
 var foe_tex: Array = []
@@ -215,10 +220,13 @@ func _ready() -> void:
 	add_child(tutor)
 	if WorldTheme.MONSTER_ART.has(fight.monster_id):
 		monster_tex = WorldTheme.monster_texture(fight.monster_id)
+		if golden:
+			monster_tex = GoldenMonster.portrait(monster_tex)
 	if is_duel and not fight.foes.is_empty():
 		for f in fight.foes:
 			foe_tex.append(load(PAIR_ART.get(f["id"], WorldTheme.MONSTER_ART["bog_miniboss"])))
 	world_id = WorldTheme.world_of_monster(fight.monster_id)
+	impact.setup(world_id)
 	var theme := WorldTheme.get_theme(world_id)
 	bg_tex = load(theme["fight_bg"])
 	if is_boss:
@@ -262,6 +270,7 @@ func _loop() -> void:
 			tutor.finish(id)
 		picked = pick
 		var out: Dictionary = fight.choose(pick)
+		impact.answer(out["right"])
 		var where := "duel" if is_duel else "fight"
 		PlayLog.answer(where, shown, int(out["answer"]), int(fight.attack.choices[pick]),
 				(Time.get_ticks_msec() - asked_ms) / 1000.0)
@@ -431,6 +440,7 @@ func _parry() -> void:
 	await _tween_prop("monster_dx", -120.0, 0.18)
 	monster_state = "blocked"
 	clang = 1.0
+	impact.burst(_t, HERO_POS + Vector2(66, -42), false)
 	Beeper.tone(1200.0, 0.08)
 	_say("Blocked!")
 	if randf() < BLOCKED_CHANCE:
@@ -451,13 +461,18 @@ func _bash() -> void:
 	await _tween_prop("shield_up", 1.0, 0.12)
 	await _tween_prop("hero_dx", 230.0, 0.16)
 	clang = 1.0
-	Beeper.tone(1200.0, 0.08)
+	impact.burst(_t, HERO_POS + Vector2(hero_dx + 66.0, -42), true)
+	Beeper.play("shield_bash" if Beeper.has_sound("shield_bash") else "block", 0.0, 0.86 + impact.streak * 0.04)
 	create_tween().tween_property(self, "clang", 0.0, 0.4 * SLOW)
 	monster_state = "hurt"
 	Beeper.good()
 	_blink("monster_flash")
 	var breaking := _break_monster_heart()
-	await _tween_prop("hero_dx", 0.0, 0.25)
+	# Hold just the charge for a beat, within the existing heart-break time.
+	var retreat := create_tween()
+	retreat.tween_interval(ShieldImpact.HOLD)
+	retreat.tween_property(self, "hero_dx", 0.0, 0.25 * SLOW - ShieldImpact.HOLD)
+	await retreat.finished
 	create_tween().tween_property(self, "shield_up", 0.0, 0.2 * SLOW)
 	await breaking
 	await _wait(0.35)
@@ -506,6 +521,10 @@ func _hit() -> void:
 func _monster_collapse() -> void:
 	shields_shown = false
 	monster_state = "collapse"
+	var dx := float(PAIR_DX[fight.foe]) if _is_pair() else 0.0
+	impact.burst(_t, MONSTER_POS + Vector2(dx, -62), true, true)
+	var cue := "finish_" + impact.world
+	Beeper.play(cue if Beeper.has_sound(cue) else "launch", -4.0)
 	await _tween_prop("monster_sink", 1.0, 0.8)
 	_say("Yes!")
 	Beeper.play("poof")
@@ -832,11 +851,14 @@ func _dice_xs(atk) -> Array:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.05, 0.03, 0.06))
+	var shake := impact.shake(_t)
+	draw_set_transform(shake)
 	# the lava cave arena, 320x180 pixel art drawn at 3x
 	draw_texture_rect(bg_tex, Rect2(0, 0, 960, 540), false)
 	Ambient.room(self, bg_tex.resource_path, _t)  # embers, glints, mist: behind everything
 	if is_boss:
 		_draw_boss()  # big, so behind the hearts and the talk box
+	draw_set_transform(Vector2.ZERO)
 	var hero_row := Vector2(140, 30)
 	_draw_hearts(hero_row, shown_hero_hearts, fight.hero_max_hearts)
 	if door_alpha < 0.0 and _is_pair():
@@ -848,9 +870,12 @@ func _draw() -> void:
 	_draw_target(font)
 	if door_alpha >= 0.0:
 		_draw_door(door_alpha)
+	draw_set_transform(shake)
 	_draw_hero(HERO_POS + Vector2(hero_dx, hero_sink * 90.0 - hero_lift))
 	if door_alpha < 0.0 and not is_boss:
 		_draw_monster(font)
+	impact.draw(self, _t)
+	draw_set_transform(Vector2.ZERO)
 	# the enemy's name in a fiery box, under it (the door to the boss says Boss)
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
@@ -1061,6 +1086,7 @@ func _draw_pair() -> void:
 		var sink := monster_sink
 		if active:
 			c.x += monster_dx
+			c += impact.recoil(_t)
 		c.y += sink * 60.0 - breathe
 		var ts := t.get_size() * Look.CHAR_PX * Vector2(1.0 + sink * 0.3, 1.0 - sink * 0.7)
 		var fid: String = str(fight.foes[k]["id"]) if k < fight.foes.size() else ""
@@ -1081,6 +1107,7 @@ func _draw_hero(base: Vector2) -> void:
 	var breathe := sin(_t * 2.4) * 0.02
 	var size := hero_tex.get_size() * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, (1.0 + breathe) * (1.0 - hero_sink * 0.5))
 	var feet := base + Vector2(0, 12)
+	HeroFlair.draw(self, feet, hero_tex.get_size(), _t)
 	draw_texture_rect(hero_tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
 	# his shield (Terrence 2026-11-12): held low at his side, raised out in
 	# front to block a swing and to shield bash; it flashes on the clang
@@ -1117,7 +1144,7 @@ func _draw_monster(font: Font) -> void:
 	col.a = 1.0 - monster_sink * 0.8
 	var breathe := sin(_t * 2.2) * 4.0 if monster_state == "idle" else 0.0
 	var size := MONSTER_SIZE * Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
-	var c := MONSTER_POS + Vector2(monster_dx, monster_sink * 60.0 - breathe)
+	var c := MONSTER_POS + Vector2(monster_dx, monster_sink * 60.0 - breathe) + impact.recoil(_t)
 	var r := Rect2(c - Vector2(size.x / 2.0, size.y), size)
 	if monster_tex != null:
 		# most art faces right; a negative width mirrors it to face the hero

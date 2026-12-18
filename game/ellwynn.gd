@@ -888,8 +888,10 @@ func _next_line() -> void:
 	player.stream = stream
 	_line_t = 0.0
 	_line_len = stream.get_length()
-	player.play()
-	_duck()
+	# A detached cue preview can resolve a take but cannot play or duck audio.
+	if player.is_inside_tree():
+		player.play()
+		_duck()
 
 
 ## Music is looked up, not named, so this script also loads where the Music

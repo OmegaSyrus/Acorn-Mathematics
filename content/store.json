@@ -105,7 +105,16 @@
       "price": { "currency": "brooches", "amount": 15 } },
     { "id": "night", "kind": "dice", "name": "Night",
       "look": { "style": "plain", "face": "#2c2f5e", "shade": "#15173a", "pip": "#fff4b0" },
-      "price": { "currency": "brooches", "amount": 25 } }
+      "price": { "currency": "brooches", "amount": 25 } },
+    { "id": "lava", "kind": "dice", "name": "Lava",
+      "look": { "style": "lava", "face": "#493046", "shade": "#211631", "pip": "#fff9cd" },
+      "price": { "currency": "brooches", "amount": 35 } },
+    { "id": "rainbow", "kind": "dice", "name": "Rainbow",
+      "look": { "style": "gold", "face": "#ffa5ee", "shade": "#9966cf", "pip": "#1e1433" },
+      "price": { "currency": "leaves", "amount": 45 } },
+    { "id": "galaxy", "kind": "dice", "name": "Galaxy",
+      "look": { "style": "galaxy", "face": "#522b93", "shade": "#100f39", "pip": "#ffffff" },
+      "price": { "currency": "feathers", "amount": 65 } }
   ],
   "subtract_look": { "face": "#d0321e", "shade": "#7e1408", "pip": "#ffffff" }
 }

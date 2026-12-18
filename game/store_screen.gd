@@ -20,6 +20,7 @@ const SaveStore := preload("res://game/save_store.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
+const DiceEffects := preload("res://game/ui/dice_effects.gd")
 const Look := preload("res://game/ui/look.gd")
 const GEM_TEX := preload("res://art/lava/gem.png")
 const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
@@ -131,6 +132,8 @@ func _tap_card(id: String) -> void:
 				_buy(id)
 			else:
 				selected = id
+				if DiceEffects.THEMES.has(id):
+					_pop[id] = 0.6
 				Beeper.tone(523.0, 0.07)
 				get_tree().create_timer(0.08).timeout.connect(Beeper.tone.bind(784.0, 0.09))
 		Store.OWNED:
@@ -364,7 +367,16 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	else:
 		var big := 74.0 * (1.0 + pop)
 		var c := pic.get_center() + Vector2(-8, -6)
-		draw_texture_rect(DiceSkins.face(id, 5), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
+		var theme: String = DiceEffects.THEMES.get(id, "")
+		draw_texture_rect(DiceSkins.face(id, 5, false, floori(_t)), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
+		# Stagger the previews. A tap replays the selected effect immediately.
+		var preview := fposmod(_t + i * 0.47, 3.8) / DiceEffects.DURATION
+		if _pop.has(id) or _shake.has(id):
+			preview = 1.0 - maxf(_pop.get(id, 0.0), _shake.get(id, 0.0)) / DiceEffects.DURATION
+		if not theme.is_empty() and preview < 1.0:
+			draw_set_transform(c, 0.0, Vector2.ONE * big / DiceSkins.SIZE)
+			DiceEffects.draw(self, theme, preview)
+			draw_set_transform(Vector2.ZERO)
 		var small := 44.0 * (1.0 + pop)
 		var c2 := c + Vector2(34, 40)
 		draw_texture_rect(DiceSkins.face(id, 2, true), Rect2(c2 - Vector2(small, small) / 2.0, Vector2(small, small)), false, tint)

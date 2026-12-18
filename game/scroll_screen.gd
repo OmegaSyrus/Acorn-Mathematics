@@ -22,6 +22,8 @@ const Pointer := preload("res://game/ui/pointer.gd")
 const Look := preload("res://game/ui/look.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
 const LevelLook := preload("res://logic/fight/level_look.gd")
+const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const ResultDice := preload("res://game/ui/result_dice.gd")
 const GameMenu := preload("res://game/ui/game_menu.gd")
@@ -202,6 +204,7 @@ var _shown_problem := {}
 var hero_x := SPACE0_X
 var hero_lift := 0.0
 var hero_frame := "idle-0"
+var _big_roll_at := -10.0
 var hero_sink := 0.0
 var worried := 0.0     # 0..1 the worried face while sinking
 var stone_from := -1   # the space the rock numbers count from, -1 hides them
@@ -210,6 +213,7 @@ var rock_sink := 0.0
 var beaten := {}       # monster spaces beaten this attempt
 var revealed := -1     # the event space the dragon is on, its contents shown
 var reveal := 0.0      # 0..1 pop-in of the revealed chest or monster
+var _gold_portrait: Texture2D
 var lid_open := false
 var opening := -1      # chest space whose gems are flying
 var currency := "gems"  # what this world's chests give (Store.currency_of_world)
@@ -361,6 +365,8 @@ func _loop() -> void:
 		_say("")
 		var p := run.roll()
 		await _roll_dice(p)
+		if int(p["answer"]) >= 15:
+			_big_roll_at = _t
 		_ask("Which %s\nis safe?" % stone_word)
 		stone_rects_world = []
 		for d in p["choices"]:
@@ -605,6 +611,7 @@ func _fight() -> void:
 	var f := FightScreen.new()
 	f.save = save
 	var mid_duel := Monsters.is_miniboss(run.current_monster())
+	f.golden = not mid_duel and GoldenMonster.appears(run.run_seed, run.attempt, run.pos)
 	var fg: Dictionary = run.duel_fight() if mid_duel else run.fight_now()
 	if mid_duel:
 		f.in_crossing = true
@@ -836,6 +843,10 @@ func _reveal(space: int) -> void:
 	lid_open = false
 	Beeper.tone(330.0, 0.08)
 	Beeper.tone(495.0, 0.12)
+	_gold_portrait = null
+	if _event_at(space) == "monster" and not Monsters.is_miniboss(str(run.space_at(space)["monster"])) and GoldenMonster.appears(run.run_seed, run.attempt, space):
+		_gold_portrait = GoldenMonster.portrait(_art(_monster_tex(str(run.space_at(space)["monster"]))))
+		Beeper.play("golden_monster" if Beeper.has_sound("golden_monster") else "coin")
 	await _tween_prop("reveal", 1.0, 0.35)
 	await _wait(0.25)
 
@@ -1319,7 +1330,8 @@ func _draw_world() -> void:
 		# most art faces right; a negative width mirrors it to face the dragon
 		# (WorldTheme.FACES_LEFT are drawn as they are, in the same place)
 		var flip := WorldTheme.face_left_sign(str(s["monster"]))
-		world.draw_texture_rect(_art(t), Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
+		var portrait := _gold_portrait if _gold_portrait != null else _art(t)
+		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
 		# its name underneath, in a fiery box
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)
 		_draw_name(Monsters.name_of(str(s["monster"])), Vector2(c.x + size.x, NAME_Y), reveal)
@@ -1446,6 +1458,8 @@ func _draw_hero() -> void:
 	var t: Texture2D = tex["hero"]
 	var falls: bool = theme["stone_top"]  # no water: the dragon drops with the stalagmite
 	var feet := Vector2(hero_x, FEET_Y - hero_lift + hero_sink * (theme["sink_depth"] if falls else 120.0))
+	if _t - _big_roll_at < 0.45 and hero_lift == 0.0 and hero_sink == 0.0:
+		feet.y -= 20.0 * sin(PI * (_t - _big_roll_at) / 0.45)
 	var pos := feet - Vector2(t.get_width() / 2.0, t.get_height())
 	var line := 600.0 if falls else WATER_Y - 4.0
 	if hero_sink > 0.0:
@@ -1458,6 +1472,7 @@ func _draw_hero() -> void:
 					Color(theme.get("bubble", Color(1.0, 0.85, 0.4)), (1.0 - ph) * minf(1.0, hero_sink * 3.0)))
 	else:
 		world.draw_circle(Vector2(hero_x, FEET_Y + 2), 30.0 - hero_lift * 0.25, Color(0, 0, 0, 0.25))
+		HeroFlair.draw(world, feet, t.get_size(), _t)
 		# squash, stretch and tilt about the feet
 		var pose: Array = HERO_POSE.get(hero_frame, HERO_POSE["idle-0"])
 		world.draw_set_transform(feet, pose[2], Vector2(pose[0], pose[1]))

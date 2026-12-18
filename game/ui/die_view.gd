@@ -17,6 +17,7 @@ signal peeked
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
+const DiceEffects := preload("res://game/ui/dice_effects.gd")
 const Look := preload("res://game/ui/look.gd")
 
 const ART := "res://art/lava/"
@@ -95,6 +96,10 @@ var glow := 0.0:
 var face_art := {}
 var _frames := {}  # face value -> [normal, tangent, bitangent] in die space
 var _cosmetic := RandomNumberGenerator.new()  # look only, never game logic
+var _theme := ""
+var _hue_step := 0
+var _accent_t := 1.0
+var _accent: Tween
 
 
 func _ready() -> void:
@@ -111,11 +116,13 @@ func _ready() -> void:
 ## the red die stays red in every skin.
 func _load_art() -> void:
 	face_art = {}
+	var id := skin if skin != "" else Look.dice_id
+	_theme = "" if slip or pips != "" else DiceEffects.THEMES.get(id, "")
 	for v in range(1, 7):
 		if pips != "":
 			face_art[v] = DiceSkins.pip_face(pips, v)
 		else:
-			face_art[v] = DiceSkins.face(skin if skin != "" else Look.dice_id, v, slip)
+			face_art[v] = DiceSkins.face(id, v, slip, _hue_step)
 	queue_redraw()
 
 
@@ -142,6 +149,12 @@ func show_still(v: int) -> void:
 
 ## Tumbles in from `from` (local to where the die sits) and lands on v.
 func roll_to(v: int, delay := 0.0, from := FROM) -> void:
+	if _accent != null:
+		_accent.kill()
+	_accent_t = 1.0
+	if _theme == "rainbow":
+		_hue_step = (_hue_step + 1) % 6
+		_load_art()
 	value = v
 	face_on = false
 	countable = false
@@ -165,6 +178,8 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 	if delay > 0:
 		await get_tree().create_timer(delay).timeout
 	var tumble := func(t: float) -> void:
+		if _theme == "ghost":
+			self_modulate.a = 1.0 - 0.9 * sin(PI * t)
 		var e := 1.0 - pow(1.0 - t, 3.0)
 		q = q_land * Quaternion(axis, spin * (1.0 - e))
 		offset = from.lerp(Vector2.ZERO, e) + Vector2(0, -absf(sin(t * PI * 3.0)) * 46.0 * (1.0 - t))
@@ -181,6 +196,13 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 	offset = Vector2.ZERO
 	face_on = true
 	queue_redraw()
+	if not _theme.is_empty():
+		# Accent only the leading roll so four dice never play four chimes.
+		if delay == 0.0:
+			var cue := "dice_" + _theme
+			Beeper.play(cue if Beeper.has_sound(cue) else DiceEffects.SOUNDS[_theme], -9.0)
+		_accent = create_tween()
+		_accent.tween_method(_advance_accent, 0.0, 1.0, DiceEffects.DURATION)
 	landed.emit()
 
 
@@ -209,6 +231,11 @@ func turn_to(v: int, dur := 0.45) -> void:
 	q = q_final
 	offset = Vector2.ZERO
 	face_on = true
+	queue_redraw()
+
+
+func _advance_accent(t: float) -> void:
+	_accent_t = t
 	queue_redraw()
 
 
@@ -331,6 +358,8 @@ func _draw() -> void:
 		var light: float = 0.55 + 0.45 * f[0]
 		_draw_art_face(f[1], Color(light, light, light))
 	if face_on:
+		if _accent_t < 1.0 and cover_alpha == 0.0:
+			DiceEffects.draw(self, _theme, _accent_t)
 		var pts: Array = ART_PIPS[value]
 		for i in pts.size():
 			if lit[i]:

@@ -709,7 +709,8 @@ func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
 			else:
 				play_grade = level
 				var unlocked := _newly_unlocked(level)
-				show_world_map.call_deferred(unlocked, heroes, Ellwynn.after_boss_lines(won, false, unlocked >= 0, level))
+				# The last Level still gets its congratulations even without a next Level.
+				show_world_map.call_deferred(unlocked, heroes, Ellwynn.after_boss_lines(won, won == "pass", unlocked >= 0, level))
 
 
 ## The miniboss duel. A loss restarts the duel by itself (FightScreen), so
