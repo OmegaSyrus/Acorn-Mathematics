@@ -30,12 +30,12 @@
     "res://audio/voice/ellwynn/placeholder-letsgo.mp3": "011220002212211110000",
     "res://audio/voice/ellwynn/placeholder-woohoo.mp3": "00220221221111100000",
     "res://audio/voice/ellwynn/placeholder-yay.mp3": "0001221221211110000",
-    "res://audio/voice/lines/L3.mp3": "12102111100",
-    "res://audio/voice/lines/L4.mp3": "0221221111011021210122121000",
-    "res://audio/voice/lines/L4_2.mp3": "02212212112212022121000",
-    "res://audio/voice/lines/L4_3.mp3": "0221211221110000",
-    "res://audio/voice/lines/L4_4.mp3": "01220121010022100000",
-    "res://audio/voice/lines/L4_5.mp3": "01221221001221110000",
-    "res://audio/voice/lines/L4_6.mp3": "0221202212012210001112010122110000"
+    "res://audio/voice/lines/L3.mp3": "0012212212212111221012212210000",
+    "res://audio/voice/lines/L4.mp3": "000122122122112102212101100220100111002212210122122111000",
+    "res://audio/voice/lines/L4_2.mp3": "0121221111100002210122111111112122102211100000",
+    "res://audio/voice/lines/L4_3.mp3": "00121122121100000210221101212211000000",
+    "res://audio/voice/lines/L4_4.mp3": "0022012212211210000122101220112211122121100000000",
+    "res://audio/voice/lines/L4_5.mp3": "0021221212100022111221000022112211000000",
+    "res://audio/voice/lines/L4_6.mp3": "01121122021120022110001002100000110001210022101221112211010000"
   }
 }
