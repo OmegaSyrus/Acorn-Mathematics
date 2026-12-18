@@ -698,6 +698,12 @@ func lines_for(cue: String) -> Array:
 	var c: Dictionary = cues.get(id, {})
 	var bub := String(c.get("bubble", ""))
 	var base := id.to_lower()
+	# a line naming the world's stepping stone ("Which {stone} is safe?")
+	# has a recording per word: P4-rock, P4-rock_2, P4-star ...
+	if String(c.get("say", "")).contains("{stone}"):
+		var own := "%s-%s" % [base, stone_word.to_lower()]
+		if _has_drop(own):
+			base = own
 	if drop_files.has(base):
 		out.append({"file": drop_files[base], "bubble": bub})
 	for k in range(2, 21):
