@@ -19,6 +19,7 @@ extends Node2D
 
 signal open_world(world: Dictionary)
 
+const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
@@ -91,6 +92,7 @@ func setup(profile: Dictionary, world_list: Array, just_unlocked := -1, menu_lev
 
 
 func _ready() -> void:
+	add_child(CozyScene.make(0.5))  # the cozy oak den behind the screen
 	choice = ChoiceWidget.new()
 	add_child(choice)
 	var rects := []
@@ -232,7 +234,6 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.1, 0.08, 0.12))
 	_label(font, Vector2(120, 110), 720, "Level %d" % level, 56, Color(1.0, 0.7, 0.3))
 	# the path: dots between the worlds, gold up to the hero
 	var here := _hero_at()
@@ -272,7 +273,7 @@ func _draw_new_hero(font: Font) -> void:
 	var c := POP.get_center()
 	draw_set_transform(c, 0.0, Vector2(s, s))
 	var r := Rect2(-POP.size / 2.0, POP.size)
-	RoundBox.fill(self, r, Color(0.16, 0.11, 0.1), 24.0)
+	RoundBox.button(self, r, Color(0.16, 0.11, 0.1), 24.0)
 	RoundBox.frame(self, r, GOLD, 4.0, 24.0)
 	var title := "Level %d clear!" % _reward_level if _reward_level else "New hero!"
 	_label(font, Vector2(r.position.x, r.position.y + 54), r.size.x, title, 40, GOLD)

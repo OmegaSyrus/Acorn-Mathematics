@@ -94,3 +94,57 @@ static func _inside_round(x: float, y: float, w: int, h: int, r: float) -> bool:
 	var cx := clampf(x, r, w - r)
 	var cy := clampf(y, r, h - r)
 	return Vector2(x - cx, y - cy).length() <= r
+
+
+## A cozy pixel button or card (Terrence 2026-12-18): the same rounded shape
+## as fill(), built from 2-unit pixels to match the backgrounds' grid, with a
+## dark rim, a light top edge, a shaded bottom lip and a soft dither, like a
+## carved and painted wooden tile. Each size and colour is built once.
+const BUTTON_PX := 2
+
+static var _button_cache := {}
+
+
+static func button(ci: CanvasItem, r: Rect2, col: Color, radius := RADIUS) -> void:
+	var key := "%dx%d:%d:%s" % [int(r.size.x), int(r.size.y), int(radius), col.to_html()]
+	if not _button_cache.has(key):
+		if _button_cache.size() > 400:
+			_button_cache.clear()
+		_button_cache[key] = _button_texture(r.size, radius, col)
+	ci.draw_texture_rect(_button_cache[key], Rect2(r.position.round(), r.size), false)
+
+
+static func _button_texture(size: Vector2, radius: float, col: Color) -> ImageTexture:
+	var p := BUTTON_PX
+	var w := maxi(4, int(ceilf(size.x / p)))
+	var h := maxi(4, int(ceilf(size.y / p)))
+	var rr := radius / p
+	var rim := Color(col.darkened(0.6), col.a)
+	var lip := Color(col.darkened(0.28), col.a)
+	var light := Color(col.lightened(0.22), col.a)
+	var shine := Color(col.lightened(0.45), col.a)
+	var dither := Color(col.darkened(0.06), col.a)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for x in w:
+		for y in h:
+			if not _inside_round(x + 0.5, y + 0.5, w, h, rr):
+				continue
+			var edge := not (_inside_round(x - 0.5, y + 0.5, w, h, rr) and _inside_round(x + 1.5, y + 0.5, w, h, rr)
+					and _inside_round(x + 0.5, y - 0.5, w, h, rr) and _inside_round(x + 0.5, y + 1.5, w, h, rr))
+			var c := col
+			if edge:
+				c = rim
+			elif y >= h - 3:
+				c = lip
+			elif y <= 1 or (y == 2 and x > 1 and x < w - 2):
+				c = light
+			elif (x + y * 3) % 7 == 0 and y > 3:
+				c = dither
+			img.set_pixel(x, y, c)
+	# a little shine near the top left corner
+	var sx := int(rr * 0.7) + 2
+	if w > sx + 4 and h > 8:
+		for k in 3:
+			img.set_pixel(sx + k, 2, shine)
+		img.set_pixel(sx, 3, shine)
+	return ImageTexture.create_from_image(img)

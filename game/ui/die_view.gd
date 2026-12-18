@@ -200,7 +200,10 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 		# Accent only the leading roll so four dice never play four chimes.
 		if delay == 0.0:
 			var cue := "dice_" + _theme
-			Beeper.play(cue if Beeper.has_sound(cue) else DiceEffects.SOUNDS[_theme], -9.0)
+			# the autoload by path: tests load this script without autoloads
+			var beeper := get_node_or_null("/root/Beeper")
+			if beeper != null:
+				beeper.play(cue if beeper.has_sound(cue) else DiceEffects.SOUNDS[_theme], -9.0)
 		_accent = create_tween()
 		_accent.tween_method(_advance_accent, 0.0, 1.0, DiceEffects.DURATION)
 	landed.emit()

@@ -103,15 +103,15 @@ func _draw() -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
 	RoundBox.fire(self, PANEL, _t, 24.0)
 	_label(font, Vector2(PANEL.position.x, PANEL.position.y + 54), PANEL.size.x, "Menu", 40)
-	RoundBox.fill(self, HOME_RECT, Color(0.42, 0.36, 0.33), 18.0)
+	RoundBox.button(self, HOME_RECT, Color(0.42, 0.36, 0.33), 18.0)
 	_label(font, HOME_RECT.position + Vector2(0, 58), HOME_RECT.size.x, "Main Menu", 40)
-	RoundBox.fill(self, PLAY_RECT, Color(0.2, 0.62, 0.3), 18.0)
+	RoundBox.button(self, PLAY_RECT, Color(0.2, 0.62, 0.3), 18.0)
 	_label(font, PLAY_RECT.position + Vector2(0, 58), PLAY_RECT.size.x, "Play", 40)
 
 
 ## A round dark button with three bars, in the fiery boxes' rim colour.
 func _draw_button(r: Rect2) -> void:
-	RoundBox.fill(self, r, Color(0.12, 0.05, 0.07, 0.9), 14.0)
+	RoundBox.button(self, r, Color(0.12, 0.05, 0.07, 0.9), 14.0)
 	RoundBox.frame(self, r, RoundBox.FIRE_RIM, 3.0, 14.0)
 	for k in 3:
 		var y := r.position.y + 15.0 + k * 11.0

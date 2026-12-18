@@ -11,6 +11,7 @@ extends Node2D
 
 signal back
 
+const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const Book := preload("res://logic/core/book.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const Content := preload("res://logic/core/content.gd")
@@ -84,6 +85,7 @@ func setup(profile: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_child(CozyScene.make(0.42))  # the cozy oak den behind the screen
 	set_process(false)
 	choice = ChoiceWidget.new()
 	add_child(choice)
@@ -156,7 +158,6 @@ func _world_color(w: Dictionary) -> Color:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(-480, -100, 1920, 740), BG)
 	_draw_back(font)
 	for i in worlds.size():
 		_draw_tab(i)
@@ -171,7 +172,7 @@ func _draw() -> void:
 
 func _draw_back(font: Font) -> void:
 	var r := BACK_RECT
-	RoundBox.fill(self, r, Color(0.42, 0.36, 0.33), 18.0)
+	RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 18.0)
 	var c := r.position + Vector2(34, r.size.y / 2.0)
 	var arrow := PackedVector2Array([c + Vector2(-18, 0), c + Vector2(4, -20), c + Vector2(4, -9), c + Vector2(20, -9),
 			c + Vector2(20, 9), c + Vector2(4, 9), c + Vector2(4, 20)])
@@ -187,7 +188,7 @@ func _draw_tab(i: int) -> void:
 	var w: Dictionary = worlds[i]
 	var on := i == page
 	var col := _world_color(w)
-	RoundBox.fill(self, r, col.darkened(0.15) if on else col.darkened(0.6), 16.0)
+	RoundBox.button(self, r, col.darkened(0.15) if on else col.darkened(0.6), 16.0)
 	if on:
 		RoundBox.frame(self, r, GOLD, 4.0, 16.0)
 	var ids: Array = pages[String(w["id"])]
@@ -209,7 +210,7 @@ func _draw_tab(i: int) -> void:
 func _draw_card(font: Font, id: String, r: Rect2) -> void:
 	var seen := Book.has_card(save, id)
 	var boss := str(Monsters.ROSTER[id]["role"]) == "miniboss"
-	RoundBox.fill(self, r, Color(0.3, 0.24, 0.24) if seen else Color(0.18, 0.15, 0.17), 14.0)
+	RoundBox.button(self, r, Color(0.3, 0.24, 0.24) if seen else Color(0.18, 0.15, 0.17), 14.0)
 	if boss:
 		RoundBox.frame(self, r, GOLD if seen else Color(0.45, 0.4, 0.3), 3.0, 14.0)
 	var win := Rect2(r.position + Vector2((r.size.x - PIC.x) / 2.0, 4), PIC)
@@ -300,7 +301,7 @@ func _draw_name(font: Font, text: String, r: Rect2) -> void:
 ## beaten at any Level), then a trophy per Level with its number under it.
 func _draw_boss_strip(font: Font, w: Dictionary) -> void:
 	var wid := String(w["id"])
-	RoundBox.fill(self, STRIP, Color(0.2, 0.15, 0.16), 16.0)
+	RoundBox.button(self, STRIP, Color(0.2, 0.15, 0.16), 16.0)
 	RoundBox.frame(self, STRIP, _world_color(w).darkened(0.3), 3.0, 16.0)
 	var win := _face_rect()
 	draw_rect(win, Color(0.1, 0.08, 0.1))

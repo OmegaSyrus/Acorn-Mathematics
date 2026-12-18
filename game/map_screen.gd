@@ -273,7 +273,7 @@ func _draw() -> void:
 			_draw_difficulty(font, r)
 			continue
 		if b.get("play", false):
-			RoundBox.fill(self, r, Color(0.2, 0.62, 0.3), 18.0)
+			RoundBox.button(self, r, Color(0.2, 0.62, 0.3), 18.0)
 			RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 18.0)
 			draw_string(font, r.position + Vector2(0, r.size.y / 2 + 16), "Play", HORIZONTAL_ALIGNMENT_CENTER,
 					r.size.x, 48, Color(0.96, 0.94, 0.9))
@@ -285,7 +285,7 @@ func _draw() -> void:
 			_draw_book(font, r)
 			continue
 		if b.get("debug", false):
-			RoundBox.fill(self, r, Color(0.3, 0.27, 0.26), 14.0)
+			RoundBox.button(self, r, Color(0.3, 0.27, 0.26), 14.0)
 			draw_string(font, r.position + Vector2(0, 35), "Debug", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24,
 					Color(0.8, 0.76, 0.72))
 			continue
@@ -293,7 +293,7 @@ func _draw() -> void:
 			_draw_mode(font, r, String(b["mode"]), String(b["label"]))
 			continue
 		if b.get("reset", false):
-			RoundBox.fill(self, r, Color(0.3, 0.27, 0.26), 14.0)
+			RoundBox.button(self, r, Color(0.3, 0.27, 0.26), 14.0)
 			draw_string(font, r.position + Vector2(0, 35), "Reset", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24,
 					Color(0.8, 0.76, 0.72))
 			continue
@@ -312,7 +312,7 @@ func _draw() -> void:
 ## a ring fills while it is held).
 func _draw_reset_question(font: Font) -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
-	RoundBox.fill(self, PANEL, Color(0.16, 0.11, 0.1), 24.0)
+	RoundBox.button(self, PANEL, Color(0.16, 0.11, 0.1), 24.0)
 	RoundBox.frame(self, PANEL, Color(1.0, 0.82, 0.35), 3.0, 24.0)
 	var ink := Color(0.96, 0.94, 0.9)
 	draw_string(font, PANEL.position + Vector2(0, 70), "Reset all?", HORIZONTAL_ALIGNMENT_CENTER, PANEL.size.x, 44, ink)
@@ -320,9 +320,9 @@ func _draw_reset_question(font: Font) -> void:
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))
 	draw_string(font, PANEL.position + Vector2(0, 148), "Hold Yes to reset.", HORIZONTAL_ALIGNMENT_CENTER,
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))
-	RoundBox.fill(self, NO_RECT, Color(0.3, 0.6, 0.35), 18.0)
+	RoundBox.button(self, NO_RECT, Color(0.3, 0.6, 0.35), 18.0)
 	draw_string(font, NO_RECT.position + Vector2(0, 64), "No", HORIZONTAL_ALIGNMENT_CENTER, NO_RECT.size.x, 44, ink)
-	RoundBox.fill(self, YES_RECT, Color(0.62, 0.2, 0.18), 18.0)
+	RoundBox.button(self, YES_RECT, Color(0.62, 0.2, 0.18), 18.0)
 	draw_string(font, YES_RECT.position + Vector2(0, 64), "Yes", HORIZONTAL_ALIGNMENT_CENTER, YES_RECT.size.x, 44, ink)
 	if holding:
 		var c := YES_RECT.get_center()
@@ -336,7 +336,7 @@ func _draw_difficulty(font: Font, r: Rect2) -> void:
 	var at := Vector2(r.position.x - 224, r.position.y + r.size.y / 2 + 12)
 	draw_string_outline(font, at, "Level:", HORIZONTAL_ALIGNMENT_RIGHT, 210, 34, 9, TITLE_EDGE)
 	draw_string(font, at, "Level:", HORIZONTAL_ALIGNMENT_RIGHT, 210, 34, ink)
-	RoundBox.fill(self, r, Color(0.42, 0.36, 0.33), 18.0)
+	RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 18.0)
 	var gname: String = grades[grade_id]["name"] if grades.has(grade_id) else "?"
 	if available.size() < 2:
 		draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
@@ -359,7 +359,7 @@ func _draw_arrow(c: Vector2, down: bool, ink: Color) -> void:
 func _draw_level_list(font: Font) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
 	var all := Rect2(_row_rect(0).position, Vector2(DIFF_RECT.size.x, ROW_H * available.size()))
-	RoundBox.fill(self, all.grow(4), Color(0.16, 0.11, 0.1), 16.0)
+	RoundBox.button(self, all.grow(4), Color(0.16, 0.11, 0.1), 16.0)
 	RoundBox.frame(self, all.grow(4), Color(1.0, 0.82, 0.35), 3.0, 16.0)
 	for k in available.size():
 		var r := _row_rect(k)
@@ -379,7 +379,7 @@ func _draw_level_list(font: Font) -> void:
 func _draw_mode(font: Font, r: Rect2, mode: String, label: String) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
 	if not Modes.is_open(save, mode):
-		RoundBox.fill(self, r, Color(0.3, 0.27, 0.26, 0.92), 14.0)
+		RoundBox.button(self, r, Color(0.3, 0.27, 0.26, 0.92), 14.0)
 		draw_string(font, r.position + Vector2(40, 39), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 42, 24,
 				Color(0.7, 0.66, 0.62))
 		var c := r.position + Vector2(22, 32)
@@ -387,7 +387,7 @@ func _draw_mode(font: Font, r: Rect2, mode: String, label: String) -> void:
 		RoundBox.fill(self, Rect2(c + Vector2(-13, -4), Vector2(26, 20)), TITLE_EDGE, 4.0)
 		draw_circle(c + Vector2(0, 5), 3.0, Color(0.7, 0.66, 0.62))
 		return
-	RoundBox.fill(self, r, Color(0.8, 0.42, 0.14), 14.0)
+	RoundBox.button(self, r, Color(0.8, 0.42, 0.14), 14.0)
 	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 14.0)
 	draw_string(font, r.position + Vector2(0, 41), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, ink)
 	if Modes.is_new(save, mode):
@@ -401,7 +401,7 @@ func _draw_mode(font: Font, r: Rect2, mode: String, label: String) -> void:
 ## a light frame, so it reads as a button to tap.
 func _draw_gate(font: Font) -> void:
 	var r := GATE_RECT
-	RoundBox.fill(self, r, Color(0.24, 0.34, 0.5), 14.0)
+	RoundBox.button(self, r, Color(0.24, 0.34, 0.5), 14.0)
 	RoundBox.frame(self, r, Color(0.75, 0.85, 1.0), 2.0, 14.0)
 	draw_string(font, r.position + Vector2(0, 34), "Grown-ups", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22,
 			Color(0.96, 0.94, 0.9))
@@ -413,7 +413,7 @@ func _draw_player(font: Font) -> void:
 	if player.is_empty():
 		return
 	var r := PLAYER_RECT
-	RoundBox.fill(self, r, Color(0.22, 0.36, 0.26, 0.9), 14.0)
+	RoundBox.button(self, r, Color(0.22, 0.36, 0.26, 0.9), 14.0)
 	var tex := WhoScreen.picture(str(player.get("picture", "")))
 	if tex != null:
 		var w := minf(FACE.x, tex.get_width())
@@ -426,7 +426,7 @@ func _draw_player(font: Font) -> void:
 ## The Scrapbook button: a red-brown box with a little closed book and
 ## "Scrapbook" (was "Book" until 2026-12-13).
 func _draw_book(font: Font, r: Rect2) -> void:
-	RoundBox.fill(self, r, Color(0.56, 0.26, 0.2), 14.0)
+	RoundBox.button(self, r, Color(0.56, 0.26, 0.2), 14.0)
 	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 14.0)
 	var b := Rect2(r.position + Vector2(14, 13), Vector2(28, 34))
 	draw_rect(b.grow(2), TITLE_EDGE)
@@ -445,7 +445,7 @@ func _draw_book(font: Font, r: Rect2) -> void:
 ## The Shop button: a gem-purple box and "Shop" (no gem count, Terrence
 ## 2026-12-13; the Shop itself shows the gems).
 func _draw_shop(font: Font, r: Rect2) -> void:
-	RoundBox.fill(self, r, Color(0.46, 0.28, 0.6), 18.0)
+	RoundBox.button(self, r, Color(0.46, 0.28, 0.6), 18.0)
 	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 18.0)
 	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 16), "Shop", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 48,
 			Color(0.96, 0.94, 0.9))

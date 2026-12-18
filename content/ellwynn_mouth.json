@@ -29,6 +29,13 @@
     "res://audio/voice/ellwynn/answer-9.mp3": "000122122110000000",
     "res://audio/voice/ellwynn/placeholder-letsgo.mp3": "011220002212211110000",
     "res://audio/voice/ellwynn/placeholder-woohoo.mp3": "00220221221111100000",
-    "res://audio/voice/ellwynn/placeholder-yay.mp3": "0001221221211110000"
+    "res://audio/voice/ellwynn/placeholder-yay.mp3": "0001221221211110000",
+    "res://audio/voice/lines/L3.mp3": "12102111100",
+    "res://audio/voice/lines/L4.mp3": "0221221111011021210122121000",
+    "res://audio/voice/lines/L4_2.mp3": "02212212112212022121000",
+    "res://audio/voice/lines/L4_3.mp3": "0221211221110000",
+    "res://audio/voice/lines/L4_4.mp3": "01220121010022100000",
+    "res://audio/voice/lines/L4_5.mp3": "01221221001221110000",
+    "res://audio/voice/lines/L4_6.mp3": "0221202212012210001112010122110000"
   }
 }

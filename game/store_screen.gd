@@ -15,6 +15,7 @@ extends Node2D
 
 signal back
 
+const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const Store := preload("res://logic/core/store.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
@@ -76,6 +77,7 @@ func setup(profile: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_child(CozyScene.make(0.42))  # the cozy oak den behind the screen
 	cat = Store.catalog()
 	shown_gems = Store.balance(save, "gems")
 	for cid in Store.open_currencies(cat):
@@ -258,7 +260,6 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(-480, -100, 1920, 740), BG)
 	_draw_back(font)
 	_draw_tabs()
 	_draw_gems(font)
@@ -272,7 +273,7 @@ func _draw() -> void:
 
 func _draw_back(font: Font) -> void:
 	var r := BACK_RECT
-	RoundBox.fill(self, r, Color(0.42, 0.36, 0.33), 18.0)
+	RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 18.0)
 	var c := r.position + Vector2(34, r.size.y / 2.0)
 	var arrow := PackedVector2Array([c + Vector2(-18, 0), c + Vector2(4, -20), c + Vector2(4, -9), c + Vector2(20, -9),
 			c + Vector2(20, 9), c + Vector2(4, 9), c + Vector2(4, 20)])
@@ -287,7 +288,7 @@ func _draw_tabs() -> void:
 	for k in TAB_RECTS:
 		var r: Rect2 = TAB_RECTS[k]
 		var on: bool = k == tab
-		RoundBox.fill(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18), 18.0)
+		RoundBox.button(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18), 18.0)
 		if on:
 			RoundBox.frame(self, r, GOLD, 4.0, 18.0)
 		if k == "level":
@@ -309,7 +310,7 @@ func _draw_tabs() -> void:
 ## leaves and feathers under them, each with its icon.
 func _draw_gems(font: Font) -> void:
 	var r := GEMS_BOX
-	RoundBox.fill(self, r, Color(0.1, 0.06, 0.1, 0.9), 16.0)
+	RoundBox.button(self, r, Color(0.1, 0.06, 0.1, 0.9), 16.0)
 	RoundBox.frame(self, r, Color(1.0, 0.6, 0.25), 3.0, 16.0)
 	var ids := Store.open_currencies(cat)
 	for k in ids.size():
@@ -338,7 +339,7 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	if _pop.has(id):
 		pop = sin(clampf(1.0 - _pop[id] / 0.6, 0.0, 1.0) * PI) * 0.12
 	var bg: Color = CARD_COL[st]
-	RoundBox.fill(self, r, bg, 16.0)
+	RoundBox.button(self, r, bg, 16.0)
 	if st == Store.EQUIPPED:
 		RoundBox.frame(self, r, Color(0.55, 0.95, 0.5), 3.0, 16.0)
 	elif selected == id:
@@ -427,7 +428,7 @@ func _draw_buy_button(font: Font, r: Rect2) -> void:
 	var s := 1.0 + 0.05 * sin(_t * 5.0)
 	r = Rect2(r.get_center() - r.size * s / 2.0, r.size * s)
 	RoundBox.fill(self, r.grow(5), GOLD, 22.0)
-	RoundBox.fill(self, r, BUY_GREEN, 18.0)
+	RoundBox.button(self, r, BUY_GREEN, 18.0)
 	var at := Vector2(r.position.x, r.get_center().y + 13)
 	draw_string_outline(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, 7, DARK)
 	draw_string(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, INK)
