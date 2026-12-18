@@ -9,10 +9,11 @@ const COLORS := {
 	"mushroom_forest": Color("ff9bad"),
 	"space": Color("87cdff"),
 }
+## Older art used until a world's own particle is in art/fx/combat/
+## (paths, not preloads: a missing file must never stop a fight loading).
 const PLACEHOLDERS := {
-	"crystal_mines": preload("res://art/crystal/crystal-24.png"),
-	"bog": preload("res://art/ui/ball.png"),
-	"mushroom_forest": preload("res://art/mushroom/half/cap-rose.png"),
+	"crystal_mines": "res://art/crystal/crystal-24.png",
+	"mushroom_forest": "res://art/mushroom/half/cap-rose.png",
 }
 const HOLD := 0.065
 
@@ -30,7 +31,8 @@ func setup(world_id: String) -> void:
 	var path := "res://art/fx/combat/%s.png" % world
 	sprite = load(path) if ResourceLoader.exists(path) else null
 	if sprite == null or sprite.get_size() != Vector2(24, 24):
-		sprite = PLACEHOLDERS.get(world)
+		var old: String = PLACEHOLDERS.get(world, "")
+		sprite = load(old) if old != "" and ResourceLoader.exists(old) else null
 
 
 func answer(right: bool) -> void:
