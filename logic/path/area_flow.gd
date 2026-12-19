@@ -17,6 +17,8 @@ const DUEL := "duel"
 const BOSS := "boss"
 const MAP := "map"   # all done: the mini map
 const STAGES := [DUEL, BOSS, MAP]
+## How many zones (worlds) beaten in Level N unlock Level N + 1 in the selector.
+const ZONES_TO_UNLOCK_NEXT := 2
 
 
 ## The step after `stage` ("" is the crossing itself).
@@ -122,6 +124,17 @@ static func world_beaten(save: Dictionary, world_id: String, level := 0) -> bool
 	return marks.has(id)
 
 
+## How many built worlds have been beaten at Level n.
+static func worlds_beaten_count(save: Dictionary, worlds: Array, n: int) -> int:
+	if n < 1:
+		return 0
+	var count := 0
+	for w in worlds:
+		if w.has("area") and world_beaten(save, String(w["id"]), n):
+			count += 1
+	return count
+
+
 ## Every built world beaten at Level n: the full pass is done.
 static func level_beaten(save: Dictionary, worlds: Array, n: int) -> bool:
 	if n < 1:
@@ -136,14 +149,15 @@ static func level_beaten(save: Dictionary, worlds: Array, n: int) -> bool:
 	return any
 
 
-## Level 1 is always open; Level n once Level n - 1 is beaten, or once a
+## Level 1 is always open; Level n once at least ZONES_TO_UNLOCK_NEXT (2)
+## zones are beaten at Level n - 1 (or all built zones if fewer), or once a
 ## grown-up has picked Level n or higher on the Grown-ups panel.
 static func level_open(save: Dictionary, worlds: Array, n: int) -> bool:
 	if n < 1 or n > Content.LEVEL_COUNT:
 		return false
 	if n == 1 or bool(save.get("debug_unlock", false)) or n <= grown_up_level(save):
 		return true
-	return level_beaten(save, worlds, n - 1)
+	return worlds_beaten_count(save, worlds, n - 1) >= ZONES_TO_UNLOCK_NEXT or level_beaten(save, worlds, n - 1)
 
 
 ## The Level a grown-up picked on the Grown-ups panel (Terrence 2026-11-17:

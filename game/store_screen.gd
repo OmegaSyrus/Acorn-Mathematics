@@ -274,12 +274,18 @@ func _draw() -> void:
 func _draw_back(font: Font) -> void:
 	var r := BACK_RECT
 	RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 18.0)
-	var c := r.position + Vector2(34, r.size.y / 2.0)
-	var arrow := PackedVector2Array([c + Vector2(-18, 0), c + Vector2(4, -20), c + Vector2(4, -9), c + Vector2(20, -9),
-			c + Vector2(20, 9), c + Vector2(4, 9), c + Vector2(4, 20)])
+	var c := r.position + Vector2(24, r.size.y / 2.0)
+	var arrow := PackedVector2Array([c + Vector2(-14, 0), c + Vector2(2, -15), c + Vector2(2, -7), c + Vector2(15, -7),
+			c + Vector2(15, 7), c + Vector2(2, 7), c + Vector2(2, 15)])
 	draw_colored_polygon(arrow, GOLD)
 	draw_polyline(arrow + PackedVector2Array([arrow[0]]), DARK, 2.0)
-	draw_string(font, r.position + Vector2(56, r.size.y / 2.0 + 10), "Back", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, INK)
+	var text_x := 42.0
+	var avail_w := r.size.x - text_x - 8.0
+	var size := 22
+	while size > 14 and font.get_string_size("Back", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > avail_w:
+		size -= 1
+	draw_string(font, r.position + Vector2(text_x, r.size.y / 2.0 + size * 0.36), "Back",
+			HORIZONTAL_ALIGNMENT_CENTER, avail_w, size, INK)
 
 
 ## The tabs are pictures: the hero in use, and a pair of dice in the skin in
@@ -289,8 +295,6 @@ func _draw_tabs() -> void:
 		var r: Rect2 = TAB_RECTS[k]
 		var on: bool = k == tab
 		RoundBox.button(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18), 18.0)
-		if on:
-			RoundBox.frame(self, r, GOLD, 4.0, 18.0)
 		if k == "level":
 			var ts := Trophy.size(4)
 			Trophy.draw(self, r.get_center() - ts / 2.0, true, 4, 1.0 if on else 0.7)
@@ -342,8 +346,6 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	RoundBox.button(self, r, bg, 16.0)
 	if st == Store.EQUIPPED:
 		RoundBox.frame(self, r, Color(0.55, 0.95, 0.5), 3.0, 16.0)
-	elif selected == id:
-		RoundBox.frame(self, r, GOLD, 4.0, 16.0)
 	# the picture, standing on the card's middle line
 	var pic := Rect2(r.position + Vector2(4, 6), Vector2(r.size.x - 8, 126))
 	var tint := Color.WHITE
@@ -427,7 +429,7 @@ func _pill(font: Font, r: Rect2, col: Color, text: String, ink: Color) -> void:
 func _draw_buy_button(font: Font, r: Rect2) -> void:
 	var s := 1.0 + 0.05 * sin(_t * 5.0)
 	r = Rect2(r.get_center() - r.size * s / 2.0, r.size * s)
-	RoundBox.fill(self, r.grow(5), GOLD, 22.0)
+	RoundBox.fill(self, r.grow(2), DARK, 20.0)
 	RoundBox.button(self, r, BUY_GREEN, 18.0)
 	var at := Vector2(r.position.x, r.get_center().y + 13)
 	draw_string_outline(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, 7, DARK)

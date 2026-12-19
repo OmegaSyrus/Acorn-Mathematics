@@ -274,7 +274,6 @@ func _draw_new_hero(font: Font) -> void:
 	draw_set_transform(c, 0.0, Vector2(s, s))
 	var r := Rect2(-POP.size / 2.0, POP.size)
 	RoundBox.button(self, r, Color(0.16, 0.11, 0.1), 24.0)
-	RoundBox.frame(self, r, GOLD, 4.0, 24.0)
 	var title := "Level %d clear!" % _reward_level if _reward_level else "New hero!"
 	_label(font, Vector2(r.position.x, r.position.y + 54), r.size.x, title, 40, GOLD)
 	for i in 5:

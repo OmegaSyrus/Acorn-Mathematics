@@ -21,9 +21,8 @@ const GO_GREEN := Color(0.2, 0.62, 0.3)
 const INK := Color(0.96, 0.94, 0.9)
 const DARK := Color(0.07, 0.04, 0.08)
 
-## false hides the yellow highlight frame (touch screens where the targets
-## carry their own numbers; Terrence 2026-11-04). The d-pad still moves it.
-var show_highlight := true
+## false hides the highlight frame (removed). The d-pad still moves it.
+var show_highlight := false
 ## true: select first, then tap Go (stones on the crossing; Terrence
 ## 2026-11-05). The highlight shows only on the selected target.
 var confirm := false
@@ -161,19 +160,8 @@ func _dir_vec(action: String) -> Vector2:
 func _draw() -> void:
 	if not active or rects.is_empty():
 		return
-	if confirm:
-		if chosen >= 0:
-			_draw_frame(chosen)
-			_draw_go()
-		return
-	if show_highlight:
-		_draw_frame(highlight)
-
-
-func _draw_frame(i: int) -> void:
-	var r: Rect2 = _rect(i).grow(8.0 + 2.0 * sin(_pulse * 5.0))
-	var open := gate.is_open(Time.get_ticks_msec())
-	RoundBox.frame(self, r, Color(1.0, 0.92, 0.3, 1.0 if open else 0.35), 5.0, 16.0)
+	if confirm and chosen >= 0:
+		_draw_go()
 
 
 ## A big green Go button with a little point down toward the selection,
@@ -185,8 +173,8 @@ func _draw_go() -> void:
 	var tip := _rect(chosen).get_center() + Vector2(0, -_rect(chosen).size.y / 2.0 - 10.0)
 	var b := clampf(tip.x, r.position.x + 30.0, r.end.x - 30.0)
 	var tail := PackedVector2Array([Vector2(b - 22, r.end.y - 2), Vector2(b + 22, r.end.y - 2), Vector2(b, minf(tip.y, r.end.y + 26))])
-	draw_colored_polygon(tail, Color(1.0, 0.92, 0.3))
-	RoundBox.fill(self, r.grow(5), Color(1.0, 0.92, 0.3), 22.0)
+	draw_colored_polygon(tail, GO_GREEN)
+	RoundBox.fill(self, r.grow(2), DARK, 20.0)
 	RoundBox.fill(self, r, GO_GREEN, 18.0)
 	var font := ThemeDB.fallback_font
 	var at := Vector2(r.position.x, r.get_center().y + GO_FONT * 0.36)

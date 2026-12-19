@@ -6,6 +6,7 @@
 extends Node2D
 
 signal start(grade_id: int, resume: bool)
+signal level_changed(grade_id: int)
 signal shop
 ## The grown-up reset, confirmed: main.gd wipes the save and opens the map again.
 signal reset_save
@@ -205,6 +206,7 @@ func _pick_level() -> bool:
 	if changed:
 		grade_id = int(available[i])
 		save["difficulty"] = grade_id
+		level_changed.emit(grade_id)
 		Beeper.tone(880.0, 0.08)
 	queue_redraw()
 	return changed
@@ -274,7 +276,6 @@ func _draw() -> void:
 			continue
 		if b.get("play", false):
 			RoundBox.button(self, r, Color(0.2, 0.62, 0.3), 18.0)
-			RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 18.0)
 			draw_string(font, r.position + Vector2(0, r.size.y / 2 + 16), "Play", HORIZONTAL_ALIGNMENT_CENTER,
 					r.size.x, 48, Color(0.96, 0.94, 0.9))
 			continue
@@ -313,7 +314,6 @@ func _draw() -> void:
 func _draw_reset_question(font: Font) -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
 	RoundBox.button(self, PANEL, Color(0.16, 0.11, 0.1), 24.0)
-	RoundBox.frame(self, PANEL, Color(1.0, 0.82, 0.35), 3.0, 24.0)
 	var ink := Color(0.96, 0.94, 0.9)
 	draw_string(font, PANEL.position + Vector2(0, 70), "Reset all?", HORIZONTAL_ALIGNMENT_CENTER, PANEL.size.x, 44, ink)
 	draw_string(font, PANEL.position + Vector2(0, 116), "Gems, shop and saved play go away.", HORIZONTAL_ALIGNMENT_CENTER,
@@ -388,7 +388,6 @@ func _draw_mode(font: Font, r: Rect2, mode: String, label: String) -> void:
 		draw_circle(c + Vector2(0, 5), 3.0, Color(0.7, 0.66, 0.62))
 		return
 	RoundBox.button(self, r, Color(0.8, 0.42, 0.14), 14.0)
-	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 14.0)
 	draw_string(font, r.position + Vector2(0, 41), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, ink)
 	if Modes.is_new(save, mode):
 		var tag := Rect2(r.end.x - 58, r.position.y - 14, 64, 28)
@@ -427,7 +426,6 @@ func _draw_player(font: Font) -> void:
 ## "Scrapbook" (was "Book" until 2026-12-13).
 func _draw_book(font: Font, r: Rect2) -> void:
 	RoundBox.button(self, r, Color(0.56, 0.26, 0.2), 14.0)
-	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 14.0)
 	var b := Rect2(r.position + Vector2(14, 13), Vector2(28, 34))
 	draw_rect(b.grow(2), TITLE_EDGE)
 	draw_rect(b, Color(0.3, 0.62, 0.38))
@@ -446,6 +444,5 @@ func _draw_book(font: Font, r: Rect2) -> void:
 ## 2026-12-13; the Shop itself shows the gems).
 func _draw_shop(font: Font, r: Rect2) -> void:
 	RoundBox.button(self, r, Color(0.46, 0.28, 0.6), 18.0)
-	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 18.0)
 	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 16), "Shop", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 48,
 			Color(0.96, 0.94, 0.9))

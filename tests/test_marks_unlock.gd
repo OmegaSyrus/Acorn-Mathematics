@@ -73,13 +73,14 @@ func test_level_path_opens_by_play_only() -> bool:
 		check(AreaFlow.world_open(save, worlds, i, 1), "%s open at Level 1 in turn" % w["name"])
 		if i + 1 < worlds.size():
 			check(not AreaFlow.world_open(save, worlds, i + 1, 1), "%s shut before %s" % [worlds[i + 1]["name"], w["name"]])
-		eq(AreaFlow.level_reached(save, worlds), 1, "still Level 1 before %s" % w["name"])
+		eq(AreaFlow.level_reached(save, worlds), 2 if i >= AreaFlow.ZONES_TO_UNLOCK_NEXT else 1,
+				"level reached before %s" % w["name"])
 		var bonus := AreaFlow.boss_bonus(save, worlds, String(w["id"]), Content.level_id(String(w["id"]), 1))
 		eq(bonus, "pass" if i == worlds.size() - 1 else "first", "%s pays a first-time bonus" % w["name"])
 		AreaFlow.enter(save, Content.area(String(w["area"])), Content.level_id(String(w["id"]), 1), AreaFlow.MAP)
 		eq(AreaFlow.boss_bonus(save, worlds, String(w["id"]), Content.level_id(String(w["id"]), 1)), "replay",
 				"%s again pays small" % w["name"])
-	eq(AreaFlow.level_reached(save, worlds), 2, "beating Space opens Level 2")
+	eq(AreaFlow.level_reached(save, worlds), 2, "Level 2 open")
 	eq(AreaFlow.unlocked_list(save, worlds, 2), [0], "Level 2 starts again at Lava")
 	eq(AreaFlow.unlocked_count(save, worlds, 1), worlds.size(), "Level 1 all open to replay")
 	# a mark at a later Level (an old save, a Debug jump) skips nothing

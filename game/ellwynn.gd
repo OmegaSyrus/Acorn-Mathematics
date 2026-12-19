@@ -56,6 +56,8 @@ const POP_PAD := 4.0
 const ANSWER_POS := Vector2(132, 62)
 ## How often an enemy win brings the pop-in (Terrence 2026-11-07: 1 in 3).
 const POP_CHANCE := 1.0 / 3.0
+## How often a right answer is followed by a cheer ("Woo-hoo!" / C3): 1 in 3.
+const RIGHT_CHEER_CHANCE := 1.0 / 3.0
 ## Chests: a voice line on most, not all, so it stays special.
 const CHEST_CHANCE := 2.0 / 3.0
 ## Music dips by this much while she talks.
@@ -440,15 +442,18 @@ func say_count(n: int) -> void:
 
 
 ## A right guess (Terrence 2026-11-17): she says the right number straight
-## away, while the hero moves on, and then celebrates with "Woo-hoo!", so
-## the number always comes before the celebration.
+## away, while the hero moves on, and 1 time in 3 celebrates with "Woo-hoo!"
+## (or a recorded C3 take), so the number always comes before the celebration.
 func say_right(n: int) -> void:
-	# the cheer after the number: a recorded C3 take, else "Woo-hoo!"
-	var cheer := lines_for("C3")
-	var line := [{"file": WOOHOO if cheer.is_empty() else String(cheer[rng.randi() % cheer.size()]["file"]), "bubble": ""}]
+	var line: Array = []
 	var file := answer_file(n)
 	if file != "":
-		line.push_front({"file": file, "bubble": ""})
+		line.append({"file": file, "bubble": ""})
+	if rng.randf() < RIGHT_CHEER_CHANCE:
+		var cheer := lines_for("C3")
+		line.append({"file": WOOHOO if cheer.is_empty() else String(cheer[rng.randi() % cheer.size()]["file"]), "bubble": ""})
+	if line.is_empty():
+		return
 	stop_voice()
 	_queue = line
 	_next_line()

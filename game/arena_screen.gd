@@ -85,7 +85,6 @@ func _draw() -> void:
 	if run.phase == ArenaRun.LOST:
 		go_label = "Try"
 	RoundBox.fill(self, GO_RECT, GREEN, 18.0)
-	RoundBox.frame(self, GO_RECT, GOLD, 3.0, 18.0)
 	draw_string(font, GO_RECT.position + Vector2(0, GO_RECT.size.y / 2 + 18), go_label, HORIZONTAL_ALIGNMENT_CENTER,
 			GO_RECT.size.x, 52, INK)
 	RoundBox.fill(self, BACK_RECT, Color(0.42, 0.36, 0.33), 14.0)
@@ -123,9 +122,7 @@ func _draw_slot(i: int) -> void:
 		var c := r.get_center()
 		draw_polyline(PackedVector2Array([c + Vector2(-26, 0), c + Vector2(-8, 20), c + Vector2(28, -22)]), DARK, 16.0)
 		draw_polyline(PackedVector2Array([c + Vector2(-26, 0), c + Vector2(-8, 20), c + Vector2(28, -22)]), GREEN.lightened(0.3), 9.0)
-	if next:
-		RoundBox.frame(self, r, GOLD, 4.0, 14.0)
-	elif run.phase == ArenaRun.LOST and i == run.at:
+	if run.phase == ArenaRun.LOST and i == run.at:
 		RoundBox.frame(self, r, Color(0.8, 0.25, 0.2), 4.0, 14.0)
 
 
@@ -133,7 +130,6 @@ func _draw_slot(i: int) -> void:
 func _draw_win(font: Font) -> void:
 	var box := Rect2(600, 392, 220, 120)
 	RoundBox.fill(self, box, Color(0.46, 0.28, 0.6), 18.0)
-	RoundBox.frame(self, box, GOLD, 3.0, 18.0)
 	draw_string(font, box.position + Vector2(0, 46), "Win!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 38, INK)
 	if paid > 0:
 		var gem_at := box.position + Vector2(box.size.x / 2.0 - 58, 58)
