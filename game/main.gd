@@ -581,15 +581,21 @@ func _on_play(grade_id: int, _resume: bool) -> void:
 func _enter_area() -> void:
 	if _rest_if_due():
 		return
-	var saved = save.get("run")
-	if saved is Dictionary and saved.get("area") == area_id:
-		_on_start(int(saved["grade"]), true)
-		return
 	var area := Content.area(area_id)
 	var grade_id := play_grade
 	if area.has("world") and levels.size() > 0:
 		# the menu's level number in this world (Lava 1 keeps id 1)
 		grade_id = Content.level_id(str(area["world"]), play_grade)
+	var saved = save.get("run")
+	if saved is Dictionary and saved.get("area") == area_id:
+		# Only a run at the menu's Level picks up again. A run kept from
+		# another Level (a Lava 2 crossing after Level 1 was picked) showed
+		# that Level's dice (Terrence 2026-12-19: "Level 1 lava crossing has
+		# 3 dice"), so it is dropped and the picked Level starts fresh.
+		if int(saved["grade"]) == grade_id or not (area.has("world") and levels.size() > 0):
+			_on_start(int(saved["grade"]), true)
+			return
+		save["run"] = null
 	if area.has("grades") and not area["grades"].has(grade_id) and not area["grades"].is_empty():
 		grade_id = int(area["grades"][0])
 	_on_start(grade_id, false)
