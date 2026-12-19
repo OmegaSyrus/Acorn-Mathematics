@@ -99,6 +99,9 @@ func _ready() -> void:
 	_check(not menu.is_open and not get_tree().paused and Engine.time_scale == 1.0, "Play closed the menu")
 	await _tap(menu, btn.get_center())
 	await _tap(menu, menu.HOME_RECT.get_center())
+	# Mid-crossing, Main Menu asks "Leave the game?" first (PR #68): Yes.
+	if menu.is_open:
+		await _tap(menu, menu.YES_RECT.get_center())
 	await _frames(10)
 	_check(not get_tree().paused and main.screen.get_script().resource_path.ends_with("map_screen.gd"), "Main Menu went back to the map")
 	_check(not menu.visible, "no menu button on the map")
