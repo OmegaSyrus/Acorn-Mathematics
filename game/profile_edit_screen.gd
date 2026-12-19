@@ -38,7 +38,7 @@ signal removed(profile_id: String)
 ## can't be edited (Guest, an unknown id).
 signal back
 
-enum Mode { CREATE, EDIT }
+enum Mode { CREATE, EDIT, AVATAR }
 enum Step { PICK, NAME, CONFIRM }
 
 const M3 := preload("res://game/ui/m3.gd")
@@ -150,10 +150,10 @@ func back_button_rect() -> Rect2:
 
 
 func next_button_rect() -> Rect2:
-	var label := "Yes" if step == Step.CONFIRM else "Next"
-	var icon := M3.Icon.CHECK if step == Step.CONFIRM else M3.Icon.NONE
+	var label := "Save" if mode == Mode.AVATAR else ("Yes" if step == Step.CONFIRM else "Next")
+	var icon := M3.Icon.CHECK if (mode == Mode.AVATAR or step == Step.CONFIRM) else M3.Icon.NONE
 	var w := M3.button_width(label, icon)
-	if step == Step.CONFIRM:
+	if step == Step.CONFIRM and mode == Mode.CREATE:
 		w = maxf(w, 200.0)  # the last tap of the flow, made big
 	return Rect2(Vector2(M3.SAFE.end.x - M3.GRID - w, _nav_y()), Vector2(w, M3.BUTTON_H))
 
@@ -203,6 +203,12 @@ func targets() -> Array:
 		for i in Profiles.PICTURES.size():
 			out.append({"name": "tile_%d" % i, "rect": tile_rect(i, EDIT_TILE_Y)})
 		return out
+	if mode == Mode.AVATAR:
+		for i in Profiles.PICTURES.size():
+			out.append({"name": "tile_%d" % i, "rect": tile_rect(i, PICK_TILE_Y)})
+		out.append({"name": "nav_back", "rect": back_button_rect()})
+		out.append({"name": "save", "rect": next_button_rect()})
+		return out
 	match step:
 		Step.PICK:
 			for i in Profiles.PICTURES.size():
@@ -238,7 +244,7 @@ func tap(name: String) -> void:
 			"field":
 				_start_typing()
 			"save":
-				if mode == Mode.EDIT:
+				if mode == Mode.EDIT or mode == Mode.AVATAR:
 					_beep(true)
 					_refresh()
 					saved.emit(profile_id, Profiles.clean_name(name_text), picture)
@@ -286,7 +292,7 @@ func release_hold() -> void:
 
 
 func _go_back() -> void:
-	if mode == Mode.EDIT or step == Step.PICK:
+	if mode == Mode.EDIT or mode == Mode.AVATAR or step == Step.PICK:
 		if first_run:
 			return
 		back.emit()
@@ -352,7 +358,7 @@ func _refresh() -> void:
 
 ## The step's prompt, once each time the step opens.
 func _speak_step() -> void:
-	if not voice or mode != Mode.CREATE or step == _spoken or refused:
+	if not voice or (mode != Mode.CREATE and mode != Mode.AVATAR) or step == _spoken or refused:
 		return
 	var ell := EllwynnRef.here(self)
 	if ell == null:
@@ -452,6 +458,8 @@ func _state(name: String) -> M3.State:
 func _title() -> String:
 	if mode == Mode.EDIT:
 		return "Edit"
+	if mode == Mode.AVATAR:
+		return "Pick"
 	match step:
 		Step.NAME:
 			return "Name"
@@ -467,6 +475,11 @@ func _draw() -> void:
 		return
 	if mode == Mode.EDIT:
 		_draw_edit()
+	elif mode == Mode.AVATAR:
+		_draw_tiles(PICK_TILE_Y)
+		_draw_full(Vector2(480, NAV_Y - 8.0))
+		M3.button(self, back_button_rect(), "Back", M3.Style.TEXT, M3.Icon.NONE, _state("nav_back"))
+		M3.button(self, next_button_rect(), "Save", M3.Style.FILLED, M3.Icon.CHECK, _state("save"))
 	else:
 		match step:
 			Step.PICK:
@@ -520,8 +533,7 @@ func _draw_tiles(top: float) -> void:
 		M3.card(self, r, false, _state("tile_%d" % i))
 		_draw_head(i, r)
 		if chosen:
-			# the ring and check go over the picture
-			RoundBox.frame(self, r.grow(-2.0), M3.GOLD, 4.0, M3.SHAPE_M - 2.0)
+			# the check goes over the picture
 			M3.check_badge(self, Vector2(r.end.x - 18.0, r.position.y + 18.0))
 
 

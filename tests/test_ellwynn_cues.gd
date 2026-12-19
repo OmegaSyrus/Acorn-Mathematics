@@ -104,3 +104,20 @@ func test_taught_merges() -> bool:
 	var out := SaveData.merge([{"saved_at": 1, "save": one}, {"saved_at": 2, "save": two}], "p")
 	eq(out.get("taught", {}), {"T1": true, "T2": true}, "taught is a union")
 	return true
+
+
+func test_say_right_cheers_one_in_three() -> bool:
+	var e := _ellwynn()
+	e.drop_files = {}
+	e.rng.seed = 12345
+	var cheers := 0
+	var total := 300
+	for i in total:
+		e.say_right(3)
+		# _next_line() pops the first item (answer-3.mp3), so _queue has the cheer iff it rolled
+		if not e._queue.is_empty():
+			cheers += 1
+		e.stop_voice()
+	check(cheers > 70 and cheers < 130, "say_right cheers ~1 in 3 (%d / %d)" % [cheers, total])
+	e.free()
+	return true

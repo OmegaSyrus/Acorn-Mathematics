@@ -215,7 +215,6 @@ func _draw_new_hero(font: Font) -> void:
 	draw_set_transform(c, 0.0, Vector2(s, s))
 	var r := Rect2(-POP.size / 2.0, POP.size)
 	RoundBox.fill(self, r, Color(0.16, 0.11, 0.1), 24.0)
-	RoundBox.frame(self, r, GOLD, 4.0, 24.0)
 	_label(font, Vector2(r.position.x, r.position.y + 62), r.size.x, "New hero!", 46, GOLD)
 	var feet := Vector2(0, r.end.y - 50)
 	draw_circle(feet + Vector2(0, -60), 82.0, Color(1.0, 0.85, 0.4, 0.18))

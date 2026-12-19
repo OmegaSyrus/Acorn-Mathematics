@@ -150,8 +150,6 @@ func _draw_tab(i: int) -> void:
 	var on := i == page
 	var col := _world_color(w)
 	RoundBox.fill(self, r, col.darkened(0.15) if on else col.darkened(0.6), 16.0)
-	if on:
-		RoundBox.frame(self, r, GOLD, 4.0, 16.0)
 	var ids: Array = pages[String(w["id"])]
 	var dot := 12.0
 	var gap := 6.0
@@ -170,15 +168,12 @@ func _draw_tab(i: int) -> void:
 ## gold frame.
 func _draw_card(font: Font, id: String, r: Rect2) -> void:
 	var seen := Book.has_card(save, id)
-	var boss := str(Monsters.ROSTER[id]["role"]) == "miniboss"
 	RoundBox.fill(self, r, Color(0.3, 0.24, 0.24) if seen else Color(0.18, 0.15, 0.17), 14.0)
-	if boss:
-		RoundBox.frame(self, r, GOLD if seen else Color(0.45, 0.4, 0.3), 3.0, 14.0)
 	var win := Rect2(r.position + Vector2((r.size.x - PIC.x) / 2.0, 4), PIC)
 	draw_rect(win, Color(0.1, 0.08, 0.1) if seen else Color(0.13, 0.11, 0.13))
-	var tex: Texture2D = _tex[id]
-	_draw_fit(tex, win, Color.WHITE if seen else SHADOW)
 	if seen:
+		var tex: Texture2D = _tex[id]
+		_draw_fit(tex, win, Color.WHITE)
 		_draw_name(font, Monsters.name_of(id), Rect2(r.position.x + 2, win.end.y + 2, r.size.x - 4, r.end.y - win.end.y - 4))
 	else:
 		var at := Vector2(r.position.x, win.get_center().y + 22)
@@ -260,12 +255,12 @@ func _draw_boss_strip(font: Font, w: Dictionary) -> void:
 	var win := Rect2(STRIP.position + Vector2(10, (STRIP.size.y - FACE_WIN.y) / 2.0), FACE_WIN)
 	draw_rect(win, Color(0.1, 0.08, 0.1))
 	var beaten := Book.bosses_beaten(save).has(wid)
-	if _tex.has(wid):
+	if beaten and _tex.has(wid):
 		var tex: Texture2D = _tex[wid]
 		var at: Vector2 = FACE_AT.get(wid, tex.get_size() / 2.0)
 		var src := Rect2((at - FACE_WIN / 2.0).round(), FACE_WIN)
 		src.position = src.position.clamp(Vector2.ZERO, tex.get_size() - FACE_WIN)
-		draw_texture_rect_region(tex, win, src, Color.WHITE if beaten else SHADOW)
+		draw_texture_rect_region(tex, win, src, Color.WHITE)
 	if not beaten:
 		var q := Vector2(win.position.x, win.get_center().y + 22)
 		draw_string_outline(font, q, "?", HORIZONTAL_ALIGNMENT_CENTER, win.size.x, 64, 10, DARK)

@@ -10,6 +10,7 @@ extends Node2D
 signal play
 signal swap
 signal edit
+signal pick_avatar
 signal back
 
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
@@ -25,7 +26,7 @@ const STAT_GAP := 16.0
 const BUTTONS_Y := 432.0
 
 ## Which button each target index is, in targets() order.
-enum Act { BACK, SWAP, EDIT, PLAY }
+enum Act { BACK, SWAP, EDIT, AVATAR, PLAY }
 
 var profile: Dictionary = {}  # {id, nickname, picture, guest}
 var stats: Dictionary = {}    # Profiles.stats()
@@ -48,6 +49,7 @@ static func layout(guest: bool) -> Array:
 	if not guest:
 		out.append({"act": Act.EDIT, "rect": M3.button_rect(Vector2(sw.end.x + M3.GRID * 2, BUTTONS_Y), "Edit",
 				M3.Icon.LOCK)})
+		out.append({"act": Act.AVATAR, "rect": AVATAR_CARD})
 	var pw := M3.button_width("Play")
 	var right := STATS_X + STAT.x * 2 + STAT_GAP
 	out.append({"act": Act.PLAY, "rect": Rect2(Vector2(right - pw, BUTTONS_Y), Vector2(pw, M3.BUTTON_H))})
@@ -81,6 +83,8 @@ func _ready() -> void:
 			swap.emit()
 		Act.EDIT:
 			edit.emit()
+		Act.AVATAR:
+			pick_avatar.emit()
 		_:
 			back.emit()
 
@@ -97,6 +101,9 @@ func _draw() -> void:
 		draw_texture(tex, at)
 	M3.text_center(self, Rect2(AVATAR_CARD.position + Vector2(8, 216), Vector2(AVATAR_CARD.size.x - 16, 48)),
 			str(profile.get("nickname", "")), M3.HEADLINE - 8, M3.ON_SURFACE)
+	if not bool(profile.get("guest", false)):
+		M3.text_center(self, Rect2(AVATAR_CARD.position + Vector2(8, 268), Vector2(AVATAR_CARD.size.x - 16, 28)),
+				"Tap to change", M3.BODY, M3.ON_SURFACE_VARIANT)
 	# the four numbers
 	_stat(0, "Level", str(int(stats.get("level", 1))))
 	_stat(1, "Worlds", "%d/%d" % [int(stats.get("worlds_done", 0)), int(stats.get("worlds", 5))])

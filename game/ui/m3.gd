@@ -222,7 +222,6 @@ static func card(ci: CanvasItem, r: Rect2, selected := false, state := State.NOR
 	if state == State.PRESSED:
 		RoundBox.fill(ci, r, Color(ON_SURFACE, PRESSED_LAYER), SHAPE_M)
 	if selected:
-		RoundBox.frame(ci, r.grow(-2.0), GOLD, 4.0, SHAPE_M - 2.0)
 		check_badge(ci, Vector2(r.end.x - 18.0, r.position.y + 18.0))
 	if state == State.DISABLED:
 		RoundBox.fill(ci, r, Color(SURFACE, 1.0 - DISABLED_ALPHA), SHAPE_M)

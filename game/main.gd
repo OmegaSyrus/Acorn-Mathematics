@@ -51,6 +51,7 @@ var menu: GameMenu
 var save: Dictionary
 var grades: Dictionary
 var debug_on := false
+var _in_debug_jump := false
 var area_id := DEFAULT_AREA
 var play_grade := 1  # the main menu's difficulty (level 1 to 6), for the next area picked on the map
 var levels: Dictionary
@@ -221,9 +222,30 @@ func _show_edit(id: String, back_to: Callable) -> void:
 	menu.visible = false
 
 
+## The avatar picker for a child (no PIN required): lets them change their
+## profile picture without touching their name or Delete.
+func _show_avatar_pick(id: String, back_to: Callable) -> void:
+	var p := Profiles.find(ProfileStore.roster, id)
+	if p.is_empty() or bool(p.get("guest", false)):
+		back_to.call()
+		return
+	var e := _edit_screen()
+	e.setup(ProfileStore.roster, 2, id, false)  # Mode.AVATAR
+	e.voice = true
+	e.saved.connect(func(pid: String, nickname: String, picture: String):
+		ProfileFlow.save_edit(pid, nickname, picture)
+		if _family() != null:
+			_family().profiles_changed()
+		back_to.call_deferred())
+	e.back.connect(func(): back_to.call_deferred())
+	_swap.call_deferred(e)
+	menu.visible = false
+
+
 ## The profile page (S3), from the main menu's player button: the player's
 ## picture, name and numbers. Play goes on to the world map, Swap to "Who is
-## playing?", Edit to the PIN and then the edit screen (not for Guest).
+## playing?", Edit to the PIN and then the edit screen (not for Guest), and
+## tapping the avatar opens the picture picker directly (no PIN).
 func show_profile() -> void:
 	SaveStore.write(save)
 	var p := ProfileStore.active()
@@ -232,6 +254,7 @@ func show_profile() -> void:
 			"guest": bool(p.get("guest", false))}, Profiles.stats(save))
 	s.play.connect(func(): _on_play(play_grade, false))
 	s.swap.connect(func(): show_who.call_deferred(true, false, show_profile))
+	s.pick_avatar.connect(func(): _show_avatar_pick.call_deferred(str(ProfileStore.active()["id"]), show_profile))
 	s.edit.connect(func():
 		var mode := PinScreen.Mode.ENTER if Profiles.has_pin(ProfileStore.roster) else PinScreen.Mode.SET
 		_show_pin.call_deferred(mode, func(ok: bool):
@@ -413,6 +436,7 @@ var _menu_greet := ["", false]
 
 
 func show_map() -> void:
+	_in_debug_jump = false
 	var fam := _family()
 	if fam != null:
 		fam.poke()
@@ -429,6 +453,10 @@ func show_map() -> void:
 	var m := MapScreen.new()
 	m.setup(save, shown, area_id)
 	m.start.connect(_on_play)
+	m.level_changed.connect(func(grade_id: int):
+		play_grade = grade_id
+		save["difficulty"] = grade_id
+		SaveStore.write(save))
 	m.shop.connect(func():
 		Ellwynn.menu_tap("shop")
 		show_store())
@@ -482,6 +510,7 @@ func show_debug() -> void:
 ## A Debug jump: a fresh crossing, duel or boss in that world at that level
 ## number (any saved run is dropped). What follows plays as usual.
 func _debug_jump(to_area: String, level: int, stage: String) -> void:
+	_in_debug_jump = true
 	area_id = to_area
 	play_grade = level
 	save["difficulty"] = level
@@ -580,10 +609,11 @@ func _on_play(grade_id: int, _resume: bool) -> void:
 ## the duel or boss after its door), else a new run at the menu's Level
 ## (or the area's first grade, if it isn't built for that one).
 func _enter_area() -> void:
+	_in_debug_jump = false
 	if _rest_if_due():
 		return
 	var saved = save.get("run")
-	if saved is Dictionary and saved.get("area") == area_id:
+	if saved is Dictionary and saved.get("area") == area_id and AreaFlow.run_level(saved) == play_grade:
 		_on_start(int(saved["grade"]), true)
 		return
 	var area := Content.area(area_id)
@@ -660,6 +690,7 @@ func _start_scroll(area: Dictionary, grade_id: int, resume: bool) -> void:
 		SaveStore.write(save)
 	run.fight_math = ScrollRun.fights_setting(save)
 	var s := ScrollScreen.new()
+	s.debug_jump = _in_debug_jump
 	s.setup(run, save, debug_on)
 	# through the door: the miniboss, then the boss, then the mini map
 	s.finished.connect(func():
@@ -709,7 +740,8 @@ func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
 			else:
 				play_grade = level
 				var unlocked := _newly_unlocked(level)
-				show_world_map.call_deferred(unlocked, heroes, Ellwynn.after_boss_lines(won, false, unlocked >= 0, level))
+				# The last Level still gets its congratulations even without a next Level.
+				show_world_map.call_deferred(unlocked, heroes, Ellwynn.after_boss_lines(won, won == "pass", unlocked >= 0, level))
 
 
 ## The miniboss duel. A loss restarts the duel by itself (FightScreen), so
@@ -723,7 +755,7 @@ func _start_duel(area: Dictionary, grade_id: int) -> void:
 	f.setup(SeededRng.new(_new_seed()), int(fg["grade"]), area["miniboss"], false, true, debug_on)
 	f.fight.set_top(int(fg["top"]))
 	f.done.connect(func(won: bool):
-		if won:
+		if won and not _in_debug_jump:
 			# the miniboss's card in the monster book (saved by _start_stage)
 			Book.record(save, str(area["miniboss"]), int(_grade(grade_id).get("num", play_grade)))
 		_start_stage(area, grade_id, AreaFlow.next_stage(area, AreaFlow.DUEL) if won else AreaFlow.DUEL))

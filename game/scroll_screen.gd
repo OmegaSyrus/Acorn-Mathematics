@@ -142,6 +142,7 @@ const HEART_EMPTY_TEX := preload("res://art/ui/heart-empty.png")
 var run: ScrollRun
 var save: Dictionary
 var debug_on := false
+var debug_jump := false  # true when launched from Debug screen; does not add cards to the scrapbook
 
 var world: Node2D
 var hud: Node2D
@@ -559,7 +560,7 @@ func _fight() -> void:
 	var at := run.pos
 	var foe := run.current_monster()
 	var out := run.resolve_fight(won, f.fight.hero_hearts)
-	if won:
+	if won and not debug_jump:
 		# its card in the monster book, at this Level (the level's "num")
 		Book.record(save, foe, int(run.grade.get("num", 1)))
 		SaveStore.write(save)
@@ -1501,8 +1502,6 @@ func _draw_hud() -> void:
 	# dice tray
 	RoundBox.fire(hud, TRAY, _t, 18.0)
 	if tray_waiting:
-		var a := 0.5 + 0.5 * sin(_t * 5.0)
-		RoundBox.frame(hud, TRAY.grow(3), Color(1.0, 0.92, 0.3, a), 4.0, 20.0)
 		hud.draw_string_outline(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, 8, DARK)
 		hud.draw_string(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, INK)
 	if hidden_place >= 0 and not dice[hidden_place].visible and signs.length() > hidden_place:

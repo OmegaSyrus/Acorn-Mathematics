@@ -211,10 +211,6 @@ func _draw() -> void:
 	if not r is Rect2 or not (r as Rect2).has_area():
 		return
 	var rect: Rect2 = r
-	if _glow:
-		var a := 0.45 + 0.45 * sin(_t * 5.0)
-		RoundBox.frame(self, rect.grow(8.0), Color(OUTLINE, 0.6 * a), 7.0, 18.0)
-		RoundBox.frame(self, rect.grow(8.0), Color(GLOW, a), 4.0, 18.0)
 	var tip := Vector2.ZERO
 	var dir := _point
 	var along := 0.0
