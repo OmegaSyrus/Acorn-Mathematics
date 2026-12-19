@@ -3,6 +3,10 @@
 ## to the main menu (a crossing in progress stays saved, so "Go" there picks
 ## it up again), "Play" closes the menu. Lives in the 960x540 design space,
 ## above every screen; main.gd shows it while a level is being played.
+##
+## On a crossing, a fight or a boss (ask_first, set by main.gd) "Main Menu"
+## asks first (Terrence 2026-12-18): "Leave the game?" with "Unsaved
+## progress will be lost.", Yes leaves, No goes back to playing.
 extends Node2D
 
 signal home
@@ -17,10 +21,16 @@ const TAP_PAD := 14.0
 const PANEL := Rect2(300, 120, 360, 300)
 const HOME_RECT := Rect2(340, 196, 280, 88)
 const PLAY_RECT := Rect2(340, 302, 280, 88)
+const YES_RECT := Rect2(330, 312, 140, 84)
+const NO_RECT := Rect2(490, 312, 140, 84)
 const INK := Color(0.96, 0.94, 0.9)
 const DARK := Color(0.07, 0.04, 0.08)
 
 var is_open := false
+## "Main Menu" asks "Leave the game?" first (a fight or crossing in progress).
+var ask_first := false
+## The question is up instead of the menu.
+var asking := false
 var _t := 0.0
 
 
@@ -52,6 +62,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	asking = false
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	queue_redraw()
@@ -73,7 +84,18 @@ func _input(event: InputEvent) -> void:
 		if not press:
 			return
 		var pos := Pointer.local_pos(self, event)
+		if asking:
+			if YES_RECT.has_point(pos):
+				close()
+				home.emit()
+			elif NO_RECT.has_point(pos) or not PANEL.has_point(pos):
+				close()
+			return
 		if HOME_RECT.has_point(pos):
+			if ask_first:
+				asking = true
+				queue_redraw()
+				return
 			close()
 			home.emit()
 		elif PLAY_RECT.has_point(pos) or not PANEL.has_point(pos):
@@ -86,7 +108,10 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
-		if is_open:
+		if asking:
+			asking = false
+			queue_redraw()
+		elif is_open:
 			close()
 		else:
 			open()
@@ -102,6 +127,15 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
 	RoundBox.fire(self, PANEL, _t, 24.0)
+	if asking:
+		_label(font, Vector2(PANEL.position.x, PANEL.position.y + 60), PANEL.size.x, "Leave the game?", 36)
+		_label(font, Vector2(PANEL.position.x, PANEL.position.y + 116), PANEL.size.x, "Unsaved progress", 28)
+		_label(font, Vector2(PANEL.position.x, PANEL.position.y + 152), PANEL.size.x, "will be lost.", 28)
+		RoundBox.button(self, YES_RECT, Color(0.62, 0.2, 0.16), 18.0)
+		_label(font, YES_RECT.position + Vector2(0, 56), YES_RECT.size.x, "Yes", 40)
+		RoundBox.button(self, NO_RECT, Color(0.2, 0.62, 0.3), 18.0)
+		_label(font, NO_RECT.position + Vector2(0, 56), NO_RECT.size.x, "No", 40)
+		return
 	_label(font, Vector2(PANEL.position.x, PANEL.position.y + 54), PANEL.size.x, "Menu", 40)
 	RoundBox.button(self, HOME_RECT, Color(0.42, 0.36, 0.33), 18.0)
 	_label(font, HOME_RECT.position + Vector2(0, 58), HOME_RECT.size.x, "Main Menu", 40)

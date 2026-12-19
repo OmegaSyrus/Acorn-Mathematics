@@ -395,6 +395,8 @@ func _swap(next: Node2D) -> void:
 		Ellwynn.menu_leave()
 	stage.add_child(screen)
 	stage.move_child(menu, -1)
+	# leaving a crossing or a fight midway loses it: the menu asks first
+	menu.ask_first = next is ScrollScreen or next is FightScreen or next is AreaScreen
 
 
 ## The grown-up screens are silent: she stops when one opens.
