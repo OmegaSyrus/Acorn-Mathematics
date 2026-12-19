@@ -67,7 +67,7 @@ static func set_place(area: Dictionary, level_id: int, level_num: int) -> void:
 
 
 ## One answered question. where: stone, fight, duel or boss. shown: what the
-## child saw (stone_shown, fight_shown, boss_shown). answer and pick are
+## child saw (stone_shown, fight_shown). answer and pick are
 ## the numbers; secs is how long the choices were up before the pick.
 static func answer(where: String, shown: Dictionary, right_answer: int, pick: int, secs: float) -> void:
 	if enabled:
@@ -179,13 +179,6 @@ static func fight_shown(attack, phase: String) -> Dictionary:
 		Attack.Kind.MOVE_AND_SLIP:
 			q = "%d - %d = ?" % [d[0], d[1]]
 	return {"q": q, "phase": phase, "dice": d, "choices": Array(attack.choices)}
-
-
-## A boss shot (BounceFight): the boss's number, the ball's die (above
-## Acorn) and the peg faces offered.
-static func boss_shown(fight) -> Dictionary:
-	return {"q": "match %d" % fight.target if fight.rule == "match" else "%s %d ball %d" % [fight.rule, fight.target, fight.ball_value],
-			"rule": fight.rule, "target": fight.target, "ball": fight.ball_value, "choices": Array(fight.choices)}
 
 
 # --- the file ----------------------------------------------------------------

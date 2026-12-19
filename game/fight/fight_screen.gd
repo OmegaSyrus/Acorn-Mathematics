@@ -1,5 +1,5 @@
-## The fight graybox: one monster fight (or the miniboss duel) with
-## placeholder shapes. Drives Fight (all rules live there) and only animates
+## The fight graybox: one monster fight (or a duel: the boss at the end of a
+## crossing, or a miniboss) with placeholder shapes. Drives Fight (all rules live there) and only animates
 ## what it returns. Covers the area screen while it runs; drawn in the
 ## 960x540 design space with everything that matters inside x 120..840.
 ##
@@ -20,11 +20,20 @@ const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
+const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const GoldenMonster := preload("res://game/ui/golden_monster.gd")
+const ShieldImpact := preload("res://game/fight/shield_impact.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const CountHelp := preload("res://logic/core/count_help.gd")
+const ResultDice := preload("res://game/ui/result_dice.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Tutor := preload("res://game/ui/tutor.gd")
 const FirstTurn := preload("res://logic/core/first_turn.gd")
+const GemBucket := preload("res://game/ui/gem_bucket.gd")
+const SaveStore := preload("res://game/save_store.gd")
+const EllwynnRef := preload("res://game/ellwynn.gd")
+const Store := preload("res://logic/core/store.gd")
+const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
 
 ## Feet a little higher than before and the shields a little lower, so the
 ## monster's name fits under it (Terrence 2026-11-04). The monster's middle
@@ -33,14 +42,19 @@ const HERO_POS := Vector2(250, 350)
 const MONSTER_POS := Vector2(728, 350)
 const MONSTER_SIZE := Vector2(150, 170)
 const DICE_Y := 128.0
+## The most dice a swing shows (the Level 1 ramp sheet: Space has four).
+const MAX_DICE := 4
+## Gap between dice centres for three or four dice.
+const MANY_DICE_GAP := 150.0
 const SHIELD_Y := 472.0
 const SHIELD_SIZE := Vector2(136, 118)
 const SHIELD_GAP := 160.0
 
 const INK := Color(0.96, 0.94, 0.9)
-## The Lantern Lord's flash: how long his lantern lights the dice before
-## they go dark (a tap lights a die again; logic/fight/duel.gd).
-const FLASH_S := 1.8
+## The boss (2026-12-08) looms on the right, drawn 1:1 and facing the hero
+## as its art does: its bottom edge sits here, its middle at BOSS_X.
+const BOSS_FEET_Y := 362.0
+const BOSS_X := 748.0
 ## The longest the next swing waits for Ellwynn's count-on after a wrong
 ## answer, so the dice she lights stay up (scroll_screen.gd has the same).
 const COUNT_HOLD_S := 6.0
@@ -84,9 +98,31 @@ const MONSTER_COLORS := {
 var hero_tex: Texture2D = Look.hero_texture()
 var fight
 var is_duel := false
+## A miniboss met mid-crossing (Terrence 2026-12-08: "minibosses mid
+## crossing"): the win celebrates, then hands back to the crossing with no
+## boss door (the crossing's own door leads to the boss).
+var in_crossing := false
+## The boss duel at the end of a crossing (2026-12-08): the boss's art in its
+## treasure room, and a bucket of the world's currency for the win.
+var is_boss := false
+var world_id := WorldTheme.DEFAULT
+## What the win pays (set_bonus): "first", "pass" or "replay".
+var bonus := "first"
+var win_gems := 10
+## false: stills and tests leave the profile file alone
+var persist := true
+var bucket: GemBucket
 var debug_on := false
 
 var dice: Array = []
+## A Level 2 swing (Attack PLUS_MINUS, the ramp sheet 2026-12-14): green-pip
+## dice, a red-pip die taken away, "=" and the black result die, which
+## follows the pips tapped (game/ui/result_dice.gd).
+var signed := false
+var result: ResultDice
+var _signed_lay := {}
+## The row the Level 2 dice, signs and result dice share.
+const SIGNED_ROW := Vector2(160, 800)
 var choice: ChoiceWidget
 var shields_shown := false
 var retry_shown := false
@@ -100,8 +136,10 @@ var hero_dx := 0.0
 var hero_flash := 0.0
 var hero_sink := 0.0
 var clang := 0.0
+var impact := ShieldImpact.new()
 var bubble := ""
 var monster_tex: Texture2D
+var golden := false
 ## The pair duel (the Bog): each foe's art and how far it has faded out
 ## once beaten (0 standing, 1 gone).
 var foe_tex: Array = []
@@ -110,7 +148,7 @@ var monster_break_row := Vector2.ZERO
 var shown_foe_hearts: Array = []
 ## Ellwynn's count-on lights these dice until the next swing re-rolls them.
 var _count_gen := 0
-var _swing := 0  # counts swings, so a late lantern flash can't darken the next one
+var _swing := 0  # counts swings, so a late prompt can't land on the next one
 var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
@@ -142,21 +180,32 @@ func setup(rng, grade: int, monster_id: String, first_strike := false, duel := f
 	debug_on = show_debug
 	if duel:
 		fight = Duel.new(rng, grade, monster_id, Monsters.hearts_of(monster_id))
+		is_boss = fight.is_boss
 	else:
 		fight = Fight.new(rng, grade, monster_id, Monsters.hearts_of(monster_id), first_strike)
 		if hero_hearts > 0:
 			fight.set_hero_hearts(hero_hearts)
 
 
+## What the boss pays (Phase 1, 2026-11-16: big bonuses come once): "first"
+## the first clear of a world at a Level, "pass" the clear that finishes a
+## Level, "replay" a world beaten there before (Duel.BUCKET).
+func set_bonus(kind: String) -> void:
+	bonus = kind
+	win_gems = int(Duel.BUCKET.get(kind, Duel.BUCKET["first"]))
+
+
 func _ready() -> void:
 	z_index = 5
-	for i in 2:
+	for i in MAX_DICE:
 		var d := DieView.new()
 		d.visible = false
 		add_child(d)
 		d.pip_tapped.connect(_on_pip_tapped)
 		d.peeked.connect(func() -> void: Beeper.tone(880.0, 0.06, -8.0))
 		dice.append(d)
+	result = ResultDice.new()
+	add_child(result)
 	choice = ChoiceWidget.new()
 	choice.show_highlight = false
 	# tap a shield to pick it, then the green Go button, the same as the
@@ -171,10 +220,22 @@ func _ready() -> void:
 	add_child(tutor)
 	if WorldTheme.MONSTER_ART.has(fight.monster_id):
 		monster_tex = WorldTheme.monster_texture(fight.monster_id)
+		if golden:
+			monster_tex = GoldenMonster.portrait(monster_tex)
 	if is_duel and not fight.foes.is_empty():
 		for f in fight.foes:
 			foe_tex.append(load(PAIR_ART.get(f["id"], WorldTheme.MONSTER_ART["bog_miniboss"])))
-	bg_tex = load(WorldTheme.get_theme(WorldTheme.world_of_monster(fight.monster_id))["fight_bg"])
+	world_id = WorldTheme.world_of_monster(fight.monster_id)
+	impact.setup(world_id)
+	var theme := WorldTheme.get_theme(world_id)
+	bg_tex = load(theme["fight_bg"])
+	if is_boss:
+		# the boss in its treasure room, the room the old boss board stood in
+		monster_tex = load(theme["boss_head"])
+		bg_tex = load(theme["treasure"])
+	bucket = GemBucket.new()
+	bucket.z_index = 2
+	add_child(bucket)
 	_sync_hearts()
 	_loop()
 
@@ -209,6 +270,7 @@ func _loop() -> void:
 			tutor.finish(id)
 		picked = pick
 		var out: Dictionary = fight.choose(pick)
+		impact.answer(out["right"])
 		var where := "duel" if is_duel else "fight"
 		PlayLog.answer(where, shown, int(out["answer"]), int(fight.attack.choices[pick]),
 				(Time.get_ticks_msec() - asked_ms) / 1000.0)
@@ -219,12 +281,15 @@ func _loop() -> void:
 		for d in dice:
 			if d.visible:
 				d.lift_cover()
-				d.show_numeral()
+				if fight.dice_numbers:
+					d.show_numeral()
 		_say(str(out["answer"]))
 		# she says the right number every time (Terrence 2026-11-17): after a
 		# right guess straight away and then "Woo-hoo!"; after a wrong one
 		# from her portrait, counting on from the first die (Phase 2)
 		if out["right"]:
+			if signed:
+				result.show_value(int(out["answer"]), 1)
 			Ellwynn.say_right(int(out["answer"]))
 			tutor.numbers(0.0, 2.2)
 		else:
@@ -254,9 +319,13 @@ func _loop() -> void:
 			await _foe_fades(int(out["foe"]))
 		if out["state"] == Fight.State.WON:
 			await _monster_collapse()
-			if is_duel:
+			if is_boss:
+				await _celebrate()  # the win is clear before the bucket
+				await _boss_won()
+			elif is_duel:
 				await _celebrate()
-				await _boss_door()
+				if not in_crossing:
+					await _boss_door()
 			done.emit(true)
 			return
 		if out["state"] == Fight.State.LOST:
@@ -264,6 +333,8 @@ func _loop() -> void:
 			if fight.on_loss == Fight.OnLoss.RESTART_DUEL:
 				# a green "Try again" button starts the duel over (Terrence 2026-11-12)
 				_say("")
+				if is_boss:
+					Ellwynn.cue_play("B3")  # "Oh no!"
 				await _wait(0.5)
 				retry_shown = true
 				choice.confirm = false
@@ -302,13 +373,25 @@ func _wind_up() -> void:
 		monster_state = "wind_up"
 		await _tween_prop("monster_dx", -18.0, 0.25)
 	var atk = fight.attack
+	signed = atk.kind == Attack.Kind.PLUS_MINUS
+	result.clear()
+	if signed:
+		var green := 0
+		for i in atk.dice.size() - 1:
+			green += int(atk.dice[i])
+		_signed_lay = ResultDice.row_layout(atk.dice.size(), ResultDice.slots(green), SIGNED_ROW.x, SIGNED_ROW.y)
+		result.position = Vector2(_signed_lay["res"], DICE_Y)
+		result.place(_signed_lay["scale"], _signed_lay["gap"])
 	var xs := _dice_xs(atk)
+	var sc: float = _signed_lay["scale"] if signed else 1.0
 	for i in dice.size():
 		var d: DieView = dice[i]
 		d.visible = i < atk.dice.size()
 		if not d.visible:
 			continue
-		d.slip = atk.kind == Attack.Kind.MOVE_AND_SLIP and i == 1
+		d.slip = (atk.kind == Attack.Kind.MOVE_AND_SLIP and i == 1) or (signed and i == atk.dice.size() - 1)
+		d.pips = ("red" if d.slip else "green") if signed else ""
+		d.scale = Vector2(sc, sc)
 		d.position = Vector2(xs[i], DICE_Y)
 		d.roll_to(atk.dice[i], 0.12 * i)
 	Beeper.roll()
@@ -322,8 +405,7 @@ func _wind_up() -> void:
 	for i in atk.dice.size():
 		dice[i].countable = true
 	_swing += 1
-	if is_duel:
-		_dress_dice(atk)
+	_dress_dice(atk)
 	monster_state = "idle"
 	if bashing:
 		hero_dx = 0.0
@@ -333,29 +415,13 @@ func _wind_up() -> void:
 
 
 ## The miniboss's rule on the landed dice (logic/fight/duel.gd): a die
-## written as its number, or the Lantern Lord's dice that go dark a moment
-## after they land. Covered dice peek at their dots when tapped.
+## written as its number (it peeks at its dots when tapped). Every other die
+## keeps its dots in view; no rule hides them (Terrence 2026-12-08).
 func _dress_dice(atk) -> void:
-	var flash := false
 	for i in atk.dice.size():
-		match fight.die_face(i):
-			Duel.NUMERAL:
-				dice[i].countable = false
-				dice[i].set_cover("numeral")
-			Duel.FLASH:
-				flash = true
-	if flash:
-		_lantern_out(_swing)
-
-
-func _lantern_out(swing: int) -> void:
-	await _wait(FLASH_S)
-	if swing != _swing or revealed:
-		return
-	Beeper.tone(260.0, 0.1, -8.0)
-	for i in fight.attack.dice.size():
-		dice[i].countable = false
-		dice[i].set_cover("dark", 0.35)
+		if fight.die_face(i) == Duel.NUMERAL:  # a duel's rule, or a Mushroom 1 fight
+			dice[i].countable = false
+			dice[i].set_cover("numeral")
 
 
 ## A pair foe out of hearts fades away; the other fights on.
@@ -374,6 +440,7 @@ func _parry() -> void:
 	await _tween_prop("monster_dx", -120.0, 0.18)
 	monster_state = "blocked"
 	clang = 1.0
+	impact.burst(_t, HERO_POS + Vector2(66, -42), false)
 	Beeper.tone(1200.0, 0.08)
 	_say("Blocked!")
 	if randf() < BLOCKED_CHANCE:
@@ -394,13 +461,18 @@ func _bash() -> void:
 	await _tween_prop("shield_up", 1.0, 0.12)
 	await _tween_prop("hero_dx", 230.0, 0.16)
 	clang = 1.0
-	Beeper.tone(1200.0, 0.08)
+	impact.burst(_t, HERO_POS + Vector2(hero_dx + 66.0, -42), true)
+	Beeper.play("shield_bash" if Beeper.has_sound("shield_bash") else "block", 0.0, 0.86 + impact.streak * 0.04)
 	create_tween().tween_property(self, "clang", 0.0, 0.4 * SLOW)
 	monster_state = "hurt"
 	Beeper.good()
 	_blink("monster_flash")
 	var breaking := _break_monster_heart()
-	await _tween_prop("hero_dx", 0.0, 0.25)
+	# Hold just the charge for a beat, within the existing heart-break time.
+	var retreat := create_tween()
+	retreat.tween_interval(ShieldImpact.HOLD)
+	retreat.tween_property(self, "hero_dx", 0.0, 0.25 * SLOW - ShieldImpact.HOLD)
+	await retreat.finished
 	create_tween().tween_property(self, "shield_up", 0.0, 0.2 * SLOW)
 	await breaking
 	await _wait(0.35)
@@ -449,11 +521,51 @@ func _hit() -> void:
 func _monster_collapse() -> void:
 	shields_shown = false
 	monster_state = "collapse"
+	var dx := float(PAIR_DX[fight.foe]) if _is_pair() else 0.0
+	impact.burst(_t, MONSTER_POS + Vector2(dx, -62), true, true)
+	var cue := "finish_" + impact.world
+	Beeper.play(cue if Beeper.has_sound(cue) else "launch", -4.0)
 	await _tween_prop("monster_sink", 1.0, 0.8)
 	_say("Yes!")
 	Beeper.play("poof")
 	Ellwynn.enemy_beaten()
 	await _wait(1.0)
+
+
+## The boss beaten: Ellwynn's "you beat it" (B2), then the bucket of the
+## world's currency pours into the corner. The gems go into the save at once
+## (and are written), so leaving early can't lose them.
+func _boss_won() -> void:
+	revealed = false
+	shields_shown = false
+	_count_gen += 1
+	for d in dice:
+		d.visible = false
+	_say("You won!")
+	Beeper.play("win")
+	Ellwynn.clear_prompt()
+	Ellwynn.boss_beaten(world_id)
+	var currency := Store.currency_of_world(Store.catalog(), world_id)
+	if not save.is_empty():
+		Store.add(save, currency, win_gems)
+		if persist:
+			SaveStore.write(save)
+	await _wait(0.6)
+	_say("+%d" % win_gems)
+	if bonus != "replay":
+		_big_bucket_moment()
+	var icon := CurrencyIcon.texture(currency)
+	await bucket.play(win_gems, icon if icon != null else preload("res://art/lava/gem.png"))
+	await _wait(0.8)
+
+
+## A big bucket is a boss moment (B4), after her "you beat it" (B2).
+func _big_bucket_moment() -> void:
+	if not Ellwynn.has_line("B4"):
+		return
+	await Ellwynn.wait_quiet(3.0)
+	if is_inside_tree():
+		Ellwynn.cue_play("B4")
 
 
 ## How long the hero cheers after beating a miniboss, so the win is clear
@@ -527,8 +639,16 @@ func _say(text: String) -> void:
 
 ## A pip tapped in a fight (Terrence 2026-11-17): it lights up, and that's
 ## all: no beep, no number, no voice. (On the crossing Ellwynn counts.)
+## A fight with count_all (the Lava dragon at Level 1, the ramp sheet:
+## "Ellwynn counts all pips") has her say the running total of the pips lit
+## on every die.
 func _on_pip_tapped(_count: int) -> void:
-	pass
+	if signed:
+		# Level 2: the black die after the "=" shows green less red (quiet,
+		# like every fight's taps)
+		result.show_value(DieView.lit_signed(dice))
+	if fight.count_all:
+		Ellwynn.say_count(DieView.lit_total(dice))
 
 
 ## After a wrong answer (Phase 2): Ellwynn counts on from the first die
@@ -543,7 +663,18 @@ func _say_wrong(answer: int) -> void:
 		for i in atk.dice.size():
 			dots = dots and fight.die_face(i) == Duel.PIPS
 	if dots and int(atk.answer) == answer:
-		steps = CountHelp.plan(Array(atk.dice), CountHelp.fight_signs(atk.kind))
+		if fight.count_all:
+			steps = CountHelp.plan_all(Array(atk.dice))
+			# a fresh count from one: the taps' lights go out first
+			for e in dice:
+				if is_instance_valid(e):
+					e.countable = false
+					e.clear_lit()
+		else:
+			steps = CountHelp.plan(Array(atk.dice), CountHelp.fight_signs(atk.kind, atk.dice.size()))
+	if signed and steps.is_empty():
+		# no count to follow: the result die rolls to the answer
+		result.show_value(answer, 1)
 	Ellwynn.say_counting(steps, answer, _count_step.bind(_count_gen))
 	tutor.numbers(Ellwynn.ANSWER_DELAY, 1.6 + Ellwynn.COUNT_STEP_S * steps.size())
 
@@ -569,6 +700,8 @@ func _count_step(st: Dictionary, gen: int) -> bool:
 		d.light_all()
 	else:
 		d.light_pip(int(st["pip"]))
+	if signed:
+		result.show_value(DieView.lit_signed(dice))
 	return true
 
 
@@ -650,7 +783,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## the shields glow and the hand runs along them once they show.
 func _open_voice() -> void:
 	Ellwynn.clear_prompt()
-	if is_duel:
+	if is_boss:
+		Ellwynn.cue_play(EllwynnRef.world_cue("B1", world_id))  # the boss appears
+		tutor.begin("T13", _shields_rect, "sweep_down")
+	elif is_duel:
 		tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
 		tutor.begin("T13", _shields_rect, "sweep_down")
 	else:
@@ -695,10 +831,18 @@ func _shield_rects() -> Array:
 
 ## Where the attack dice sit. Sapling leaves room for "+ ? =" and the target.
 func _dice_xs(atk) -> Array:
+	if atk.kind == Attack.Kind.PLUS_MINUS and not _signed_lay.is_empty():
+		return _signed_lay["xs"]
 	if atk.kind == Attack.Kind.DIE_AND_TARGET:
 		return [200.0]
 	if atk.dice.size() == 2:
 		return [400.0, 560.0]
+	if atk.dice.size() > 2:
+		var n: int = atk.dice.size()
+		var out := []
+		for i in n:
+			out.append(480.0 + (i - (n - 1) / 2.0) * MANY_DICE_GAP)
+		return out
 	return [480.0]
 
 
@@ -707,9 +851,14 @@ func _dice_xs(atk) -> Array:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.05, 0.03, 0.06))
+	var shake := impact.shake(_t)
+	draw_set_transform(shake)
 	# the lava cave arena, 320x180 pixel art drawn at 3x
 	draw_texture_rect(bg_tex, Rect2(0, 0, 960, 540), false)
 	Ambient.room(self, bg_tex.resource_path, _t)  # embers, glints, mist: behind everything
+	if is_boss:
+		_draw_boss()  # big, so behind the hearts and the talk box
+	draw_set_transform(Vector2.ZERO)
 	var hero_row := Vector2(140, 30)
 	_draw_hearts(hero_row, shown_hero_hearts, fight.hero_max_hearts)
 	if door_alpha < 0.0 and _is_pair():
@@ -721,15 +870,20 @@ func _draw() -> void:
 	_draw_target(font)
 	if door_alpha >= 0.0:
 		_draw_door(door_alpha)
+	draw_set_transform(shake)
 	_draw_hero(HERO_POS + Vector2(hero_dx, hero_sink * 90.0 - hero_lift))
-	if door_alpha < 0.0:
+	if door_alpha < 0.0 and not is_boss:
 		_draw_monster(font)
+	impact.draw(self, _t)
+	draw_set_transform(Vector2.ZERO)
 	# the enemy's name in a fiery box, under it (the door to the boss says Boss)
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
 		name = str(fight.active_foe()["name"])
 	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 32.0
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
+	if is_boss:
+		name_x = BOSS_X
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
 	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
 	RoundBox.fire(self, box, _t, 12.0)
@@ -776,9 +930,18 @@ func _draw_target(font: Font) -> void:
 	var atk = fight.attack
 	if not dice[0].visible or not dice[0].face_on:
 		return
+	if signed:
+		_draw_signed(font, atk)
+		return
 	if atk.dice.size() == 2 and dice[1].face_on:
 		var op := "-" if atk.kind == Attack.Kind.MOVE_AND_SLIP else "+"
 		DiceDraw.draw_op(self, Vector2(480, DICE_Y), op, 40.0, _t)
+	elif atk.dice.size() > 2:
+		# three or four dice added: a "+" in each gap
+		var xs := _dice_xs(atk)
+		for i in range(1, atk.dice.size()):
+			if dice[i].face_on:
+				DiceDraw.draw_op(self, Vector2((xs[i - 1] + xs[i]) / 2.0, DICE_Y), "+", 30.0, _t)
 	if atk.kind != Attack.Kind.DIE_AND_TARGET:
 		return
 	DiceDraw.draw_op(self, Vector2(282, DICE_Y), "+", 32.0, _t)
@@ -793,6 +956,26 @@ func _draw_target(font: Font) -> void:
 		draw_string(font, Vector2(432, DICE_Y + 26), str(atk.target), HORIZONTAL_ALIGNMENT_CENTER, 120, 72, INK)
 		return
 	DiceDraw.draw_value(self, Vector2(492, DICE_Y), 56.0, atk.target)
+
+
+## Level 2: "+" between the green dice, "-" before the red one, "=", then
+## the black result die (a faint "?" until a green pip is tapped).
+func _draw_signed(font: Font, atk) -> void:
+	var lay := _signed_lay
+	var n: int = atk.dice.size()
+	if not dice[n - 1].visible or not dice[n - 1].face_on:
+		return
+	var sc: float = lay["scale"]
+	for k in lay["ops"].size():
+		DiceDraw.draw_op(self, Vector2(lay["ops"][k], DICE_Y), "-" if k == n - 2 else "+", 40.0 * sc, _t)
+	var fs: int = lay["font"]
+	var eq_x: float = lay["eq"]
+	draw_string_outline(font, Vector2(eq_x - 40, DICE_Y + fs * 0.3), "=", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8, Color(0.08, 0.04, 0.06))
+	draw_string(font, Vector2(eq_x - 40, DICE_Y + fs * 0.3), "=", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, INK)
+	if result.value <= 0:
+		var ans_x: float = lay["res"]
+		draw_string_outline(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8, Color(0.08, 0.04, 0.06, 0.5))
+		draw_string(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, 80, fs, Color(INK, 0.45))
 
 
 func _draw_shields(font: Font) -> void:
@@ -903,9 +1086,11 @@ func _draw_pair() -> void:
 		var sink := monster_sink
 		if active:
 			c.x += monster_dx
+			c += impact.recoil(_t)
 		c.y += sink * 60.0 - breathe
 		var ts := t.get_size() * Look.CHAR_PX * Vector2(1.0 + sink * 0.3, 1.0 - sink * 0.7)
-		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(-ts.x, ts.y))
+		var fid: String = str(fight.foes[k]["id"]) if k < fight.foes.size() else ""
+		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(ts.x * WorldTheme.face_left_sign(fid), ts.y))
 		var tint := Color.WHITE if active else Color(0.78, 0.78, 0.86)
 		if active:
 			tint = tint.lerp(HIT_RED, monster_flash)
@@ -922,6 +1107,7 @@ func _draw_hero(base: Vector2) -> void:
 	var breathe := sin(_t * 2.4) * 0.02
 	var size := hero_tex.get_size() * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, (1.0 + breathe) * (1.0 - hero_sink * 0.5))
 	var feet := base + Vector2(0, 12)
+	HeroFlair.draw(self, feet, hero_tex.get_size(), _t)
 	draw_texture_rect(hero_tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
 	# his shield (Terrence 2026-11-12): held low at his side, raised out in
 	# front to block a swing and to shield bash; it flashes on the clang
@@ -934,6 +1120,21 @@ func _draw_hero(base: Vector2) -> void:
 	draw_texture_rect(SHIELD_TEX, Rect2(c - ssize / 2.0, ssize), false, stint)
 
 
+## The boss: its art 1:1, facing the hero as drawn (no mirror). It lunges,
+## blinks red when hit and sinks away when beaten, like a monster.
+func _draw_boss() -> void:
+	if monster_tex == null:
+		return
+	var tint := Color.WHITE.lerp(HIT_RED, monster_flash)
+	tint.a = 1.0 - monster_sink * 0.8
+	var breathe := roundf(sin(_t * 1.6) * 3.0) if monster_state == "idle" else 0.0
+	var ts := monster_tex.get_size() * Look.CHAR_PX
+	var squash := Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
+	var size := ts * squash
+	var feet := Vector2(BOSS_X + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
+	draw_texture_rect(monster_tex, Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size), false, tint)
+
+
 func _draw_monster(font: Font) -> void:
 	if _is_pair():
 		_draw_pair()
@@ -943,13 +1144,14 @@ func _draw_monster(font: Font) -> void:
 	col.a = 1.0 - monster_sink * 0.8
 	var breathe := sin(_t * 2.2) * 4.0 if monster_state == "idle" else 0.0
 	var size := MONSTER_SIZE * Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
-	var c := MONSTER_POS + Vector2(monster_dx, monster_sink * 60.0 - breathe)
+	var c := MONSTER_POS + Vector2(monster_dx, monster_sink * 60.0 - breathe) + impact.recoil(_t)
 	var r := Rect2(c - Vector2(size.x / 2.0, size.y), size)
 	if monster_tex != null:
-		# the art faces right; a negative width mirrors it to face the hero
+		# most art faces right; a negative width mirrors it to face the hero
+		# (WorldTheme.FACES_LEFT are drawn as they are)
 		var ts := monster_tex.get_size() * Look.CHAR_PX * Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
 		# a mirrored rect spans position .. position + |size|, so this centers it on c
-		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(-ts.x, ts.y))
+		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(ts.x * WorldTheme.face_left_sign(fight.monster_id), ts.y))
 		var tint := Color.WHITE.lerp(HIT_RED, monster_flash)
 		tint.a = col.a
 		draw_texture_rect(monster_tex, tr, false, tint)

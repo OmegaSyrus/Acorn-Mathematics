@@ -13,6 +13,7 @@ signal edit
 signal pick_avatar
 signal back
 
+const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const M3 := preload("res://game/ui/m3.gd")
 const Marks := preload("res://game/ui/marks.gd")
@@ -69,6 +70,7 @@ func targets() -> Array:
 
 
 func _ready() -> void:
+	add_child(CozyScene.make(0.55))  # the cozy oak den behind the screen
 	WhoScreen.picture(str(profile.get("picture", "")))  # loaded before _draw
 	choice = ChoiceWidget.new()
 	choice.show_highlight = false
@@ -90,7 +92,6 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-480, -100, 1920, 740), M3.SURFACE)
 	M3.top_bar(self, str(profile.get("nickname", "")), true)
 	# the player, full size at 1:1
 	M3.card(self, AVATAR_CARD)

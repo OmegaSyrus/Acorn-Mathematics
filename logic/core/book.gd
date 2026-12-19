@@ -6,10 +6,9 @@
 ## same shape as marks and stars, so SaveData.merge unions it. Bosses are
 ## not stored here: a boss beaten is the world's mark (save["marks"]).
 ##
-## The modes (Arena, Bounce) open from what the book holds, so the path
-## stays the way forward:
-##   Arena  opens once ARENA_OPENS_AT monsters have a card;
-##   Bounce opens once one boss is beaten (any world, any Level).
+## The Arena mode opens from what the book holds, so the path stays the way
+## forward: once ARENA_OPENS_AT monsters have a card. (Bounce, which opened
+## with the first boss, was removed 2026-12-08.)
 extends RefCounted
 
 const Content := preload("res://logic/core/content.gd")
@@ -79,6 +78,3 @@ static func trophy_at(save: Dictionary, world_id: String, level: int) -> bool:
 static func arena_open(save: Dictionary) -> bool:
 	return arena_monsters(save).size() >= ARENA_OPENS_AT
 
-
-static func bounce_open(save: Dictionary) -> bool:
-	return not bosses_beaten(save).is_empty()

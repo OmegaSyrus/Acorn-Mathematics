@@ -1,6 +1,6 @@
 {
  "version": 2,
- "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the step before's fight (monster_fight), the miniboss duel the level's own. boss_grade: 1 match, 2 sum, 4 difference. zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size.",
+ "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size. Level 1 skill ramp (Terrence 2026-12-13): a level may set \"dice\" (numbers = every die written as its number, no dots), \"rule\" (its miniboss duel's), \"dice_numbers\" (false = dots only), \"shields\" (numbers or dots) and a \"boss\" entry (fight, rule, shields, dice_numbers) that previews the next world's idea; a level's own \"warmup\" replaces the step before's (logic/fight/level_look.gd). Level 1 follows Terrence's Difficulty Ramp sheet (2026-12-13, second pass; replaces the numbers-alone ramp): every world counts pips; a level may set \"miniboss\" {fight} for its miniboss duel; a fight may set \"dice\" (3 or 4 added) and \"die_max\", and a move \"die_max\" (highest face of each die); the Lava boss has \"count_all\" (Ellwynn counts every pip). Level 2 follows the same sheet (Terrence 2026-12-14): green-pip dice (\"dice\", up to \"die_max\") minus one red-pip die (1 to \"red_max\"), answers at least 1; a move or fight with \"red_max\" shows the green and red pips and the black result die after the \"=\" (game/ui/result_dice.gd).",
  "bands": {
   "acorn": {
    "name": "Acorn",
@@ -48,20 +48,19 @@
    "name": "Lava 1",
    "band": "acorn",
    "new": "start",
-   "adds": "one die",
+   "adds": "one die, counting pips to 4",
    "move": {
     "draw": "patterns",
     "patterns": [
      "+"
     ],
     "min_answer": 1,
-    "max_answer": 6
+    "max_answer": 4
    },
    "fight": {
     "grade": 1,
-    "top": 6
+    "top": 4
    },
-   "boss_grade": 1,
    "zoom": 0.8,
    "warmup": {
     "move": {
@@ -76,6 +75,23 @@
      "grade": 1,
      "top": 6
     }
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 1,
+     "top": 6
+    },
+    "_why": "counting pips to 6 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 8,
+     "dice": 2,
+     "die_max": 4
+    },
+    "count_all": true,
+    "_why": "counting pips on 2 dice, up to 4 on each; Ellwynn counts all the pips (Terrence's Difficulty Ramp sheet, 2026-12-13)"
    }
   },
   {
@@ -86,30 +102,7 @@
    "name": "Crystal 1",
    "band": "acorn",
    "new": "die",
-   "adds": "two dice, adding to 6",
-   "move": {
-    "draw": "patterns",
-    "patterns": [
-     "++"
-    ],
-    "min_answer": 2,
-    "max_answer": 6
-   },
-   "fight": {
-    "grade": 2,
-    "top": 6
-   },
-   "boss_grade": 2
-  },
-  {
-   "id": 31,
-   "step": 3,
-   "world": "bog",
-   "num": 1,
-   "name": "Bog 1",
-   "band": "acorn",
-   "new": "top",
-   "adds": "two dice to 8",
+   "adds": "two dice, counting pips to 8",
    "move": {
     "draw": "patterns",
     "patterns": [
@@ -122,7 +115,84 @@
     "grade": 2,
     "top": 8
    },
-   "boss_grade": 2
+   "warmup": {
+    "move": {
+     "draw": "patterns",
+     "patterns": [
+      "++"
+     ],
+     "min_answer": 2,
+     "max_answer": 5
+    },
+    "fight": {
+     "grade": 2,
+     "top": 5
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12
+    },
+    "_why": "2 dice to 12 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 9,
+     "dice": 3,
+     "die_max": 3
+    },
+    "shields": "numbers",
+    "dice_numbers": false,
+    "_why": "3 dice, up to 3 on each (Terrence's Difficulty Ramp sheet, 2026-12-13); the shields show numbers, the dice stay dots (Terrence 2026-12-14)"
+   }
+  },
+  {
+   "id": 31,
+   "step": 3,
+   "world": "bog",
+   "num": 1,
+   "name": "Bog 1",
+   "band": "acorn",
+   "new": "die",
+   "adds": "three dice, up to 4 on each, dots only (no numbers under the dice)",
+   "move": {
+    "draw": "patterns",
+    "patterns": [
+     "+++"
+    ],
+    "min_answer": 3,
+    "max_answer": 12,
+    "die_max": 4
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12,
+    "dice": 3,
+    "die_max": 4
+   },
+   "dice_numbers": false,
+   "shields": "dots",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 3
+    },
+    "_why": "3 dice to 12 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 15,
+     "dice": 3,
+     "die_max": 5
+    },
+    "shields": "numbers",
+    "_why": "3 dice, up to 5 on each (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   }
   },
   {
    "id": 41,
@@ -132,20 +202,41 @@
    "name": "Mushroom 1",
    "band": "acorn",
    "new": "top",
-   "adds": "two dice to 10",
+   "adds": "three dice to 16, counting pips (dots only)",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++"
+     "+++"
     ],
-    "min_answer": 2,
-    "max_answer": 10
+    "min_answer": 3,
+    "max_answer": 16
    },
    "fight": {
     "grade": 2,
-    "top": 10
+    "top": 16,
+    "dice": 3
    },
-   "boss_grade": 2
+   "dice_numbers": false,
+   "shields": "numbers",
+   "rule": "total",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "dice": 3
+    },
+    "_why": "3 dice to 18; the Hedley Kow shows dots, no counting on at Level 1 (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 4,
+     "die_max": 3
+    },
+    "rule": "total",
+    "_why": "4 dice, up to 3 on each; the Green Man shows dots (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   }
   },
   {
    "id": 51,
@@ -154,21 +245,44 @@
    "num": 1,
    "name": "Space 1",
    "band": "acorn",
-   "new": "top",
-   "adds": "two dice to 12",
+   "new": "die",
+   "adds": "four dice, up to 4 on each, counting pips (dots only)",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++"
+     "++++"
     ],
-    "min_answer": 2,
-    "max_answer": 12
+    "min_answer": 4,
+    "max_answer": 16,
+    "die_max": 4
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 16,
+    "dice": 4,
+    "die_max": 4
    },
-   "boss_grade": 2
+   "dice_numbers": false,
+   "shields": "numbers",
+   "rule": "total",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 20,
+     "dice": 4,
+     "die_max": 5
+    },
+    "_why": "4 dice, up to 5 on each; Ratatoskr shows dots (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "dice": 4
+    },
+    "rule": "total",
+    "_why": "4 dice to 24; Fenrir shows dots (Terrence's Difficulty Ramp sheet, 2026-12-13)"
+   }
   },
   {
    "id": 12,
@@ -178,21 +292,59 @@
    "name": "Lava 2",
    "band": "sprout",
    "new": "take_away",
-   "adds": "a take-away die (red) with two dice",
+   "adds": "crossing: a green die up to 4 take away a red die 1 to 3 (answers 1 to 3)",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++",
      "+-"
     ],
     "min_answer": 1,
-    "max_answer": 12
+    "max_answer": 3,
+    "die_max": 4,
+    "red_max": 3
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 6,
+    "dice": 1,
+    "die_max": 4,
+    "red_max": 3
    },
-   "boss_grade": 1
+   "warmup": {
+    "move": {
+     "draw": "patterns",
+     "patterns": [
+      "+"
+     ],
+     "min_answer": 1,
+     "max_answer": 4
+    },
+    "fight": {
+     "grade": 1,
+     "top": 4
+    },
+    "_why": "one die counting to 4 (Lava 1's crossing): the step before on the path is Space 1's four dice, too big a warm-up for the first take-away"
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "dice": 1,
+     "die_max": 5,
+     "red_max": 3
+    },
+    "_why": "miniboss: a green die up to 5, a red die 1 to 3 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "dice": 1,
+     "die_max": 5,
+     "red_max": 4
+    },
+    "_why": "boss: a green die up to 5, a red die 1 to 4 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   }
   },
   {
    "id": 22,
@@ -201,23 +353,45 @@
    "num": 2,
    "name": "Crystal 2",
    "band": "sprout",
-   "new": "die",
-   "adds": "three dice, to 9",
+   "new": "top",
+   "adds": "crossing: a green die up to 6 take away a red die 1 to 3",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++",
-     "+-",
-     "+++"
+     "+-"
     ],
     "min_answer": 1,
-    "max_answer": 9
+    "max_answer": 5,
+    "die_max": 6,
+    "red_max": 3
    },
    "fight": {
     "grade": 2,
-    "top": 9
+    "top": 6,
+    "dice": 1,
+    "die_max": 6,
+    "red_max": 3
    },
-   "boss_grade": 2
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "dice": 1,
+     "die_max": 6,
+     "red_max": 4
+    },
+    "_why": "miniboss: a green die up to 6, a red die 1 to 4 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "dice": 1,
+     "die_max": 6,
+     "red_max": 5
+    },
+    "_why": "boss: a green die up to 6, a red die 1 to 5 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   }
   },
   {
    "id": 32,
@@ -226,23 +400,45 @@
    "num": 2,
    "name": "Bog 2",
    "band": "sprout",
-   "new": "top",
-   "adds": "three dice to 11",
+   "new": "die",
+   "adds": "crossing: 2 green dice up to 4 each take away a red die 1 to 3",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++",
-     "+-",
-     "+++"
+     "++-"
     ],
     "min_answer": 1,
-    "max_answer": 11
+    "max_answer": 7,
+    "die_max": 4,
+    "red_max": 3
    },
    "fight": {
     "grade": 2,
-    "top": 11
+    "top": 8,
+    "dice": 2,
+    "die_max": 4,
+    "red_max": 3
    },
-   "boss_grade": 2
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 10,
+     "dice": 2,
+     "die_max": 5,
+     "red_max": 3
+    },
+    "_why": "miniboss: 2 green dice up to 5 each, a red die 1 to 3 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 10,
+     "dice": 2,
+     "die_max": 5,
+     "red_max": 4
+    },
+    "_why": "boss: 2 green dice up to 5 each, a red die 1 to 4 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   }
   },
   {
    "id": 42,
@@ -252,22 +448,46 @@
    "name": "Mushroom 2",
    "band": "sprout",
    "new": "top",
-   "adds": "three dice to 14",
+   "adds": "crossing: 2 green dice up to 6 each take away a red die 1 to 3",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++",
-     "+-",
-     "+++"
+     "++-"
     ],
     "min_answer": 1,
-    "max_answer": 14
+    "max_answer": 11,
+    "die_max": 6,
+    "red_max": 3
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 12,
+    "dice": 2,
+    "die_max": 6,
+    "red_max": 3
    },
-   "boss_grade": 2
+   "rule": "total",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 2,
+     "die_max": 6,
+     "red_max": 4
+    },
+    "_why": "miniboss: 2 green dice up to 6 each, a red die 1 to 4 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 2,
+     "die_max": 6,
+     "red_max": 5
+    },
+    "_why": "boss: 2 green dice up to 6 each, a red die 1 to 5 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))",
+    "rule": "total"
+   }
   },
   {
    "id": 52,
@@ -277,23 +497,47 @@
    "name": "Space 2",
    "band": "sprout",
    "new": "track",
-   "adds": "the star track: stones show their place",
+   "adds": "the star track, and 3 green dice up to 4 each take away a red die 1 to 3",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++",
-     "+-",
-     "+++"
+     "+++-"
     ],
     "min_answer": 1,
-    "max_answer": 14
+    "max_answer": 11,
+    "die_max": 4,
+    "red_max": 3
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 12,
+    "dice": 3,
+    "die_max": 4,
+    "red_max": 3
    },
-   "boss_grade": 2,
-   "track": true
+   "track": true,
+   "rule": "total",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 15,
+     "dice": 3,
+     "die_max": 5,
+     "red_max": 3
+    },
+    "_why": "miniboss: 3 green dice up to 5 each, a red die 1 to 3 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))"
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "dice": 3,
+     "die_max": 6,
+     "red_max": 5
+    },
+    "_why": "boss: 3 green dice up to 6 each, a red die 1 to 5 (Terrence's Difficulty Ramp sheet, Level 2 (2026-12-14))",
+    "rule": "total"
+   }
   },
   {
    "id": 13,
@@ -318,8 +562,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 23,
@@ -345,7 +588,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -371,8 +613,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 43,
@@ -397,8 +638,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 53,
@@ -425,7 +665,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   },
   {
@@ -451,8 +690,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 24,
@@ -478,7 +716,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -504,8 +741,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 44,
@@ -531,8 +767,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 54,
@@ -558,7 +793,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   },
   {
@@ -584,8 +818,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 25,
@@ -615,7 +848,6 @@
     "grade": 3,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -649,8 +881,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 45,
@@ -683,8 +914,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 55,
@@ -722,7 +952,6 @@
     "grade": 3,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   },
   {
@@ -746,8 +975,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 1
+   }
   },
   {
    "id": 26,
@@ -772,7 +1000,6 @@
     "grade": 2,
     "top": 12
    },
-   "boss_grade": 2,
    "rails": true
   },
   {
@@ -798,8 +1025,7 @@
    "fight": {
     "grade": 2,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 46,
@@ -822,8 +1048,7 @@
    "fight": {
     "grade": 3,
     "top": 12
-   },
-   "boss_grade": 2
+   }
   },
   {
    "id": 56,
@@ -848,7 +1073,6 @@
     "grade": 3,
     "top": 12
    },
-   "boss_grade": 4,
    "track": true
   }
  ]

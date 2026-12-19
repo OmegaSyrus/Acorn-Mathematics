@@ -38,6 +38,12 @@ var rng
 var grade: int
 var monster_id: String
 var choice_style: int = ChoiceStyle.DICE
+## Whether each die's number shows under it after the answer (logic/fight/
+## level_look.gd: the Bog and the Crystal boss show dots only).
+var dice_numbers := true
+## Whether the dice are written as their numbers instead of dots (a tap
+## peeks at the dots; the Mushroom Forest at Level 1, level_look.gd).
+var dice_as_numbers := false
 var on_loss: int = OnLoss.RESTART_AREA
 
 var hero_hearts: int = HERO_HEARTS
@@ -51,6 +57,16 @@ var hero_max_hearts: int = HERO_HEARTS
 var attack
 ## A level's fight top (docs/difficulty-plan.md 1.5), 0 = the grade's own.
 var top := 0
+## How many dice a Sprout swing adds and their highest face, 0 = the
+## grade's own (two dice, 1 to 6). The Level 1 ramp sheet's fights.
+var dice_count := 0
+var die_max := 0
+## The red die's highest face: > 0 makes every swing green dice minus one
+## red die (the Level 2 ramp sheet, AttackGen.generate).
+var red_max := 0
+## Ellwynn counts every pip, from one, as the child taps them and after a
+## wrong answer (the Lava dragon at Level 1, logic/fight/level_look.gd).
+var count_all := false
 var exchange_count: int = 0
 var right_count: int = 0
 var wrong_count: int = 0
@@ -136,6 +152,21 @@ func set_top(t: int) -> void:
 		_wind_up()
 
 
+## A level's fight entry {grade, top, dice, die_max, red_max}: caps and dice for
+## the swings, then draws the first swing again.
+func set_math(fg: Dictionary) -> void:
+	dice_count = int(fg.get("dice", 0))
+	die_max = int(fg.get("die_max", 0))
+	red_max = int(fg.get("red_max", 0))
+	set_top(int(fg.get("top", 0)))
+
+
 func _wind_up() -> void:
-	attack = AttackGen.generate(rng, grade, top)
+	attack = AttackGen.generate(rng, grade, top, dice_count, die_max, red_max)
 	state = State.WIND_UP
+
+
+## How die i of the current swing is shown: "pips" or "numeral". The duel's
+## rules add to this (logic/fight/duel.gd).
+func die_face(_i: int) -> String:
+	return "numeral" if dice_as_numbers else "pips"

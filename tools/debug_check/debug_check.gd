@@ -23,10 +23,10 @@ func _ready() -> void:
 	await _frames(30)
 	var m: Node2D = main.screen
 	await _shot("0-menu")
-	var stage_names := {"": "scroll_screen.gd", "duel": "fight_screen.gd", "boss": "bounce_screen.gd"}
+	var stage_names := {"": "scroll_screen.gd", "boss": "fight_screen.gd"}
 	var first := true
 	for row in Content.worlds().filter(func(w): return w.has("area")).size():
-		for st in ["", "duel", "boss"]:
+		for st in ["", "boss"]:
 			m = main.screen
 			_check(m.get_script().resource_path.ends_with("map_screen.gd"), "main menu showing")
 			await _tap(m, m.DEBUG_RECT.get_center())
@@ -42,7 +42,7 @@ func _ready() -> void:
 				_check(d.level == 4, "level 4 picked")
 				await _shot("1-debug")
 				first = false
-			var s := ["", "duel", "boss"].find(st)
+			var s := ["", "boss"].find(st)
 			await _tap(d, Rect2(Vector2(d.STAGE_X[s], d.ROW_Y[row]), d.STAGE_SIZE).get_center())
 			await _frames(40)
 			var scr: Node2D = main.screen

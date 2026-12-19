@@ -103,6 +103,10 @@ var drop_files: Dictionary = {}
 ## The tablet's text-to-speech reads the stand-in words of a cue with no
 ## recording (fallback "tts"). Off in Debug > Voice; off with no TTS voice.
 var stand_in_voice := true
+## What the hero hops on in the world being crossed ("rock", "tussock" ...):
+## the stand-in voice says it for "{stone}" in a cue's words (P4, "Which
+## {stone} is safe?"), matching the talk box (Terrence 2026-12-13).
+var stone_word := "stone"
 ## The last prompt said (prompt()), so a tap on the talk box says it again.
 var last_prompt := ""
 var _last_take := 0               # the take of last_prompt (prompt_take), 0 all
@@ -699,6 +703,12 @@ func lines_for(cue: String) -> Array:
 	var c: Dictionary = cues.get(id, {})
 	var bub := String(c.get("bubble", ""))
 	var base := id.to_lower()
+	# a line naming the world's stepping stone ("Which {stone} is safe?")
+	# has a recording per word: P4-rock, P4-rock_2, P4-star ...
+	if String(c.get("say", "")).contains("{stone}"):
+		var own := "%s-%s" % [base, stone_word.to_lower()]
+		if _has_drop(own):
+			base = own
 	if drop_files.has(base):
 		out.append({"file": drop_files[base], "bubble": bub})
 	for k in range(2, 21):
@@ -764,6 +774,7 @@ func tts_available() -> bool:
 func _tts_say(text: String, bub: String) -> bool:
 	if not tts_available():
 		return false
+	text = text.replace("{stone}", stone_word)
 	DisplayServer.tts_speak(text, _tts_voice, 90, TTS_PITCH, TTS_RATE)
 	# about 2.6 words a second at this rate, plus a beat
 	var words := text.split(" ", false).size()

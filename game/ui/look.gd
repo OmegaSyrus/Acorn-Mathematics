@@ -17,12 +17,14 @@ const DEFAULT_HERO := "robodragon"
 const CHAR_PX := 1.0
 
 static var hero_id := DEFAULT_HERO
+static var hero_marks: Dictionary = {}
 static var dice_id := "classic"
 static var _hero_tex := {}
 
 
 static func apply(save: Dictionary) -> void:
 	var cat := Store.catalog()
+	hero_marks = save.get("marks", {})
 	hero_id = Store.equipped(cat, save, "hero")
 	dice_id = Store.equipped(cat, save, "dice")
 

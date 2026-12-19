@@ -12,7 +12,6 @@ const AreaFlow := preload("res://logic/path/area_flow.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 const WorldMapScreen := preload("res://game/world_map_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 
@@ -36,7 +35,6 @@ func _ready() -> void:
 	await _fight()
 	await _duel_door()
 	await _map()
-	await _boss()
 	get_tree().quit()
 
 
@@ -179,22 +177,6 @@ func _map() -> void:
 	await _secs(1.2)
 	_shot("13-map-unlocked")
 	w2.queue_free()
-	await _frames(2)
-
-
-func _boss() -> void:
-	var b := BounceScreen.new()
-	b.setup(SeededRng.new(11), 1)
-	stage.add_child(b)
-	while b.phase != "aiming":
-		await _frames(1)
-	b.aim = 120
-	await _frames(20)
-	_shot("14-boss-aim-line")
-	b.aim = -260
-	await _frames(10)
-	_shot("15-boss-aim-line-left")
-	b.queue_free()
 	await _frames(2)
 
 

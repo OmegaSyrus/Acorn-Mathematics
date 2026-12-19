@@ -25,6 +25,11 @@ for f in sorted(os.listdir(folder)):
     key = base.lower()
     m = re.fullmatch(r"(.+)_(\d+)", key)
     cid = key if key in ids else (m.group(1) if m and m.group(1) in ids else None)
+    # per-world takes of a {stone} line: P4-rock, P4-star_2 ...
+    if cid is None and "-" in key:
+        head = key.split("-", 1)[0]
+        if head in ids and "{stone}" in ids[head].get("say", ""):
+            cid = head
     if cid is None:
         unknown.append(f)
     else:

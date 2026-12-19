@@ -12,7 +12,6 @@ const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 
@@ -67,17 +66,6 @@ func _ready() -> void:
 			await _run(c[0] + ("-duel" if id.ends_with("miniboss") else "-fight"))
 			f.queue_free()
 			await _frames(2)
-		var b := BounceScreen.new()
-		b.setup(SeededRng.new(11), 1)
-		b.world_id = c[5]
-		stage.add_child(b)
-		while b.phase != "aiming":
-			await _frames(1)
-		b.aim = 120
-		await _frames(10)
-		await _run(c[0] + "-boss")
-		b.queue_free()
-		await _frames(2)
 	get_tree().quit()
 
 

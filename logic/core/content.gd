@@ -108,7 +108,9 @@ static func _warm_ups(levels_by_id: Dictionary) -> void:
 	var path := level_path(levels_by_id)
 	for i in path.size():
 		var lv: Dictionary = path[i]
-		var before: Dictionary = lv.get("warmup", {}) if i == 0 else path[i - 1]
+		# a level's own "warmup" wins (Crystal 1 warms up at the Lava
+		# dragon's easy adding, 2026-12-13)
+		var before: Dictionary = lv.get("warmup", {}) if i == 0 or lv.has("warmup") else path[i - 1]
 		if before.is_empty():
 			continue
 		var rails := bool(lv.get("rails", false))

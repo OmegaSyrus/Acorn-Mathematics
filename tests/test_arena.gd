@@ -97,12 +97,16 @@ func test_arena_math_is_the_paths() -> bool:
 		var area: Dictionary = areas.get(lv["world"], {})
 		if area.is_empty():
 			continue
-		for math in [ScrollRun.FIGHTS_STEP_BEFORE, ScrollRun.FIGHTS_OWN]:
+		for math in ScrollRun.FIGHTS_ALL:
 			var run := ScrollRun.new(area, lv, 77 + int(lv["id"]))
 			run.fight_math = math
 			while run.phase != ScrollRun.CLEARED:
 				if run.phase == ScrollRun.AWAIT_FIGHT:
 					var mon := run.current_monster()
+					if Monsters.is_miniboss(mon):
+						# the mid-crossing duel (2026-12-08) is not an Arena fight
+						run.resolve_fight(true, -1)
+						continue
 					eq(ArenaRun.fight_for(mon, int(lv["num"]), math), run.fight_now(),
 							"%s %s at %s (%s)" % [mon, lv["world"], lv["name"], math])
 					eq(ScrollRun.monster_fight(area, lv, mon, math), run.fight_now(), "the shared helper")
@@ -111,7 +115,7 @@ func test_arena_math_is_the_paths() -> bool:
 					continue
 				var p := run.roll()
 				run.choose(p["answer_index"])
-	eq(met, 30 * 3 * 2, "every monster of every level, both switch settings")
+	eq(met, 30 * 3 * 3, "every monster of every level, every switch setting")
 	var a := ArenaRun.new(["blorp", "surtling", "craggy"], 3, 5, ScrollRun.FIGHTS_OWN)
 	eq(a.fight_now(), ArenaRun.fight_for(a.monster_now(), 3, ScrollRun.FIGHTS_OWN), "the run asks its Level and switch")
 	eq(a.level_id_now(), Content.level_id("lava_caves", 3), "Lava 3's id")
@@ -163,7 +167,7 @@ func _round(run: ArenaRun, hand: Rng, p_right: float) -> bool:
 		var mon := run.monster_now()
 		var f := Fight.new(Rng.new(run.fight_seed()), int(fg["grade"]), mon, Monsters.hearts_of(mon))
 		f.set_hero_hearts(run.hearts)
-		f.set_top(int(fg["top"]))
+		f.set_math(fg)
 		while not f.is_over():
 			var n: int = f.attack.choices.size()
 			var pick: int

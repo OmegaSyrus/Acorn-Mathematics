@@ -3,6 +3,8 @@
 ## way, with dice 1 to 6 and signs from the level's own patterns.
 extends "res://tests/support/test_case.gd"
 
+const Monsters := preload("res://logic/fight/monsters.gd")
+
 const Content := preload("res://logic/core/content.gd")
 const LevelGen := preload("res://logic/core/level_gen.gd")
 const Rng := preload("res://logic/core/rng.gd")
@@ -138,6 +140,11 @@ func test_each_step_adds_one_thing() -> bool:
 				eq(mv["patterns"], pm["patterns"], "%s: same signs as %s" % [name, prev["name"]])
 				check(int(mv["max_answer"]) > int(pm["max_answer"]), "%s raises the top" % name)
 			"rails", "track":
+				if int(lv["num"]) == 2:
+					# Level 2's ramp sheet (2026-12-14) adds a green die in
+					# Space as the star track comes in
+					check(bool(lv.get(new, false)) and not bool(prev.get(new, false)), "%s turns on the %s" % [name, new])
+					continue
 				var a: Dictionary = mv.duplicate()
 				var b: Dictionary = pm.duplicate()
 				eq(a, b, "%s: the same math as %s" % [name, prev["name"]])
@@ -147,7 +154,10 @@ func test_each_step_adds_one_thing() -> bool:
 			_:
 				check(_allowed_signs(mv) != _allowed_signs(pm) or mv.get("options") != pm.get("options")
 						or mv.get("constraint") != pm.get("constraint"), "%s changes the dice" % name)
-				if _is_patterns(mv) and _is_patterns(pm):
+				# Level 1 follows Terrence's ramp sheet (2026-12-13), which
+				# raises the top with the new die
+				# and so does Level 2's (2026-12-14)
+				if _is_patterns(mv) and _is_patterns(pm) and int(lv["num"]) > 2 and int(prev["num"]) > 2:
 					check(int(mv["max_answer"]) <= int(pm["max_answer"]), "%s adds %s and a bigger top" % [name, new])
 		var w := String(lv["world"])
 		var n := int(lv["num"])
@@ -177,7 +187,7 @@ func test_every_level_warms_up_at_the_step_before() -> bool:
 			continue
 		eq(int(r[0]["guesses"]), 3, "%s warms up for 3 guesses" % name)
 		check(bool(r[0].get("warmup", false)), "%s marks its warm-up" % name)
-		var before: Dictionary = lv["warmup"] if k == 0 else path[k - 1]
+		var before: Dictionary = lv["warmup"] if k == 0 or lv.has("warmup") else path[k - 1]
 		eq(_allowed_signs(r[0]["move"]), _allowed_signs(before["move"]), "%s warms up with the step before's dice" % name)
 		eq(int(r[0]["move"]["max_answer"]), int(before["move"]["max_answer"]), "%s warm-up top" % name)
 		eq(r[0]["fight"], before["fight"], "%s warm-up fight" % name)
@@ -217,27 +227,35 @@ func test_fights_ask_the_step_before() -> bool:
 		eq(lv["monster_fight"], want, "%s monster fight" % lv["name"])
 		for st in lv["ramp"]:
 			check(int(st["monster_fight"]["top"]) <= int(path[k - 1]["fight"]["top"]), "%s stage fight top" % lv["name"])
-	eq(levels[Content.level_id("crystal_mines", 1)]["monster_fight"], {"grade": 1, "top": 6},
+	eq(levels[Content.level_id("crystal_mines", 1)]["monster_fight"], {"grade": 1, "top": 4},
 			"Crystal 1 fights ask Lava 1 (one die)")
-	eq(levels[Content.level_id("lava_caves", 2)]["monster_fight"], {"grade": 2, "top": 12},
-			"Lava 2 fights ask Space 1")
+	# Level 2's take-away is smaller than Space 1's four dice, so it keeps
+	# its own (the ramp sheet, 2026-12-14)
+	eq(levels[Content.level_id("lava_caves", 2)]["monster_fight"], levels[Content.level_id("lava_caves", 2)]["fight"],
+			"Lava 2 fights keep the take-away")
 	return true
 
 
 ## Room for 3 misses in every crossing (Phase 1): three hearts and one heart
 ## stone, the Bog's second stone gone. Every crossing asks about the same
-## number: Lava 7 guesses, the others 8, three monsters each.
+## number: 8 guesses each (Lava 7 until its miniboss came back mid-crossing,
+## 2026-12-08), three monsters and the world's miniboss each.
 func test_every_crossing_has_one_heart_stone_and_three_monsters() -> bool:
 	for aid in ["lava_scroll", "crystal_scroll", "bog_scroll", "mushroom_scroll", "space_scroll"]:
 		var area := Content.area(aid)
 		var hearts := 0
 		var monsters := 0
+		var minis := 0
 		for s in area["steps"]:
 			hearts += 1 if s["type"] == "heart" else 0
-			monsters += 1 if s["type"] == "monster" else 0
+			if s["type"] == "monster" and Monsters.is_miniboss(str(s["monster"])):
+				minis += 1
+			elif s["type"] == "monster":
+				monsters += 1
 			check(int(s["after"]) < int(area["guesses"]), "%s step %d lands before the shore" % [aid, s["after"]])
 		eq(hearts, 1, "%s has one heart stone" % aid)
 		eq(monsters, 3, "%s has three monsters" % aid)
-		eq(int(area["guesses"]), 7 if aid == "lava_scroll" else 8, "%s guesses" % aid)
+		eq(minis, 1, "%s has its miniboss mid-crossing" % aid)
+		eq(int(area["guesses"]), 8, "%s guesses" % aid)
 	eq(ScrollRun.HERO_HEARTS, 3, "three hearts")
 	return true

@@ -82,7 +82,7 @@ static func ceiling_drips(ci: CanvasItem, t: float, x0: float, x1: float, pieces
 
 ## Over a 480x270 room backdrop drawn at 2x over the 960x540 frame, before
 ## anything else is drawn on it.
-## `hole` is left alone (the boss board, which the room shows faintly through).
+## `hole` is left alone (an area the room shows faintly through).
 static func room(ci: CanvasItem, bg_path: String, t: float, hole := Rect2()) -> void:
 	if not enabled:
 		return

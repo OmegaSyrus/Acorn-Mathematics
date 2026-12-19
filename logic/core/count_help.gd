@@ -41,7 +41,9 @@ static func just_went_quiet(monsters_beaten: int) -> bool:
 ##   {"n": first, "die": 0, "pip": -1}   the first die, all its pips
 ##   {"cue": COUNT_THEN or COUNT_BACK_THEN}
 ##   {"n": v, "die": i, "pip": j}       one number per pip of the later dice
-## Counting on needs every sign "+"; counting back needs "+" then only "-".
+## The signs must be plain dice first, then the red ones ("++-", the Level 2
+## ramp sheet): she counts on through the plain dice, then back through
+## the red ones, with COUNT_BACK_THEN where the counting turns round.
 static func plan(dice: Array, signs: String) -> Array:
 	var n := dice.size()
 	if n < 2 or signs.length() != n:
@@ -49,12 +51,10 @@ static func plan(dice: Array, signs: String) -> Array:
 	for d in dice:
 		if int(d) < 1 or int(d) > 6:
 			return []
-	var back: bool
-	if signs == "+".repeat(n):
-		back = false
-	elif signs[0] == "+" and signs.substr(1) == "-".repeat(n - 1):
-		back = true
-	else:
+	var k := 0  # plain dice, all at the front
+	while k < n and signs[k] == "+":
+		k += 1
+	if k == 0 or signs.substr(k) != "-".repeat(n - k):
 		return []
 	var steps := 0
 	for i in range(1, n):
@@ -62,12 +62,37 @@ static func plan(dice: Array, signs: String) -> Array:
 	if steps > MAX_STEPS:
 		return []
 	var v := int(dice[0])
-	var out := [{"n": v, "die": 0, "pip": -1}, {"cue": COUNT_BACK_THEN if back else COUNT_THEN}]
+	var out := [{"n": v, "die": 0, "pip": -1}, {"cue": COUNT_THEN if k > 1 else COUNT_BACK_THEN}]
 	for i in range(1, n):
+		var back := i >= k
+		if back and i == k and k > 1:
+			out.append({"cue": COUNT_BACK_THEN})
 		for j in int(dice[i]):
 			v += -1 if back else 1
 			out.append({"n": v, "die": i, "pip": j})
 	if v < 0:
+		return []
+	return out
+
+
+## Every pip counted from one, die after die, each lighting as it is said
+## ("one, two, three, four, five"): the Lava dragon at Level 1 (the ramp
+## sheet: "Ellwynn counts all pips"). [] for no dice, a face over 6, or a
+## count longer than MAX_ALL.
+const MAX_ALL := 24
+
+
+static func plan_all(dice: Array) -> Array:
+	var out := []
+	var v := 0
+	for i in dice.size():
+		var f := int(dice[i])
+		if f < 1 or f > 6:
+			return []
+		for j in f:
+			v += 1
+			out.append({"n": v, "die": i, "pip": j})
+	if out.is_empty() or v > MAX_ALL:
 		return []
 	return out
 
@@ -83,9 +108,11 @@ static func plan_answer(steps: Array) -> int:
 ## The signs of a fight's attack: Sprout's two dice are added, Oak's red
 ## slip die taken away. Other kinds (one die, Sapling's missing number) have
 ## no plain count.
-static func fight_signs(kind: int) -> String:
+static func fight_signs(kind: int, n := 2) -> String:
 	if kind == Attack.Kind.TWO_DICE:
-		return "++"
+		return "+".repeat(maxi(2, n))
 	if kind == Attack.Kind.MOVE_AND_SLIP:
 		return "+-"
+	if kind == Attack.Kind.PLUS_MINUS:
+		return "+".repeat(maxi(1, n - 1)) + "-"
 	return ""

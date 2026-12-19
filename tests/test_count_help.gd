@@ -46,7 +46,7 @@ func test_count_back() -> bool:
 ## Not a plain count: she says the answer instead.
 func test_no_plan() -> bool:
 	check(CountHelp.plan([4], "+").is_empty(), "one die")
-	check(CountHelp.plan([4, 3, 2], "++-").is_empty(), "mixed signs")
+	check(CountHelp.plan([4, 3, 2], "+-+").is_empty(), "mixed signs")
 	check(CountHelp.plan([4, 3], "-+").is_empty(), "red first")
 	check(CountHelp.plan([4, 3], "+").is_empty(), "signs don't match the dice")
 	check(CountHelp.plan([6, 6, 6, 6], "++++").is_empty(), "18 steps is too long")
@@ -54,6 +54,17 @@ func test_no_plan() -> bool:
 	check(CountHelp.plan([0, 3], "++").is_empty(), "not a die face")
 	check(CountHelp.plan([2, 4], "+-").is_empty(), "below zero")
 	check(CountHelp.plan_answer([]) == -1, "no plan, no answer")
+	return true
+
+
+## Level 2 (the ramp sheet): green dice then a red one, "four, then five,
+## six, seven, then six, five": on through the green dice, back on the red.
+func test_count_on_then_back() -> bool:
+	var steps := CountHelp.plan([4, 3, 2], "++-")
+	eq(_said(steps), [4, "count_then", 5, 6, 7, "count_back_then", 6, 5], "4 + 3 - 2")
+	eq(steps[6], {"n": 6, "die": 2, "pip": 0}, "six is the red die's first pip")
+	eq(CountHelp.fight_signs(Attack.Kind.PLUS_MINUS, 3), "++-", "a take-away swing of three dice")
+	eq(CountHelp.fight_signs(Attack.Kind.PLUS_MINUS, 2), "+-", "one green, one red")
 	return true
 
 

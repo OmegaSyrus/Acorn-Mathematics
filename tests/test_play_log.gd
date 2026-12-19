@@ -4,7 +4,6 @@ const PlayLog := preload("res://game/play_log.gd")
 const AppLife := preload("res://game/app_life.gd")
 const Attack := preload("res://logic/fight/attack.gd")
 const AttackGen := preload("res://logic/fight/attack_gen.gd")
-const BounceFight := preload("res://logic/bounce/bounce_fight.gd")
 const SeededRng := preload("res://logic/core/rng.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const Content := preload("res://logic/core/content.gd")
@@ -89,7 +88,7 @@ func test_real_rolls_read_right() -> bool:
 	return true
 
 
-func test_fight_and_boss_shown() -> bool:
+func test_fight_shown() -> bool:
 	var a := Attack.new()
 	a.kind = Attack.Kind.DIE_AND_TARGET
 	a.dice.assign([3])
@@ -104,11 +103,6 @@ func test_fight_and_boss_shown() -> bool:
 	for g in [1, 2, 3, 4]:
 		var atk = AttackGen.generate(SeededRng.new(g), g, 0)
 		check(PlayLog.fight_shown(atk, "block")["q"] != "", "grade %d swing reads" % g)
-	var bf := BounceFight.new(SeededRng.new(5), 2)
-	var b := PlayLog.boss_shown(bf)
-	eq(b["target"], bf.target, "boss number")
-	check(str(b["q"]).contains(str(bf.target)), "boss question names the number")
-	check(PlayLog.to_line(PlayLog.answer_entry(0, CTX, "boss", b, bf.answer_face, bf.answer_face, 2.0)) != "", "boss line")
 	return true
 
 

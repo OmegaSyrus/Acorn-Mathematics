@@ -16,11 +16,12 @@ const SPROUT := 2
 const SAPLING := 3
 
 
-## Every world's miniboss (its area file) has a rule, and no two share one.
+## Every world's miniboss has a rule, and no two share one. (They no longer
+## stand in a crossing since 2026-12-08, but their rules live on in the
+## bosses, below.)
 func test_every_miniboss_has_its_own_rule() -> bool:
 	var seen := []
-	for w in Content.worlds():
-		var mb: String = Content.area(w["area"])["miniboss"]
+	for mb in ["lava_miniboss", "crystal_miniboss", "bog_miniboss", "mushroom_miniboss", "space_miniboss"]:
 		check(Duel.RULES.has(mb), "%s has a rule" % mb)
 		var r := Duel.rule_of(mb)
 		check(not seen.has(r), "%s's rule %s is its own" % [mb, r])
@@ -33,7 +34,7 @@ func test_every_miniboss_has_its_own_rule() -> bool:
 func test_die_faces_by_rule() -> bool:
 	var want := {
 		"lava_miniboss": [Duel.PIPS, Duel.PIPS],
-		"crystal_miniboss": [Duel.FLASH, Duel.FLASH],
+		"crystal_miniboss": [Duel.PIPS, Duel.PIPS],
 		"bog_miniboss": [Duel.PIPS, Duel.PIPS],
 		"mushroom_miniboss": [Duel.NUMERAL, Duel.PIPS],
 		"space_miniboss": [Duel.NUMERAL, Duel.NUMERAL],
@@ -116,4 +117,45 @@ func test_bots_vs_every_miniboss() -> bool:
 				else:
 					check(rate <= 0.15, "%s random bot won %.1f%%" % [line, rate * 100.0])
 			notes.append(line)
+	return true
+
+
+## The boss duel (Terrence 2026-12-08): every world's boss (its area file) is
+## a duel with its world's miniboss rule, played a step harder: 6 hearts to
+## the miniboss's 4, the hero's 3 as ever. Jenny Greenteeth has no partner,
+## so she fights alone with plain dots. Losing restarts the duel; the math is
+## the level's own.
+func test_every_boss_duels_with_its_worlds_rule() -> bool:
+	var want := {
+		"lava_caves": "total", "crystal_mines": "lantern", "bog": "total",
+		"mushroom_forest": "count_on", "space": "numerals",
+	}
+	for w in Content.worlds():
+		var boss: String = Content.area(w["area"])["boss"]
+		check(Duel.BOSSES.has(boss), "%s is a boss" % boss)
+		var d = Duel.new(SeededRng.new(21), SPROUT, boss, Monsters.hearts_of(boss))
+		check(d.is_boss, "%s duel is a boss duel" % boss)
+		check(d.rule == want[w["id"]], "%s plays %s (got %s)" % [boss, want[w["id"]], d.rule])
+		check(d.foes.is_empty(), "%s fights alone" % boss)
+		check(d.monster_hearts == Duel.BOSS_HEARTS and d.monster_hearts > Duel.MINIBOSS_HEARTS,
+				"%s has %d hearts" % [boss, d.monster_hearts])
+		check(d.hero_hearts == Fight.HERO_HEARTS, "the hero brings 3 hearts")
+		check(d.on_loss == Fight.OnLoss.RESTART_DUEL, "losing to %s starts the duel over" % boss)
+		check(d.choice_style == Fight.ChoiceStyle.NUMERALS, "%s is answered with numerals" % boss)
+	var mini = Duel.new(SeededRng.new(1), SPROUT, "crystal_miniboss")
+	check(not mini.is_boss, "a miniboss is not a boss")
+	return true
+
+
+## A lost boss duel starts over with full hearts on both sides.
+func test_boss_restart_gives_full_hearts() -> bool:
+	var d = Duel.new(SeededRng.new(5), SPROUT, "skeleton_dragon", Monsters.hearts_of("skeleton_dragon"))
+	for k in 50:
+		var out: Dictionary = d.choose((d.attack.answer_index + 1) % d.attack.choices.size())
+		if out["state"] != Fight.State.RESOLVING:
+			break
+		d.next_exchange()
+	check(d.state == Fight.State.LOST, "all wrong loses")
+	d.restart()
+	check(d.hero_hearts == 3 and d.monster_hearts == 6 and d.state != Fight.State.LOST, "fresh boss duel")
 	return true

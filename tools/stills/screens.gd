@@ -9,7 +9,6 @@ const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 
 var out_dir := "/tmp"
@@ -92,27 +91,6 @@ func _ready() -> void:
 		f.queue_free()
 		await _frames(2)
 
-	var b := BounceScreen.new()
-	b.setup(SeededRng.new(11), 1)
-	stage.add_child(b)
-	while b.phase != "aiming":
-		await _frames(1)
-	b.aim = 120
-	await _frames(20)
-	_shot("boss-fight")
-	b._fire()
-	await _frames(55)
-	_shot("boss-fight-shot")
-	b.queue_free()
-	await _frames(2)
-	# above Acorn the naming column takes the left of the board
-	var b2 := BounceScreen.new()
-	b2.setup(SeededRng.new(11), 2)
-	stage.add_child(b2)
-	while not b2.choice.active:
-		await _frames(1)
-	await _frames(20)
-	_shot("boss-fight-sprout")
 	get_tree().quit()
 
 

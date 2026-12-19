@@ -15,11 +15,13 @@ extends Node2D
 
 signal back
 
+const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const Store := preload("res://logic/core/store.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
+const DiceEffects := preload("res://game/ui/dice_effects.gd")
 const Look := preload("res://game/ui/look.gd")
 const GEM_TEX := preload("res://art/lava/gem.png")
 const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
@@ -75,6 +77,7 @@ func setup(profile: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_child(CozyScene.make(0.42))  # the cozy oak den behind the screen
 	cat = Store.catalog()
 	shown_gems = Store.balance(save, "gems")
 	for cid in Store.open_currencies(cat):
@@ -131,6 +134,8 @@ func _tap_card(id: String) -> void:
 				_buy(id)
 			else:
 				selected = id
+				if DiceEffects.THEMES.has(id):
+					_pop[id] = 0.6
 				Beeper.tone(523.0, 0.07)
 				get_tree().create_timer(0.08).timeout.connect(Beeper.tone.bind(784.0, 0.09))
 		Store.OWNED:
@@ -255,7 +260,6 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(-480, -100, 1920, 740), BG)
 	_draw_back(font)
 	_draw_tabs()
 	_draw_gems(font)
@@ -269,7 +273,7 @@ func _draw() -> void:
 
 func _draw_back(font: Font) -> void:
 	var r := BACK_RECT
-	RoundBox.fill(self, r, Color(0.42, 0.36, 0.33), 18.0)
+	RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 18.0)
 	var c := r.position + Vector2(24, r.size.y / 2.0)
 	var arrow := PackedVector2Array([c + Vector2(-14, 0), c + Vector2(2, -15), c + Vector2(2, -7), c + Vector2(15, -7),
 			c + Vector2(15, 7), c + Vector2(2, 7), c + Vector2(2, 15)])
@@ -290,7 +294,7 @@ func _draw_tabs() -> void:
 	for k in TAB_RECTS:
 		var r: Rect2 = TAB_RECTS[k]
 		var on: bool = k == tab
-		RoundBox.fill(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18), 18.0)
+		RoundBox.button(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18), 18.0)
 		if k == "level":
 			var ts := Trophy.size(4)
 			Trophy.draw(self, r.get_center() - ts / 2.0, true, 4, 1.0 if on else 0.7)
@@ -310,7 +314,7 @@ func _draw_tabs() -> void:
 ## leaves and feathers under them, each with its icon.
 func _draw_gems(font: Font) -> void:
 	var r := GEMS_BOX
-	RoundBox.fill(self, r, Color(0.1, 0.06, 0.1, 0.9), 16.0)
+	RoundBox.button(self, r, Color(0.1, 0.06, 0.1, 0.9), 16.0)
 	RoundBox.frame(self, r, Color(1.0, 0.6, 0.25), 3.0, 16.0)
 	var ids := Store.open_currencies(cat)
 	for k in ids.size():
@@ -339,7 +343,7 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	if _pop.has(id):
 		pop = sin(clampf(1.0 - _pop[id] / 0.6, 0.0, 1.0) * PI) * 0.12
 	var bg: Color = CARD_COL[st]
-	RoundBox.fill(self, r, bg, 16.0)
+	RoundBox.button(self, r, bg, 16.0)
 	if st == Store.EQUIPPED:
 		RoundBox.frame(self, r, Color(0.55, 0.95, 0.5), 3.0, 16.0)
 	# the picture, standing on the card's middle line
@@ -366,7 +370,16 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	else:
 		var big := 74.0 * (1.0 + pop)
 		var c := pic.get_center() + Vector2(-8, -6)
-		draw_texture_rect(DiceSkins.face(id, 5), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
+		var theme: String = DiceEffects.THEMES.get(id, "")
+		draw_texture_rect(DiceSkins.face(id, 5, false, floori(_t)), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
+		# Stagger the previews. A tap replays the selected effect immediately.
+		var preview := fposmod(_t + i * 0.47, 3.8) / DiceEffects.DURATION
+		if _pop.has(id) or _shake.has(id):
+			preview = 1.0 - maxf(_pop.get(id, 0.0), _shake.get(id, 0.0)) / DiceEffects.DURATION
+		if not theme.is_empty() and preview < 1.0:
+			draw_set_transform(c, 0.0, Vector2.ONE * big / DiceSkins.SIZE)
+			DiceEffects.draw(self, theme, preview)
+			draw_set_transform(Vector2.ZERO)
 		var small := 44.0 * (1.0 + pop)
 		var c2 := c + Vector2(34, 40)
 		draw_texture_rect(DiceSkins.face(id, 2, true), Rect2(c2 - Vector2(small, small) / 2.0, Vector2(small, small)), false, tint)
@@ -417,7 +430,7 @@ func _draw_buy_button(font: Font, r: Rect2) -> void:
 	var s := 1.0 + 0.05 * sin(_t * 5.0)
 	r = Rect2(r.get_center() - r.size * s / 2.0, r.size * s)
 	RoundBox.fill(self, r.grow(2), DARK, 20.0)
-	RoundBox.fill(self, r, BUY_GREEN, 18.0)
+	RoundBox.button(self, r, BUY_GREEN, 18.0)
 	var at := Vector2(r.position.x, r.get_center().y + 13)
 	draw_string_outline(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, 7, DARK)
 	draw_string(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, INK)

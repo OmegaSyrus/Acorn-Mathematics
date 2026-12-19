@@ -21,7 +21,7 @@ func test_every_builtin_id_loads() -> bool:
 	for id in found:
 		check(id in BeeperScript.IDS, "built-in file %s is a listed id" % id)
 	# the sounds that repeat a lot have takes to vary between
-	for id in ["roll", "hop", "peg"]:
+	for id in ["roll", "hop"]:
 		check(found.get(id, []).size() >= 3, "%s has 3+ takes" % id)
 	return true
 
@@ -85,7 +85,6 @@ func test_tone_call_sites_route_to_sounds() -> bool:
 		[330.0, 0.08, -10.0, "nope"], [440.0, 0.08, -10.0, "tap"], [523.0, 0.07, -10.0, "stone_pick"],
 		[784.0, 0.09, -10.0, "select"], [196.0, 0.16, -10.0, "wrong"], [165.0, 0.2, -10.0, ""],
 		[880.0, 0.08, -8.0, "chest_open"], [880.0, 0.08, -10.0, "tap"], [523.0, 0.1, -10.0, "bucket"],
-		[150.0, 0.04, -20.0, "whiff"], [880.0, 0.1, -10.0, "peg_mod"], [300.0, 0.03, -22.0, "peg"],
 		[495.0, 0.12, -10.0, "reveal"], [990.0, 0.14, -10.0, "heart"], [1320.0, 0.1, -8.0, "heart_land"],
 		[330.0, 0.06, -10.0, "tap"], [520.0, 0.05, -10.0, "tap"],
 	]

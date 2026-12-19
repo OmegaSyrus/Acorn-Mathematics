@@ -39,10 +39,6 @@ Rebuild the APK after adding a file.
 | `good` | 1 | three quick rising notes | right answers (`Beeper.good()`) |
 | `wrong` | 1 | two soft notes stepping down, never a buzz | `Beeper.bad()`; can't buy yet |
 | `door` | 1 | a creak, a breath of air, a rising shimmer | the fight door (not wired yet) |
-| `peg` | 4 | a small glassy tok | the boss ball bounces off a wall or bumper |
-| `peg_mod` | 1 | a quick twinkle up | the ball goes through a +1 / -1 peg |
-| `whiff` | 1 | a faint airy whoosh | the ball ghosts through a peg |
-| `launch` | 1 | a springy thwip | the boss ball is launched (not wired yet) |
 | `buy` | 1 | coins clink, then a ta-da | bought something in the shop (not wired yet) |
 | `select` | 1 | a bright little ding | an item picked in the shop |
 | `crack` | 1 | small brittle snaps over a thunk | a shield cracks; a heart breaks |
@@ -50,7 +46,7 @@ Rebuild the APK after adding a file.
 | `peek` | 1 | a tiny glint | a die peeks |
 | `lantern` | 1 | a soft puff | the lantern goes out |
 | `reveal` | 1 | a rising shwing | a hidden space shows what it holds |
-| `count` | 1 | one marimba note, A4 | counting: climbs a major scale per number (`Beeper.count(n)`), boss peg pops |
+| `count` | 1 | one marimba note, A4 | counting: climbs a major scale per number (`Beeper.count(n)`) |
 | `mallet` | 1 | a soft mallet note, A4 | any other `Beeper.tone(freq, ...)`, at that pitch |
 | `warble` | 1 | a falling, wobbling note | the last boss heart, time slows (`Beeper.warble()`) |
 

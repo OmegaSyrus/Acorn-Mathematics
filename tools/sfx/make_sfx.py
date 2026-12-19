@@ -13,7 +13,7 @@ audio/sfx/README.md. Sounds are seeded, so a rerun makes the same files.
 
 Levels: each sound is scaled so its loudest 50 ms sits at LEVEL dBFS (RMS),
 then pulled down if a peak would pass -1 dBFS. Quiet, frequent sounds
-(pegs, taps) get a lower level in SOUNDS.
+(taps) get a lower level in SOUNDS.
 """
 import math
 import os
@@ -481,39 +481,6 @@ def s_door(rng, v):
     return room(buf, 0.18, 1.0, 0.4)
 
 
-PEG_NOTES = [midi(m) for m in (79, 81, 84, 86)]
-
-
-def s_peg(rng, v):
-    """The ball bounces off a wall or bumper: a small glassy tok."""
-    f = PEG_NOTES[(v - 1) % len(PEG_NOTES)]
-    x = modal([f, f * 2.76, f * 0.5], [1, 0.25, 0.3], [0.08, 0.03, 0.04], 0.18, rng, attack=0.0006)
-    return mix_at(x, wood_click(f * 1.6, rng, 0.03, 0.3), 0)
-
-
-def s_peg_mod(rng, v):
-    """A plus-or-minus-one peg: a quick twinkle up."""
-    notes = [midi(m) for m in (91, 95, 98)]
-    return room(arpeggio(notes, 0.03, lambda f: glass(f, 0.3, 0.12, rng)), 0.12, 0.7, 0.2)
-
-
-def s_whiff(rng, v):
-    """The ball ghosts through a peg: a faint airy whoosh."""
-    n = int(SR * 0.2)
-    air = whoosh(0.2, 1100, 2300, rng, 2.0, 0.35)
-    ooo = np.sin(2 * np.pi * 1480 * tvec(n) + 0.5 * np.sin(2 * np.pi * 6 * tvec(n))) * hump(n, 0.3) * 0.15
-    return air + ooo
-
-
-def s_launch(rng, v):
-    """The ball is launched: a springy thwip."""
-    n = int(SR * 0.3)
-    up = sweep(200, 900, 0.08) * ar_env(int(SR * 0.08), 0.005, 0.05)
-    spring = np.sin(2 * np.pi * 420 * tvec(n) + 3 * np.sin(2 * np.pi * 28 * tvec(n))) * exp_env(n, 0.07) * 0.3
-    air = whoosh(0.2, 600, 2500, rng, 1.0, 0.2) * 0.4
-    return mix_at(mix_at(spring, up, 0), air, 0)
-
-
 def s_buy(rng, v):
     """Bought it: coins clink, then a happy ta-da."""
     buf = silence(0.1)
@@ -619,10 +586,6 @@ SOUNDS = {
     "good": (s_good, 1, -15),
     "wrong": (s_wrong, 1, -17),
     "door": (s_door, 1, -16),
-    "peg": (s_peg, 4, -22),
-    "peg_mod": (s_peg_mod, 1, -18),
-    "whiff": (s_whiff, 1, -25),
-    "launch": (s_launch, 1, -17),
     "buy": (s_buy, 1, -15),
     "select": (s_select, 1, -18),
     "crack": (s_crack, 1, -16),

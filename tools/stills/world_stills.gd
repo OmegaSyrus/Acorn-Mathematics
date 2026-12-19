@@ -9,7 +9,6 @@ const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 
 const WORLDS := {
@@ -85,17 +84,6 @@ func _ready() -> void:
 			_shot(key + "-fight-" + id)
 			f.queue_free()
 			await _frames(2)
-		var b := BounceScreen.new()
-		b.setup(SeededRng.new(11), 1)
-		b.world_id = w[1]
-		stage.add_child(b)
-		while b.phase != "aiming":
-			await _frames(1)
-		b.aim = 120
-		await _frames(20)
-		_shot(key + "-boss")
-		b.queue_free()
-		await _frames(2)
 	get_tree().quit()
 
 

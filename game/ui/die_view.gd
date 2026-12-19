@@ -17,6 +17,7 @@ signal peeked
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
+const DiceEffects := preload("res://game/ui/dice_effects.gd")
 const Look := preload("res://game/ui/look.gd")
 
 const ART := "res://art/lava/"
@@ -53,6 +54,12 @@ var slip := false:
 	set(v):
 		slip = v
 		_load_art()
+## The Level 2 ramp sheet's pip colours (DiceSkins.pip_face): "" the skin,
+## "green" a die added, "red" a die taken away, "black" the result die.
+var pips := "":
+	set(v):
+		pips = v
+		_load_art()
 ## The store skin to draw; "" uses the equipped one (Look.dice_id).
 var skin := "":
 	set(v):
@@ -66,8 +73,7 @@ var numeral_alpha := 0.0:
 		numeral_alpha = v
 		queue_redraw()
 ## A cover over the landed face (Phase 0 miniboss rules, logic/fight/duel.gd):
-## "" none, "dark" (the Lantern Lord's lantern went out: a dark die with a
-## "?"), "numeral" (the die written as its number). cover_alpha fades it.
+## "" none or "numeral" (the die written as its number). cover_alpha fades it.
 var cover := "":
 	set(v):
 		cover = v
@@ -77,6 +83,7 @@ var cover_alpha := 0.0:
 		cover_alpha = v
 		queue_redraw()
 var _peek_tw: Tween
+var _turn_tw: Tween
 var q := Quaternion.IDENTITY
 var offset := Vector2.ZERO
 var lit := []
@@ -89,6 +96,10 @@ var glow := 0.0:
 var face_art := {}
 var _frames := {}  # face value -> [normal, tangent, bitangent] in die space
 var _cosmetic := RandomNumberGenerator.new()  # look only, never game logic
+var _theme := ""
+var _hue_step := 0
+var _accent_t := 1.0
+var _accent: Tween
 
 
 func _ready() -> void:
@@ -105,8 +116,13 @@ func _ready() -> void:
 ## the red die stays red in every skin.
 func _load_art() -> void:
 	face_art = {}
+	var id := skin if skin != "" else Look.dice_id
+	_theme = "" if slip or pips != "" else DiceEffects.THEMES.get(id, "")
 	for v in range(1, 7):
-		face_art[v] = DiceSkins.face(skin if skin != "" else Look.dice_id, v, slip)
+		if pips != "":
+			face_art[v] = DiceSkins.pip_face(pips, v)
+		else:
+			face_art[v] = DiceSkins.face(id, v, slip, _hue_step)
 	queue_redraw()
 
 
@@ -121,6 +137,8 @@ static func face_quat(v: int) -> Quaternion:
 
 
 func show_still(v: int) -> void:
+	if _turn_tw != null and _turn_tw.is_valid():
+		_turn_tw.kill()
 	value = v
 	q = face_quat(v)
 	face_on = true
@@ -131,6 +149,12 @@ func show_still(v: int) -> void:
 
 ## Tumbles in from `from` (local to where the die sits) and lands on v.
 func roll_to(v: int, delay := 0.0, from := FROM) -> void:
+	if _accent != null:
+		_accent.kill()
+	_accent_t = 1.0
+	if _theme == "rainbow":
+		_hue_step = (_hue_step + 1) % 6
+		_load_art()
 	value = v
 	face_on = false
 	countable = false
@@ -154,6 +178,8 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 	if delay > 0:
 		await get_tree().create_timer(delay).timeout
 	var tumble := func(t: float) -> void:
+		if _theme == "ghost":
+			self_modulate.a = 1.0 - 0.9 * sin(PI * t)
 		var e := 1.0 - pow(1.0 - t, 3.0)
 		q = q_land * Quaternion(axis, spin * (1.0 - e))
 		offset = from.lerp(Vector2.ZERO, e) + Vector2(0, -absf(sin(t * PI * 3.0)) * 46.0 * (1.0 - t))
@@ -170,7 +196,50 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 	offset = Vector2.ZERO
 	face_on = true
 	queue_redraw()
+	if not _theme.is_empty():
+		# Accent only the leading roll so four dice never play four chimes.
+		if delay == 0.0:
+			var cue := "dice_" + _theme
+			# the autoload by path: tests load this script without autoloads
+			var beeper := get_node_or_null("/root/Beeper")
+			if beeper != null:
+				beeper.play(cue if beeper.has_sound(cue) else DiceEffects.SOUNDS[_theme], -9.0)
+		_accent = create_tween()
+		_accent.tween_method(_advance_accent, 0.0, 1.0, DiceEffects.DURATION)
 	landed.emit()
+
+
+## The result die's roll (Terrence 2026-12-14: "the die after the = sign
+## should rotate, like a die rolling"): a quick tumble where it stands that
+## lands face on at v. Tap counting stays off on it.
+func turn_to(v: int, dur := 0.45) -> void:
+	if _turn_tw != null and _turn_tw.is_valid():
+		_turn_tw.kill()
+	value = v
+	_reset_lit()
+	face_on = false
+	var q_final := face_quat(v)
+	var axis := Vector3(_cosmetic.randf_range(-1, 1), _cosmetic.randf_range(-1, 1), 0.3).normalized()
+	var spin := TAU + _cosmetic.randf_range(0.3, 1.2)
+	var hop := func(t: float) -> void:
+		var e := 1.0 - pow(1.0 - t, 2.0)
+		q = q_final * Quaternion(axis, spin * (1.0 - e))
+		offset = Vector2(0, -sin(t * PI) * 14.0)
+		queue_redraw()
+	_turn_tw = create_tween()
+	_turn_tw.tween_method(hop, 0.0, 1.0, dur)
+	await _turn_tw.finished
+	if value != v:
+		return
+	q = q_final
+	offset = Vector2.ZERO
+	face_on = true
+	queue_redraw()
+
+
+func _advance_accent(t: float) -> void:
+	_accent_t = t
+	queue_redraw()
 
 
 func show_numeral() -> void:
@@ -233,6 +302,34 @@ func light_all() -> void:
 
 
 ## All pips dark again and no glow.
+## The pips lit on every shown die of `dice`, added up: the running total
+## Ellwynn says as the child taps pips (Terrence 2026-12-13: "count the
+## total pips selected", not each die from one).
+static func lit_total(dice: Array) -> int:
+	var n := 0
+	for d in dice:
+		if not is_instance_valid(d) or not d.visible:
+			continue
+		for l in d.lit:
+			if l:
+				n += 1
+	return n
+
+
+## The Level 2 count: pips lit on the green dice, less the pips lit on
+## the red ones (slip), over every shown die of `dice`. What the black
+## result die after the "=" shows; it can be below zero.
+static func lit_signed(dice: Array) -> int:
+	var n := 0
+	for d in dice:
+		if not is_instance_valid(d) or not d.visible:
+			continue
+		for l in d.lit:
+			if l:
+				n += -1 if d.slip else 1
+	return n
+
+
 func clear_lit() -> void:
 	for i in lit.size():
 		lit[i] = false
@@ -252,7 +349,6 @@ func _on_face(v: int, px: Vector2, lift := 1.001) -> Vector2:
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, HALF * 1.45), HALF * 0.9, Color(0, 0, 0, 0.25))
 	if glow > 0.0 and face_on:
 		RoundBox.fill(self, Rect2(offset - Vector2(58, 58), Vector2(116, 116)), Color(LIT, 0.55 * glow), 22.0)
 	var front := []
@@ -265,14 +361,24 @@ func _draw() -> void:
 		var light: float = 0.55 + 0.45 * f[0]
 		_draw_art_face(f[1], Color(light, light, light))
 	if face_on:
+		if _accent_t < 1.0 and cover_alpha == 0.0:
+			DiceEffects.draw(self, _theme, _accent_t)
 		var pts: Array = ART_PIPS[value]
 		for i in pts.size():
 			if lit[i]:
 				var ring := PackedVector2Array()
 				for s in 12:
 					var a := TAU * s / 12.0
-					ring.append(_on_face(value, pts[i] + Vector2(cos(a), sin(a)) * 9.0, 1.002))
+					ring.append(_on_face(value, pts[i] + Vector2(cos(a), sin(a)) * (11.0 if pips != "" else 9.0), 1.002))
 				draw_colored_polygon(ring, LIT)
+				if pips != "":
+					# a gold ring round the pip: its colour (green or red)
+					# still shows once tapped
+					var dot := PackedVector2Array()
+					for k in 12:
+						var b := TAU * k / 12.0
+						dot.append(_on_face(value, pts[i] + Vector2(cos(b), sin(b)) * 6.0, 1.003))
+					draw_colored_polygon(dot, Color(DiceSkins.PIP_LOOKS.get(pips, "#141014")))
 	if cover != "" and cover_alpha > 0.0 and face_on:
 		_draw_cover()
 	if numeral_alpha > 0.0 and face_on:
@@ -283,18 +389,13 @@ func _draw() -> void:
 				Color(1, 1, 1, numeral_alpha))
 
 
-## The cover over the face-on die: a dark die with a "?" (the lantern is
-## out), or a plain face with the die's number written big on it.
+## The cover over the face-on die: a plain face with the die's number
+## written big on it.
 func _draw_cover() -> void:
 	var r := Rect2(offset - Vector2(48, 48), Vector2(96, 96))
 	var a := cover_alpha
 	var font := ThemeDB.fallback_font
 	RoundBox.fill(self, r.grow(3), Color(ART_EDGE, a), 16.0)
-	if cover == "dark":
-		RoundBox.fill(self, r, Color(0.12, 0.11, 0.2, a), 14.0)
-		draw_string(font, r.position + Vector2(0, 68), "?", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 56,
-				Color(1.0, 0.85, 0.45, 0.8 * a))
-		return
 	var face := Color(0.96, 0.94, 0.88) if not slip else Color(0.82, 0.2, 0.14)
 	var ink := Color(0.08, 0.05, 0.06) if not slip else Color(1, 1, 1)
 	RoundBox.fill(self, r, Color(face, a), 14.0)

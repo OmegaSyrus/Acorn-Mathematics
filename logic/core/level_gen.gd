@@ -10,6 +10,12 @@
 ##   hidden    one die face down; the stone to pick is its face (1 to 6) and
 ##             the tray shows the total
 ##   mix       each roll is one of the "parts" (other levels' move configs)
+## A move may set "die_max" (1 to 6, default 6): the highest face a plain
+## die shows (Level 1 ramp sheet, Terrence 2026-12-13: "3 dice, up to 4 on
+## each"). Red dice stay 1 to 6, unless the move sets "red_max" (the Level 2
+## ramp sheet, Terrence 2026-12-14: "positive up to 4, negative 1-3"): then
+## each red die shows 1 to red_max, and the roll is marked "signed" (green
+## pips added, red pips taken away, a black result die after the "=").
 ## Rng rules: every randi written is called, even over one value; the last die
 ## of a group takes what is left with no call; picking from a one-entry list
 ## takes it with no call.
@@ -34,22 +40,32 @@ static func red_count(p: String) -> int:
 
 ## The red total range [lo, hi] for pattern p to make answer a, or [] if p
 ## can't make it. With no red dice the range is [0, 0] when k <= a <= 6k.
-static func red_range(p: String, a: int, constraint := "none") -> Array:
+static func red_range(p: String, a: int, constraint := "none", dm := 6, rm := 6) -> Array:
 	var k := plain_count(p)
 	var j := red_count(p)
 	if j == 0:
 		if constraint == "across_ten":
 			return []
-		return [0, 0] if a >= k and a <= 6 * k else []
+		return [0, 0] if a >= k and a <= dm * k else []
 	var lo := maxi(j, k - a)
 	if constraint == "across_ten":
 		lo = maxi(lo, 11 - a)
-	var hi := mini(6 * j, 6 * k - a)
+	var hi := mini(rm * j, dm * k - a)
 	return [lo, hi] if lo <= hi else []
 
 
-static func can_make(p: String, a: int, constraint := "none") -> bool:
-	return not red_range(p, a, constraint).is_empty()
+static func can_make(p: String, a: int, constraint := "none", dm := 6, rm := 6) -> bool:
+	return not red_range(p, a, constraint, dm, rm).is_empty()
+
+
+## The highest face a plain die of this move shows.
+static func die_max(move: Dictionary) -> int:
+	return clampi(int(move.get("die_max", 6)), 1, 6)
+
+
+## The highest face a red die of this move shows.
+static func red_max(move: Dictionary) -> int:
+	return clampi(int(move.get("red_max", 6)), 1, 6)
 
 
 ## The patterns a roll is drawn from (red_heavy lists each red one twice).
@@ -101,7 +117,7 @@ static func can_answer(move: Dictionary, a: int) -> bool:
 		"patterns":
 			var c: String = move.get("constraint", "none")
 			for p in move["patterns"]:
-				if can_make(p, a, c):
+				if can_make(p, a, c, die_max(move), red_max(move)):
 					return true
 		"hidden":
 			for o in hidden_options(move):
@@ -153,9 +169,11 @@ static func _draw(move: Dictionary, rng: Rng, answer: int) -> Dictionary:
 
 static func _draw_patterns(move: Dictionary, rng: Rng, answer: int) -> Dictionary:
 	var c: String = move.get("constraint", "none")
+	var dm := die_max(move)
+	var rm := red_max(move)
 	var pats := []
 	for p in pattern_list(move):
-		if can_make(p, answer, c):
+		if can_make(p, answer, c, dm, rm):
 			pats.append(p)
 	if pats.is_empty():
 		push_error("LevelGen: no pattern makes %d" % answer)
@@ -165,7 +183,7 @@ static func _draw_patterns(move: Dictionary, rng: Rng, answer: int) -> Dictionar
 	var j := red_count(p)
 	var red_total := 0
 	if j > 0:
-		var r := red_range(p, answer, c)
+		var r := red_range(p, answer, c, dm, rm)
 		red_total = rng.randi_range(r[0], r[1])
 	var plain_total := answer + red_total
 	var plain := []
@@ -184,9 +202,12 @@ static func _draw_patterns(move: Dictionary, rng: Rng, answer: int) -> Dictionar
 	var used := 0
 	for d in plain:
 		used += d
-	plain.append_array(split(plain_total - used, k - plain.size(), rng))
-	var dice := plain + split(red_total, j, rng)
-	return {"op": "sub" if j > 0 else "add", "signs": p, "dice": dice}
+	plain.append_array(split(plain_total - used, k - plain.size(), rng, dm))
+	var dice := plain + split(red_total, j, rng, rm)
+	var out := {"op": "sub" if j > 0 else "add", "signs": p, "dice": dice}
+	if move.has("red_max") and j > 0:
+		out["signed"] = true
+	return out
 
 
 ## Can `count` dice (1 to 6 each) add to `total`? Zero dice make only 0.
@@ -196,8 +217,9 @@ static func _splittable(total: int, count: int) -> bool:
 	return total >= count and total <= 6 * count
 
 
-## Splits total over count dice, left to right; the last takes the rest.
-static func split(total: int, count: int, rng: Rng) -> Array:
+## Splits total over count dice (1 to dm each), left to right; the last
+## takes the rest.
+static func split(total: int, count: int, rng: Rng, dm := 6) -> Array:
 	var out := []
 	var rest := total
 	for i in count:
@@ -205,7 +227,7 @@ static func split(total: int, count: int, rng: Rng) -> Array:
 		if left == 0:
 			out.append(rest)
 		else:
-			var d := rng.randi_range(maxi(1, rest - 6 * left), mini(6, rest - left))
+			var d := rng.randi_range(maxi(1, rest - dm * left), mini(dm, rest - left))
 			out.append(d)
 			rest -= d
 	return out

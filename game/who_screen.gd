@@ -19,6 +19,7 @@ signal add
 signal edit(profile_id: String)
 signal back
 
+const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const M3 := preload("res://game/ui/m3.gd")
 const Marks := preload("res://game/ui/marks.gd")
@@ -101,6 +102,7 @@ func targets() -> Array:
 
 
 func _ready() -> void:
+	add_child(CozyScene.make(0.5))  # the cozy oak den behind the screen
 	var list := entries(roster, manage)
 	var rects := card_rects(list.size())
 	for i in list.size():
@@ -157,7 +159,6 @@ static func title_rect(with_back: bool) -> Rect2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-480, -100, 1920, 740), M3.SURFACE)
 	M3.top_bar(self, "Children" if manage else "Who is playing?", can_back)
 	for c in cards:
 		_draw_card(c)

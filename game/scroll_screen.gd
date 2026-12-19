@@ -21,7 +21,11 @@ const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Look := preload("res://game/ui/look.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
+const LevelLook := preload("res://logic/fight/level_look.gd")
+const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
+const ResultDice := preload("res://game/ui/result_dice.gd")
 const GameMenu := preload("res://game/ui/game_menu.gd")
 const WorldTheme := preload("res://game/ui/world_theme.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
@@ -85,8 +89,11 @@ const WRONG_RED := Color(1.0, 0.3, 0.25)
 const HAPPY_JUMPS := 4
 ## The hero's hearts (3 lives) in the upper left (Terrence 2026-11-12);
 ## Ellwynn's answer pop-in sits just below them. Up to 5 fit left of the boxes.
-const HEARTS_AT := Vector2(144, 30)
-const HEART_GAP := 34.0
+## Drawn 1.2x (Terrence 2026-12-13: treasure, enemy and heart symbols about
+## 20% larger in every crossing); five still end left of the boxes at x 292.
+const HEARTS_AT := Vector2(138, 30)
+const HEART_GAP := 35.0
+const HUD_HEART_SCALE := 1.2
 const GEMS_Y := 26.0
 const GEMS_FONT := 30
 ## The chest gems' animation, in seconds per gem (see _draw_chest_gems).
@@ -128,7 +135,11 @@ const NAME_Y := WATER_Y + 22.0
 ## markers too, so every rock looks the same until it is reached.
 const MARKERS_AHEAD := true
 const MARKER_Y := WATER_Y - 104.0  # above the rock, clear of its number
-const MARKER_SCALE := 1.0  # 60x60 markers drawn 1:1 (art grid plan P3)
+## 60x60 markers were drawn 1:1 (art grid plan P3); Terrence 2026-12-13 asked
+## for treasure, enemy and heart symbols about 20% larger in every crossing.
+const MARKER_SCALE := 1.2
+## The heart over a heart stone: 2x was the old size, now 20% more.
+const STONE_HEART_SCALE := 2.4
 ## The way out on the far shore, this far past the last space.
 const GOAL_DX := 200.0
 ## About an inch on the tablet, in design units. The game always shows 540
@@ -144,6 +155,11 @@ var save: Dictionary
 var debug_on := false
 var debug_jump := false  # true when launched from Debug screen; does not add cards to the scrapbook
 
+## The world's backdrop, behind the stones: always drawn at its own 2x art
+## grid over the whole 960x540 screen, top to bottom, even on the half-size
+## crossing (Terrence 2026-12-13: no dark band above it; the dice and talk
+## boxes are see-through panels over it, like the boss duels).
+var back: Node2D
 var world: Node2D
 var hud: Node2D
 var overlay: Node2D
@@ -155,6 +171,7 @@ var theme: Dictionary
 var stone_tex: Array = []
 var ceiling_tex: Array = []
 var backdrop_tex: Texture2D  # a 320x180 tile at 3x, or null for the Lava strip
+var stone_word := "stone"   # what the hero hops on here: "Which rock is safe?"
 
 var cam_x := 0.0
 ## The level's view (docs/difficulty-plan.md 3.2): 1 at Lava 1, else half size,
@@ -162,7 +179,7 @@ var cam_x := 0.0
 var zoom := 1.0
 var step := STEP
 var hero_screen_x := HERO_SCREEN_X
-var world_y := 0.0      # the world's screen y (244 at half size)
+var world_y := 0.0      # the world's screen y (226 at half size)
 var rails := false      # Crystal Mines: only 1, 5, 10, 15 and the far shore numbered
 ## Drag to scroll (3.3): while the stones are offered, a drag moves the
 ## camera; it never picks. drag_off is in world units on top of the follow.
@@ -174,6 +191,12 @@ var stone_rects_world: Array = []
 var hidden_place := -1  # the face-down die (Bog), -1 = none
 var hidden_total := 0
 var signs := ""
+## A Level 2 roll (the ramp sheet, Terrence 2026-12-14): green-pip dice
+## added, red-pip dice taken away and the black result die after the "="
+## (game/ui/result_dice.gd), which follows the pips the child taps.
+var signed := false
+var result: ResultDice
+var _signed_lay := {}
 ## Ellwynn's count-on after a wrong stone (CountHelp): the dice it lights
 ## belong to this roll; a new roll or hidden dice bump it, so a late step
 ## finds stale dice and the count stops.
@@ -182,6 +205,7 @@ var _shown_problem := {}
 var hero_x := SPACE0_X
 var hero_lift := 0.0
 var hero_frame := "idle-0"
+var _big_roll_at := -10.0
 var hero_sink := 0.0
 var worried := 0.0     # 0..1 the worried face while sinking
 var stone_from := -1   # the space the rock numbers count from, -1 hides them
@@ -190,6 +214,7 @@ var rock_sink := 0.0
 var beaten := {}       # monster spaces beaten this attempt
 var revealed := -1     # the event space the dragon is on, its contents shown
 var reveal := 0.0      # 0..1 pop-in of the revealed chest or monster
+var _gold_portrait: Texture2D
 var lid_open := false
 var opening := -1      # chest space whose gems are flying
 var currency := "gems"  # what this world's chests give (Store.currency_of_world)
@@ -249,6 +274,8 @@ func _ready() -> void:
 		ceiling_tex.append(load(p))
 	if theme["backdrop"] != "strip":
 		backdrop_tex = load(theme["backdrop"])
+	stone_word = WorldTheme.stone_word(str(run.area.get("world", WorldTheme.DEFAULT)))
+	Ellwynn.stone_word = stone_word
 	tex["hero"] = Look.hero_texture()  # the robot dragon or the store hero in use
 	tex["hero-half"] = Look.hero_texture_half()
 	zoom = float(run.grade.get("zoom", 0.5 if run.is_level() else 1.0))
@@ -258,8 +285,13 @@ func _ready() -> void:
 		var screen_step := clampf(floorf(660.0 / most), 60.0, 110.0)
 		step = screen_step / zoom
 		hero_screen_x = 150.0
-		# the lava line sits at screen y 470 at any zoom (244 at half size)
-		world_y = roundf(470.0 - WATER_Y * zoom)
+		# the stones meet the water at screen y 452 at any zoom, where the
+		# full-size backdrop behind them has its water line (226 at half size)
+		world_y = roundf(WATER_Y - WATER_Y * zoom)
+	back = Node2D.new()
+	back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	add_child(back)
+	back.draw.connect(_draw_back)
 	world = Node2D.new()
 	world.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	world.scale = Vector2(zoom, zoom)
@@ -285,6 +317,8 @@ func _ready() -> void:
 		hud.add_child(d)
 		d.pip_tapped.connect(_on_pip_tapped)
 		dice.append(d)
+	result = ResultDice.new()
+	hud.add_child(result)
 	hud_choice = ChoiceWidget.new()
 	hud.add_child(hud_choice)
 	overlay = Node2D.new()
@@ -332,7 +366,9 @@ func _loop() -> void:
 		_say("")
 		var p := run.roll()
 		await _roll_dice(p)
-		_ask("Which stone\nis safe?")
+		if int(p["answer"]) >= 15:
+			_big_roll_at = _t
+		_ask("Which %s\nis safe?" % stone_word)
 		stone_rects_world = []
 		for d in p["choices"]:
 			stone_rects_world.append(run.pos + d)
@@ -369,6 +405,9 @@ func _loop() -> void:
 		answer_shown = int(p["choices"][pick])
 		answer_right = out["right"]
 		if out["right"]:
+			if signed:
+				# the black die ends on the answer
+				result.show_value(int(p["answer"]), 1)
 			# she says the right number as the dragon moves on, then
 			# "Woo-hoo!" (Terrence 2026-11-17)
 			Ellwynn.say_right(int(p["answer"]))
@@ -470,6 +509,16 @@ func _roll_dice(p: Dictionary) -> void:
 	signs = str(p.get("signs", "+" + ("-" if p["op"] == "sub" else "+")))
 	hidden_place = int(p.get("hidden", -1))
 	hidden_total = int(p.get("total", 0))
+	signed = bool(p.get("signed", false)) and hidden_place < 0
+	result.clear()
+	if signed:
+		var green := 0
+		for i in n:
+			if signs[i] == "+":
+				green += int(p["dice"][i])
+		_signed_lay = ResultDice.row_layout(n, ResultDice.slots(green), TRAY.position.x, TRAY.end.x)
+		result.position = Vector2(_signed_lay["res"], DICE_Y)
+		result.place(_signed_lay["scale"], _signed_lay["gap"])
 	var lay := tray_layout(n)
 	for i in dice.size():
 		var d: DieView = dice[i]
@@ -477,6 +526,7 @@ func _roll_dice(p: Dictionary) -> void:
 		if i >= n:
 			continue
 		d.slip = signs[i] == "-"
+		d.pips = ("red" if d.slip else "green") if signed else ""
 		d.position = Vector2(lay["xs"][i], DICE_Y)
 		d.scale = Vector2(lay["scale"], lay["scale"])
 		if i == hidden_place:
@@ -492,7 +542,13 @@ func _roll_dice(p: Dictionary) -> void:
 	for i in n:
 		if i == hidden_place:
 			continue
-		dice[i].show_numeral()
+		if LevelLook.dice_as_numbers(run.grade):
+			# the numbers alone (Mushroom 1): the die written as its number,
+			# a tap peeks at its dots
+			dice[i].set_cover("numeral", 0.2)
+			continue
+		if LevelLook.dice_numbers(run.grade):
+			dice[i].show_numeral()
 		dice[i].countable = true
 	await _tween_prop("op_alpha", 1.0, 0.2)
 
@@ -500,6 +556,9 @@ func _roll_dice(p: Dictionary) -> void:
 ## Where the dice, signs, "=" and answer sit in the tray for n dice (plan 3.4,
 ## kept inside the tray, x 292 to 696). Two dice are today's layout.
 func tray_layout(n: int) -> Dictionary:
+	if signed and not _signed_lay.is_empty():
+		# Level 2: the result dice after the "=" (ResultDice.row_layout)
+		return _signed_lay.merged({"ans": _signed_lay["res"]})
 	if n == 1:
 		# one die (Lava 1, Phase 1): the die where the sign sits, then "= ?"
 		return {"scale": 1.0, "xs": [OP_X], "ops": [], "eq": OP_X + 74.0, "ans": OP_X + 146.0, "font": 72}
@@ -521,6 +580,7 @@ func tray_layout(n: int) -> Dictionary:
 func _hide_dice() -> void:
 	_count_gen += 1
 	answer_shown = -1
+	result.clear()
 	hidden_place = -1
 	for d in dice:
 		d.visible = false
@@ -531,7 +591,7 @@ func _hide_dice() -> void:
 func _save_progress() -> void:
 	if run.phase == ScrollRun.CLEARED:
 		SaveData.add_mark(save, run.area["id"], run.grade["id"])
-		# through the door next: the miniboss (or what follows it), saved now
+		# through the door next: the boss (or what follows it), saved now
 		# so closing the app at the door still leads on, not back to the start
 		AreaFlow.enter(save, run.area, run.grade["id"], AreaFlow.next_stage(run.area, ""))
 	else:
@@ -542,14 +602,25 @@ func _save_progress() -> void:
 ## A monster space: the fight screen covers the crossing until it ends. The
 ## fight draws from run.rng, so replays stay seeded. A loss starts the
 ## crossing again.
+## A miniboss space (Terrence 2026-12-08: minibosses mid-crossing) is its
+## duel: the world's rule, the level's own fight, 3 fresh hero hearts, and a
+## loss is "Try again" on the spot, so it only ends in a win; the crossing's
+## hearts are left as they were.
 func _fight() -> void:
 	_hide_dice()
 	_ask("")
 	var f := FightScreen.new()
 	f.save = save
-	var fg: Dictionary = run.fight_now()
-	f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, false, debug_on, run.hearts)
-	f.fight.set_top(int(fg["top"]))
+	var mid_duel := Monsters.is_miniboss(run.current_monster())
+	f.golden = not mid_duel and GoldenMonster.appears(run.run_seed, run.attempt, run.pos)
+	var fg: Dictionary = run.duel_fight() if mid_duel else run.fight_now()
+	if mid_duel:
+		f.in_crossing = true
+		f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, true, debug_on)
+	else:
+		f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, false, debug_on, run.hearts)
+	f.fight.set_math(fg)
+	LevelLook.apply(f.fight, run.grade)
 	await _fade_to(1.0)
 	add_child(f)
 	await _fade_to(0.0)
@@ -559,7 +630,7 @@ func _fight() -> void:
 	f.queue_free()
 	var at := run.pos
 	var foe := run.current_monster()
-	var out := run.resolve_fight(won, f.fight.hero_hearts)
+	var out := run.resolve_fight(won, -1 if mid_duel else f.fight.hero_hearts)
 	if won and not debug_jump:
 		# its card in the monster book, at this Level (the level's "num")
 		Book.record(save, foe, int(run.grade.get("num", 1)))
@@ -582,7 +653,7 @@ func _fight() -> void:
 
 ## The crossing is done: a golden "GO!" arrow points at the door on the far
 ## shore, and tapping the door (or anywhere within about an inch of it) walks
-## the dragon through it, on to the miniboss (main.gd leads on from there).
+## the dragon through it, on to the boss (main.gd leads on from there).
 func _cleared() -> void:
 	_save_progress()
 	PlayLog.event("level_cleared", {"attempt": run.attempt, "gems": run.gems})
@@ -773,6 +844,10 @@ func _reveal(space: int) -> void:
 	lid_open = false
 	Beeper.tone(330.0, 0.08)
 	Beeper.tone(495.0, 0.12)
+	_gold_portrait = null
+	if _event_at(space) == "monster" and not Monsters.is_miniboss(str(run.space_at(space)["monster"])) and GoldenMonster.appears(run.run_seed, run.attempt, space):
+		_gold_portrait = GoldenMonster.portrait(_art(_monster_tex(str(run.space_at(space)["monster"]))))
+		Beeper.play("golden_monster" if Beeper.has_sound("golden_monster") else "coin")
 	await _tween_prop("reveal", 1.0, 0.35)
 	await _wait(0.25)
 
@@ -867,12 +942,21 @@ func _on_stone_selected(_i: int) -> void:
 
 
 ## A pip tapped (Terrence 2026-11-17): it lights, and Ellwynn counts it
-## out loud; no beep and no number in the bubble. Phase 2: she goes quiet
-## once two monsters are beaten in this crossing (CountHelp); the pips
-## still light.
-func _on_pip_tapped(count: int) -> void:
-	if CountHelp.counts_aloud(run.monsters_beaten()):
-		Ellwynn.say_count(count)
+## out loud; no beep and no number in the bubble. She says the running total
+## of the pips lit on all the dice, not each die from one (Terrence
+## 2026-12-13). Phase 2: she goes quiet once two monsters are beaten in this
+## crossing (CountHelp); the pips still light.
+func _on_pip_tapped(_count: int) -> void:
+	if signed:
+		# Level 2: the black die after the "=" shows green less red, and
+		# she says that number, the one on the result die ("four, three")
+		var v := DieView.lit_signed(dice)
+		result.show_value(v)
+		if v >= 0 and CountHelp.counts_aloud(run.monsters_beaten()):
+			Ellwynn.say_count(v)
+			tutor.numbers(0.0, 0.9)
+	elif CountHelp.counts_aloud(run.monsters_beaten()):
+		Ellwynn.say_count(DieView.lit_total(dice))
 		tutor.numbers(0.0, 0.9)
 	# counting the dots was the step
 	tutor.finish("T3")
@@ -887,6 +971,9 @@ func _say_wrong(answer: int) -> void:
 	var p := _shown_problem
 	if hidden_place < 0 and not p.is_empty() and int(p.get("answer", -1)) == answer:
 		steps = CountHelp.plan(p["dice"], signs)
+	if signed and steps.is_empty():
+		# no count to follow: the result die rolls to the answer
+		result.show_value(answer, 1)
 	Ellwynn.say_counting(steps, answer, _count_step.bind(_count_gen))
 	tutor.numbers(Ellwynn.ANSWER_DELAY, 1.6 + Ellwynn.COUNT_STEP_S * steps.size())
 
@@ -913,6 +1000,8 @@ func _count_step(st: Dictionary, gen: int) -> bool:
 		d.light_all()
 	else:
 		d.light_pip(int(st["pip"]))
+	if signed:
+		result.show_value(DieView.lit_signed(dice))
 	return true
 
 
@@ -945,7 +1034,7 @@ func _tray_voice() -> void:
 ## The stones light up: for a new child the taught step (the whole row
 ## glows, the hand runs along it and never rests on one stone), else a
 ## first-time math line once per child (two dice, the red die ...), else
-## "Which stone is safe?".
+## "Which rock is safe?" (the world's own word, WorldTheme stone_word).
 func _stones_voice(p: Dictionary) -> void:
 	# the hand runs along under the row, its finger just inside it
 	if tutor.begin("T4", _row_rect, "sweep_up", -1.0, true, Vector2(0, -30)):
@@ -1006,6 +1095,7 @@ func _process(delta: float) -> void:
 	cam_x = lerpf(cam_x, _cam_target(), minf(1.0, delta * 6.0))
 	gem_pop = maxf(0.0, gem_pop - delta * 4.0)
 	world.position.x = -roundf(cam_x * zoom)
+	back.position.x = world.position.x
 	if offering and choice.active:
 		choice.rects = _stone_rects()
 	if hero_frame.begins_with("idle") or hero_frame == "blink":
@@ -1024,6 +1114,7 @@ func _process(delta: float) -> void:
 	if _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
 		_corner_down_ms = -1
 		debug_on = not debug_on
+	back.queue_redraw()
 	world.queue_redraw()
 	hud.queue_redraw()
 	overlay.queue_redraw()
@@ -1132,54 +1223,51 @@ func _drag_max() -> float:
 
 # --- drawing ---------------------------------------------------------------
 
-func _draw_world() -> void:
-	if zoom < 1.0:
-		# above the strip at half size: dark cave rock fading into it
-		var roof := Rect2(-2000, -world_y / zoom - 20, _world_w() + 4000, world_y / zoom + 20)
-		var lt: Color = theme["ledge_tint"]
-		if theme.has("sky"):
-			# Space: open night sky above the backdrop, no cave roof
-			world.draw_rect(roof, theme["sky"])
-		else:
-			world.draw_texture_rect(tex["tile-wall-basalt"], roof, true, Color(lt.r * 0.42, lt.g * 0.42, lt.b * 0.42))
-			# a soft dark edge where the roof meets the backdrop
-			for k in 6:
-				world.draw_rect(Rect2(roof.position.x, -24.0 + k * 4.0, roof.size.x, 4.0), Color(0, 0, 0, 0.5 - k * 0.08))
-		world.draw_rect(Rect2(-2000, 540, _world_w() + 4000, 200), Color(0.06, 0.04, 0.07))
+## The backdrop and its little moving details, in screen units (the layer
+## scrolls with the stones). At half size the stones are drawn half size over
+## it but the backdrop keeps its full 2x size, so it fills the screen from the
+## top down and its water line (y 452) is where the stones sit.
+func _draw_back() -> void:
+	var view_l := roundf(cam_x * zoom) - 60.0
+	var w := _world_w() * zoom + 1920.0
 	if backdrop_tex == null:
 		var strip: Texture2D = tex["strip"]
 		var ss := bg_scale(strip)
 		var sw := strip.get_width() * ss
-		var k := -1 if zoom < 1.0 else 0
-		while k * sw < _world_w():
+		var k := -1
+		while k * sw < w:
 			# every other copy mirrored so the seam matches
-			if k % 2 == 0:
-				world.draw_texture_rect(strip, Rect2(Vector2(k * sw, 0), strip.get_size() * ss), false)
+			if (k + 2) % 2 == 0:
+				back.draw_texture_rect(strip, Rect2(Vector2(k * sw, 0), strip.get_size() * ss), false)
 			else:
-				world.draw_set_transform(Vector2((k + 1) * sw, 0), 0.0, Vector2(-1, 1))
-				world.draw_texture_rect(strip, Rect2(Vector2.ZERO, strip.get_size() * ss), false)
-				world.draw_set_transform(Vector2.ZERO)
+				back.draw_set_transform(Vector2((k + 1) * sw, 0), 0.0, Vector2(-1, 1))
+				back.draw_texture_rect(strip, Rect2(Vector2.ZERO, strip.get_size() * ss), false)
+				back.draw_set_transform(Vector2.ZERO)
 			k += 1
 	else:
 		# a seamless backdrop tile (320x180 at 3x or 480x270 at 2x), tiled along the crossing
 		var bs := bg_scale(backdrop_tex)
-		world.draw_set_transform(Vector2.ZERO, 0.0, Vector2(bs, bs))
-		world.draw_texture_rect(backdrop_tex, Rect2(-1920 / bs, 0, (_world_w() + 1920) / bs, backdrop_tex.get_height()), true)
-		world.draw_set_transform(Vector2.ZERO)
-	if theme.get("stars", false):
-		_draw_stars()
+		back.draw_set_transform(Vector2.ZERO, 0.0, Vector2(bs, bs))
+		back.draw_texture_rect(backdrop_tex, Rect2(-1920 / bs, 0, w / bs, backdrop_tex.get_height()), true)
+		back.draw_set_transform(Vector2.ZERO)
 	if theme["glow"]:
 		# a little shimmer on the lava
 		var glow := 0.05 + 0.05 * sin(_t * 2.2)
-		world.draw_rect(Rect2(0, 380, _world_w(), 160), Color(1.0, 0.7, 0.2, glow))
+		back.draw_rect(Rect2(-1920, 380, w, 160), Color(1.0, 0.7, 0.2, glow))
 	# the world's little moving details (bubbles, glints, mist), behind
 	# everything else so no stone, number or character is ever covered
+	Ambient.crossing(back, str(run.area.get("world", WorldTheme.DEFAULT)), _t, view_l, view_l + 1080.0,
+			str(theme["backdrop"]), -1920.0, 1.0)
+
+
+func _draw_world() -> void:
+	if theme.get("stars", false):
+		_draw_stars()
 	var view_l := roundf(cam_x * zoom) / zoom - 60.0
 	var view_r := view_l + 960.0 / zoom + 120.0
-	Ambient.crossing(world, str(run.area.get("world", WorldTheme.DEFAULT)), _t, view_l, view_r,
-			str(theme["backdrop"]), -1920.0, zoom)
-	# stalactites hanging from the ceiling, scrolling with the stones
+	# stalactites hanging from the top of the screen, scrolling with the stones
 	if not ceiling_tex.is_empty():
+		world.draw_set_transform(Vector2(0, -world_y / zoom))
 		var step: float = theme["ceiling_step"]
 		var k := 0
 		var x := SPACE0_X - step / 2.0
@@ -1189,6 +1277,7 @@ func _draw_world() -> void:
 			x += step
 			k += 1
 		Ambient.ceiling_drips(world, _t, view_l, view_r, theme["ceiling"], SPACE0_X - step / 2.0, step, zoom)
+		world.draw_set_transform(Vector2.ZERO)
 	# the ledges at the start and the far shore
 	var wall: Texture2D = tex["tile-wall-basalt"]
 	var start_ledge := Rect2(-40 - (1200.0 if zoom < 1.0 else 0.0), FEET_Y, SPACE0_X + 56 + (1200.0 if zoom < 1.0 else 0.0), 200)
@@ -1223,7 +1312,7 @@ func _draw_world() -> void:
 		var bob := sin(_t * 2.5 + i * 0.7) * 3.0
 		if kind == "heart":
 			# a heart floats over a heart stone (2x, whole pixels), gently pulsing
-			var hs := HEART_TEX.get_size() * (2.0 if fmod(_t, 1.2) > 0.15 else 2.25)
+			var hs := HEART_TEX.get_size() * STONE_HEART_SCALE * (1.0 if fmod(_t, 1.2) > 0.15 else 1.125)
 			world.draw_texture_rect(HEART_TEX, Rect2(Vector2(_space_x(i), MARKER_Y + bob) - hs / 2.0, hs), false)
 			continue
 		var m: Texture2D = tex["marker-treasure" if kind == "chest" else "marker-enemy"]
@@ -1239,8 +1328,11 @@ func _draw_world() -> void:
 		var size: Vector2 = _art_size(t) * Look.CHAR_PX * _pop()
 		var breathe := sin(_t * 2.0) * 2.0
 		var c := Vector2(_space_x(revealed) + 84, FEET_Y + 6)
-		# the art faces right; a negative width mirrors it to face the dragon
-		world.draw_texture_rect(_art(t), Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(-size.x, size.y + breathe)), false)
+		# most art faces right; a negative width mirrors it to face the dragon
+		# (WorldTheme.FACES_LEFT are drawn as they are, in the same place)
+		var flip := WorldTheme.face_left_sign(str(s["monster"]))
+		var portrait := _gold_portrait if _gold_portrait != null else _art(t)
+		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
 		# its name underneath, in a fiery box
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)
 		_draw_name(Monsters.name_of(str(s["monster"])), Vector2(c.x + size.x, NAME_Y), reveal)
@@ -1278,7 +1370,7 @@ func _draw_stars() -> void:
 ## like the numerals on the fight shields (dark with a light outline).
 ## On a "track" level (Space) each star stone shows its place on the track
 ## instead, and so does the stone the hero stands on: "I'm on 23, the dice
-## make 7, which stone is 30?" The landmarks are places 10, 20, 30...
+## make 7, which stone is 30?"
 func _draw_stone_numbers() -> void:
 	if stone_from < 0:
 		return
@@ -1289,30 +1381,31 @@ func _draw_stone_numbers() -> void:
 	var most := maxi(run.max_answer_now(), int(run.grade.get("move", {}).get("max_answer", 0)))
 	var m := mini(most, run.length() - stone_from)
 	var rails_on := bool(run.stage_now().get("rails", false))
-	# at half size the numbers stay big on screen (font 40, landmarks 48)
+	# at half size the numbers stay big on screen (font 40)
 	var k := 1.0 if zoom >= 1.0 else 40.0 / 48.0 / zoom
 	for d in range(0 if track and stone_from > 0 else 1, m + 1):
 		var i := stone_from + d
 		if i == sink_space:
 			continue
 		var shore := i >= run.length()
-		# no gold ring on 5 when the stones only go to 6 (Lava 1)
-		var landmark := zoom < 1.0 and d % 5 == 0 and most > 6
+		# no gold ring, gold ink or bigger text on 5, 10, 15 (or 10, 20, 30 on
+		# a track) in any world: every number looks the same (Terrence
+		# 2026-12-09). Rail levels still number every 5th stop, plainly.
 		var label := str(d)
+		var marker := d % 5 == 0
 		if track:
 			label = str(i)
-			landmark = zoom < 1.0 and i % 10 == 0
-		if rails_on and not (d == 1 or landmark or shore):
+			marker = i % 10 == 0
+		if rails_on and not (d == 1 or marker or shore):
 			continue  # a blank rail stop: count on from 1, 5, 10, 15
 		var c := Vector2(_space_x(i), STONE_NUM_Y)
 		if shore:
 			c.y = FEET_Y + 40.0  # the far shore: on the ledge face
-		var fs := int(48.0 * k * (1.2 if landmark else 1.0))
+		var fs := int(48.0 * k)
 		if track:
 			# under the star stone (the hero covers its top), smaller past 99
 			c.y = FEET_Y + 78.0 if not shore else c.y
-			# two digits side by side at 60 a step: a little smaller, landmarks
-			# marked by their ring and gold ink, not by size
+			# two digits side by side at 60 a step: a little smaller
 			fs = int(48.0 * k * (0.84 if label.length() == 2 else 1.0))
 			if label.length() > 2:
 				fs = int(48.0 * k * 0.6)
@@ -1322,10 +1415,6 @@ func _draw_stone_numbers() -> void:
 		var at := c + Vector2(-w / 2.0, fs * 0.36)
 		var ink := Color(0.08, 0.06, 0.05)
 		var rim := Color(1, 0.95, 0.85)
-		if landmark:
-			world.draw_arc(Vector2(c.x, c.y if track else WATER_Y - 14.0), (36.0 if track else 46.0) * k, 0.0, TAU, 32, Color(1.0, 0.8, 0.2, 0.8), 5.0 * k)
-			ink = Color(0.35, 0.22, 0.0)
-			rim = Color(1.0, 0.85, 0.3)
 		if track and d == 0:
 			# the hero's own stone: gold, so "I'm on 23" reads at a glance
 			ink = Color(0.25, 0.14, 0.0)
@@ -1370,6 +1459,8 @@ func _draw_hero() -> void:
 	var t: Texture2D = tex["hero"]
 	var falls: bool = theme["stone_top"]  # no water: the dragon drops with the stalagmite
 	var feet := Vector2(hero_x, FEET_Y - hero_lift + hero_sink * (theme["sink_depth"] if falls else 120.0))
+	if _t - _big_roll_at < 0.45 and hero_lift == 0.0 and hero_sink == 0.0:
+		feet.y -= 20.0 * sin(PI * (_t - _big_roll_at) / 0.45)
 	var pos := feet - Vector2(t.get_width() / 2.0, t.get_height())
 	var line := 600.0 if falls else WATER_Y - 4.0
 	if hero_sink > 0.0:
@@ -1382,6 +1473,7 @@ func _draw_hero() -> void:
 					Color(theme.get("bubble", Color(1.0, 0.85, 0.4)), (1.0 - ph) * minf(1.0, hero_sink * 3.0)))
 	else:
 		world.draw_circle(Vector2(hero_x, FEET_Y + 2), 30.0 - hero_lift * 0.25, Color(0, 0, 0, 0.25))
+		HeroFlair.draw(world, feet, t.get_size(), _t)
 		# squash, stretch and tilt about the feet
 		var pose: Array = HERO_POSE.get(hero_frame, HERO_POSE["idle-0"])
 		world.draw_set_transform(feet, pose[2], Vector2(pose[0], pose[1]))
@@ -1479,7 +1571,7 @@ func _grow_poly(pts: PackedVector2Array, px: float) -> PackedVector2Array:
 func _draw_bubble(font: Font) -> void:
 	if bubble == "" or tray_waiting:
 		return
-	RoundBox.fire(hud, BUBBLE, _t, 18.0)
+	RoundBox.glass(hud, BUBBLE, theme["panel_rim"], 18.0, Color(RoundBox.GLASS, 0.6))
 	var w := BUBBLE.size.x - 8.0
 	var line := bubble.replace("\n", " ")  # one line in the long box
 	if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_FONT).x <= w:
@@ -1499,8 +1591,8 @@ func _draw_hud() -> void:
 	if cleared_banner:
 		_draw_cleared(font)
 		return
-	# dice tray
-	RoundBox.fire(hud, TRAY, _t, 18.0)
+	# dice tray: see-through over the world (Terrence 2026-12-13)
+	RoundBox.glass(hud, TRAY, theme["panel_rim"], 18.0)
 	if tray_waiting:
 		hud.draw_string_outline(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, 8, DARK)
 		hud.draw_string(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, INK)
@@ -1527,29 +1619,31 @@ func _draw_hud() -> void:
 		elif answer_shown >= 0:
 			col = RIGHT_GREEN if answer_right else WRONG_RED
 		var ans_x: float = lay["ans"]
-		hud.draw_string_outline(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8,
-				Color(DARK, op_alpha))
-		hud.draw_string(font, Vector2(ans_x - 40, DICE_Y + fs * 0.36), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, col)
+		var ans_y := DICE_Y + fs * 0.36
+		if signed and result.value > 0:
+			# the black result die holds the place: no "?", and the stone
+			# picked is written under it, like the numbers under the dice
+			if answer_shown < 0:
+				ans = ""
+			ans_x += result.middle_x()
+			fs = int(clampf(46.0 * float(lay["scale"]), 24.0, 40.0))
+			ans_y = DICE_Y + 82.0 * float(lay["scale"])
+		if ans != "":
+			hud.draw_string_outline(font, Vector2(ans_x - 40, ans_y), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, 8,
+					Color(DARK, op_alpha))
+			hud.draw_string(font, Vector2(ans_x - 40, ans_y), ans, HORIZONTAL_ALIGNMENT_CENTER, 80, fs, col)
 	_draw_bubble(font)
 	_draw_drag_arrows()
 	_draw_hearts()
 	_draw_gems(font)
 	_draw_chest_gems()
-	# progress along the crossing: one tick per space
+	# progress along the crossing: a plain bar that fills as the hero goes
+	# (Terrence 2026-12-13: no dots for monsters, chests or hearts)
 	var n := run.length()
 	RoundBox.fill(hud, BAR.grow(3), Color(0.1, 0.05, 0.1, 0.8), 8.0)
 	if run.pos > 0:
-		RoundBox.fill(hud, Rect2(BAR.position, Vector2(BAR.size.x * run.pos / n, BAR.size.y)), Color(0.4, 0.85, 0.65), 5.0)
-	for i in range(1, n + 1):
-		var x := BAR.position.x + BAR.size.x * i / n
-		var s := run.space_at(i)
-		if s.get("type") == "chest" and not run.is_looted(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(1.0, 0.8, 0.2))
-		elif s.get("type") == "monster" and not beaten.has(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(0.9, 0.2, 0.2))
-		elif s.get("type") == "heart" and not run.is_heart_taken(i):
-			hud.draw_circle(Vector2(x, BAR.get_center().y), 5.0, Color(1.0, 0.45, 0.6))
-
+		RoundBox.fill(hud, Rect2(BAR.position, Vector2(BAR.size.x * minf(1.0, float(run.pos) / n), BAR.size.y)),
+				Color(0.4, 0.85, 0.65), 5.0)
 
 ## The face-down die (Bog, plan 3.4): a die-sized tile with a "?", red when
 ## it is a take-away die; it turns over once the right stone is picked.
@@ -1598,11 +1692,12 @@ func _draw_hearts() -> void:
 		var full := i < have
 		if heart_break >= 0.0 and i == have - 1:
 			full = false  # drawn breaking below
-		hud.draw_texture(HEART_TEX if full else HEART_EMPTY_TEX, c - Vector2(16, 16))
+		var hs := HEART_TEX.get_size() * HUD_HEART_SCALE
+		hud.draw_texture_rect(HEART_TEX if full else HEART_EMPTY_TEX, Rect2(c - hs / 2.0, hs), false)
 	if heart_break >= 0.0 and have > 0:
 		var c := HEARTS_AT + Vector2(HEART_GAP * (have - 1), 0)
 		var q := heart_break
-		var k := 2.0 if q < 0.15 else 3.0
+		var k := (2.0 if q < 0.15 else 3.0) * HUD_HEART_SCALE
 		var shake := roundf(sin(q * 90.0) * 3.0) if q < 0.5 else 0.0
 		var drop := 0.0 if q < 0.5 else roundf((q - 0.5) * (q - 0.5) * 480.0)
 		var a := 1.0 if q < 0.5 else 1.0 - (q - 0.5) * 2.0
@@ -1613,20 +1708,37 @@ func _draw_hearts() -> void:
 		var to := HEARTS_AT + Vector2(HEART_GAP * have, 0)
 		var q := heart_fly
 		var p := heart_from.lerp(to, q * q) + Vector2(0, -sin(q * PI) * 90.0)
-		var k := 2.0 if q < 0.7 else 1.0
+		var k := STONE_HEART_SCALE if q < 0.7 else HUD_HEART_SCALE
 		var hs := HEART_TEX.get_size() * k
 		hud.draw_texture_rect(HEART_TEX, Rect2(p.round() - hs / 2.0, hs), false)
 
 
-## The crossing done: the area's name in a box to the right of the door,
-## and the gems. The door itself is the way out.
+## The crossing done (Terrence 2026-12-13): "Yay!" and "You made it
+## across the Lava Caves" (the world's name) in a box to the right of the
+## door, and the gems. The door itself is the way out.
 func _draw_cleared(font: Font) -> void:
-	var box := Rect2(496, 190, 336, 120)  # inside the 4:3 view (x 120..840)
+	var box := Rect2(496, 176, 336, 150)  # inside the 4:3 view (x 120..840)
 	RoundBox.fill(hud, box, Color(0.1, 0.05, 0.1, 0.85), 24.0)
-	hud.draw_string(font, box.position + Vector2(0, 50), run.area["name"], HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 26, Color(1.0, 0.85, 0.3))
-	hud.draw_string_outline(font, box.position + Vector2(0, 100), "Yes!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 40, 7, DARK)
-	hud.draw_string(font, box.position + Vector2(0, 100), "Yes!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 40, INK)
+	hud.draw_string_outline(font, box.position + Vector2(0, 56), "Yay!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 44, 7, DARK)
+	hud.draw_string(font, box.position + Vector2(0, 56), "Yay!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 44, INK)
+	var gold := Color(1.0, 0.85, 0.3)
+	hud.draw_string(font, box.position + Vector2(0, 98), "You made it across", HORIZONTAL_ALIGNMENT_CENTER,
+			box.size.x, 28, gold)
+	hud.draw_string(font, box.position + Vector2(0, 132), across_name(run.area), HORIZONTAL_ALIGNMENT_CENTER,
+			box.size.x, 28, gold)
 	_draw_gems(font)
+
+
+## What the cleared box says the hero crossed: "the" and the world's name
+## from the area's name ("Lava Caves: the crossing" -> "the Lava Caves",
+## "The Bog: ..." -> "the Bog"); Space has no "the".
+static func across_name(area: Dictionary) -> String:
+	var world := String(area.get("name", "")).get_slice(":", 0).strip_edges()
+	if world.begins_with("The "):
+		world = world.substr(4)
+	if world == "Space" or world.is_empty():
+		return world
+	return "the " + world
 
 
 ## The gem count just left of the menu button in the top right corner; a

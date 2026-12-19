@@ -16,8 +16,8 @@ const GameMenu := preload("res://game/ui/game_menu.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const SeededRng := preload("res://logic/core/rng.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
-const BounceScreen := preload("res://game/bounce/bounce_screen.gd")
-## The Arena and Bounce modes (Phase 6): their screens and flow.
+const LevelLook := preload("res://logic/fight/level_look.gd")
+## The Arena mode (Phase 6): its screens and flow.
 const ModesFlow := preload("res://game/modes_flow.gd")
 const WorldMapScreen := preload("res://game/world_map_screen.gd")
 const DebugScreen := preload("res://game/debug_screen.gd")
@@ -418,6 +418,8 @@ func _swap(next: Node2D) -> void:
 		Ellwynn.menu_leave()
 	stage.add_child(screen)
 	stage.move_child(menu, -1)
+	# leaving a crossing or a fight midway loses it: the menu asks first
+	menu.ask_first = next is ScrollScreen or next is FightScreen or next is AreaScreen
 
 
 ## The grown-up screens are silent: she stops when one opens.
@@ -466,7 +468,6 @@ func show_map() -> void:
 	m.who.connect(show_profile)
 	m.book.connect(show_book)
 	m.arena.connect(modes.arena)
-	m.bounce.connect(modes.bounce)
 	var p := ProfileStore.active()
 	m.player = {"nickname": p.get("nickname", ""), "picture": p.get("picture", "")}
 	_swap(m)
@@ -612,15 +613,21 @@ func _enter_area() -> void:
 	_in_debug_jump = false
 	if _rest_if_due():
 		return
-	var saved = save.get("run")
-	if saved is Dictionary and saved.get("area") == area_id and AreaFlow.run_level(saved) == play_grade:
-		_on_start(int(saved["grade"]), true)
-		return
 	var area := Content.area(area_id)
 	var grade_id := play_grade
 	if area.has("world") and levels.size() > 0:
 		# the menu's level number in this world (Lava 1 keeps id 1)
 		grade_id = Content.level_id(str(area["world"]), play_grade)
+	var saved = save.get("run")
+	if saved is Dictionary and saved.get("area") == area_id:
+		# Only a run at the menu's Level picks up again. A run kept from
+		# another Level (a Lava 2 crossing after Level 1 was picked) showed
+		# that Level's dice (Terrence 2026-12-19: "Level 1 lava crossing has
+		# 3 dice"), so it is dropped and the picked Level starts fresh.
+		if int(saved["grade"]) == grade_id or not (area.has("world") and levels.size() > 0):
+			_on_start(int(saved["grade"]), true)
+			return
+		save["run"] = null
 	if area.has("grades") and not area["grades"].has(grade_id) and not area["grades"].is_empty():
 		grade_id = int(area["grades"][0])
 	_on_start(grade_id, false)
@@ -692,7 +699,7 @@ func _start_scroll(area: Dictionary, grade_id: int, resume: bool) -> void:
 	var s := ScrollScreen.new()
 	s.debug_jump = _in_debug_jump
 	s.setup(run, save, debug_on)
-	# through the door: the miniboss, then the boss, then the mini map
+	# through the door: the boss, then the mini map
 	s.finished.connect(func():
 		# no heart lost on the way: the level's star (beside its clear mark)
 		if not run.hurt:
@@ -701,10 +708,11 @@ func _start_scroll(area: Dictionary, grade_id: int, resume: bool) -> void:
 	_swap.call_deferred(s)
 
 
-## One step after the crossing (AreaFlow): the miniboss duel, the boss fight
-## or the mini map. The step is saved before it starts, so the map's "Go"
+## One step after the crossing (AreaFlow): the boss duel (a miniboss duel
+## if an area still names one) or the mini map. The step is saved before it starts, so the map's "Go"
 ## (after the app closes) opens the same step again.
 func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
+	stage = AreaFlow.live_stage(area, stage)  # an old save's miniboss duel: the boss
 	var level := int(_grade(grade_id).get("num", play_grade))
 	_unlocked_before = AreaFlow.unlocked_list(save, Content.worlds(), level)
 	_beaten_before = AreaFlow.level_beaten(save, Content.worlds(), level)
@@ -751,9 +759,10 @@ func _start_duel(area: Dictionary, grade_id: int) -> void:
 	menu.visible = true
 	var f := FightScreen.new()
 	f.save = save
-	var fg := _fight_of(grade_id)
+	var fg := LevelLook.miniboss_fight(_grade(grade_id), _fight_of(grade_id))
 	f.setup(SeededRng.new(_new_seed()), int(fg["grade"]), area["miniboss"], false, true, debug_on)
-	f.fight.set_top(int(fg["top"]))
+	f.fight.set_math(fg)
+	LevelLook.apply(f.fight, _grade(grade_id))
 	f.done.connect(func(won: bool):
 		if won and not _in_debug_jump:
 			# the miniboss's card in the monster book (saved by _start_stage)
@@ -762,30 +771,31 @@ func _start_duel(area: Dictionary, grade_id: int) -> void:
 	_swap.call_deferred(f)
 
 
-## The boss fight (Match Bounce). A win (the gem bucket is banked by the
-## screen) leads to the mini map; on a loss "Try" fights the boss again and
-## "Map" goes to the mini map with the boss still saved for the map's "Go".
-func _start_boss(area: Dictionary, grade_id: int, again := false) -> void:
-	Music.play_boss(str(area.get("world", "lava_caves")))
+## The boss fight: a duel with the world's boss, a step harder than the
+## miniboss duels were (Terrence 2026-12-08: the Match Bounce boss is gone
+## from the levels). A loss shows "Try again" and starts the duel over by
+## itself (FightScreen), so it only ends in a win: the bucket of the world's
+## currency (banked by the screen), then the mini map.
+func _start_boss(area: Dictionary, grade_id: int) -> void:
+	var world := str(area.get("world", "lava_caves"))
+	Music.play_boss(world)
 	menu.visible = true
-	var b := BounceScreen.new()
-	b.world_id = str(area.get("world", "lava_caves"))
-	b.again = again  # Try: no "here it is" line again
-	b.setup(SeededRng.new(_new_seed()), int(_grade(grade_id).get("boss_grade", grade_id)), debug_on)
-	b.save = save
+	var f := FightScreen.new()
+	f.save = save
+	# the boss brings in the next world's idea (logic/fight/level_look.gd)
+	var fg := LevelLook.boss_fight(_grade(grade_id), _fight_of(grade_id))
+	f.setup(SeededRng.new(_new_seed()), int(fg["grade"]), str(area["boss"]), false, true, debug_on)
+	f.fight.set_math(fg)
+	LevelLook.apply(f.fight, _grade(grade_id), true)
 	# big bonuses come once: the first clear of a world at a Level, the most
 	# for the clear that finishes the Level; a replay pays small
-	var bonus := AreaFlow.boss_bonus(save, Content.worlds(), b.world_id, grade_id)
-	b.set_bonus(bonus)
-	b.done.connect(func(won: bool):
+	var bonus := AreaFlow.boss_bonus(save, Content.worlds(), world, grade_id)
+	f.set_bonus(bonus)
+	f.done.connect(func(won: bool):
 		if won:
 			_boss_win = bonus
-			_start_stage(area, grade_id, AreaFlow.next_stage(area, AreaFlow.BOSS))
-		elif b.to_map:
-			show_world_map.call_deferred(-1)
-		else:
-			_start_boss.call_deferred(area, grade_id, true))
-	_swap.call_deferred(b)
+		_start_stage(area, grade_id, AreaFlow.next_stage(area, AreaFlow.BOSS) if won else AreaFlow.BOSS))
+	_swap.call_deferred(f)
 
 
 var _unlocked_before := []

@@ -78,7 +78,7 @@ herself.
 - Your line: ____
 
 **C3. Which stone is safe?** · read aloud · 1 to 2 versions
-- On screen now: "Which stone is safe?" in the talk box, after the dice land. The child taps a numbered stone, then Go.
+- On screen now: "Which rock is safe?" in the talk box, after the dice land, with each world's own word (2026-12-13): rock (Lava), stalagmite (Crystal Mines), tussock (Bog), mushroom (Mushroom Forest), star (Space). A recording should name the world's word, or say a neutral line. The child taps a numbered stone, then Go.
 - Your line: ____
 
 **C4. Wrong stone** · short · 3 versions
@@ -123,7 +123,7 @@ herself.
 ## Region boss (she is seen, full body)
 
 **B1. The boss appears** · medium · 1 per boss
-- When: the Match Bounce fight starts. Lava Caves boss: the Large Skeleton Dragon.
+- When: the boss duel starts. Lava Caves boss: the Large Skeleton Dragon.
 - Your line: ____
 
 **B2. Boss beaten: congratulations** · long · 1 to 2 per boss

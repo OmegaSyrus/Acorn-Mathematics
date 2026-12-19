@@ -19,17 +19,23 @@ extends Node2D
 
 signal open_world(world: Dictionary)
 
+const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
+const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
+const Store := preload("res://logic/core/store.gd")
 const Marks := preload("res://game/ui/marks.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const Content := preload("res://logic/core/content.gd")
 const Book := preload("res://logic/core/book.gd")
 const Trophy := preload("res://game/ui/trophy.gd")
 ## The "New hero!" pop: a panel in the middle, tap anywhere to close it.
-const POP := Rect2(300, 110, 360, 330)
+const POP := Rect2(282, 75, 396, 390)
+const REWARD_ICONS := ["gems", "crystals", "brooches", "leaves", "feathers"]
+const BURST_COLORS := [Color("#ff885c"), Color("#cba8ff"), Color("#6cdddb"), Color("#bce674"), Color("#88bdff")]
 const EllwynnRef := preload("res://game/ellwynn.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 ## The "Level N" title: a tap says the prompt again.
@@ -63,6 +69,12 @@ var _ids := {}          # world id -> its level ids by number (Content.level_ids
 var new_heroes: Array = []  # Level heroes just won, shown one by one before the map
 var _pop_hero := ""         # the hero in the pop now, "" for none
 var _pop := 0.0             # 0..1 the pop growing in
+var _reward_level := 0
+var _reward_name := ""
+var _party_start := 0.0
+var _sneeze_at := -10.0
+var _last_pat := -10.0
+var _pats := 0
 ## What Ellwynn says first, after a boss (Ellwynn.after_boss_lines): [[cue, take]],
 ## each after the one before is done, then "Pick a world!" (P1).
 var lines: Array = []
@@ -80,6 +92,7 @@ func setup(profile: Dictionary, world_list: Array, just_unlocked := -1, menu_lev
 
 
 func _ready() -> void:
+	add_child(CozyScene.make(0.5))  # the cozy oak den behind the screen
 	choice = ChoiceWidget.new()
 	add_child(choice)
 	var rects := []
@@ -130,24 +143,59 @@ func _speak() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Pointer.is_press(event) and TITLE_RECT.has_point(Pointer.local_pos(self, event)):
+	if not Pointer.is_press(event) or _pop_hero != "":
+		return
+	var p := Pointer.local_pos(self, event)
+	# Only the exposed part of the sprite reacts. The world button below
+	# it always opens the world, even during a sneeze.
+	var here := _hero_at()
+	var size := Look.hero_texture().get_size()
+	var head := Rect2(_hero_foot(here) - Vector2(size.x / 2, size.y), size)
+	if head.has_point(p) and not node_rect(here).grow(ChoiceWidget.PAD).has_point(p):
+		get_viewport().set_input_as_handled()
+		_pat_hero()
+	elif TITLE_RECT.has_point(p):
 		var ell := EllwynnRef.here(self)
 		if ell != null and ell.replay_prompt():
 			get_viewport().set_input_as_handled()
+
+
+func _pat_hero() -> void:
+	if _t - _sneeze_at < 0.7:
+		return
+	_pats = _pats + 1 if _t - _last_pat < 1.1 else 1
+	_last_pat = _t
+	if _pats < 3:
+		Beeper.play("hop", -5.0, 1.0 + 0.2 * _pats)
+	else:
+		_pats = 0
+		_sneeze_at = _t
+		Beeper.play("hero_sneeze" if Beeper.has_sound("hero_sneeze") else "poof")
+
+
+func _hero_foot(here: int) -> Vector2:
+	return Vector2(XS[here], YS[here] - R * 0.35 + sin(_t * 3.0) * 3.0)
 
 
 ## "New hero!": the hero grows in on a panel with a chime and sparkles;
 ## a tap anywhere (after the usual lockout) closes it.
 func _show_new_hero(id: String) -> void:
 	_pop_hero = id
+	var item := Store.item(Store.catalog(), id)
+	_reward_level = int(item.get("reward", {}).get("level_pass", 0))
+	_reward_name = str(item.get("name", ""))
 	_pop = 0.0
 	await get_tree().create_timer(0.3).timeout
-	Beeper.good()
+	_party_start = _t
+	var cue := "level_finale" if _reward_level == LEVELS else "level_fanfare"
+	Beeper.play(cue if Beeper.has_sound(cue) else "win")
 	Beeper.gems(4)
-	create_tween().tween_property(self, "_pop", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var reveal := create_tween()
+	reveal.tween_property(self, "_pop", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	choice.show_highlight = false
 	choice.present([Rect2(-480, -100, 1920, 740)])
 	await choice.picked
+	reveal.kill()
 	choice.show_highlight = true
 	Beeper.tone(660.0, 0.08)
 	_pop_hero = ""
@@ -186,7 +234,6 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.1, 0.08, 0.12))
 	_label(font, Vector2(120, 110), 720, "Level %d" % level, 56, Color(1.0, 0.7, 0.3))
 	# the path: dots between the worlds, gold up to the hero
 	var here := _hero_at()
@@ -200,7 +247,16 @@ func _draw() -> void:
 	for i in worlds.size():
 		_draw_world(font, i)
 	var tex := Look.hero_texture()
-	var foot := Vector2(XS[here], YS[here] - R * 0.35 + sin(_t * 3.0) * 3.0)
+	var foot := _hero_foot(here)
+	var puff := (_t - _sneeze_at) / 0.65
+	foot.y -= 9.0 * sin(PI * clampf((_t - _last_pat) / 0.28, 0.0, 1.0))
+	if puff < 1.0:
+		foot.x -= 10.0 * sin(PI * sqrt(puff))
+		var nose := foot + Vector2(tex.get_width() * 0.45, -tex.get_height() * 0.52)
+		for k in 9:
+			var offset := Vector2(85 + (k % 3) * 18, (k - 4) * 13 - puff * 38) * puff
+			draw_circle(nose + offset, (1.0 - puff) * (5 + k % 4), Color(GOLD if k % 2 else INK, 1.0 - puff))
+	HeroFlair.draw(self, foot, tex.get_size(), _t)
 	draw_texture(tex, (foot - Vector2(tex.get_width() / 2.0, tex.get_height())).round())
 	if _pop_hero != "":
 		_draw_new_hero(font)
@@ -209,21 +265,29 @@ func _draw() -> void:
 ## The pop: dims the map, a panel with "New hero!", the hero at 1:1 on a
 ## glow with stars turning round it.
 func _draw_new_hero(font: Font) -> void:
-	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6 * _pop))
+	if _pop <= 0.0:
+		return
+	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.03, 0.02, 0.08, 0.82 * _pop))
+	_draw_fireworks(_t - _party_start)
 	var s := maxf(_pop, 0.01)
 	var c := POP.get_center()
 	draw_set_transform(c, 0.0, Vector2(s, s))
 	var r := Rect2(-POP.size / 2.0, POP.size)
-	RoundBox.fill(self, r, Color(0.16, 0.11, 0.1), 24.0)
-	_label(font, Vector2(r.position.x, r.position.y + 62), r.size.x, "New hero!", 46, GOLD)
-	var feet := Vector2(0, r.end.y - 50)
+	RoundBox.button(self, r, Color(0.16, 0.11, 0.1), 24.0)
+	var title := "Level %d clear!" % _reward_level if _reward_level else "New hero!"
+	_label(font, Vector2(r.position.x, r.position.y + 54), r.size.x, title, 40, GOLD)
+	for i in 5:
+		Trophy.draw(self, Vector2((i - 2) * 42 - 14, r.position.y + 72), true, 2)
+	var feet := Vector2(0, r.end.y - 108)
 	draw_circle(feet + Vector2(0, -60), 82.0, Color(1.0, 0.85, 0.4, 0.18))
 	for k in 6:
 		var a := _t * 1.2 + TAU * k / 6.0
-		_draw_star(feet + Vector2(0, -60) + Vector2(cos(a), sin(a)) * 104.0, 10.0)
+		_draw_star(feet + Vector2(116.0 * cos(a), -60.0 + 88.0 * sin(a)), 10.0)
 	draw_set_transform(Vector2.ZERO)
 	if _pop < 0.98:
 		return
+	_label(font, Vector2(POP.position.x, POP.end.y - 48), POP.size.x, "New hero: " + _reward_name, 30, GOLD)
+	_label(font, Vector2(POP.position.x, POP.end.y - 16), POP.size.x, "Tap to continue", 20, INK)
 	# the hero at 1:1 (never scaled, Look.CHAR_PX), once the panel is full size
 	var tex := Look.hero_texture(_pop_hero)
 	var bob := absf(sin(_t * 3.0)) * 4.0
@@ -232,6 +296,30 @@ func _draw_new_hero(font: Font) -> void:
 	draw_circle(Vector2.ZERO, 34.0, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
 	draw_texture(tex, at.round())
+
+
+## Each world gets a burst and its own currency. The shower is purely
+## decorative. Time-based paths leave the gameplay RNG and save alone.
+func _draw_fireworks(elapsed: float) -> void:
+	var finale := _reward_level == LEVELS
+	for i in REWARD_ICONS.size():
+		var age := elapsed - 0.21 * i
+		if age < 0.0:
+			continue
+		var side := -1 if i % 2 == 0 else 1
+		var origin := Vector2(480 + side * (270 + 14 * (i % 3)), 130 + 132 * (i >> 1))
+		var phase := fmod(age, 2.6)
+		if phase < 1.1:
+			var count := 20 if finale else 12
+			for j in count:
+				var v := Vector2.from_angle(TAU * j / count) * (80 + 30 * (j % 2))
+				var p := origin + v * (1.0 - exp(-3.0 * phase)) + Vector2.DOWN * 68.0 * phase * phase
+				var color: Color = GOLD if finale and j % 2 else BURST_COLORS[i]
+				draw_rect(Rect2(p.round(), Vector2(6, 6)), Color(color, 1.0 - phase / 1.1))
+		for j in (6 if finale else 3):
+			var fall := fmod(age * 0.46 + j * 0.39, 1.0)
+			var x := 480 + side * (222 + (i * 31 + j * 43) % 120 + 10 * sin(fall * TAU))
+			CurrencyIcon.draw(self, REWARD_ICONS[i], Vector2(x, -18 + fall * 576), 24)
 
 
 func _draw_world(font: Font, i: int) -> void:
