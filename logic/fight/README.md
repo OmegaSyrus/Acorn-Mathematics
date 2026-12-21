@@ -16,11 +16,24 @@ var fight = Fight.new(rng, grade, "blorp", Monsters.hearts_of("blorp"))
 # fight.attack.choices                 -> four values; show as dice faces
 #                                         (fight.choice_style == DICE) or numerals
 var out = fight.choose(tapped_index)   # on a tap; no timer, the wind-up waits
-# out.right        parry + riposte (monster "blocked" then "hurt") or the hit lands ("strike")
+# out.right        whether the chosen answer was correct
+# out.hero_hit / out.monster_hit   which fighter lost a heart, if either
 # out.answer       fade the numeral in beside the dots
 # out.state        RESOLVING, WON (monster "collapse") or LOST (hero collapses)
 fight.next_exchange()                  # when the reaction has finished playing
 ```
+
+The equipped weapon is the last optional argument to `Fight.new` and `Duel.new`.
+See the [weapon rules](../../README.md#the-store) for prices and effects.
+`choose()` reports the phase just answered, the actual damage and whether
+the hero took a hit, healed or absorbed a hit. Only `next_exchange()`
+advances the phase. The Bog pair splits excess damage between its members.
+The bow keeps the same target while drawing and shooting.
+
+The fight screen loads `staff_charge` from the active profile and saves it on
+each correct staff roll. Other weapon effects reset at the start of a fight.
+Pass `fight.took_damage` to `ScrollRun.resolve_fight` so a healed heart still
+counts against a perfect crossing.
 
 On `LOST`, read `fight.on_loss`: `RESTART_AREA` for monsters and mimics (call the path
 layer's fail), `RESTART_DUEL` for the duel (call `duel.restart()`, nothing else is lost).
@@ -30,8 +43,9 @@ Chests: `Chest.resolve(is_mimic, answered_right)` gives `OPENED`, `STAYS_SHUT` o
 fight one heart down when the lock was answered right. Mimic-ness is set when the area is
 built, never by a wrong answer.
 
-Duel: `Duel.new(rng, grade, "lava_miniboss")`. Same exchange, big plain numerals, 3 fresh
-hearts each, `restart()` on a loss. A win leads straight into the boss (not built here).
+`Duel.new(rng, grade, "lava_miniboss")` uses the same exchanges with numeral choices.
+The hero starts with three hearts and the miniboss with four. Call `restart()` on a loss.
+A win leads straight into the boss.
 
 Placeholder states each fighter needs: `Monsters.STATES` (idle, wind_up, blocked, hurt,
 strike, collapse, gloat). Mimic tells: `Monsters.MIMIC_TELLS`.
@@ -65,8 +79,9 @@ at 14% or under.
 
 ## The graybox fight screen
 
-`game/fight/fight_screen.gd`: `setup(rng, grade, monster_id, first_strike, duel, show_debug)`,
-add it as a child, `await done` for `won`. The area screen does this for `fight` tasks and
+Set the fight screen's `save` before calling `setup(rng, grade, monster_id, first_strike, duel, show_debug)`
+so it can resolve the equipped weapon. Add it as a child and await `done` for the result.
+The area screen does this for `fight` tasks and
 mimics (`_fight()` in `game/area_screen.gd`) with `run.rng`, so replays stay seeded. The
 monster is its sprite mirrored to face the hero (Blorp, Craggy) or a labelled box, with a label
 naming the reaction it is playing; the attack dice tumble in as 3D cubes wearing the pixel

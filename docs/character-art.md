@@ -99,3 +99,14 @@ melee weapon lunges in on the clip's hit frame; a projectile (art in
 from the fighter's hand to the hero's shield (blocked: it glances off) or
 body. Each names an impact style drawn in code and its sounds (`audio/sfx`).
 Expressions are 32x32 PixelLab icons in `art/fx/emote/`.
+
+## Shop weapons and answer art (2026-12-21)
+
+- Held weapons: `art/weapons/<id>.png` (PixelLab Pro 64x64, staff 64x128,
+  cleaned with `clean.py --outline`), drawn 1:1 by `game/ui/weapon_art.gd`.
+  `GRIPS` = the art pixel in the hand, `POSES` = rest angle, swing angle and
+  lift. The staff stands upright in the hand, crystal above the head.
+- Answer art: `art/ui/answers/<weapon>.png` (PixelLab Pro 128x128) and the
+  effect overlays made from them (lit leaves, cracks, frost, runes), drawn by
+  `game/ui/answer_art.gd`. The basic shield keeps the studded shield.
+- Clips: `tools/stills/weapon_stills.tscn -- --out=DIR --heroes=fox,turtle`.

@@ -47,17 +47,17 @@ const MENU_POS := Vector2(130, 284)
 const BODY_SIZE := Vector2(160, 256)
 ## The part of the image she covers (bounding box of the art), for taps.
 const BODY_TAP := Rect2(9, 6, 135, 250)
-## The pop-in portrait: bottom left of the 4:3 band, in a gold frame.
-const POP_POS := Vector2(132, 420)
+## Keep pop-ins above the answers even when a victory line carries into a fight.
 const POP_PAD := 4.0
-## The answer pop-in after a wrong guess: top left, just below the hearts
-## (Terrence 2026-11-12), clear of the fight's shields and the crossing's
-## stones, sliding in from the left.
 const ANSWER_POS := Vector2(132, 62)
+## Bounds of the compact portrait and its number between the dice and choices.
+const COMBAT_PORTRAIT := Rect2(132, 194, 68, 110)
 ## How often an enemy win brings the pop-in (Terrence 2026-11-07: 1 in 3).
 const POP_CHANCE := 1.0 / 3.0
-## How often a right answer is followed by a cheer ("Woo-hoo!" / C3): 1 in 3.
-const RIGHT_CHEER_CHANCE := 1.0 / 3.0
+## Optional C3 cheer, after a correct answer on the crossing or in combat.
+const CHEER_WINDOW := 6
+const CHEER_LOW := 1.0 / 7.0
+const CHEER_HIGH := 1.0 / 4.0
 ## Chests: a voice line on most, not all, so it stays special.
 const CHEST_CHANCE := 2.0 / 3.0
 ## Music dips by this much while she talks.
@@ -112,6 +112,8 @@ var last_prompt := ""
 var _last_take := 0               # the take of last_prompt (prompt_take), 0 all
 ## The active child's save (taught first turn flags), set by use_save().
 var _save_ref: Dictionary = {}
+var _recent_answers: Array[int] = []
+var _cheer_profile := ""
 var _last_pick: Dictionary = {}   # cue id -> file played last, to avoid repeats
 var _tts_voice := ""
 var _tts_until := 0.0             # Time (s) her stand-in voice should be done by
@@ -362,6 +364,7 @@ func say_answer(n: int) -> void:
 ## runs the same with the sound off; nothing waits on it unless it asks
 ## is_counting().
 func say_counting(steps: Array, answer: int, on_step: Callable) -> void:
+	_record_answer(false)
 	if steps.is_empty() or not _has_numbers(steps):
 		say_answer(answer)
 		return
@@ -441,15 +444,32 @@ func say_count(n: int) -> void:
 	_duck(ANSWER_DUCK_DB)
 
 
-## A right guess (Terrence 2026-11-17): she says the right number straight
-## away, while the hero moves on, and 1 time in 3 celebrates with "Woo-hoo!"
-## (or a recorded C3 take), so the number always comes before the celebration.
+## The two ends of the same curve celebrate a streak or a recovery.
+## Unplayed slots are neutral. Score before adding this answer so the
+## first success after a string of misses gets the full encouragement.
+func cheer_chance() -> float:
+	var balance := 0
+	for score in _recent_answers:
+		balance += score
+	var extreme := absf(float(balance)) / CHEER_WINDOW
+	return lerpf(CHEER_LOW, CHEER_HIGH, smoothstep(0.0, 1.0, extreme))
+
+
+func _record_answer(right: bool) -> void:
+	if _recent_answers.size() == CHEER_WINDOW:
+		_recent_answers.pop_front()
+	_recent_answers.append(1 if right else -1)
+
+
+## Always say the number first. Only the optional C3 cheer is randomized.
 func say_right(n: int) -> void:
+	var chance := cheer_chance()
+	_record_answer(true)
 	var line: Array = []
 	var file := answer_file(n)
 	if file != "":
 		line.append({"file": file, "bubble": ""})
-	if rng.randf() < RIGHT_CHEER_CHANCE:
+	if rng.randf() < chance:
 		var cheer := lines_for("C3")
 		line.append({"file": WOOHOO if cheer.is_empty() else String(cheer[rng.randi() % cheer.size()]["file"]), "bubble": ""})
 	if line.is_empty():
@@ -564,6 +584,11 @@ func prompt_take(cue: String, n: int) -> bool:
 
 ## The active child's save: the taught first turn marks it (save["taught"]).
 func use_save(save: Dictionary) -> void:
+	# main.gd reuses the same Dictionary when switching children.
+	var profile := str(save.get("profile", ""))
+	if profile != _cheer_profile:
+		_recent_answers.clear()
+		_cheer_profile = profile
 	_save_ref = save
 
 
@@ -976,22 +1001,27 @@ func _draw_fig() -> void:
 		"boss":
 			var x := lerpf(-200.0, MENU_POS.x, _ease(_slide))
 			_draw_body(Vector2(roundf(x), MENU_POS.y))
-		"pop":
-			var y := lerpf(560.0, POP_POS.y, _ease(_slide))
-			_draw_portrait(Vector2(POP_POS.x, roundf(y)))
-		"answer":
-			var x := lerpf(-240.0, ANSWER_POS.x, _ease(_slide))
-			_draw_portrait(Vector2(roundf(x), ANSWER_POS.y))
+		"pop", "answer":
+			var combat := get_tree().has_group("combat_screen")
+			var pos := COMBAT_PORTRAIT.position if combat else ANSWER_POS
+			var x := lerpf(-240.0, pos.x, _ease(_slide))
+			if combat:
+				# Clear even a full four-die row. Stack the number under her face.
+				_fig.draw_set_transform(Vector2(roundf(x), pos.y), 0.0, Vector2.ONE * (COMBAT_PORTRAIT.size.x / 102.0))
+				_draw_portrait(Vector2.ZERO, true)
+				_fig.draw_set_transform(Vector2.ZERO)
+			else:
+				_draw_portrait(Vector2(roundf(x), ANSWER_POS.y))
 
 
 ## Her 96 px portrait in a gold frame, with her bubble to its right.
-func _draw_portrait(at: Vector2) -> void:
+func _draw_portrait(at: Vector2, stacked := false) -> void:
 	var r := Rect2(at - Vector2(POP_PAD, POP_PAD), Vector2(96, 96) + Vector2(POP_PAD, POP_PAD) * 2)
 	_fig.draw_rect(r.grow(3), DARK)
 	_fig.draw_rect(r, GOLD)
 	_fig.draw_texture(BUST, r.position + Vector2(POP_PAD, POP_PAD))
 	if bubble != "":
-		_draw_bubble(r.position + Vector2(r.size.x + 8, 10))
+		_draw_bubble(at + Vector2(10, 110) if stacked else r.position + Vector2(r.size.x + 8, 10))
 
 
 func _draw_body(at: Vector2) -> void:

@@ -7,20 +7,20 @@ extends RefCounted
 ##                     \--> WON  (monster collapses)
 ##                     \--> LOST (hero collapses)
 ##
-## Two phases take turns (Terrence, 2026-11-07), the monster first:
+## With a shield two phases take turns, the monster first:
 ##   BLOCK: the monster attacks; the child picks the right shield to block it.
 ##          A wrong shield lets the blow land: the hero loses a heart.
 ##   BASH:  the hero's "Shield bash"; a right shield costs the monster a
 ##          heart, a wrong one just misses (no heart lost).
-## The monster holds its wind-up for as long as the child needs.
+## Other weapons can charge, deal multiple damage or earn a bonus roll.
+## All wait as long as the child needs.
 
 const AttackGen = preload("res://logic/fight/attack_gen.gd")
 const GradesLib = preload("res://logic/core/grades.gd")
 
 enum State { WIND_UP, RESOLVING, WON, LOST }
 
-## Whose turn the current question is: the monster's attack or the hero's bash.
-enum Phase { BLOCK, BASH }
+enum Phase { BLOCK, BASH, STRIKE, DRAW, SHOOT, BONUS }
 
 ## What the choices look like on screen. Monster fights use dice faces,
 ## except at Acorn: there the rolled die shows dots and the shields show big
@@ -51,6 +51,10 @@ var monster_hearts: int
 var monster_max_hearts: int
 var state: int = State.WIND_UP
 var phase: int = Phase.BLOCK
+var weapon: String
+var charge := 0
+var took_damage := false
+var _next_phase: int
 ## Hearts the hero can have at most: 3, or more when a heart picked up on the
 ## crossing carries into the fight.
 var hero_max_hearts: int = HERO_HEARTS
@@ -74,8 +78,11 @@ var wrong_count: int = 0
 
 ## first_strike: the monster starts one heart down (a mimic whose lock the
 ## child answered right).
-func _init(p_rng, p_grade: int, p_monster_id: String, p_monster_hearts: int, first_strike := false) -> void:
+func _init(p_rng, p_grade: int, p_monster_id: String, p_monster_hearts: int, first_strike := false,
+		p_weapon := "basic_shield") -> void:
 	rng = p_rng
+	weapon = p_weapon
+	_reset_weapon()
 	grade = p_grade
 	monster_id = p_monster_id
 	monster_max_hearts = p_monster_hearts
@@ -86,11 +93,64 @@ func _init(p_rng, p_grade: int, p_monster_id: String, p_monster_hearts: int, fir
 	_wind_up()
 
 
+func _reset_weapon() -> void:
+	if weapon != "magic_staff":
+		charge = 0
+	took_damage = false
+	match weapon:
+		"basic_shield", "acorn_shield":
+			phase = Phase.BLOCK
+		"bow":
+			phase = Phase.DRAW
+		_:
+			phase = Phase.STRIKE
+
+
+## Count the attack's damage and set up the next roll. Keep the current
+## phase until the screen has played its reaction.
+func _damage(right: bool) -> int:
+	_next_phase = phase
+	match phase:
+		Phase.BLOCK:
+			charge = 1 if right and weapon == "acorn_shield" else 0
+			_next_phase = Phase.BASH
+			return 0
+		Phase.BASH:
+			_next_phase = Phase.BASH if charge == 1 else Phase.BLOCK
+			charge = 0
+		Phase.DRAW:
+			_next_phase = Phase.SHOOT if right else Phase.DRAW
+			return 0
+		Phase.SHOOT:
+			_next_phase = Phase.DRAW
+			return 3 if right else 0
+		Phase.BONUS:
+			_next_phase = Phase.STRIKE
+		Phase.STRIKE:
+			match weapon:
+				"boomerang":
+					if right:
+						_next_phase = Phase.BONUS
+				"warhammer":
+					# One hit followed by a double hit. A miss breaks the chain.
+					charge = 1 if right and charge == 0 else 0
+					return (1 if charge else 2) if right else 0
+				"frost_wand":
+					# Once frozen, hold the protection until the next mistake.
+					charge = mini(2, charge + 1) if right else 0
+				"magic_staff":
+					if right:
+						charge = (charge + 1) % 3
+						if charge == 0:
+							hero_hearts = mini(hero_max_hearts, hero_hearts + 1)
+	return 1 if right else 0
+
+
 ## The child taps choice `index` (0..3). Returns the outcome so the game can
 ## play the right reaction:
-##   phase:          BLOCK or BASH, the phase this answer was for
-##   right:          BLOCK: blocked (else the hit lands, a hero heart);
-##                   BASH: the bash lands (a monster heart; else a miss)
+##   phase:          the roll just answered
+##   right:          whether the answer was correct
+##   hero_hit, monster_hit: who lost a heart, if anyone
 ##   answer_index:   which choice was right, to light it after the answer
 ##   answer:         the number, to fade in beside the dots
 ##   hero_hearts, monster_hearts: after this exchange
@@ -100,14 +160,18 @@ func choose(index: int) -> Dictionary:
 	assert(index >= 0 and index < attack.choices.size())
 	exchange_count += 1
 	var right: bool = attack.is_right(index)
+	var old_hearts := hero_hearts
+	var frozen := weapon == "frost_wand" and charge == 2
+	var hero_hit := not right and not frozen and phase != Phase.BASH and phase != Phase.BONUS
+	var damage := mini(monster_hearts, _damage(right))
 	if right:
 		right_count += 1
-		if phase == Phase.BASH:
-			monster_hearts -= 1
 	else:
 		wrong_count += 1
-		if phase == Phase.BLOCK:
-			hero_hearts -= 1
+	monster_hearts -= damage
+	if hero_hit:
+		hero_hearts -= 1
+		took_damage = true
 	if monster_hearts <= 0:
 		state = State.WON
 	elif hero_hearts <= 0:
@@ -117,6 +181,11 @@ func choose(index: int) -> Dictionary:
 	return {
 		"phase": phase,
 		"right": right,
+		"monster_hit": damage > 0,
+		"damage": damage,
+		"hero_hit": hero_hit,
+		"healed": hero_hearts > old_hearts,
+		"absorbed": frozen and not right,
 		"chosen_index": index,
 		"answer_index": attack.answer_index,
 		"answer": attack.answer,
@@ -126,11 +195,9 @@ func choose(index: int) -> Dictionary:
 	}
 
 
-## Starts the next exchange after the block or bash has played: a block is
-## followed by the hero's bash, a bash by the monster's next attack.
 func next_exchange() -> void:
 	assert(state == State.RESOLVING, "Fight.next_exchange: fight is not mid-exchange")
-	phase = Phase.BASH if phase == Phase.BLOCK else Phase.BLOCK
+	phase = _next_phase
 	_wind_up()
 
 
