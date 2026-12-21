@@ -105,8 +105,12 @@ func test_pictures_are_the_14_shop_looks() -> bool:
 		# the Level 4 to 6 Bolts (Phase 6) are paints of Bolt, not new looks
 		if not (it.has("paint") and Store.reward_level(it) > 0):
 			heroes.append(it["id"])
+	# the 14 pictures are fixed by the family backend (Acorn-Backend picture
+	# ids); the heroes added to the shop on 2026-12-21 are not pictures yet
+	var later := ["viking", "bear", "mole", "owl", "frog", "otter", "badger", "mouse", "fawn", "space_cat"]
 	for id in heroes:
-		check(Profiles.PICTURES.has(id), "shop hero %s is a picture" % id)
+		if not later.has(id):
+			check(Profiles.PICTURES.has(id), "shop hero %s is a picture" % id)
 	for id in Profiles.PICTURES:
 		check(heroes.has(id), "picture %s is a shop hero" % id)
 	eq(Profiles.PICTURES.slice(0, 3), ["robodragon", "bolt_red", "bolt_green"], "Bolt first")

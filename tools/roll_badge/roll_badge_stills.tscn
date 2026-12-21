@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/roll_badge/roll_badge_stills.gd" id="1"]
+
+[node name="RollBadgeStills" type="Node2D"]
+script = ExtResource("1")

@@ -28,6 +28,9 @@ func _ready() -> void:
 	shop.tab = "dice"
 	shop._present({"what": "tab", "id": "dice"})
 	for id in ["lava", "rainbow", "galaxy"]:
+		# twelve cards a page (2026-12-21): open the page that holds it
+		shop._page_to(id)
+		shop._present({"what": "tab", "id": "dice"})
 		_check(shop.targets.any(func(t): return t.id == id and t.what == "card"), "Missing card " + id)
 		shop._tap_card(id)
 		_check(shop.selected == id and not save.owned.has(id), "First tap must only select " + id)
