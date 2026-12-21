@@ -46,7 +46,9 @@ const MONSTER_ART := {
 ##   ledge_tint: the start and far-shore ledges (basalt tile) tinted to fit
 ##   monsters:   ids that belong to this world (picks the fight room)
 ##   boss:       the boss's fighter id (its duel ends the crossing, 2026-12-08)
-##   boss_head / boss_arm and where they sit, the treasure room behind the boss
+##   boss_body:  the boss standing whole in its treasure room for its duel, 1:1
+##               (Terrence 2026-12-21: no floating heads)
+##   boss_head:  the old head picture, only the Book's face window crops it
 ##   sky:        (Space) the colour above the backdrop at half size, in place
 ##               of the cave roof, with twinkling stars drawn over it
 ##   stars:      twinkling stars over the whole crossing
@@ -63,8 +65,7 @@ const THEMES := {
 		"glow": true, "ledge_tint": Color(1, 1, 1),
 		"boss": "skeleton_dragon", "monsters": ["blorp", "craggy", "surtling", "mimic", "lava_miniboss"],
 		"fight_bg": "res://art/lava/fight-bg.png",
-		"boss_head": "res://art/boss/skeleton-dragon.png", "head_at": Vector2(716, -34),
-		"boss_arm": "res://art/boss/bone-arm.png", "arm_at": Vector2(700, 196),
+		"boss_body": "res://art/boss/skeleton-dragon-body.png", "boss_head": "res://art/boss/skeleton-dragon.png",
 		"treasure": "res://art/boss/treasure-cave.png", "boss_label": "Dragon",
 	},
 	"crystal_mines": {
@@ -78,8 +79,7 @@ const THEMES := {
 		"glow": false, "ledge_tint": Color(0.62, 0.72, 0.95),
 		"boss": "knocker_king", "monsters": ["knocker", "gem_dwarf", "svartalf", "crystal_miniboss"],
 		"fight_bg": "res://art/crystal/fight-bg.png",
-		"boss_head": "res://art/crystal/knocker-king.png", "head_at": Vector2(700, -40),
-		"boss_arm": "res://art/crystal/king-hammer.png", "arm_at": Vector2(728, 300),
+		"boss_body": "res://art/crystal/knocker-king-body.png", "boss_head": "res://art/crystal/knocker-king.png",
 		"treasure": "res://art/crystal/treasure-room.png", "boss_label": "Knocker King",
 	},
 	"bog": {
@@ -92,8 +92,7 @@ const THEMES := {
 		"glow": false, "ledge_tint": Color(0.6, 0.62, 0.45),
 		"boss": "jenny_greenteeth", "monsters": ["wispling", "nixie", "draugr", "tiddy_mun", "bog_miniboss"],
 		"fight_bg": "res://art/bog/fight-bg.png",
-		"boss_head": "res://art/bog/jenny-greenteeth.png", "head_at": Vector2(690, -40),
-		"boss_arm": "res://art/bog/jenny-arm.png", "arm_at": Vector2(700, 230),
+		"boss_body": "res://art/bog/jenny-greenteeth-body.png", "boss_head": "res://art/bog/jenny-greenteeth.png",
 		"treasure": "res://art/bog/treasure-room.png", "boss_label": "Jenny",
 		"bubble": Color(0.65, 0.8, 0.5),
 	},
@@ -108,8 +107,7 @@ const THEMES := {
 		"glow": false, "ledge_tint": Color(0.55, 0.7, 0.4),
 		"boss": "green_man", "monsters": ["pixie", "hobgoblin", "boggart", "mushroom_miniboss"],
 		"fight_bg": "res://art/mushroom/fight-bg.png",
-		"boss_head": "res://art/mushroom/green-man.png", "head_at": Vector2(690, -40),
-		"boss_arm": "res://art/mushroom/branch-arm.png", "arm_at": Vector2(712, 285),
+		"boss_body": "res://art/mushroom/green-man-body.png", "boss_head": "res://art/mushroom/green-man.png",
 		"treasure": "res://art/mushroom/treasure-room.png", "boss_label": "Green Man",
 		"bubble": Color(0.95, 0.9, 0.7),
 	},
@@ -125,8 +123,7 @@ const THEMES := {
 		"sky": Color(0.027, 0.024, 0.1), "stars": true,
 		"boss": "fenrir", "monsters": ["star_squirrel", "moon_hobgoblin", "fenrir_pup", "space_miniboss"],
 		"fight_bg": "res://art/space/fight-bg.png",
-		"boss_head": "res://art/space/fenrir.png", "head_at": Vector2(716, -44),
-		"boss_arm": "res://art/space/fenrir-paw.png", "arm_at": Vector2(738, 236),
+		"boss_body": "res://art/space/fenrir-body.png", "boss_head": "res://art/space/fenrir.png",
 		"treasure": "res://art/space/treasure-room.png", "boss_label": "Fenrir",
 	},
 }

@@ -119,6 +119,13 @@ func test_worlds() -> bool:
 			check(th.get("boss", "") == boss and ResourceLoader.exists(str(th["boss_head"])),
 					"world %s draws boss %s" % [w["id"], boss])
 			check(WorldTheme.world_of_monster(boss) == str(w["id"]), "boss %s fights in its own world" % boss)
+			# a whole body, not a floating head (Terrence 2026-12-21), small enough
+			# that its head stays right of the dice row and under the top edge
+			var body: Texture2D = load(str(th.get("boss_body", ""))) if ResourceLoader.exists(str(th.get("boss_body", ""))) else null
+			check(body != null, "world %s has a full-body boss" % w["id"])
+			if body != null:
+				check(body.get_width() <= 320 and body.get_height() <= 340,
+						"boss %s body %s fits beside the dice" % [boss, body.get_size()])
 	return true
 
 

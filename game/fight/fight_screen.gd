@@ -53,8 +53,12 @@ const SHIELD_GAP := 160.0
 const INK := Color(0.96, 0.94, 0.9)
 ## The boss (2026-12-08) looms on the right, drawn 1:1 and facing the hero
 ## as its art does: its bottom edge sits here, its middle at BOSS_X.
+## 2026-12-21 the bosses stand whole (no floating heads): each body is about
+## 300 wide and is pushed right until its back edge meets BOSS_RIGHT, so its
+## head, top left, stays clear of the dice row (x up to about 610).
 const BOSS_FEET_Y := 362.0
 const BOSS_X := 748.0
+const BOSS_RIGHT := 928.0
 ## The longest the next swing waits for Ellwynn's count-on after a wrong
 ## answer, so the dice she lights stay up (scroll_screen.gd has the same).
 const COUNT_HOLD_S := 6.0
@@ -231,7 +235,7 @@ func _ready() -> void:
 	bg_tex = load(theme["fight_bg"])
 	if is_boss:
 		# the boss in its treasure room, the room the old boss board stood in
-		monster_tex = load(theme["boss_head"])
+		monster_tex = load(theme["boss_body"])
 		bg_tex = load(theme["treasure"])
 	bucket = GemBucket.new()
 	bucket.z_index = 2
@@ -883,7 +887,7 @@ func _draw() -> void:
 	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 32.0
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
 	if is_boss:
-		name_x = BOSS_X
+		name_x = _boss_x()
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
 	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
 	RoundBox.fire(self, box, _t, 12.0)
@@ -1131,8 +1135,15 @@ func _draw_boss() -> void:
 	var ts := monster_tex.get_size() * Look.CHAR_PX
 	var squash := Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
 	var size := ts * squash
-	var feet := Vector2(BOSS_X + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
+	var feet := Vector2(_boss_x() + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
 	draw_texture_rect(monster_tex, Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size), false, tint)
+
+
+## The middle of the boss's body: BOSS_X, or further right for a wide body.
+func _boss_x() -> float:
+	if monster_tex == null:
+		return BOSS_X
+	return maxf(BOSS_X, roundf(BOSS_RIGHT - monster_tex.get_width() * Look.CHAR_PX / 2.0))
 
 
 func _draw_monster(font: Font) -> void:
