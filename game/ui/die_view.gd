@@ -97,7 +97,6 @@ var face_art := {}
 var _frames := {}  # face value -> [normal, tangent, bitangent] in die space
 var _cosmetic := RandomNumberGenerator.new()  # look only, never game logic
 var _theme := ""
-var _hue_step := 0
 var _accent_t := 1.0
 var _accent: Tween
 
@@ -122,7 +121,7 @@ func _load_art() -> void:
 		if pips != "":
 			face_art[v] = DiceSkins.pip_face(pips, v)
 		else:
-			face_art[v] = DiceSkins.face(id, v, slip, _hue_step)
+			face_art[v] = DiceSkins.face(id, v, slip)
 	queue_redraw()
 
 
@@ -152,9 +151,6 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 	if _accent != null:
 		_accent.kill()
 	_accent_t = 1.0
-	if _theme == "rainbow":
-		_hue_step = (_hue_step + 1) % 6
-		_load_art()
 	value = v
 	face_on = false
 	countable = false

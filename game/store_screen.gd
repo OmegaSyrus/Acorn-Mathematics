@@ -469,7 +469,7 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 		var big := 74.0 * (1.0 + pop)
 		var c := pic.get_center() + Vector2(-8, -24)
 		var theme: String = DiceEffects.THEMES.get(id, "")
-		draw_texture_rect(DiceSkins.face(id, 5, false, floori(_t)), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
+		draw_texture_rect(DiceSkins.face(id, 5, false), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
 		# Stagger the previews. A tap replays the selected effect immediately.
 		var preview := fposmod(_t + i * 0.47, 3.8) / DiceEffects.DURATION
 		if _pop.has(id) or _shake.has(id):

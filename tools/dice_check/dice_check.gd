@@ -20,14 +20,14 @@ func _check(ok: bool, what: String) -> void:
 func _ready() -> void:
 	preload("res://game/input_setup.gd").register()
 	var save := SaveData.new_profile("dice_check")
-	save["currencies"] = {"brooches": 35, "leaves": 45, "feathers": 65}
+	save["currencies"] = {"brooches": 35, "feathers": 65}
 	var shop := StoreScreen.new()
 	shop.persist = false
 	shop.setup(save)
 	add_child(shop)
 	shop.tab = "dice"
 	shop._present({"what": "tab", "id": "dice"})
-	for id in ["lava", "rainbow", "galaxy"]:
+	for id in ["lava", "galaxy"]:
 		# twelve cards a page (2026-12-21): open the page that holds it
 		shop._page_to(id)
 		shop._present({"what": "tab", "id": "dice"})

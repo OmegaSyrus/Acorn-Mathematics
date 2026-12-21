@@ -4,11 +4,11 @@ extends RefCounted
 
 const THEMES := {
 	"gold": "gold", "steel": "lightning", "sapphire": "frost", "emerald": "dragon",
-	"night": "ghost", "lava": "lava", "rainbow": "rainbow", "galaxy": "galaxy",
+	"night": "ghost", "lava": "lava", "galaxy": "galaxy",
 }
 const SOUNDS := {
 	"gold": "coin", "lightning": "peg_mod", "frost": "gem", "dragon": "launch",
-	"ghost": "whiff", "lava": "poof", "rainbow": "reveal", "galaxy": "lantern",
+	"ghost": "whiff", "lava": "poof", "galaxy": "lantern",
 }
 const DURATION := 0.65
 static var _strips := {}
@@ -54,10 +54,6 @@ static func draw(canvas: CanvasItem, theme: String, t: float) -> void:
 				if arc.size() > 1:
 					canvas.draw_polyline(arc, Color(0.15, 0.63, 1, alpha), 6.0)
 					canvas.draw_polyline(arc, Color(0.85, 1, 1, alpha), 2.0)
-		"rainbow":
-			for i in 6:
-				canvas.draw_arc(Vector2(0, -33), 18.0 + i * 3.0, PI, TAU, 20,
-						Color.from_hsv(0.8 - i * 0.15, 0.63, 1.0, alpha), 3.0)
 		"lava", "dragon", "ghost":
 			for i in 8:
 				var p := Vector2(-35 + i * 10, -42.0 - t * (18 + i % 3 * 8))
