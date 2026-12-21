@@ -589,7 +589,8 @@ func _bash() -> void:
 	await retreat.finished
 	flight = -1.0
 	create_tween().tween_property(self, "shield_up", 0.0, 0.2 * SLOW)
-	await breaking
+	if breaking.is_running():
+		await breaking.finished
 	await _wait(0.35)
 	monster_state = "idle"
 
@@ -628,7 +629,8 @@ func _hit() -> void:
 	await _tween_prop("hero_dx", -40.0, 0.1)
 	await _tween_prop("monster_dx", 0.0, 0.25)
 	await _tween_prop("hero_dx", 0.0, 0.2)
-	await breaking
+	if breaking.is_running():
+		await breaking.finished
 	await _wait(0.35)
 	monster_state = "idle"
 
@@ -843,15 +845,16 @@ func _blink(prop: String) -> void:
 	create_tween().tween_method(f, 0.0, 1.0, FLASH_TIME * SLOW)
 
 
-## The heart that was lost swells and breaks; awaitable.
-func _break_hero_heart() -> Signal:
+## Keep the tween alive during recoil. On slow frames the break can
+## finish first, so only wait if it is still running.
+func _break_hero_heart() -> Tween:
 	hero_break_i = fight.hero_hearts
 	shown_hero_hearts = fight.hero_hearts
 	hero_break = 0.0
 	return _break_tween("hero_break")
 
 
-func _break_monster_heart() -> Signal:
+func _break_monster_heart() -> Tween:
 	broken_slots.clear()
 	if _is_pair():
 		for k in fight.foes.size():
@@ -867,13 +870,13 @@ func _break_monster_heart() -> Signal:
 	return _break_tween("monster_break")
 
 
-func _break_tween(prop: String) -> Signal:
+func _break_tween(prop: String) -> Tween:
 	var tw := create_tween()
 	tw.tween_property(self, prop, 0.5, BREAK_TIME * SLOW * 0.5)
 	tw.tween_callback(func() -> void: Beeper.tone(220.0, 0.15))  # the crack
 	tw.tween_property(self, prop, 1.0, BREAK_TIME * SLOW * 0.5)
 	tw.tween_callback(func() -> void: set(prop, -1.0))
-	return tw.finished
+	return tw
 
 
 func _process(delta: float) -> void:
