@@ -154,7 +154,7 @@ static func world_of_monster(monster_id: String) -> String:
 ## as they are (Terrence 2026-12-13: whoever you fight always faces you).
 ## Checked by eye against every crossing, fight, miniboss and boss sprite;
 ## the boss heads are drawn unmirrored and all face left already.
-const FACES_LEFT := ["gem_dwarf", "wispling", "nixie", "hobgoblin", "wisp_queen"]
+const FACES_LEFT := ["gem_dwarf", "wispling", "nixie", "hobgoblin", "wisp_queen", "star_squirrel", "moon_hobgoblin"]
 
 
 ## -1.0 when the fighter's art must be mirrored to face left (toward the

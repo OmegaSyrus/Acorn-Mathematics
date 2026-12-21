@@ -1488,8 +1488,8 @@ func _draw_hero() -> void:
 			_draw_worried(pos + shake, INF)
 
 
-## The worried face, drawn over the sprite in its own pixels (93 x 115, the
-## big eye at about x 33..68, y 28..50): a brow raised toward the snout and
+## The worried face, drawn over the sprite in its own pixels (107 x 111 since
+## the 2026-12-21 redraw, the big eye at about x 50..70, y 27..48): a brow raised toward the snout and
 ## sweat drops, with a tremble and a pale tint. Only what is above line_y shows.
 func _draw_worried(top_left: Vector2, line_y: float) -> void:
 	var a := worried
@@ -1498,7 +1498,7 @@ func _draw_worried(top_left: Vector2, line_y: float) -> void:
 	# snout (worried, not cross). Only the dragon's eye is known; other store
 	# heroes just sweat.
 	for k in (8 if Look.is_default_hero() else 0):
-		var p := top_left + Vector2(31 + k * 3.5, 27 - k * 1.9)
+		var p := top_left + Vector2(47 + k * 3.0, 25 - k * 1.4)
 		if p.y < line_y:
 			world.draw_rect(Rect2(p.round(), Vector2(5, 5)), ink)
 	# two sweat drops by the head, sliding down

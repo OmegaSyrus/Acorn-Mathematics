@@ -74,6 +74,7 @@ const WorldTheme := preload("res://game/ui/world_theme.gd")
 const HEART_TEX := preload("res://art/ui/heart.png")
 const HEART_EMPTY_TEX := preload("res://art/ui/heart-empty.png")
 const SHIELD_TEX := preload("res://art/ui/shield.png")
+const Rig := preload("res://game/ui/rig.gd")
 const SHIELD_ART_SCALE := 1.0  # 114x131, drawn 1:1 (art grid plan P3)
 const NAME_GAP := 14.0      # from the monster's feet down to its name box
 const NAME_RIGHT := 842.0   # the name box never runs past the safe area
@@ -1098,26 +1099,28 @@ func _draw_pair() -> void:
 		draw_texture_rect(t, tr, false, tint)
 
 
-## The robot dragon: it breathes while idle, blinks red when hit and
-## squashes down when it collapses.
+## The hero: it bobs a whole pixel while idle, blinks red when hit and
+## squashes down when it collapses. The weapon (game/ui/rig.gd, the shield
+## for now) sits in the grip hand every hero sprite has in the same place.
 func _draw_hero(base: Vector2) -> void:
 	var alpha := 1.0 - hero_sink * 0.7
 	var tint := Color.WHITE.lerp(HIT_RED, hero_flash)
 	tint.a = alpha
-	var breathe := sin(_t * 2.4) * 0.02
-	var size := hero_tex.get_size() * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, (1.0 + breathe) * (1.0 - hero_sink * 0.5))
+	# a 1-unit bob instead of a stretch, so the art stays on its pixel grid
+	var bob := roundf((sin(_t * 2.4) * 0.5 + 0.5)) if hero_sink == 0.0 else 0.0
+	var art := hero_tex.get_size()
+	var size := art * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, 1.0 - hero_sink * 0.5)
 	var feet := base + Vector2(0, 12)
-	HeroFlair.draw(self, feet, hero_tex.get_size(), _t)
-	draw_texture_rect(hero_tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
-	# his shield (Terrence 2026-11-12): held low at his side, raised out in
-	# front to block a swing and to shield bash; it flashes on the clang
-	var low := Vector2(24, -22)
-	var high := Vector2(44, -42)
-	var sc := lerpf(0.3, 0.4, shield_up)
-	var ssize := (SHIELD_TEX.get_size() * sc).round()
-	var c := (base + low.lerp(high, shield_up)).round()
+	HeroFlair.draw(self, feet, art, _t)
+	var rect := Rect2((feet - Vector2(size.x / 2.0, size.y + bob)).round(), size)
+	# his shield (Terrence 2026-11-12): held in his hand, pushed out in front
+	# to block a swing and to shield bash; it flashes on the clang
 	var stint := tint.lerp(Color(2.0, 2.0, 2.0, alpha), clang * shield_up)
-	draw_texture_rect(SHIELD_TEX, Rect2(c - ssize / 2.0, ssize), false, stint)
+	if Rig.behind():
+		Rig.draw_weapon(self, rect, art, shield_up, stint)
+	draw_texture_rect(hero_tex, rect, false, tint)
+	if not Rig.behind():
+		Rig.draw_weapon(self, rect, art, shield_up, stint)
 
 
 ## The boss: its art 1:1, facing the hero as drawn (no mirror). It lunges,

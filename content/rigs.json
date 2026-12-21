@@ -1,0 +1,137 @@
+{
+ "_notes": "Weapon slots, game/ui/rig.gd. Key = hero art file base name. grip = centre of the empty front hand, art pixels from the sprite's top-left (sprites face right). Measured by tools/art/find_grip.py, checked by eye. docs/character-art.md has the pose rules.",
+ "rigs": {
+  "fox": {
+   "grip": [
+    80,
+    57
+   ]
+  },
+  "elf_mage": {
+   "grip": [
+    76,
+    60
+   ]
+  },
+  "phoenix": {
+   "grip": [
+    107,
+    55
+   ]
+  },
+  "bunny": {
+   "grip": [
+    70,
+    65
+   ]
+  },
+  "eagle": {
+   "grip": [
+    108,
+    49
+   ]
+  },
+  "gryphon": {
+   "grip": [
+    110,
+    65
+   ]
+  },
+  "hedgehog": {
+   "grip": [
+    88,
+    63
+   ]
+  },
+  "lion": {
+   "grip": [
+    84,
+    65
+   ]
+  },
+  "slime_knight": {
+   "grip": [
+    73,
+    59
+   ]
+  },
+  "templar": {
+   "grip": [
+    77,
+    64
+   ]
+  },
+  "turtle": {
+   "grip": [
+    81,
+    55
+   ]
+  },
+  "robodragon": {
+   "grip": [
+    100,
+    60
+   ]
+  },
+  "viking": {
+   "grip": [
+    82,
+    57
+   ]
+  },
+  "bear": {
+   "grip": [
+    76,
+    62
+   ]
+  },
+  "mole": {
+   "grip": [
+    87,
+    59
+   ]
+  },
+  "owl": {
+   "grip": [
+    89,
+    56
+   ]
+  },
+  "frog": {
+   "grip": [
+    86,
+    55
+   ]
+  },
+  "otter": {
+   "grip": [
+    97,
+    48
+   ]
+  },
+  "badger": {
+   "grip": [
+    96,
+    55
+   ]
+  },
+  "mouse": {
+   "grip": [
+    81,
+    75
+   ]
+  },
+  "fawn": {
+   "grip": [
+    74,
+    60
+   ]
+  },
+  "space_cat": {
+   "grip": [
+    89,
+    56
+   ]
+  }
+ }
+}
