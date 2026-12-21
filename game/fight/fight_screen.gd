@@ -33,6 +33,7 @@ const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
+const WorldPanel := preload("res://game/ui/world_panel.gd")
 const Look := preload("res://game/ui/look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
 const HeadTopper := preload("res://game/ui/head_topper.gd")
@@ -984,7 +985,7 @@ func _draw() -> void:
 		_draw_weapon_fx()
 	impact.draw(self, _t)
 	draw_set_transform(Vector2.ZERO)
-	# the enemy's name in a fiery box, under it (the door to the boss says Boss)
+	# the enemy's name on the world's plate, under it (the door to the boss says Boss)
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
 		name = str(fight.active_foe()["name"])
@@ -1001,7 +1002,7 @@ func _draw() -> void:
 	if is_boss and door_alpha < 0.0:
 		# on the floor right of the last shield: the boss fills the space above
 		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - 17.0, w, 34)
-	RoundBox.fire(self, box, _t, 12.0)
+	WorldPanel.draw(self, box, world_id, _t, 12.0)
 	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, fs)
 	if shields_shown or revealed:
 		_draw_shields(font)
@@ -1013,7 +1014,7 @@ func _draw() -> void:
 			_draw_breaking_heart(slot, monster_break)
 	if bubble != "":
 		var b := Rect2(360, 12, 240, 44)
-		RoundBox.fire(self, b, _t, 16.0)
+		WorldPanel.draw(self, b, world_id, _t, 16.0)
 		_outlined(font, b.position + Vector2(0, 32), bubble, b.size.x, 28)
 	if retry_shown:
 		RoundBox.fill(self, RETRY_RECT, Color(0.2, 0.62, 0.3), 18.0)

@@ -17,6 +17,7 @@ const PlayLog := preload("res://game/play_log.gd")
 const DieView := preload("res://game/ui/die_view.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
+const WorldPanel := preload("res://game/ui/world_panel.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Look := preload("res://game/ui/look.gd")
@@ -1335,7 +1336,7 @@ func _draw_world() -> void:
 		var flip := WorldTheme.face_left_sign(str(s["monster"]))
 		var portrait := _gold_portrait if _gold_portrait != null else _art(t)
 		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
-		# its name underneath, in a fiery box
+		# its name underneath, on the world's plate
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)
 		_draw_name(Monsters.name_of(str(s["monster"])), Vector2(c.x + size.x, NAME_Y), reveal)
 	# the chest on the rock just reached, in front of the dragon so it stays in view
@@ -1433,7 +1434,7 @@ func _draw_name(text: String, center: Vector2, alpha: float) -> void:
 	var fs := int(22 * k)
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 32.0 * k
 	var box := Rect2(center.x - w / 2.0, center.y, w, 36 * k)
-	RoundBox.fire(world, box, _t, 12.0 * k)
+	WorldPanel.draw(world, box, str(run.area.get("world", WorldTheme.DEFAULT)), _t, 12.0 * k, k)
 	world.draw_string_outline(font, box.position + Vector2(0, 26 * k), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, int(6 * k), DARK)
 	world.draw_string(font, box.position + Vector2(0, 26 * k), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, INK)
 
