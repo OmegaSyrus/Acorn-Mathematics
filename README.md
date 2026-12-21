@@ -141,20 +141,39 @@ the full table: `docs/level-path.md`.
 
 ## The store
 
-The main menu's Shop button opens the store (`game/store_screen.gd`): heroes and dice
-skins on two tabs, priced in currencies listed in `content/store.json` with their rules
-in `logic/core/store.gd`. Gems buy Red Bolt (10), Green Bolt (15) and the helmet slime
-(25): a cleared Acorn crossing banks about 6 gems, and beating the Skeleton Dragon pours
-out a 10 gem bucket. Red and Green Bolt are the robot dragon recolored in code
-(`Look.painted`). Every world pays its own currency for the rest. The Level heroes (Leo,
-Sir Tam, Blaze and three more Bolt colors) are not bought: each is won by the first full
-pass of its Level and sits on the store's third tab (Phase 6, `docs/unlocks-and-modes.md`,
-with the monster book). A later area opens
-its currency by setting `"open": true` in the catalog. Equipped hero and dice show in
-the crossing, fights and the boss fight (`game/ui/look.gd`); dice skins are drawn in code
-(`game/ui/dice_skins.gd`) and the take-away die stays red in every skin. Hero art:
-PixelLab, `art/heroes/`. Stills: `res://tools/stills/store_stills.tscn` (same command as
-the other stills).
+The Shop has tabs for heroes, dice skins, weapons and Level rewards. Prices and
+currencies live in `content/store.json` and purchase rules in `logic/core/store.gd`.
+Tap an item and then Buy to equip it immediately. Each profile keeps its own choices.
+
+Weapons apply to monsters, Arena fights, minibosses and bosses.
+Each wrong answer costs one player heart unless protected.
+
+| Weapon | Gems | How it works |
+| --- | ---: | --- |
+| Basic Shield | Free | Alternate blocking and bashing. A missed bash is safe. |
+| Acorn Shield | 10 | A successful block earns two bash rolls. A failed block leaves one. |
+| Sword | 15 | Every right answer takes one enemy heart. |
+| Bow | 20 | Draw and shoot for three damage. A miss on either roll hurts you and resets the draw. |
+| Warhammer | 25 | Land a single hit, then a double hit. A miss resets the chain. |
+| Frost Wand | 25 | Two hits in a row freeze the foe until your next mistake, which is safe. |
+| Magic Staff | 30 | Every third hit restores one missing heart. Charges carry across fights. |
+| Boomerang | 20 | Hit for one damage to earn one safe bonus roll for another hit. |
+
+Run `godot --headless --path . res://tests/fight/weapon_smoke.tscn` to exercise
+the shop, switching weapons, combat, paired foes and healing across fights.
+
+Ellwynn says the number before any optional cheer. The last six stone and
+combat answers set the chance of a cheer on the next correct answer. A
+three-and-three split gives 1 in 7, rising to 1 in 4 after six right or six
+wrong. Empty slots are neutral. Switching players clears the history. The
+separate victory portrait still appears on one in three wins.
+
+Red and Green Bolt are the robot dragon recolored in code (`Look.painted`).
+The gold cup tab holds the heroes won by passing each Level for the first time
+(`docs/unlocks-and-modes.md`). Equipped heroes and dice appear on the crossing
+and in fights (`game/ui/look.gd`). The take-away die stays red in every skin
+(`game/ui/dice_skins.gd`). Hero art is in `art/heroes/` and shop stills are in
+`res://tools/stills/store_stills.tscn`.
 
 ## Run it
 

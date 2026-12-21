@@ -410,8 +410,7 @@ func _loop() -> void:
 			if signed:
 				# the black die ends on the answer
 				result.show_value(int(p["answer"]), 1)
-			# she says the right number as the dragon moves on, then
-			# "Woo-hoo!" (Terrence 2026-11-17)
+			# Say the answer as the dragon moves on, with an occasional cheer.
 			Ellwynn.say_right(int(p["answer"]))
 			tutor.numbers(0.0, 2.2)
 			tutor.teach("T6")
@@ -632,7 +631,7 @@ func _fight() -> void:
 	f.queue_free()
 	var at := run.pos
 	var foe := run.current_monster()
-	var out := run.resolve_fight(won, -1 if mid_duel else f.fight.hero_hearts)
+	var out := run.resolve_fight(won, -1 if mid_duel else f.fight.hero_hearts, f.fight.took_damage)
 	if won and not debug_jump:
 		# its card in the monster book, at this Level (the level's "num")
 		Book.record(save, foe, int(run.grade.get("num", 1)))
