@@ -51,8 +51,8 @@ same pixel resolution and ... a consistent style."
   hand holds), `raise` (units it moves forward/up when raised to block or
   bash; it never grows) and `layer` (`front` or `back` of the body).
 - `game/ui/rig.gd` draws it: `Rig.draw_weapon(canvas, sprite_rect, art_size,
-  raise, tint)`. `Rig.weapon_id` is the weapon in hand (the Acorn Shield for
-  now; the shop can set it later).
+  raise, tint)`. `Rig.weapon_id` is the weapon in hand (the studded shield for
+  now, the pre-#73 design redrawn 1:1, Terrence 2026-12-21; the shop can set it later).
 - A new weapon is art at hero scale (the shield is 34x40), drawn upright, plus
   one line in weapons.json. Raw shield takes for shop variants are in project
   files `sum-dungeon/char-art/weapons-raw/`.
