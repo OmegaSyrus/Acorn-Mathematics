@@ -21,8 +21,7 @@ static func path() -> String:
 ## Reads the roster (making it, and moving an old save in, the first time)
 ## and points SaveStore at the active profile.
 static func load_roster() -> Dictionary:
-	var text := FileAccess.get_file_as_string(path()) if FileAccess.file_exists(path()) else ""
-	var r := Profiles.from_text(text)
+	var r := Profiles.from_text(SaveStore.read_text(path()))
 	if r.is_empty():
 		# a new install (no version 1 save to move in) opens the create flow
 		r = Profiles.new_roster(_now(), not FileAccess.file_exists(SaveStore.path_for(SaveStore.LEGACY_PROFILE)))

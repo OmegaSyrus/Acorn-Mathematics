@@ -34,15 +34,24 @@ func test_catalog_is_well_formed() -> bool:
 				check(not it.has("scale"), "%s: heroes are never scaled (Look.CHAR_PX)" % it["id"])
 				var h: float = tex.get_height()
 				check(h >= 100.0 and h <= 125.0, "%s: %d px tall, near the dragon's 115" % [it["id"], h])
-		else:
+		elif it["kind"] == "dice":
 			for key in ["style", "face", "shade", "pip"]:
 				check(it.get("look", {}).has(key), "%s: look.%s" % [it["id"], key])
 	for kind in Store.KINDS:
 		check(Store.default_id(cat, kind) != "", "a free %s to start with" % kind)
-		# the store shows 7 by 2 cards a tab (game/store_screen.gd COLS); the
-		# Level rewards have a tab of their own
-		check(Store.shop_items(cat, kind).size() <= 14, "%s tab fits the 7 by 2 grid (%d)" % [kind, Store.shop_items(cat, kind).size()])
-	check(Store.reward_items(cat).size() <= 14, "the Level tab fits the 7 by 2 grid")
+		# the store shows 12 cards a page (game/store_screen.gd PER_PAGE, page
+		# arrows since 2026-12-21); keep a tab to three pages for a child
+		check(Store.shop_items(cat, kind).size() <= 36, "%s tab fits three pages (%d)" % [kind, Store.shop_items(cat, kind).size()])
+	# the Level tab never pages: 7 by 2 (LEVEL_COLS), heroes over their toppers
+	check(Store.level_tab_items(cat).size() <= 14, "the Level tab fits the 7 by 2 grid")
+	# every dice skin has its own ROLL badge (2026-12-21) and every art face
+	# texture is there
+	for it in Store.items(cat, "dice"):
+		check(ResourceLoader.exists("res://art/dice/roll/%s.png" % it["id"]), "%s has a ROLL badge" % it["id"])
+		if it["look"]["style"] == "art":
+			check(ResourceLoader.exists(it["look"]["art"]), "%s face texture" % it["id"])
+	for it in Store.items(cat, "hero"):
+		check(ResourceLoader.exists(it["art"]), "%s art" % it["id"])
 	for cid in cat["currencies"]:
 		var c: Dictionary = cat["currencies"][cid]
 		check(c.has("icon") and c["icon"].has("shape"), "currency %s has an icon" % cid)
@@ -60,7 +69,8 @@ func test_gem_items_are_the_lava_items() -> bool:
 	for it in cat["items"]:
 		if it.has("price") and it["price"]["currency"] == "gems":
 			gem_priced.append(it["id"])
-	eq(gem_priced, ["bolt_red", "bolt_green", "slime_knight", "gold"], "gem items")
+	# 2026-12-21: Astrid and Bruno, and the Bone, Ember and Dragon dice
+	eq(gem_priced, ["bolt_red", "bolt_green", "slime_knight", "viking", "bear", "gold", "bone", "ember", "scales"], "gem items")
 	eq(Store.item(cat, "slime_knight")["price"], {"currency": "gems", "amount": 25}, "slime price")
 	return true
 
@@ -300,5 +310,8 @@ func test_dice_skins_keep_the_red_die_red() -> bool:
 		var add_col: Color = DiceSkins.face(it["id"], 5, false).get_image().get_pixel(48, 14)
 		var sub_col: Color = DiceSkins.face(it["id"], 5, true).get_image().get_pixel(48, 14)
 		check(sub_col.r - maxf(sub_col.g, sub_col.b) > 0.25, "%s: the take-away die is red (%s)" % [it["id"], sub_col])
-		check(add_col.r - maxf(add_col.g, add_col.b) < 0.2, "%s: the add die is not red (%s)" % [it["id"], add_col])
+		# orange (Amber) and brown (Oak) are fine: not red means not the take-away
+		# red's hue at its strength
+		var red_like := add_col.r - maxf(add_col.g, add_col.b) >= 0.2 and absf(add_col.h - sub_col.h) < 0.04 and add_col.s > 0.6
+		check(not red_like, "%s: the add die is not red (%s)" % [it["id"], add_col])
 	return true

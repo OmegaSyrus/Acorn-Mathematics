@@ -1,0 +1,63 @@
+# Test battery
+
+One command runs every automated check of the game:
+
+    python3 -I tools/battery/run_battery.py            # everything (about 25 min on 4 cores)
+    python3 -I tools/battery/run_battery.py --suite quick   # unit + art + screens + Level 1 play
+    python3 -I tools/battery/run_battery.py --suite play --levels 3 --modes mixed
+
+It writes `tools/battery/out/summary.md` (pass/fail per run, every FAIL,
+script error and warning) and a log per run in `tools/battery/out/logs/`.
+CI (`.github/workflows/tests.yml`) runs the same battery on every pull
+request and push to main, split into parallel jobs, and uploads the out
+folder as build artifacts.
+
+## What it covers
+
+| Suite | What runs | Catches |
+|---|---|---|
+| unit | `tests/run_tests.gd` (every `tests/**/test_*.gd`), the Python reference vectors, the family data contract | logic, ramps, fight bots, Level path, Ellwynn cues, profiles, family sync, shop and save rules |
+| unit (battery) | `tests/battery/test_battery_shop_save.gd` | every shop item drawn (hero art, half-size art, all six die faces), bought one short / exactly / twice, equipped, kept through save and load; a full-play save round trip; 50+ broken or half-written save texts; a save or roster caught mid-write (closed between temp file and rename) |
+| art | `tools/battery/art_check.py` | every PNG under art/: saved upscaled (off the pixel grid), half-transparent soft edges, 1-2 pixel dust islands, a sprite with a lost transparent background, backgrounds off the 480x270 2x grid, and every `res://art` / `res://audio` path in code pointing at a real file |
+| checks | the 14 scene checks in `tools/*_check`, `touch_check`, `profile_touch`, voice probes | real screens under real touch events: menu, Level drop-down, leave confirm, profiles, first turn, Debug jumps, boss flow, Level 2 dice, resume, rewards, book, dice effects, Ellwynn answer lines |
+| play | `tools/battery/playthrough.tscn` | all five worlds at all six Levels, from the menu's Play through the world map, the crossing, its monster fights and mid-crossing miniboss, the door, the boss and back to the map; in three modes (all right; one answer in five wrong; lose the first crossing, the miniboss and the boss once each) |
+
+The playthrough checks on every question that the choices are different and
+hold the answer, that hearts and gems never go negative, that a restart goes
+back to the first stone, that the boss pays its world's bucket and the world
+is marked beaten at that Level in memory and on disk, that "Try again" shows
+after a lost miniboss or boss, that nothing stalls, and that no engine or
+script error is printed anywhere (`tools/battery/error_catcher.gd`). It plays
+at 30x game speed and answers through the choice widgets, so a world takes
+about a minute of wall time.
+
+## Art baseline
+
+`tools/battery/art_baseline.json` records today's numbers for every art file,
+so existing art is a to-do list, not a red build. A new file must be clean; a
+changed file may not get worse. The full table, worst first, is
+`tools/battery/out/art-report.md` (`--report <file>`). After cleaning art,
+accept the new numbers with `python3 -I tools/battery/art_check.py --update`.
+
+Found on 21 Dec 2026: the eight dice effect strips in `art/dice/fx/` are saved
+2x upscaled with 1,800 to 10,000 soft-edged pixels each; the Bog wispling and
+four Scrapbook portraits have stray dust pixels; `art/book/` pages are not on
+one canvas size.
+
+## Warnings
+
+A `WARN` line is reported but does not fail the build. Today there is one: a
+crossing question can offer a single stone (when the last step left is 1), so
+the child cannot pick wrong there.
+
+## Adding a check
+
+- Logic: a `func test_*() -> bool` in any `tests/**/test_*.gd`.
+- A screen: a scene that prints `FAIL ...` lines and quits with exit code 1
+  on failure; add its path to `CHECK_SCENES` in `run_battery.py`.
+- Gotchas: choices ignore presses for 300 ms of real time after they appear,
+  so wait real time (`create_timer(0.45, true, false, true)`) before a touch;
+  Ellwynn's lines run on real-time timers; the in-game menu resets
+  `Engine.time_scale` to 1 when it closes; each Godot run needs its own
+  `XDG_DATA_HOME`, seeded with a named child (`"fresh": false`) unless the
+  check wants the first-run screens.

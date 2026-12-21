@@ -37,14 +37,16 @@ func _ready() -> void:
 			if level == 1:
 				assert(Flair.rank_for(Look.hero_marks) == (2 if w.id == "space" else 1))
 		var heroes := Store.grant_level_rewards(Store.catalog(), profile, Content.worlds())
-		assert(heroes.size() == 1)
+		assert(heroes.size() == 2)  # the Level's hero and its topper
+		assert(profile["topper"] == heroes[1])
 		assert(Flair.rank_for(Look.hero_marks) == [2, 2, 3, 3, 3, 4][level - 1])
 		var before := profile.duplicate(true)
 		var screen := WorldMap.new()
 		screen.setup(profile, Content.worlds(), -1, mini(level + 1, 6), heroes)
 		add_child(screen)
 		await get_tree().create_timer(1.1).timeout
-		assert(screen._pop_hero == heroes[0] and screen._reward_level == level)
+		assert(screen._pop_hero == heroes[0] and screen._pop_topper == heroes[1] and screen._reward_level == level)
+		assert(Look.topper_id == heroes[1])
 		assert(screen._pop >= 0.99 and screen.choice.active)
 		if "--snap" in OS.get_cmdline_user_args() and level == 6:
 			await RenderingServer.frame_post_draw

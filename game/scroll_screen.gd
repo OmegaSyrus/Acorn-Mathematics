@@ -20,9 +20,11 @@ const RoundBox := preload("res://game/ui/round_box.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Look := preload("res://game/ui/look.gd")
+const DiceSkins := preload("res://game/ui/dice_skins.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
 const LevelLook := preload("res://logic/fight/level_look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const ResultDice := preload("res://game/ui/result_dice.gd")
@@ -1484,12 +1486,14 @@ func _draw_hero() -> void:
 		else:
 			world.draw_texture(t, Vector2(-t.get_width() / 2.0, -t.get_height()) + shake, Color.WHITE.lerp(PALE, worried))
 		world.draw_set_transform(Vector2.ZERO)
+		# the Level topper bobbing over the head, riding the squash and stretch
+		HeadTopper.draw(world, (feet + Vector2(shake.x, -t.get_height() * pose[1])).round(), _t)
 		if worried > 0.0:
 			_draw_worried(pos + shake, INF)
 
 
-## The worried face, drawn over the sprite in its own pixels (93 x 115, the
-## big eye at about x 33..68, y 28..50): a brow raised toward the snout and
+## The worried face, drawn over the sprite in its own pixels (107 x 111 since
+## the 2026-12-21 redraw, the big eye at about x 50..70, y 27..48): a brow raised toward the snout and
 ## sweat drops, with a tremble and a pale tint. Only what is above line_y shows.
 func _draw_worried(top_left: Vector2, line_y: float) -> void:
 	var a := worried
@@ -1498,7 +1502,7 @@ func _draw_worried(top_left: Vector2, line_y: float) -> void:
 	# snout (worried, not cross). Only the dragon's eye is known; other store
 	# heroes just sweat.
 	for k in (8 if Look.is_default_hero() else 0):
-		var p := top_left + Vector2(31 + k * 3.5, 27 - k * 1.9)
+		var p := top_left + Vector2(47 + k * 3.0, 25 - k * 1.4)
 		if p.y < line_y:
 			world.draw_rect(Rect2(p.round(), Vector2(5, 5)), ink)
 	# two sweat drops by the head, sliding down
@@ -1565,6 +1569,21 @@ func _grow_poly(pts: PackedVector2Array, px: float) -> PackedVector2Array:
 	return grown[0] if grown.size() > 0 else pts
 
 
+## The waiting tray (Terrence 2026-12-21): two dice of the equipped skin,
+## a little dimmed, and the skin's own ROLL badge on top of their faces,
+## drawn 2:1. The badge bobs gently (whole units) so it reads as a button.
+## Nothing turns or scales off the grid: the pixels stay square.
+func _draw_roll_badge() -> void:
+	var c := TRAY.get_center()
+	var faces := [5, 3]
+	for k in 2:
+		var at := (c + Vector2(-116 + 232 * k, 2)).round()
+		hud.draw_texture_rect(DiceSkins.face(Look.dice_id, faces[k]), Rect2(at - Vector2(48, 48), Vector2(96, 96)), false,
+				Color(0.82, 0.8, 0.86))
+	var bob := roundf(sin(_t * 3.0) * 2.0)
+	DiceSkins.draw_roll_badge(hud, Look.dice_id, c + Vector2(0, bob), 2)
+
+
 ## Short words sit on one big line; a longer question wraps onto two.
 ## Hidden while the dice wait to be rolled: the big dice box with "Roll" is
 ## the only box until then (Terrence, 2026-11-07).
@@ -1594,8 +1613,7 @@ func _draw_hud() -> void:
 	# dice tray: see-through over the world (Terrence 2026-12-13)
 	RoundBox.glass(hud, TRAY, theme["panel_rim"], 18.0)
 	if tray_waiting:
-		hud.draw_string_outline(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, 8, DARK)
-		hud.draw_string(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, INK)
+		_draw_roll_badge()
 	if hidden_place >= 0 and not dice[hidden_place].visible and signs.length() > hidden_place:
 		_draw_hidden_die(font)
 	if op_alpha > 0.0:

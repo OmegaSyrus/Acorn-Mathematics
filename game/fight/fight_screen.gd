@@ -21,6 +21,7 @@ const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const ShieldImpact := preload("res://game/fight/shield_impact.gd")
 const PlayLog := preload("res://game/play_log.gd")
@@ -53,8 +54,15 @@ const SHIELD_GAP := 160.0
 const INK := Color(0.96, 0.94, 0.9)
 ## The boss (2026-12-08) looms on the right, drawn 1:1 and facing the hero
 ## as its art does: its bottom edge sits here, its middle at BOSS_X.
-const BOSS_FEET_Y := 362.0
+## 2026-12-21 (Terrence) 60 lower, on the treasure room's floor; its short
+## name (the theme's boss_label) sits right of the last shield.
+## 2026-12-21 the bosses stand whole (no floating heads), pushed right until
+## the back edge meets BOSS_RIGHT. Each head must stay clear of the dice row
+## (x up to about 610, y 80 to 172): the dragon crouches with its head low.
+const BOSS_FEET_Y := 422.0
 const BOSS_X := 748.0
+const BOSS_RIGHT := 928.0
+const BOSS_NAME_RIGHT := 930.0
 ## The longest the next swing waits for Ellwynn's count-on after a wrong
 ## answer, so the dice she lights stay up (scroll_screen.gd has the same).
 const COUNT_HOLD_S := 6.0
@@ -74,6 +82,7 @@ const WorldTheme := preload("res://game/ui/world_theme.gd")
 const HEART_TEX := preload("res://art/ui/heart.png")
 const HEART_EMPTY_TEX := preload("res://art/ui/heart-empty.png")
 const SHIELD_TEX := preload("res://art/ui/shield.png")
+const Rig := preload("res://game/ui/rig.gd")
 const SHIELD_ART_SCALE := 1.0  # 114x131, drawn 1:1 (art grid plan P3)
 const NAME_GAP := 14.0      # from the monster's feet down to its name box
 const NAME_RIGHT := 842.0   # the name box never runs past the safe area
@@ -105,6 +114,7 @@ var in_crossing := false
 ## The boss duel at the end of a crossing (2026-12-08): the boss's art in its
 ## treasure room, and a bucket of the world's currency for the win.
 var is_boss := false
+var boss_label := ""
 var world_id := WorldTheme.DEFAULT
 ## What the win pays (set_bonus): "first", "pass" or "replay".
 var bonus := "first"
@@ -231,7 +241,8 @@ func _ready() -> void:
 	bg_tex = load(theme["fight_bg"])
 	if is_boss:
 		# the boss in its treasure room, the room the old boss board stood in
-		monster_tex = load(theme["boss_head"])
+		monster_tex = load(theme["boss_body"])
+		boss_label = str(theme.get("boss_label", Monsters.name_of(fight.monster_id)))
 		bg_tex = load(theme["treasure"])
 	bucket = GemBucket.new()
 	bucket.z_index = 2
@@ -880,14 +891,21 @@ func _draw() -> void:
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
 		name = str(fight.active_foe()["name"])
-	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 32.0
+	var fs := 22
+	if is_boss and door_alpha < 0.0:
+		name = boss_label
+		fs = 20
+	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
 	if is_boss:
-		name_x = BOSS_X
+		name_x = _boss_x()
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
 	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
+	if is_boss and door_alpha < 0.0:
+		# on the floor right of the last shield: the boss fills the space above
+		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - 17.0, w, 34)
 	RoundBox.fire(self, box, _t, 12.0)
-	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, 22)
+	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, fs)
 	if shields_shown or revealed:
 		_draw_shields(font)
 	# a breaking heart draws over everything
@@ -1098,26 +1116,30 @@ func _draw_pair() -> void:
 		draw_texture_rect(t, tr, false, tint)
 
 
-## The robot dragon: it breathes while idle, blinks red when hit and
-## squashes down when it collapses.
+## The hero: it bobs a whole pixel while idle, blinks red when hit and
+## squashes down when it collapses. The weapon (game/ui/rig.gd, the shield
+## for now) sits in the grip hand every hero sprite has in the same place.
 func _draw_hero(base: Vector2) -> void:
 	var alpha := 1.0 - hero_sink * 0.7
 	var tint := Color.WHITE.lerp(HIT_RED, hero_flash)
 	tint.a = alpha
-	var breathe := sin(_t * 2.4) * 0.02
-	var size := hero_tex.get_size() * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, (1.0 + breathe) * (1.0 - hero_sink * 0.5))
+	# a 1-unit bob instead of a stretch, so the art stays on its pixel grid
+	var bob := roundf((sin(_t * 2.4) * 0.5 + 0.5)) if hero_sink == 0.0 else 0.0
+	var art := hero_tex.get_size()
+	var size := art * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, 1.0 - hero_sink * 0.5)
 	var feet := base + Vector2(0, 12)
-	HeroFlair.draw(self, feet, hero_tex.get_size(), _t)
-	draw_texture_rect(hero_tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
-	# his shield (Terrence 2026-11-12): held low at his side, raised out in
-	# front to block a swing and to shield bash; it flashes on the clang
-	var low := Vector2(24, -22)
-	var high := Vector2(44, -42)
-	var sc := lerpf(0.3, 0.4, shield_up)
-	var ssize := (SHIELD_TEX.get_size() * sc).round()
-	var c := (base + low.lerp(high, shield_up)).round()
+	HeroFlair.draw(self, feet, art, _t)
+	var rect := Rect2((feet - Vector2(size.x / 2.0, size.y + bob)).round(), size)
+	# his shield (Terrence 2026-11-12): held in his hand, pushed out in front
+	# to block a swing and to shield bash; it flashes on the clang
 	var stint := tint.lerp(Color(2.0, 2.0, 2.0, alpha), clang * shield_up)
-	draw_texture_rect(SHIELD_TEX, Rect2(c - ssize / 2.0, ssize), false, stint)
+	if Rig.behind():
+		Rig.draw_weapon(self, rect, art, shield_up, stint)
+	draw_texture_rect(hero_tex, rect, false, tint)
+	if not Rig.behind():
+		Rig.draw_weapon(self, rect, art, shield_up, stint)
+	# the Level topper over the head (2026-12-21)
+	HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
 
 
 ## The boss: its art 1:1, facing the hero as drawn (no mirror). It lunges,
@@ -1131,8 +1153,15 @@ func _draw_boss() -> void:
 	var ts := monster_tex.get_size() * Look.CHAR_PX
 	var squash := Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
 	var size := ts * squash
-	var feet := Vector2(BOSS_X + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
+	var feet := Vector2(_boss_x() + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
 	draw_texture_rect(monster_tex, Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size), false, tint)
+
+
+## The middle of the boss's body: BOSS_X, or further right for a wide body.
+func _boss_x() -> float:
+	if monster_tex == null:
+		return BOSS_X
+	return maxf(BOSS_X, roundf(BOSS_RIGHT - monster_tex.get_width() * Look.CHAR_PX / 2.0))
 
 
 func _draw_monster(font: Font) -> void:
