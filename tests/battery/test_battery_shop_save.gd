@@ -15,6 +15,7 @@ const Content := preload("res://logic/core/content.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const Look := preload("res://game/ui/look.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
+const WeaponArt := preload("res://game/ui/weapon_art.gd")
 const HeadTopper := preload("res://game/ui/head_topper.gd")
 
 const TMP := "user://battery_saves/"
@@ -38,6 +39,12 @@ func test_every_item_is_drawn() -> bool:
 			for v in range(1, 7):
 				var f := DiceSkins.face(id, v)
 				check(f != null and f.get_width() > 0, "%s: die face %d draws" % [id, v])
+		elif it["kind"] == "weapon":
+			if id in ["basic_shield", "acorn_shield"]:
+				var tex := WeaponArt.SHIELD if id == "basic_shield" else WeaponArt.ACORN_SHIELD
+				check(tex.get_width() > 0, "%s: shield texture draws" % id)
+			else:
+				check(not WeaponArt.SPRITES.get(id, []).is_empty(), "%s: weapon has a pixel grid" % id)
 		elif it["kind"] == "topper":
 			# Level toppers (PR #72) are code-drawn pixel grids; "None" has none
 			if id == Store.default_id(cat, "topper"):

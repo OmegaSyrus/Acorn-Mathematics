@@ -1,7 +1,7 @@
 {
   "version": 1,
   "_notes": [
-    "The gem store (2026-11-05, Terrence). Items are heroes or dice skins.",
+    "The gem store. Items are heroes, dice skins, weapons or Level toppers.",
     "price: {currency, amount}; no price means owned from the start.",
     "A currency with open false cannot be earned yet: its items show a lock.",
     "When an area or grade starts awarding a currency, set open to true here.",
@@ -188,7 +188,31 @@
       "price": { "currency": "feathers", "amount": 35 } },
     { "id": "comet", "kind": "dice", "name": "Comet",
       "look": { "style": "art", "art": "res://art/dice/comet.png", "face": "#2a2a7a", "shade": "#14144a", "pip": "#ffffff", "ring": "#0c0c30" },
-      "price": { "currency": "feathers", "amount": 45 } }
+      "price": { "currency": "feathers", "amount": 45 } },
+
+    { "id": "basic_shield", "kind": "weapon", "name": "Basic Shield",
+      "rules": ["Block, then bash.", "Miss a block and", "lose a heart."] },
+    { "id": "acorn_shield", "kind": "weapon", "name": "Acorn Shield",
+      "rules": ["Block to earn", "two bashes in a row.", "Miss? Bash once."],
+      "price": { "currency": "gems", "amount": 10 } },
+    { "id": "sword", "kind": "weapon", "name": "Sword",
+      "rules": ["Strike every roll.", "Right? You hit.", "Wrong? They hit."],
+      "price": { "currency": "gems", "amount": 15 } },
+    { "id": "bow", "kind": "weapon", "name": "Bow",
+      "rules": ["Two right in a row", "deal 3 damage.", "Miss either? Ouch!"],
+      "price": { "currency": "gems", "amount": 20 } },
+    { "id": "warhammer", "kind": "weapon", "name": "Warhammer",
+      "rules": ["Hit for 1, then 2.", "A miss hurts you", "and resets the chain."],
+      "price": { "currency": "gems", "amount": 25 } },
+    { "id": "frost_wand", "kind": "weapon", "name": "Frost Wand",
+      "rules": ["Two hits in a row", "freeze the foe.", "Next miss is safe."],
+      "price": { "currency": "gems", "amount": 25 } },
+    { "id": "magic_staff", "kind": "weapon", "name": "Magic Staff",
+      "rules": ["Heal every 3 hits.", "Keep charges", "between fights."],
+      "price": { "currency": "gems", "amount": 30 } },
+    { "id": "boomerang", "kind": "weapon", "name": "Boomerang",
+      "rules": ["Hit for a free try.", "Only a missed throw", "costs a heart."],
+      "price": { "currency": "gems", "amount": 20 } }
   ],
   "subtract_look": { "face": "#d0321e", "shade": "#7e1408", "pip": "#ffffff" }
 }

@@ -1,4 +1,4 @@
-## The store's rules (2026-11-05, Terrence): heroes and dice skins bought
+## The store's rules: heroes, dice skins and weapons bought
 ## with currencies earned in play. Pure logic over the catalog
 ## (content/store.json) and the save; the game draws and plays sounds.
 ##
@@ -23,7 +23,7 @@ const SaveData := preload("res://logic/core/save_data.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 
 const PATH := "res://content/store.json"
-const KINDS := ["hero", "dice", "topper"]
+const KINDS := ["hero", "dice", "topper", "weapon"]
 
 ## What an item's card shows.
 const EQUIPPED := "equipped"  # owned and in use: a check mark

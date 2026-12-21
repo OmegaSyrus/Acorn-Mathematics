@@ -20,7 +20,8 @@ func test_catalog_is_well_formed() -> bool:
 		check(not ids.has(it["id"]), "duplicate id " + str(it["id"]))
 		ids[it["id"]] = true
 		check(Store.KINDS.has(it["kind"]), "bad kind " + str(it["kind"]))
-		check(str(it["name"]).length() <= 10, "short name for %s" % it["id"])
+		var name_limit := 20 if it["kind"] == "weapon" else 10
+		check(str(it["name"]).length() <= name_limit, "short name for %s" % it["id"])
 		check(not (it.has("price") and it.has("reward")), "%s: a price or a Level reward, not both" % it["id"])
 		if it.has("price"):
 			var p: Dictionary = it["price"]
@@ -34,9 +35,12 @@ func test_catalog_is_well_formed() -> bool:
 				check(not it.has("scale"), "%s: heroes are never scaled (Look.CHAR_PX)" % it["id"])
 				var h: float = tex.get_height()
 				check(h >= 100.0 and h <= 125.0, "%s: %d px tall, near the dragon's 115" % [it["id"], h])
+		elif it["kind"] == "weapon":
+			check(it.get("rules", []).size() == 3, "%s has three lines of combat rules" % it["id"])
 		elif it["kind"] == "dice":
 			for key in ["style", "face", "shade", "pip"]:
 				check(it.get("look", {}).has(key), "%s: look.%s" % [it["id"], key])
+	eq(Store.shop_items(cat, "weapon").size(), 8, "four weapons per row")
 	for kind in Store.KINDS:
 		check(Store.default_id(cat, kind) != "", "a free %s to start with" % kind)
 		# the store shows 12 cards a page (game/store_screen.gd PER_PAGE, page
@@ -70,7 +74,8 @@ func test_gem_items_are_the_lava_items() -> bool:
 		if it.has("price") and it["price"]["currency"] == "gems":
 			gem_priced.append(it["id"])
 	# 2026-12-21: Astrid and Bruno, and the Bone, Ember and Dragon dice
-	eq(gem_priced, ["bolt_red", "bolt_green", "slime_knight", "viking", "bear", "gold", "bone", "ember", "scales"], "gem items")
+	eq(gem_priced, ["bolt_red", "bolt_green", "slime_knight", "viking", "bear", "gold", "bone", "ember", "scales",
+			"acorn_shield", "sword", "bow", "warhammer", "frost_wand", "magic_staff", "boomerang"], "gem items")
 	eq(Store.item(cat, "slime_knight")["price"], {"currency": "gems", "amount": 25}, "slime price")
 	return true
 
@@ -208,6 +213,32 @@ func test_fresh_profile_owns_and_uses_the_defaults() -> bool:
 	return true
 
 
+func test_weapon_slot_purchases_and_restore() -> bool:
+	var cat := Store.catalog()
+	var s := _fresh()
+	eq(Store.state(cat, s, "basic_shield"), Store.EQUIPPED, "plain shield starts equipped")
+	eq(Store.state(cat, s, "acorn_shield"), Store.SHORT, "acorn shield costs gems")
+	check(not Store.equip(cat, s, "acorn_shield"), "unowned shield cannot be equipped")
+	eq(Store.state(cat, s, "sword"), Store.SHORT, "sword costs gems")
+	check(not Store.equip(cat, s, "sword"), "unowned sword cannot be equipped")
+	s["weapon"] = "sword"
+	eq(Store.equipped(cat, s, "weapon"), "basic_shield", "unowned selection falls back")
+	Store.add(s, "gems", 25)
+	check(Store.buy(cat, s, "acorn_shield"), "buy acorn shield")
+	eq(s["gems"], 15, "shield spent 10 gems")
+	check(Store.equip(cat, s, "acorn_shield"), "equip acorn shield")
+	check(Store.buy(cat, s, "sword"), "buy sword")
+	check(Store.equip(cat, s, "sword"), "equip sword")
+	eq(s["gems"], 0, "sword spent 15 gems")
+	var back := SaveData.from_text(SaveData.to_text(s), "1")
+	eq(Store.state(cat, back, "sword"), Store.EQUIPPED, "sword restored")
+	eq([back["hero"], back["dice"]], ["robodragon", "classic"], "other slots unchanged")
+	check(Store.equip(cat, back, "acorn_shield"), "shield can be used again")
+	eq(Store.state(cat, back, "sword"), Store.OWNED, "still owns sword")
+	check(Store.equip(cat, back, "basic_shield"), "starter always available")
+	return true
+
+
 func test_buy_the_slime() -> bool:
 	var cat := Store.catalog()
 	var s := _fresh()
@@ -283,6 +314,7 @@ func test_old_saves_load_with_store_defaults() -> bool:
 	eq(s["currencies"], {}, "no other currencies")
 	eq(s["hero"], "robodragon", "hero default")
 	eq(s["dice"], "classic", "dice default")
+	eq(s["weapon"], "basic_shield", "old saves keep the shield")
 	var broken := SaveData.from_text('{"gems": 5, "owned": "oops", "currencies": 3}', "1")
 	eq(broken["owned"], [], "a broken owned list resets")
 	eq(broken["currencies"], {}, "a broken currencies dict resets")

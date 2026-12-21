@@ -36,6 +36,8 @@ static func new_profile(profile_id: String) -> Dictionary:
 		"owned": [],
 		"hero": "robodragon",
 		"dice": "classic",
+		"weapon": "basic_shield",
+		"staff_charge": 0,
 		# a level's crossing cleared without losing a heart: {world_id: [level ids]}
 		"stars": {},
 		# the monster book (logic/core/book.gd): {monster id: [Level numbers beaten at]}
@@ -124,11 +126,13 @@ static func from_text(text: String, profile_id: String) -> Dictionary:
 			save[k] = fresh[k]
 	# saves from before the store load with its defaults; a hand-broken store
 	# field falls back to its default too
-	for k in ["currencies", "owned", "hero", "dice", "stars", "marks", "gem_counts", "stickers", "book"]:
+	for k in ["currencies", "owned", "hero", "dice", "weapon", "stars", "marks", "gem_counts", "stickers", "book"]:
 		if typeof(save[k]) != typeof(fresh[k]):
 			save[k] = fresh[k]
 	if typeof(save["gems"]) != TYPE_INT:
 		save["gems"] = 0
+	if typeof(save["staff_charge"]) != TYPE_INT or save["staff_charge"] not in [0, 1, 2]:
+		save["staff_charge"] = 0
 	if old_version < 2 and save["gem_counts"].is_empty() and int(save["gems"]) > 0:
 		save["gem_counts"] = {device: {"earned": int(save["gems"]), "spent": 0}}
 	save["schema"] = SCHEMA
@@ -154,7 +158,7 @@ static func snapshot(save: Dictionary, dev: String, rev: int, now: int, child = 
 ## One child's progress from every device's snapshot (and this device's
 ## save, as a snapshot too). Nothing earned on any device is lost:
 ## marks, stars, the monster book and owned items by union, stickers by the most copies,
-## gems from each device's highest counts. Hero, dice and difficulty come
+## gems from each device's highest counts. Hero, dice, weapon and difficulty come
 ## from the newest snapshot. The run (a level in progress) stays with its
 ## device: keep_run is this device's own, put back as it was.
 static func merge(snapshots: Array, profile_id: String, keep_run = null) -> Dictionary:

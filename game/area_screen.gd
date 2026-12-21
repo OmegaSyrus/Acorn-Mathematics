@@ -249,6 +249,7 @@ func _play_outcome(p: Dictionary, pick: int, out: Dictionary) -> void:
 func _fight(first_strike: bool) -> void:
 	_ask("")
 	var f := FightScreen.new()
+	f.save = save
 	f.setup(run.rng, run.grade["id"], run.current_monster(), first_strike, false, debug_on)
 	await _fade_to(1.0)
 	add_child(f)

@@ -53,6 +53,41 @@ func test_bash_right_costs_a_monster_heart_and_wrong_costs_nothing() -> bool:
 	return true
 
 
+func test_sword_costs_exactly_one_heart_per_roll() -> bool:
+	var f := Fight.new(SeededRng.new(13), SPROUT, "blorp", 3, false, "sword")
+	f.set_hero_hearts(4)
+	for right in [true, false, false, true, true]:
+		var hero := f.hero_hearts
+		var enemy := f.monster_hearts
+		var out := f.choose(f.attack.answer_index if right else _wrong_index(f))
+		check(out.phase == Fight.Phase.STRIKE, "every sword roll is a strike")
+		check(out.monster_hit == right and out.hero_hit != right, "only one side is hit")
+		check(out.hero_hearts == hero - (0 if right else 1), "wrong costs one hero heart")
+		check(out.monster_hearts == enemy - (1 if right else 0), "right costs one enemy heart")
+		if not f.is_over():
+			f.next_exchange()
+	check(f.state == Fight.State.WON and f.hero_hearts == 2, "three hits win with two hearts left")
+	return true
+
+
+func test_sword_pair_rotates_and_restarts_without_a_block() -> bool:
+	var d := Duel.new(SeededRng.new(14), SPROUT, "bog_miniboss", 4, "sword")
+	for i in 3:
+		d.choose(_wrong_index(d))
+		if not d.is_over():
+			d.next_exchange()
+	check(d.state == Fight.State.LOST and d.monster_hearts == 4, "three wrong strikes lose")
+	d.restart()
+	for target in [0, 1, 0, 1]:
+		check(d.phase == Fight.Phase.STRIKE and d.foe == target, "strike the active foe")
+		d.choose(d.attack.answer_index)
+		check(d.monster_hearts == d.foes[0].hearts + d.foes[1].hearts, "pair hearts stay in sync")
+		if not d.is_over():
+			d.next_exchange()
+	check(d.state == Fight.State.WON and d.exchange_count == 4, "four strikes beat the pair")
+	return true
+
+
 func test_three_wrong_blocks_lose_the_fight_and_restart_the_area() -> bool:
 	var f = Fight.new(SeededRng.new(3), SPROUT, "blorp", 3)
 	while not f.is_over():

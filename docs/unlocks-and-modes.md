@@ -29,7 +29,7 @@ Sapling stars, and Bolt painted in code (`Look.painted`, like Red and Green Bolt
   ids. It runs after each boss (`game/main.gd` `_start_stage`, the map step) and on every
   save load (`game/save_store.gd`), so a save that beat a Level before this build gets its
   heroes too. A reward is given once; a replay gives nothing.
-- **Store.** A third tab, a gold cup, holds the Level heroes. A hero not won yet shows dim,
+- **Store.** The gold cup tab holds the Level heroes. A hero not won yet shows dim,
   with a lock and "Level N" where a price would be, and shakes when tapped
   (`Store.LEVEL`). Once won it is a normal owned hero: "Use", then the check mark.
 - **"New hero!"** When a boss finishes a Level, the world map opens with a pop: the hero at
