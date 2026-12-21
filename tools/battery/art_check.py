@@ -15,7 +15,7 @@ What it measures per file (see docs/art-grid-plan.md for the grid rules):
   colours   distinct opaque colours.
   dust      tiny islands (1-2 opaque pixels) floating apart from the body.
   opaque_bg a sprite whose four corners are opaque (a lost transparent
-            background). Backgrounds are allowed to be opaque.
+            background). Backgrounds and dice face textures are allowed to be opaque.
   canvas    backgrounds must be 480 tall x 270, or 270 tall when they tile
             sideways (the 2x background grid); the old 320x180 is flagged.
 
@@ -46,9 +46,13 @@ SLACK = {"partial": 4, "near": 2, "dust": 1}
 
 
 def kind_of(rel, w, h):
-    """background (full-screen, 2x grid), book (Scrapbook page art) or sprite."""
+    """background (full-screen, 2x grid), book (Scrapbook page art), texture
+    (a dice face, art/dice/<id>.png: a full opaque square under the code-drawn
+    pips by design) or sprite."""
     if rel.startswith("art/book/"):
         return "book"
+    if os.path.dirname(rel) == "art/dice":
+        return "texture"
     words = os.path.splitext(os.path.basename(rel))[0].replace("_", "-").split("-")
     if ("bg" in words or "backdrop" in words or "strip" in words or "room" in words
             or (w, h) in ((480, 270), (320, 180), (960, 540))
