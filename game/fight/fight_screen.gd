@@ -21,6 +21,7 @@ const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const ShieldImpact := preload("res://game/fight/shield_impact.gd")
 const PlayLog := preload("res://game/play_log.gd")
@@ -1109,6 +1110,7 @@ func _draw_hero(base: Vector2) -> void:
 	var feet := base + Vector2(0, 12)
 	HeroFlair.draw(self, feet, hero_tex.get_size(), _t)
 	draw_texture_rect(hero_tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
+	HeadTopper.draw(self, (feet - Vector2(0, size.y)).round(), _t, "", alpha)
 	# his shield (Terrence 2026-11-12): held low at his side, raised out in
 	# front to block a swing and to shield bash; it flashes on the clang
 	var low := Vector2(24, -22)

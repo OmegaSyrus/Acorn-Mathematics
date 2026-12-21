@@ -25,6 +25,7 @@ const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
 const Store := preload("res://logic/core/store.gd")
 const Marks := preload("res://game/ui/marks.gd")
@@ -68,6 +69,8 @@ var level := 1          # the main menu's level number, framed in each row of ma
 var _ids := {}          # world id -> its level ids by number (Content.level_ids)
 var new_heroes: Array = []  # Level heroes just won, shown one by one before the map
 var _pop_hero := ""         # the hero in the pop now, "" for none
+var _pop_topper := ""       # the Level topper won with it, "" for none
+var _topper_name := ""
 var _pop := 0.0             # 0..1 the pop growing in
 var _reward_level := 0
 var _reward_name := ""
@@ -84,6 +87,7 @@ var _picked := false
 func setup(profile: Dictionary, world_list: Array, just_unlocked := -1, menu_level := 1, heroes := []) -> void:
 	save = profile
 	new_heroes = heroes
+	Look.apply(profile)  # a topper just won goes straight on
 	worlds = world_list.slice(0, XS.size())
 	fresh_unlock = just_unlocked
 	level = clampi(menu_level, 1, LEVELS)
@@ -99,8 +103,8 @@ func _ready() -> void:
 	for i in worlds.size():
 		rects.append(node_rect(i))
 	var here := _hero_at()
-	for id in new_heroes:
-		await _show_new_hero(String(id))
+	for pop in Store.reward_pops(Store.catalog(), new_heroes):
+		await _show_new_hero(pop[0], pop[1])
 	if fresh_unlock >= 0:
 		await get_tree().create_timer(0.5).timeout
 		Beeper.good()
@@ -177,13 +181,17 @@ func _hero_foot(here: int) -> Vector2:
 	return Vector2(XS[here], YS[here] - R * 0.35 + sin(_t * 3.0) * 3.0)
 
 
-## "New hero!": the hero grows in on a panel with a chime and sparkles;
-## a tap anywhere (after the usual lockout) closes it.
-func _show_new_hero(id: String) -> void:
-	_pop_hero = id
-	var item := Store.item(Store.catalog(), id)
-	_reward_level = int(item.get("reward", {}).get("level_pass", 0))
-	_reward_name = str(item.get("name", ""))
+## "New hero!": the hero grows in on a panel with a chime and sparkles,
+## wearing the Level's topper when one came with it; a tap anywhere
+## (after the usual lockout) closes it.
+func _show_new_hero(id: String, topper := "") -> void:
+	var cat := Store.catalog()
+	_pop_hero = id if id != "" else Look.hero_id
+	_pop_topper = topper
+	var item := Store.item(cat, id if id != "" else topper)
+	_reward_level = Store.reward_level(item)
+	_reward_name = str(Store.item(cat, id).get("name", "")) if id != "" else ""
+	_topper_name = str(Store.item(cat, topper).get("name", "")) if topper != "" else ""
 	_pop = 0.0
 	await get_tree().create_timer(0.3).timeout
 	_party_start = _t
@@ -199,6 +207,7 @@ func _show_new_hero(id: String) -> void:
 	choice.show_highlight = true
 	Beeper.tone(660.0, 0.08)
 	_pop_hero = ""
+	_pop_topper = ""
 
 
 ## The tap area of world i (the circle and its name).
@@ -258,6 +267,7 @@ func _draw() -> void:
 			draw_circle(nose + offset, (1.0 - puff) * (5 + k % 4), Color(GOLD if k % 2 else INK, 1.0 - puff))
 	HeroFlair.draw(self, foot, tex.get_size(), _t)
 	draw_texture(tex, (foot - Vector2(tex.get_width() / 2.0, tex.get_height())).round())
+	HeadTopper.draw(self, (foot - Vector2(0, tex.get_height())).round(), _t)
 	if _pop_hero != "":
 		_draw_new_hero(font)
 
@@ -286,7 +296,15 @@ func _draw_new_hero(font: Font) -> void:
 	draw_set_transform(Vector2.ZERO)
 	if _pop < 0.98:
 		return
-	_label(font, Vector2(POP.position.x, POP.end.y - 48), POP.size.x, "New hero: " + _reward_name, 30, GOLD)
+	var won := PackedStringArray()
+	if _reward_name != "":
+		won.append("New hero: " + _reward_name)
+	if _topper_name != "":
+		won.append(("+ " if _reward_name != "" else "New: ") + _topper_name)
+	var size := 30
+	while size > 18 and font.get_string_size(" ".join(won), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > POP.size.x - 24:
+		size -= 1
+	_label(font, Vector2(POP.position.x, POP.end.y - 48), POP.size.x, " ".join(won), size, GOLD)
 	_label(font, Vector2(POP.position.x, POP.end.y - 16), POP.size.x, "Tap to continue", 20, INK)
 	# the hero at 1:1 (never scaled, Look.CHAR_PX), once the panel is full size
 	var tex := Look.hero_texture(_pop_hero)
@@ -296,6 +314,7 @@ func _draw_new_hero(font: Font) -> void:
 	draw_circle(Vector2.ZERO, 34.0, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
 	draw_texture(tex, at.round())
+	HeadTopper.draw(self, (c + feet - Vector2(0, tex.get_height() + bob)).round(), _t, _pop_topper)
 
 
 ## Each world gets a burst and its own currency. The shower is purely

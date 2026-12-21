@@ -10,6 +10,8 @@
 ## A third tab, a gold cup (Phase 6, 2026-11-28), holds the Level heroes:
 ## not bought, each won by the first full pass of its Level. Until then its
 ## card shows a lock and "Level N" where a price would be, and shakes.
+## Under each Level hero, the Level's topper (2026-12-21), the thing that
+## floats over the hero's head; "None" at the end of the top row takes it off.
 ## All rules live in logic/core/store.gd; the catalog is content/store.json.
 extends Node2D
 
@@ -27,6 +29,7 @@ const GEM_TEX := preload("res://art/lava/gem.png")
 const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
 const Trophy := preload("res://game/ui/trophy.gd")
 const EllwynnRef := preload("res://game/ellwynn.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 
 ## Narrower Back and tabs (Phase 0, 2026-11-16) leave room for every open
 ## currency's balance at the top right, three over two. Phase 6: narrower
@@ -192,7 +195,7 @@ func _saved() -> void:
 
 func _tab_items() -> Array:
 	if tab == "level":
-		return Store.reward_items(cat)
+		return Store.level_tab_items(cat)
 	return Store.shop_items(cat, tab)
 
 
@@ -222,6 +225,8 @@ func _present(last: Dictionary) -> void:
 	for k in TAB_RECTS:
 		targets.append({"rect": TAB_RECTS[k], "what": "tab", "id": k})
 	for i in mini(items.size(), COLS * 2):
+		if items[i].is_empty():
+			continue  # a gap in the Level tab
 		targets.append({"rect": _card_rect(i), "what": "card", "id": items[i]["id"]})
 	var rects := []
 	for t in targets:
@@ -265,6 +270,8 @@ func _draw() -> void:
 	_draw_gems(font)
 	var items := _tab_items()
 	for i in mini(items.size(), COLS * 2):
+		if items[i].is_empty():
+			continue
 		_draw_card(font, items[i], _card_rect(i), i)
 	for s in _sparks:
 		var a: float = clampf(s["life"] * 2.0, 0.0, 1.0)
@@ -367,6 +374,14 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 		draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.25))
 		draw_set_transform(Vector2.ZERO)
 		draw_texture_rect(tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
+	elif it["kind"] == "topper":
+		# the topper big (placeholder look), bobbing once it is in use
+		var bob := absf(sin(_t * 2.4)) * 3.0 if st == Store.EQUIPPED else 0.0
+		var bottom := Vector2(pic.get_center().x, pic.get_center().y + 30 - bob)
+		if HeadTopper.grid(id).is_empty():
+			_none_mark(pic.get_center() + Vector2(0, 6), 30.0, tint)
+		else:
+			HeadTopper.draw_at(self, id, bottom, 6.0 * (1.0 + pop), tint)
 	else:
 		var big := 74.0 * (1.0 + pop)
 		var c := pic.get_center() + Vector2(-8, -6)
@@ -511,3 +526,10 @@ func _star(c: Vector2, r: float, col: Color, rim: Color) -> void:
 	var ring := p.duplicate()
 	ring.append(p[0])
 	draw_polyline(ring, rim, 1.5, true)
+
+
+## "None" on the Level tab: a ring with a slash, a topper-free head.
+func _none_mark(c: Vector2, r: float, tint: Color) -> void:
+	var col := Color(0.78, 0.74, 0.72) * tint
+	draw_arc(c, r, 0.0, TAU, 32, col, 6.0)
+	draw_line(c + Vector2(-r, r).rotated(0.0) * 0.7, c + Vector2(r, -r) * 0.7, col, 6.0)

@@ -19,6 +19,8 @@ const CHAR_PX := 1.0
 static var hero_id := DEFAULT_HERO
 static var hero_marks: Dictionary = {}
 static var dice_id := "classic"
+## The Level topper over the hero's head (game/ui/head_topper.gd), "no_topper" for none.
+static var topper_id := "no_topper"
 static var _hero_tex := {}
 
 
@@ -27,6 +29,7 @@ static func apply(save: Dictionary) -> void:
 	hero_marks = save.get("marks", {})
 	hero_id = Store.equipped(cat, save, "hero")
 	dice_id = Store.equipped(cat, save, "dice")
+	topper_id = Store.equipped(cat, save, "topper")
 
 
 ## The hero's sprite (faces right), drawn at CHAR_PX like every character.

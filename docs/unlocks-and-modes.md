@@ -36,6 +36,37 @@ Sapling stars, and Bolt painted in code (`Look.painted`, like Red and Green Bolt
   1:1 on a panel with turning stars. A tap goes on to the map (and the lock popping off
   the next Level's Lava).
 
+### Level toppers (2026-12-21)
+
+Terrence: "we need effects that are granted on a level completion, like something
+that floats above the character's head, each of the 6 levels should grant something.
+Add in the reward and we'll figure out the effect later."
+
+| Level | Topper (id) |
+|---|---|
+| 1 | Acorn (`topper_acorn`) |
+| 2 | Leaf (`topper_leaf`) |
+| 3 | Star (`topper_star`) |
+| 4 | Flame (`topper_flame`) |
+| 5 | Crystal (`topper_crystal`) |
+| 6 | Crown (`topper_crown`) |
+
+- **Catalog.** Store items of kind `topper` with `"reward": {"level_pass": N}`, plus the
+  free `no_topper` ("None"), the default.
+- **Rules.** The same `Store.grant_level_rewards` that gives the Level hero gives the
+  topper (after the boss that finishes the pass, and on load for older saves) and puts
+  it on at once (`save["topper"]`, newest Level wins). A replay gives nothing and does
+  not put a removed topper back on. `Store.equipped(cat, save, "topper")` falls back to
+  None for a topper not won. `save["topper"]` is optional in `acorn.save` v2.
+- **Drawn** by `game/ui/head_topper.gd` over the hero's head, bobbing with a small
+  twinkle: crossings, fights (duels and bosses), the world map and the "Level N clear!"
+  pop. **The looks are placeholders**: 9-wide pixel grids drawn in code at 3 units a
+  cell. The real effect for each Level goes in `HeadTopper.draw`; nothing else changes.
+- **Store.** The Level tab: heroes on the top row with None at its end, each Level's
+  topper under its hero (`Store.level_tab_items`). Locked ones show "Level N".
+- **Pop.** One pop per Level: the Level's hero wearing its topper, "New hero: Leo +
+  Acorn" (`Store.reward_pops`).
+
 ### The monster book
 
 - **Data** (`logic/core/book.gd`). `save["book"] = {monster id: [Level numbers]}`.

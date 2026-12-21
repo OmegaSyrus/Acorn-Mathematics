@@ -20,7 +20,11 @@
     "world is beaten at Level N (Store.grant_level_rewards), on the store's Level tab.",
     "Level 1 Leo, 2 Sir Tam, 3 Blaze, 4 to 6 Bolt painted black, purple and pink.",
     "The gold dice moved to gems (30, a bit over Sir Blob), the purple gem dice to",
-    "crystals (30, between the Steel and Blue gem dice)."
+    "crystals (30, between the Steel and Blue gem dice).",
+    "Level toppers (2026-12-21, Terrence: every Level grants something that floats",
+    "above the hero's head): kind topper, one per Level with reward level_pass N, won",
+    "with that Level's hero and put on at once. No Topper is the free default. The",
+    "look is a code-drawn placeholder (game/ui/head_topper.gd) until the real effects."
   ],
   "currencies": {
     "gems": { "name": "Gems", "from": "Lava Caves chests", "open": true, "world": "lava_caves",
@@ -73,6 +77,14 @@
     { "id": "bolt_pink", "kind": "hero", "name": "Pink Bolt", "art": "res://art/lava/robodragon.png",
       "paint": { "hue": 0.92, "sat": 0.3, "value": 1.15 },
       "reward": { "level_pass": 6 } },
+
+    { "id": "no_topper", "kind": "topper", "name": "None" },
+    { "id": "topper_acorn", "kind": "topper", "name": "Acorn", "reward": { "level_pass": 1 } },
+    { "id": "topper_leaf", "kind": "topper", "name": "Leaf", "reward": { "level_pass": 2 } },
+    { "id": "topper_star", "kind": "topper", "name": "Star", "reward": { "level_pass": 3 } },
+    { "id": "topper_flame", "kind": "topper", "name": "Flame", "reward": { "level_pass": 4 } },
+    { "id": "topper_crystal", "kind": "topper", "name": "Crystal", "reward": { "level_pass": 5 } },
+    { "id": "topper_crown", "kind": "topper", "name": "Crown", "reward": { "level_pass": 6 } },
 
     { "id": "classic", "kind": "dice", "name": "White",
       "look": { "style": "plain", "face": "#f4f1ea", "shade": "#c9c2b6", "pip": "#140c10" } },

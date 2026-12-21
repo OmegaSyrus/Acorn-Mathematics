@@ -34,7 +34,7 @@ func test_catalog_is_well_formed() -> bool:
 				check(not it.has("scale"), "%s: heroes are never scaled (Look.CHAR_PX)" % it["id"])
 				var h: float = tex.get_height()
 				check(h >= 100.0 and h <= 125.0, "%s: %d px tall, near the dragon's 115" % [it["id"], h])
-		else:
+		elif it["kind"] == "dice":
 			for key in ["style", "face", "shade", "pip"]:
 				check(it.get("look", {}).has(key), "%s: look.%s" % [it["id"], key])
 	for kind in Store.KINDS:
@@ -42,7 +42,7 @@ func test_catalog_is_well_formed() -> bool:
 		# the store shows 7 by 2 cards a tab (game/store_screen.gd COLS); the
 		# Level rewards have a tab of their own
 		check(Store.shop_items(cat, kind).size() <= 14, "%s tab fits the 7 by 2 grid (%d)" % [kind, Store.shop_items(cat, kind).size()])
-	check(Store.reward_items(cat).size() <= 14, "the Level tab fits the 7 by 2 grid")
+	check(Store.level_tab_items(cat).size() <= 14, "the Level tab fits the 7 by 2 grid")
 	for cid in cat["currencies"]:
 		var c: Dictionary = cat["currencies"][cid]
 		check(c.has("icon") and c["icon"].has("shape"), "currency %s has an icon" % cid)

@@ -11,6 +11,11 @@
 ## has no price. It becomes the child's ("owned") the first time every world
 ## is beaten at Level N (AreaFlow.level_beaten), after that boss or when a
 ## save that already did it is loaded (grant_level_rewards).
+##
+## Level toppers (2026-12-21, Terrence): every Level also wins a "topper",
+## something that floats above the hero's head (kind "topper", saved in
+## save["topper"]). It comes with the Level's hero and is put on at once;
+## "None" (no_topper) is the free default. Drawn by game/ui/head_topper.gd.
 extends RefCounted
 
 const JsonUtil := preload("res://logic/core/json_util.gd")
@@ -18,7 +23,7 @@ const SaveData := preload("res://logic/core/save_data.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 
 const PATH := "res://content/store.json"
-const KINDS := ["hero", "dice"]
+const KINDS := ["hero", "dice", "topper"]
 
 ## What an item's card shows.
 const EQUIPPED := "equipped"  # owned and in use: a check mark
@@ -72,10 +77,33 @@ static func shop_items(cat: Dictionary, kind: String) -> Array:
 	return items(cat, kind).filter(func(it): return reward_level(it) == 0)
 
 
-## Every Level reward (any kind), by its Level.
+## Every Level reward (any kind), by its Level, the hero before the topper.
 static func reward_items(cat: Dictionary) -> Array:
 	var out: Array = cat["items"].filter(func(it): return reward_level(it) > 0)
-	out.sort_custom(func(a, b): return reward_level(a) < reward_level(b))
+	out.sort_custom(func(a, b):
+		if reward_level(a) != reward_level(b):
+			return reward_level(a) < reward_level(b)
+		return KINDS.find(a["kind"]) < KINDS.find(b["kind"]))
+	return out
+
+
+## The Level rewards of one kind, Level 1 first.
+static func reward_items_of(cat: Dictionary, kind: String) -> Array:
+	return reward_items(cat).filter(func(it): return it["kind"] == kind)
+
+
+## The Level tab of the store: the Level heroes on the top row, the free
+## "None" topper at its end, and each Level's topper under its hero. An
+## empty dictionary is a gap (no card).
+static func level_tab_items(cat: Dictionary) -> Array:
+	var heroes := reward_items_of(cat, "hero")
+	var toppers := reward_items_of(cat, "topper")
+	var out := heroes.duplicate()
+	while out.size() < 6:
+		out.append({})
+	var none := item(cat, default_id(cat, "topper"))
+	out.append(none if not none.is_empty() else {})
+	out.append_array(toppers)
 	return out
 
 
@@ -97,7 +125,31 @@ static func grant_level_rewards(cat: Dictionary, save: Dictionary, worlds: Array
 				save["owned"] = []
 			save["owned"].append(id)
 			given.append(id)
+			if it["kind"] == "topper":
+				save["topper"] = id  # a new topper goes straight on (the newest Level's)
 	return given
+
+
+## The "Level N clear!" pops for the rewards just won (world map): one
+## [hero id, topper id] per Level, in the order given, the Level's hero
+## wearing the Level's topper. A topper won without its hero (an old save)
+## shows on the hero in use; either may be "". Unknown ids are skipped.
+static func reward_pops(cat: Dictionary, ids: Array) -> Array:
+	var by_level := {}
+	var order := []
+	for raw in ids:
+		var it := item(cat, String(raw))
+		if it.is_empty():
+			continue
+		var n := reward_level(it)
+		if not by_level.has(n):
+			by_level[n] = ["", ""]
+			order.append(n)
+		by_level[n][0 if it["kind"] == "hero" else 1] = it["id"]
+	var out := []
+	for n in order:
+		out.append(by_level[n])
+	return out
 
 
 ## The currency a world pays (its chests and its boss's bucket): the open
@@ -203,7 +255,7 @@ static func buy(cat: Dictionary, save: Dictionary, id: String) -> bool:
 	return true
 
 
-## Puts an owned item in use (save "hero" or "dice"). False when not owned.
+## Puts an owned item in use (save "hero", "dice" or "topper"). False when not owned.
 static func equip(cat: Dictionary, save: Dictionary, id: String) -> bool:
 	if not owns(cat, save, id):
 		return false
