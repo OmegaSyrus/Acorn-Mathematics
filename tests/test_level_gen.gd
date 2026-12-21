@@ -198,6 +198,7 @@ func test_every_level_warms_up_at_the_step_before() -> bool:
 		var area: Dictionary = areas[lv["world"]]
 		for seed_value in range(1, 25):
 			var run := ScrollRun.new(area, lv, seed_value)
+			check(run.answers.back() >= 2, "%s: at least two stones on the last question" % name)
 			var guard := 0
 			while run.phase != ScrollRun.CLEARED and guard < 40:
 				guard += 1

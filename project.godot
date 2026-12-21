@@ -13,6 +13,7 @@ config/quit_on_go_back=false
 
 [acorn_family]
 
+production_url=""
 base_url="https://maphrtpqbqmjfmhgqonq.supabase.co/functions/v1/api/v1"
 
 [autoload]

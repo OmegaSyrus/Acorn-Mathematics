@@ -959,9 +959,10 @@ func _on_pip_tapped(_count: int) -> void:
 	elif CountHelp.counts_aloud(run.monsters_beaten()):
 		Ellwynn.say_count(DieView.lit_total(dice))
 		tutor.numbers(0.0, 0.9)
-	# counting the dots was the step
-	tutor.finish("T3")
+	# Finish emits step_done and queues the stone instructions immediately.
+	# Put the first count ahead of them, after the spoken number.
 	tutor.teach("T15")
+	tutor.finish("T3")
 
 
 ## After a wrong stone (Phase 2): Ellwynn counts on from the first die while
@@ -1110,9 +1111,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("repeat") and question != "":
 		_say(question)
 		tutor.replay()
-	if Input.is_action_just_pressed("debug"):
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
-	if _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
+	if OS.is_debug_build() and _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
 		_corner_down_ms = -1
 		debug_on = not debug_on
 	back.queue_redraw()

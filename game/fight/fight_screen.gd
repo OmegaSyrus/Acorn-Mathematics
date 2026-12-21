@@ -852,7 +852,7 @@ func _break_tween(prop: String) -> Signal:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if Input.is_action_just_pressed("debug"):
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
 	if Input.is_action_just_pressed("repeat"):
 		tutor.replay()

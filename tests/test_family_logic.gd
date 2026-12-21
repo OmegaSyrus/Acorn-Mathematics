@@ -50,6 +50,15 @@ func test_classify_answers() -> bool:
 	return true
 
 
+func test_release_url_does_not_fall_back_to_staging() -> bool:
+	for url in ["", "http://api.example.org/v1", FamilyConfig.DEFAULT_BASE_URL, FamilyConfig.DEFAULT_BASE_URL + "/",
+			"https://user@example.org/v1", "https://example.org/health"]:
+		eq(FamilyConfig.release_url(url), "", "stay offline without a production API")
+	eq(FamilyConfig.release_url("https://api.example.org/functions/v1/api/v1/"),
+			"https://api.example.org/functions/v1/api/v1", "production base URL")
+	return true
+
+
 func test_base_url_setting() -> bool:
 	check(FamilyConfig.DEFAULT_BASE_URL.ends_with("/functions/v1/api/v1"), "staging default")
 	if OS.get_environment(FamilyConfig.ENV) == "":

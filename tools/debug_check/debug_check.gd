@@ -5,6 +5,8 @@
 ##       res://tools/debug_check/debug_check.tscn -- --out=/tmp/debug
 extends Node
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const MainScene := preload("res://scenes/main.tscn")
 const Content := preload("res://logic/core/content.gd")
 
@@ -17,7 +19,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.substr(6)
-	DirAccess.make_dir_recursive_absolute(out_dir)
+	if DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(out_dir)
 	main = MainScene.instantiate()
 	add_child(main)
 	await _frames(30)
@@ -57,7 +60,7 @@ func _ready() -> void:
 	await _frames(30)
 	await _shot("3-world-map-all-open")
 	print("debug check: %d failures" % failures)
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 func _check(ok: bool, what: String) -> void:
@@ -84,5 +87,7 @@ func _tap(ci: CanvasItem, local: Vector2) -> void:
 
 
 func _shot(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out_dir, name])

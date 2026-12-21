@@ -62,9 +62,16 @@ Nothing goes online yet; the game plays exactly as before with no account.
 
 ## Reset
 
-The main menu's small grey Reset button (top right) asks "Reset all?". No keeps
-everything; Yes only works when held down for 3 seconds, so a child tapping around
-can't wipe the save. It clears gems, purchases, marks, the saved run and Ellwynn's intro.
+Reset appears once a parent sets a PIN in Grown-ups. Hold Yes for three
+seconds and enter the existing PIN to clear only the current player's save.
+Back, a wrong PIN or a short tap keeps progress intact. Use Grown-ups for
+PIN recovery. The number pad accepts rapid taps and physical keyboard digits.
+
+## Preparing a release
+
+Follow [Launch preparation](docs/launch-preparation.md) for the full test
+battery, Android signing checks, Family production setup and tablet sign-off.
+Release builds hide Debug and keep Family offline until configured.
 
 ## The Level path (Phase 1 of the ship plan, 2026-11-16)
 
@@ -77,11 +84,9 @@ the full table: `docs/level-path.md`.
 
 ## Grown-ups and level marks (Terrence, 2026-11-12)
 
-- The main menu's small grey Grown-ups button (left of Debug) does nothing on a
-  tap; held down for 3 seconds (a bar fills after the first second) it opens the
-  Grown-ups panel (`game/grownups_screen.gd`). Since Phase 1 (2026-11-16) it has
-  no world switches: it shows the child's Level and each world Done, Next or
-  Locked at it.
+- Tap Grown-ups and enter or set a PIN to open the panel
+  (`game/grownups_screen.gd`). It shows the child's Level and each world's
+  progress.
 - Every world records a gold mark per level beaten (boss and all,
   `save["marks"]`) and a bright star when that level's crossing was cleared
   without losing a heart (`save["stars"]`, from `ScrollRun.hurt`). The map
@@ -190,7 +195,7 @@ A repeatable run: add `--seed=123` after the `--`.
 | Count dots (Ellwynn says each number on the crossing until two monsters are beaten) | tap each dot on a landed die | | |
 | Hear the question again | tap Ellwynn | Y | R |
 | Menu (pause, back to the main menu) | tap the button with three bars, top right | | Esc |
-| Debug overlay (seed, dice, answer) | hold the top-left corner 1.5 s | Back / Select | F1 |
+| Debug builds only (seed, dice, answer) | hold the top-left corner 1.5 s | Back / Select | F1 |
 
 Music: the main menu loops `audio/music/menu-welcome-to-math-land.mp3`; the Lava Caves
 play the five `audio/music/lava-*.mp3` songs in a random order (`game/music.gd`, autoloaded

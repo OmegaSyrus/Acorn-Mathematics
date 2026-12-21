@@ -131,8 +131,12 @@ static func can_answer(move: Dictionary, a: int) -> bool:
 
 
 ## One answer for a guess, evenly from what the level can make.
-static func draw_answer(move: Dictionary, rng: Rng) -> int:
-	return int(_pick(answers(move), rng))
+static func draw_answer(move: Dictionary, rng: Rng, last_step := false) -> int:
+	var eligible := answers(move)
+	# The last answer determines how many stones are left to choose from.
+	if last_step and eligible.size() > 1:
+		eligible.erase(1)
+	return int(_pick(eligible, rng))
 
 
 ## The roll for a known answer. m: how many stones are offered (choices 1..m).

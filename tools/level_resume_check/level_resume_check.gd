@@ -4,6 +4,8 @@
 ##   godot --headless --path . res://tools/level_resume_check/level_resume_check.tscn
 extends Node2D
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const MainScene := preload("res://scenes/main.tscn")
 
 var main: Node2D
@@ -23,7 +25,7 @@ func _ready() -> void:
 	_check(int(main.screen.run.grade.get("id", 0)) == 1, "picking Level 1 starts Lava 1, not the saved Lava 2")
 	_check(main.screen.run.roll()["dice"].size() == 1, "Lava 1 rolls one die")
 	print("level resume check: %d failures" % failures)
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 func _enter(level: int) -> void:

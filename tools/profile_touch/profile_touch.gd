@@ -6,6 +6,8 @@
 ## Run it with a fresh user data dir (XDG_DATA_HOME=...), as a fresh install.
 extends Node
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const MainScene := preload("res://scenes/main.tscn")
 const Profiles := preload("res://logic/core/profiles.gd")
 const PinScreen := preload("res://game/pin_screen.gd")
@@ -21,7 +23,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.substr(6)
-	DirAccess.make_dir_recursive_absolute(out_dir)
+	if DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(out_dir)
 	main = MainScene.instantiate()
 	add_child(main)
 	await _frames(30)
@@ -111,7 +114,7 @@ func _ready() -> void:
 	await _shot("edit-bo-last")
 
 	print("profile touch: %d failures, %d stills in %s" % [failures, shots, out_dir])
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 func _create(name: String, tile: int) -> void:
@@ -179,7 +182,10 @@ func _tap_target(s: Node2D, name: String) -> void:
 func _pin(code: String) -> void:
 	var p: Node2D = main.screen
 	for ch in code:
-		await _tap(p, PinScreen.key_rect(PinScreen.KEYS.find(ch)).get_center())
+		# Two quick events per digit. Waiting 500 ms here used to hide lost presses.
+		var at := PinScreen.key_rect(PinScreen.KEYS.find(ch)).get_center()
+		await _touch(p, at, true)
+		await _touch(p, at, false)
 	await _frames(20)  # a full PIN submits itself, no OK
 
 
@@ -265,6 +271,8 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _shot(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	shots += 1
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%02d-%s.png" % [out_dir, shots, name])

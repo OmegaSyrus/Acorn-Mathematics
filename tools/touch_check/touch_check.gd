@@ -4,7 +4,12 @@
 ##       res://tools/touch_check/touch_check.tscn -- --out=/tmp/touch
 extends Node
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const MainScene := preload("res://scenes/main.tscn")
+const PinScreen := preload("res://game/pin_screen.gd")
+const Profiles := preload("res://logic/core/profiles.gd")
+const ProfileStore := preload("res://game/profile_store.gd")
 const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
@@ -18,7 +23,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.substr(6)
-	DirAccess.make_dir_recursive_absolute(out_dir)
+	if DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(out_dir)
 	main = MainScene.instantiate()
 	add_child(main)
 	await _frames(30)
@@ -26,6 +32,7 @@ func _ready() -> void:
 
 	# The main menu: "Difficulty: Acorn" and Play, which opens the map.
 	var map: Node2D = main.screen
+	_check(not map.buttons.any(func(b): return b.get("reset", false)), "Reset hidden until a PIN exists")
 	_check(map.get_script().resource_path.ends_with("map_screen.gd"), "main menu is showing")
 	_check(map.buttons[0].get("play", false), "first button is Play")
 	await _tap(map, (map.buttons[0]["rect"] as Rect2).get_center())
@@ -137,8 +144,9 @@ func _ready() -> void:
 	_check(left[0], "tap on the GO! arrow left the crossing")
 
 	# Reset on the main menu: No keeps the save, a quick tap on Yes does
-	# nothing, holding Yes for 3 seconds wipes gems, purchases and progress.
+	# nothing, and a long hold needs the existing parent PIN.
 	done.queue_free()
+	Profiles.set_pin(ProfileStore.roster, "5520")
 	main.show_map()
 	await _frames(10)
 	main.save["gems"] = 7
@@ -162,11 +170,29 @@ func _ready() -> void:
 	lift.position = yes_at
 	Input.parse_input_event(lift)
 	await _frames(10)
-	_check(int(main.save["gems"]) == 0 and main.save["owned"].is_empty() and main.save["run"] == null, "holding Yes reset the save")
+	var pad = main.screen
+	if not (pad is PinScreen):
+		push_error("Reset did not request the parent PIN")
+		get_tree().quit(1)
+		return
+	_check(not pad._has_side() and int(main.save["gems"]) == 7, "hold alone cannot erase a save or open recovery")
+	for digit in "0000":
+		for pressed in [true, false]:
+			await _touch(pad, PinScreen.key_rect(PinScreen.KEYS.find(digit)).get_center(), pressed)
+	_check(main.screen == pad and pad.message == "Wrong PIN" and int(main.save["gems"]) == 7, "rapid repeated digits, wrong PIN keeps save")
+	for key in [KEY_5, KEY_5, KEY_3, KEY_BACKSPACE, KEY_KP_2, KEY_KP_0]:
+		for down in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = key
+			e.pressed = down
+			Input.parse_input_event(e)
+		await _frames(1)
+	await _frames(10)
+	_check(int(main.save["gems"]) == 0 and main.save["owned"].is_empty() and main.save["run"] == null, "correct PIN reset this player")
 	_check(main.screen != m and main.screen.get_script().resource_path.ends_with("map_screen.gd"), "back on a fresh main menu")
 
 	print("TOUCH CHECK %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
-	get_tree().quit(1 if failures else 0)
+	await Finish.quit(get_tree(), 1 if failures else 0)
 
 
 ## A finger press and lift at a point in `ci`'s local space.
@@ -201,6 +227,8 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _shot(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png("%s/%s.png" % [out_dir, name])

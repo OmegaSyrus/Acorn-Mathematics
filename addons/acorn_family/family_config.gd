@@ -1,5 +1,7 @@
 ## Where the family backend is, and the add-on's file names. One setting
 ## picks the server, so a build can point at staging or production:
+## Debug builds use the following order. Release builds use only the
+## dedicated production setting and stay offline if it is empty.
 ##   1. the ACORN_FAMILY_URL environment variable (desktop runs, the e2e script),
 ##   2. the project setting acorn_family/base_url (project.godot),
 ##   3. DEFAULT_BASE_URL (staging until the domain exists).
@@ -8,6 +10,7 @@ extends RefCounted
 
 const DEFAULT_BASE_URL := "https://maphrtpqbqmjfmhgqonq.supabase.co/functions/v1/api/v1"
 const SETTING := "acorn_family/base_url"
+const PRODUCTION := "acorn_family/production_url"
 const ENV := "ACORN_FAMILY_URL"
 
 ## The device token (never backed up; it is also tied to the device id, so a
@@ -18,7 +21,23 @@ const TOKEN_FILE := "device_token.json"
 const STATE_FILE := "family_state.json"
 
 
+static func release_url(value: String) -> String:
+	var url := value.strip_edges().rstrip("/")
+	if not url.begins_with("https://") or not url.ends_with("/v1"):
+		return ""
+	var host := url.trim_prefix("https://").get_slice("/", 0).to_lower()
+	var staging := DEFAULT_BASE_URL.trim_prefix("https://").get_slice("/", 0)
+	if host.get_slice(":", 0).trim_suffix(".") == staging or not host.contains("."):
+		return ""
+	for c in ["@", "?", "#", " ", "\\"]:
+		if url.contains(c):
+			return ""
+	return url
+
+
 static func base_url() -> String:
+	if not OS.is_debug_build():
+		return release_url(str(ProjectSettings.get_setting(PRODUCTION, "")))
 	var env := OS.get_environment(ENV).strip_edges()
 	if env != "":
 		return env.rstrip("/")

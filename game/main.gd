@@ -34,6 +34,7 @@ const ProfileFlow := preload("res://game/profile_flow.gd")
 const Store := preload("res://logic/core/store.gd")
 const Book := preload("res://logic/core/book.gd")
 const BookScreen := preload("res://game/book_screen.gd")
+const FamilyConfig := preload("res://addons/acorn_family/family_config.gd")
 const FamilyGlue := preload("res://game/family_glue.gd")
 const FamilyScreen := preload("res://game/family_screen.gd")
 const RestScreen := preload("res://game/rest_screen.gd")
@@ -50,6 +51,7 @@ var screen: Node2D
 var menu: GameMenu
 var save: Dictionary
 var grades: Dictionary
+var _family_enabled := false
 var debug_on := false
 var _in_debug_jump := false
 var area_id := DEFAULT_AREA
@@ -88,6 +90,7 @@ func _ready() -> void:
 	life.resume_music = Music.resume
 	add_child(life)
 	# the family add-on: idle until a grown-up pairs the tablet (Grown-ups, Family)
+	_family_enabled = not FamilyConfig.base_url().is_empty()
 	var fam := _family()
 	if fam != null:
 		SaveStore.written = fam.save_written
@@ -298,7 +301,7 @@ func _use_profile(id: String) -> void:
 
 ## The family add-on (autoload Family), or null where it is not loaded.
 func _family() -> Node:
-	return get_node_or_null("/root/Family")
+	return get_node_or_null("/root/Family") if _family_enabled else null
 
 
 ## A restore (Family screen) merged the player's save from the family's
@@ -372,6 +375,8 @@ func _log_place(area: Dictionary, grade_id: int) -> void:
 
 ## `godot --path . -- --area=lava_1_fights` plays another area file.
 func _area_from_args() -> String:
+	if not OS.is_debug_build():
+		return DEFAULT_AREA
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--area="):
 			var id := arg.substr(7)
@@ -454,6 +459,7 @@ func show_map() -> void:
 		shown[n] = {"id": n, "name": str(n), "available": true}
 	var m := MapScreen.new()
 	m.setup(save, shown, area_id)
+	m.can_reset = Profiles.has_pin(ProfileStore.roster)
 	m.start.connect(_on_play)
 	m.level_changed.connect(func(grade_id: int):
 		play_grade = grade_id
@@ -462,7 +468,7 @@ func show_map() -> void:
 	m.shop.connect(func():
 		Ellwynn.menu_tap("shop")
 		show_store())
-	m.reset_save.connect(_reset_save)
+	m.reset_save.connect(_confirm_reset)
 	m.debug.connect(show_debug)
 	m.grown_ups.connect(show_grown_ups)
 	m.who.connect(show_profile)
@@ -480,6 +486,22 @@ func show_map() -> void:
 
 ## The main menu's Reset, held through its question: a fresh save (gems,
 ## purchases, marks, the saved run, Ellwynn's intro), then the menu again.
+func _confirm_reset() -> void:
+	if not Profiles.has_pin(ProfileStore.roster):
+		show_map.call_deferred()
+		return
+	var player := SaveStore.profile
+	var pad := PinScreen.new()
+	pad.setup(ProfileStore.roster, PinScreen.Mode.ENTER)
+	pad.for_reset = true
+	pad.done.connect(func(ok: bool):
+		if ok and player == SaveStore.profile and Profiles.has_pin(ProfileStore.roster):
+			_reset_save()
+		else:
+			show_map.call_deferred(), CONNECT_ONE_SHOT)
+	_swap.call_deferred(pad)
+
+
 func _reset_save() -> void:
 	var fresh := SaveData.new_profile(SaveStore.profile)
 	save.clear()
@@ -493,6 +515,8 @@ func _reset_save() -> void:
 ## world's crossing, miniboss or boss at any level, or open every world on
 ## the map. Back returns to the main menu.
 func show_debug() -> void:
+	if not OS.is_debug_build():
+		return
 	var d := DebugScreen.new()
 	d.setup(save, Content.worlds())
 	d.back.connect(func():
@@ -511,6 +535,8 @@ func show_debug() -> void:
 ## A Debug jump: a fresh crossing, duel or boss in that world at that level
 ## number (any saved run is dropped). What follows plays as usual.
 func _debug_jump(to_area: String, level: int, stage: String) -> void:
+	if not OS.is_debug_build():
+		return
 	_in_debug_jump = true
 	area_id = to_area
 	play_grade = level
@@ -545,6 +571,7 @@ func _show_grown_ups_panel() -> void:
 	var g := GrownUpsScreen.new()
 	g.setup(save, Content.worlds(), ProfileStore.active())
 	g.has_pin = Profiles.has_pin(ProfileStore.roster)
+	g.family_enabled = _family() != null
 	g.back.connect(func():
 		play_grade = clampi(int(save.get("difficulty", play_grade)), 1, Content.LEVEL_COUNT)
 		SaveStore.write(save)
