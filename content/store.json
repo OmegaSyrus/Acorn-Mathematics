@@ -26,7 +26,11 @@
     "more dice drawn from PixelLab face textures (style art, art/dice/<id>.png) under",
     "the code-drawn pips; ring is the halo around each pip. Every dice skin has its own",
     "ROLL badge, art/dice/roll/<id>.png (DiceSkins.roll_badge). The shop shows twelve",
-    "cards a page with arrows when a tab holds more."
+    "cards a page with arrows when a tab holds more.",
+    "Level toppers (2026-12-21, Terrence: every Level grants something that floats",
+    "above the hero's head): kind topper, one per Level with reward level_pass N, won",
+    "with that Level's hero and put on at once. No Topper is the free default. The",
+    "look is a code-drawn placeholder (game/ui/head_topper.gd) until the real effects."
   ],
   "currencies": {
     "gems": { "name": "Gems", "from": "Lava Caves chests", "open": true, "world": "lava_caves",
@@ -99,6 +103,14 @@
     { "id": "bolt_pink", "kind": "hero", "name": "Pink Bolt", "art": "res://art/lava/robodragon.png",
       "paint": { "hue": 0.92, "sat": 0.3, "value": 1.15 },
       "reward": { "level_pass": 6 } },
+
+    { "id": "no_topper", "kind": "topper", "name": "None" },
+    { "id": "topper_acorn", "kind": "topper", "name": "Acorn", "reward": { "level_pass": 1 } },
+    { "id": "topper_leaf", "kind": "topper", "name": "Leaf", "reward": { "level_pass": 2 } },
+    { "id": "topper_star", "kind": "topper", "name": "Star", "reward": { "level_pass": 3 } },
+    { "id": "topper_flame", "kind": "topper", "name": "Flame", "reward": { "level_pass": 4 } },
+    { "id": "topper_crystal", "kind": "topper", "name": "Crystal", "reward": { "level_pass": 5 } },
+    { "id": "topper_crown", "kind": "topper", "name": "Crown", "reward": { "level_pass": 6 } },
 
     { "id": "classic", "kind": "dice", "name": "White",
       "look": { "style": "plain", "face": "#f4f1ea", "shade": "#c9c2b6", "pip": "#140c10" } },

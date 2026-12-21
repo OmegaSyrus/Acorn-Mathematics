@@ -24,6 +24,7 @@ const DiceSkins := preload("res://game/ui/dice_skins.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
 const LevelLook := preload("res://logic/fight/level_look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const ResultDice := preload("res://game/ui/result_dice.gd")
@@ -1485,6 +1486,8 @@ func _draw_hero() -> void:
 		else:
 			world.draw_texture(t, Vector2(-t.get_width() / 2.0, -t.get_height()) + shake, Color.WHITE.lerp(PALE, worried))
 		world.draw_set_transform(Vector2.ZERO)
+		# the Level topper bobbing over the head, riding the squash and stretch
+		HeadTopper.draw(world, (feet + Vector2(shake.x, -t.get_height() * pose[1])).round(), _t)
 		if worried > 0.0:
 			_draw_worried(pos + shake, INF)
 

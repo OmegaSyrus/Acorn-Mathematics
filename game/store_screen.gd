@@ -11,6 +11,8 @@
 ## A third tab, a gold cup (Phase 6, 2026-11-28), holds the Level heroes:
 ## not bought, each won by the first full pass of its Level. Until then its
 ## card shows a lock and "Level N" where a price would be, and shakes.
+## Under each Level hero, the Level's topper (2026-12-21), the thing that
+## floats over the hero's head; "None" at the end of the top row takes it off.
 ## All rules live in logic/core/store.gd; the catalog is content/store.json.
 extends Node2D
 
@@ -28,6 +30,7 @@ const GEM_TEX := preload("res://art/lava/gem.png")
 const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
 const Trophy := preload("res://game/ui/trophy.gd")
 const EllwynnRef := preload("res://game/ellwynn.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 
 ## Narrower Back and tabs (Phase 0, 2026-11-16) leave room for every open
 ## currency's balance at the top right, three over two. Phase 6: narrower
@@ -44,6 +47,12 @@ const PER_PAGE := 12
 const CARD := Vector2(100, 205)
 const GAP := 4.0
 const GRID_X := 172.0  # 6 cards end at x 792, inside the 4:3 view
+## The Level tab never pages, so it keeps the seven-by-two grid: the six Level
+## heroes and "None" on top, each Level's topper under its hero (2026-12-21).
+const LEVEL_COLS := 7
+const LEVEL_CARD := Vector2(96, 205)
+const LEVEL_GAP := 6.0
+const LEVEL_GRID_X := 128.0  # 7 cards end at x 836, inside the 4:3 view
 const PREV_RECT := Rect2(128, 104, 40, 421)
 const NEXT_RECT := Rect2(796, 104, 40, 421)
 const GRID_YS := [104.0, 320.0]
@@ -206,28 +215,36 @@ func _saved() -> void:
 
 func _tab_items() -> Array:
 	if tab == "level":
-		return Store.reward_items(cat)
+		return Store.level_tab_items(cat)
 	return Store.shop_items(cat, tab)
 
 
 ## How many pages the tab has (one at least).
 func pages() -> int:
-	return maxi(1, ceili(_tab_items().size() / float(PER_PAGE)))
+	return maxi(1, ceili(_tab_items().size() / float(_per_page())))
+
+
+## Cards a page: 14 on the Level tab (7 by 2), 12 on the others (6 by 2).
+func _per_page() -> int:
+	return LEVEL_COLS * 2 if tab == "level" else PER_PAGE
 
 
 ## The cards on the page showing.
 func _page_items() -> Array:
-	return _tab_items().slice(page * PER_PAGE, (page + 1) * PER_PAGE)
+	return _tab_items().slice(page * _per_page(), (page + 1) * _per_page())
 
 
 ## Opens the page that holds an item of the tab showing.
 func _page_to(id: String) -> void:
 	var at := _tab_items().find(Store.item(cat, id))
-	page = maxi(0, at) / PER_PAGE
+	page = maxi(0, at) / _per_page()
 
 
 func _card_rect(i: int) -> Rect2:
-	i = i % PER_PAGE
+	i = i % _per_page()
+	if tab == "level":
+		var lc := i % LEVEL_COLS
+		return Rect2(LEVEL_GRID_X + lc * (LEVEL_CARD.x + LEVEL_GAP), GRID_YS[mini(i / LEVEL_COLS, 1)], LEVEL_CARD.x, LEVEL_CARD.y)
 	var col := i % COLS
 	var row := i / COLS
 	return Rect2(GRID_X + col * (CARD.x + GAP), GRID_YS[mini(row, 1)], CARD.x, CARD.y)
@@ -257,6 +274,8 @@ func _present(last: Dictionary) -> void:
 	if page < pages() - 1:
 		targets.append({"rect": NEXT_RECT, "what": "page", "id": "next"})
 	for i in items.size():
+		if items[i].is_empty():
+			continue  # a gap in the Level tab
 		targets.append({"rect": _card_rect(i), "what": "card", "id": items[i]["id"]})
 	var rects := []
 	for t in targets:
@@ -300,6 +319,8 @@ func _draw() -> void:
 	_draw_gems(font)
 	var items := _page_items()
 	for i in items.size():
+		if items[i].is_empty():
+			continue
 		_draw_card(font, items[i], _card_rect(i), i)
 	_draw_pages()
 	for s in _sparks:
@@ -426,6 +447,14 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 		draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.25))
 		draw_set_transform(Vector2.ZERO)
 		draw_texture_rect(tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
+	elif it["kind"] == "topper":
+		# the topper big (placeholder look), bobbing once it is in use
+		var bob := absf(sin(_t * 2.4)) * 3.0 if st == Store.EQUIPPED else 0.0
+		var bottom := Vector2(pic.get_center().x, pic.get_center().y + 30 - bob)
+		if HeadTopper.grid(id).is_empty():
+			_none_mark(pic.get_center() + Vector2(0, 6), 30.0, tint)
+		else:
+			HeadTopper.draw_at(self, id, bottom, 6.0 * (1.0 + pop), tint)
 	else:
 		var big := 74.0 * (1.0 + pop)
 		var c := pic.get_center() + Vector2(-8, -24)
@@ -572,3 +601,10 @@ func _star(c: Vector2, r: float, col: Color, rim: Color) -> void:
 	var ring := p.duplicate()
 	ring.append(p[0])
 	draw_polyline(ring, rim, 1.5, true)
+
+
+## "None" on the Level tab: a ring with a slash, a topper-free head.
+func _none_mark(c: Vector2, r: float, tint: Color) -> void:
+	var col := Color(0.78, 0.74, 0.72) * tint
+	draw_arc(c, r, 0.0, TAU, 32, col, 6.0)
+	draw_line(c + Vector2(-r, r).rotated(0.0) * 0.7, c + Vector2(r, -r) * 0.7, col, 6.0)

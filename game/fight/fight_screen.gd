@@ -21,6 +21,7 @@ const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const HeadTopper := preload("res://game/ui/head_topper.gd")
 const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const ShieldImpact := preload("res://game/fight/shield_impact.gd")
 const PlayLog := preload("res://game/play_log.gd")
@@ -1137,6 +1138,8 @@ func _draw_hero(base: Vector2) -> void:
 	draw_texture_rect(hero_tex, rect, false, tint)
 	if not Rig.behind():
 		Rig.draw_weapon(self, rect, art, shield_up, stint)
+	# the Level topper over the head (2026-12-21)
+	HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
 
 
 ## The boss: its art 1:1, facing the hero as drawn (no mirror). It lunges,

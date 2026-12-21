@@ -24,6 +24,7 @@
     "owned": {"type": "array", "items": {"type": "string"}},
     "hero": {"type": "string"},
     "dice": {"type": "string"},
+    "topper": {"type": "string", "description": "The Level topper in use (a store item of kind topper, e.g. topper_acorn; no_topper for none). Optional; the newest snapshot wins like hero and dice."},
     "difficulty": {"type": "integer"},
     "run": {"type": ["object", "null"], "description": "The level in progress. Stays on its device: never merged."},
     "parent_open": {"type": "array", "items": {"type": "string"}, "deprecated": true, "description": "Worlds a grown-up opened on the tablet. Phase 1 removes the switches; kept so old saves still read."},
