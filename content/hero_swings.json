@@ -17,6 +17,118 @@
      152
     ],
     "body_x": 42
+   },
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/turtle/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     50,
+     146
+    ],
+    "body_x": 42
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/turtle/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     36,
+     132
+    ],
+    "body_x": 42
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/turtle/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     59,
+     138
+    ],
+    "body_x": 42
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/turtle/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     47,
+     140
+    ],
+    "body_x": 42
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/turtle/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     50,
+     162
+    ],
+    "body_x": 42
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/turtle/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     66,
+     151
+    ],
+    "body_x": 42
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/turtle/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     28,
+     142
+    ],
+    "body_x": 42
    }
   },
   "robodragon": {
@@ -147,6 +259,136 @@
      167
     ],
     "body_x": 54
+   }
+  },
+  "slime_knight": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/slime_knight/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     40,
+     141
+    ],
+    "body_x": 34
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/slime_knight/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     42,
+     141
+    ],
+    "body_x": 34
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/slime_knight/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     48,
+     133
+    ],
+    "body_x": 34
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/slime_knight/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     44,
+     101
+    ],
+    "body_x": 34
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/slime_knight/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     42,
+     141
+    ],
+    "body_x": 34
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/slime_knight/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     43,
+     147
+    ],
+    "body_x": 34
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/slime_knight/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     57,
+     139
+    ],
+    "body_x": 34
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/slime_knight/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     48,
+     143
+    ],
+    "body_x": 34
    }
   }
  }

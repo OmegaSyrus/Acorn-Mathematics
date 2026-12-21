@@ -58,8 +58,11 @@ HIT = ("getting hit: a heavy blow lands on the chest from the right, the hero fl
 
 
 def hero_art(hero):
-    p = os.path.join(ROOT, "art/lava/robodragon.png") if hero == "robodragon" else os.path.join(ROOT, f"art/heroes/{hero}.png")
-    return p
+    """The shop sprite whose art file is named HERO (content/store.json)."""
+    for it in json.load(open(os.path.join(ROOT, "content/store.json")))["items"]:
+        if it.get("kind") == "hero" and it["art"].rsplit("/", 1)[-1] == hero + ".png":
+            return os.path.join(ROOT, it["art"].replace("res://", ""))
+    raise SystemExit(f"no shop hero drawn as {hero}.png")
 
 
 def key(hero, weapon, out, size=160):
