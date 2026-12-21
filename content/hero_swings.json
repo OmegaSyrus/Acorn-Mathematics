@@ -1,0 +1,8 @@
+{
+ "_notes": "Full-body attack animations for a hero with a weapon (game/ui/hero_swing.gd). Frame 00 is the ready pose shown while idle, the rest play on an attack. anchor = the art pixel (feet line, middle of the body) that sits on the hero sprite's own feet/body middle (body_x in the hero sprite).",
+ "swings": {
+  "turtle": {
+   "sword": {"dir": "res://art/heroes/swings/turtle_sword/", "frames": 8, "fps": 16, "anchor": [56, 138], "body_x": 44}
+  }
+ }
+}

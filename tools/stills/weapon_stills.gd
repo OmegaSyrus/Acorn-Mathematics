@@ -110,7 +110,15 @@ func _clip(weapon: String, hero: String) -> void:
 
 ## The swing: up, a beat, and down; ranged weapons send their shot across.
 func _swing(ranged: bool) -> void:
+	f.swing_at = f._t
 	create_tween().tween_property(f, "shield_up", 1.0, 0.15)
+	if not ranged:
+		# charge in and back, as the fight's bash does
+		var tw := create_tween()
+		tw.tween_interval(0.12)
+		tw.tween_property(f, "hero_dx", 230.0, 0.16)
+		tw.tween_interval(0.2)
+		tw.tween_property(f, "hero_dx", 0.0, 0.3)
 	await _hold(3)
 	if ranged:
 		f.flight = 0.0

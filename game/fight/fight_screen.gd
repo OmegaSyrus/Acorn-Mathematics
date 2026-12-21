@@ -13,6 +13,7 @@ signal done(won: bool)
 const Fight := preload("res://logic/fight/fight.gd")
 const WeaponArt := preload("res://game/ui/weapon_art.gd")
 const AnswerArt := preload("res://game/ui/answer_art.gd")
+const HeroSwing := preload("res://game/ui/hero_swing.gd")
 const WEAPON_STEPS := {
 	"sword": "T16", "acorn_shield": "T17", "bow": "T18", "warhammer": "T19",
 	"frost_wand": "T20", "magic_staff": "T21", "boomerang": "T22",
@@ -178,6 +179,8 @@ var _count_gen := 0
 var _swing := 0  # counts swings, so a late prompt can't land on the next one
 var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
+## When the hero's full-body attack started (HeroSwing), -100 = none.
+var swing_at := -100.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
 ## with it): 0 held at his side, 1 raised in front.
 var shield_up := 0.0
@@ -540,6 +543,7 @@ func _hit_point() -> Vector2:
 
 ## Charge into melee or send the weapon's projectile across the room.
 func _bash() -> void:
+	swing_at = _t
 	await _tween_prop("shield_up", 1.0, 0.12)
 	if _ranged():
 		flight = 0.0
@@ -577,6 +581,7 @@ func _bash() -> void:
 ## heart is lost; the monster attacks next.
 func _miss() -> void:
 	# the hop back is quicker than the charge, so it is done when that lands
+	swing_at = _t
 	await _tween_prop("shield_up", 1.0, 0.12)
 	create_tween().tween_property(self, "monster_dx", 70.0, 0.14 * SLOW)
 	await _tween_prop("hero_dx", 200.0, 0.16)
@@ -1259,6 +1264,12 @@ func _draw_hero(base: Vector2) -> void:
 	# to block a swing and to shield bash; it flashes on the clang
 	var stint := tint.lerp(Color(2.0, 2.0, 2.0, alpha), clang * shield_up)
 	var slot := "shield" if weapon == "basic_shield" else weapon
+	var key := Rig.rig_key()
+	if HeroSwing.has(key, weapon) and hero_sink == 0.0:
+		# a full-body keyframed attack: the hero and weapon are one drawing
+		HeroSwing.draw(self, key, weapon, HeroSwing.index_at(key, weapon, _t - swing_at), rect, tint)
+		HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
+		return
 	if weapon.ends_with("shield") and Rig.behind(slot):
 		Rig.draw_weapon(self, rect, art, shield_up, stint, "", slot)
 	draw_texture_rect(hero_tex, rect, false, tint)
