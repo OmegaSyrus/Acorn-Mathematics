@@ -53,8 +53,15 @@ const SHIELD_GAP := 160.0
 const INK := Color(0.96, 0.94, 0.9)
 ## The boss (2026-12-08) looms on the right, drawn 1:1 and facing the hero
 ## as its art does: its bottom edge sits here, its middle at BOSS_X.
-const BOSS_FEET_Y := 362.0
+## 2026-12-21 (Terrence) 60 lower, on the treasure room's floor; its short
+## name (the theme's boss_label) sits right of the last shield.
+## 2026-12-21 the bosses stand whole (no floating heads), pushed right until
+## the back edge meets BOSS_RIGHT. Each head must stay clear of the dice row
+## (x up to about 610, y 80 to 172): the dragon crouches with its head low.
+const BOSS_FEET_Y := 422.0
 const BOSS_X := 748.0
+const BOSS_RIGHT := 928.0
+const BOSS_NAME_RIGHT := 930.0
 ## The longest the next swing waits for Ellwynn's count-on after a wrong
 ## answer, so the dice she lights stay up (scroll_screen.gd has the same).
 const COUNT_HOLD_S := 6.0
@@ -106,6 +113,7 @@ var in_crossing := false
 ## The boss duel at the end of a crossing (2026-12-08): the boss's art in its
 ## treasure room, and a bucket of the world's currency for the win.
 var is_boss := false
+var boss_label := ""
 var world_id := WorldTheme.DEFAULT
 ## What the win pays (set_bonus): "first", "pass" or "replay".
 var bonus := "first"
@@ -232,7 +240,8 @@ func _ready() -> void:
 	bg_tex = load(theme["fight_bg"])
 	if is_boss:
 		# the boss in its treasure room, the room the old boss board stood in
-		monster_tex = load(theme["boss_head"])
+		monster_tex = load(theme["boss_body"])
+		boss_label = str(theme.get("boss_label", Monsters.name_of(fight.monster_id)))
 		bg_tex = load(theme["treasure"])
 	bucket = GemBucket.new()
 	bucket.z_index = 2
@@ -881,14 +890,21 @@ func _draw() -> void:
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
 		name = str(fight.active_foe()["name"])
-	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 32.0
+	var fs := 22
+	if is_boss and door_alpha < 0.0:
+		name = boss_label
+		fs = 20
+	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
 	if is_boss:
-		name_x = BOSS_X
+		name_x = _boss_x()
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
 	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
+	if is_boss and door_alpha < 0.0:
+		# on the floor right of the last shield: the boss fills the space above
+		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - 17.0, w, 34)
 	RoundBox.fire(self, box, _t, 12.0)
-	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, 22)
+	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, fs)
 	if shields_shown or revealed:
 		_draw_shields(font)
 	# a breaking heart draws over everything
@@ -1134,8 +1150,15 @@ func _draw_boss() -> void:
 	var ts := monster_tex.get_size() * Look.CHAR_PX
 	var squash := Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
 	var size := ts * squash
-	var feet := Vector2(BOSS_X + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
+	var feet := Vector2(_boss_x() + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
 	draw_texture_rect(monster_tex, Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size), false, tint)
+
+
+## The middle of the boss's body: BOSS_X, or further right for a wide body.
+func _boss_x() -> float:
+	if monster_tex == null:
+		return BOSS_X
+	return maxf(BOSS_X, roundf(BOSS_RIGHT - monster_tex.get_width() * Look.CHAR_PX / 2.0))
 
 
 func _draw_monster(font: Font) -> void:
