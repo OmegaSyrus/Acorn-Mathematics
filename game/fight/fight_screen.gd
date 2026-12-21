@@ -181,6 +181,8 @@ var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
 ## When the hero's full-body attack started (HeroSwing), -100 = none.
 var swing_at := -100.0
+## When the blow last landed on the hero (HeroSwing hit clip), -100 = none.
+var hit_at := -100.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
 ## with it): 0 held at his side, 1 raised in front.
 var shield_up := 0.0
@@ -607,6 +609,7 @@ func _hit() -> void:
 	monster_state = "strike"
 	await _tween_prop("monster_dx", -260.0, 0.18)
 	Beeper.play("hit")
+	hit_at = _t
 	_blink("hero_flash")
 	var breaking := _break_hero_heart()
 	await _tween_prop("hero_dx", -40.0, 0.1)
@@ -1267,7 +1270,8 @@ func _draw_hero(base: Vector2) -> void:
 	var key := Rig.rig_key()
 	if HeroSwing.has(key, weapon) and hero_sink == 0.0:
 		# a full-body keyframed attack: the hero and weapon are one drawing
-		HeroSwing.draw(self, key, weapon, HeroSwing.index_at(key, weapon, _t - swing_at), rect, tint)
+		var at := HeroSwing.pick(key, weapon, _t - swing_at, _t - hit_at)
+		HeroSwing.draw(self, key, weapon, at[0], at[1], rect, tint)
 		HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
 		return
 	if weapon.ends_with("shield") and Rig.behind(slot):

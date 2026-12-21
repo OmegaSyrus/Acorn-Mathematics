@@ -1,8 +1,153 @@
 {
- "_notes": "Full-body attack animations for a hero with a weapon (game/ui/hero_swing.gd). Frame 00 is the ready pose shown while idle, the rest play on an attack. anchor = the art pixel (feet line, middle of the body) that sits on the hero sprite's own feet/body middle (body_x in the hero sprite).",
+ "_notes": "Full-body hero + weapon clips (game/ui/hero_swing.gd, made by tools/art/hero_clips.py). Key = hero art base name, then weapon id. attack_00 is the ready pose shown while waiting; attack plays on a bash or miss, hit when the hero takes a hit (with the knockback). anchor = the art pixel (middle of the feet, feet line) placed on the hero sprite's own feet middle (body_x) and feet line. Pairs not listed fall back to the sprite + held weapon.",
  "swings": {
   "turtle": {
-   "sword": {"dir": "res://art/heroes/swings/turtle_sword/", "frames": 8, "fps": 16, "anchor": [56, 138], "body_x": 44}
+   "sword": {
+    "dir": "res://art/heroes/clips/turtle/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     43,
+     152
+    ],
+    "body_x": 42
+   }
+  },
+  "robodragon": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/robodragon/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     56,
+     138
+    ],
+    "body_x": 54
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/robodragon/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     70,
+     145
+    ],
+    "body_x": 54
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/robodragon/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     56,
+     150
+    ],
+    "body_x": 54
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/robodragon/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     58,
+     112
+    ],
+    "body_x": 54
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/robodragon/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     72,
+     167
+    ],
+    "body_x": 54
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/robodragon/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     61,
+     166
+    ],
+    "body_x": 54
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/robodragon/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     66,
+     177
+    ],
+    "body_x": 54
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/robodragon/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     66,
+     167
+    ],
+    "body_x": 54
+   }
   }
  }
 }

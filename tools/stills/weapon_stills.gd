@@ -3,7 +3,7 @@
 ## effect on, and the swing or shot. Frames go to --out as
 ## <weapon>-<hero>-NNN.png at 15 a second; tools/stills/weapon_clips.sh
 ## makes GIFs of them.
-##   xvfb-run -a godot --path . --rendering-driver opengl3 res://tools/stills/weapon_stills.tscn -- --out=/tmp/weapons [--heroes=fox,turtle] [--weapons=sword,bow]
+##   xvfb-run -a godot --path . --rendering-driver opengl3 --fixed-fps 30 res://tools/stills/weapon_stills.tscn -- --out=/tmp/weapons [--heroes=fox,turtle] [--weapons=sword,bow] [--fight]
 extends Node2D
 
 const SeededRng := preload("res://logic/core/rng.gd")
@@ -21,6 +21,8 @@ var stage: Node2D
 var f: FightScreen
 var frame := 0
 var prefix := ""
+## --fight: the fight's own bash and wrong-answer hit (full-body clips).
+var real_fight := false
 
 
 func _ready() -> void:
@@ -33,6 +35,8 @@ func _ready() -> void:
 			heroes = Array(arg.substr(9).split(","))
 		if arg.begins_with("--weapons="):
 			weapons = Array(arg.substr(10).split(","))
+		if arg == "--fight":
+			real_fight = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	AudioServer.set_bus_mute(0, true)
 	stage = Node2D.new()
@@ -61,6 +65,15 @@ func _clip(weapon: String, hero: String) -> void:
 	prefix = "%s-%s" % [weapon, hero]
 	frame = 0
 	await _hold(18)  # ready, answers at rest
+	if real_fight:
+		# the fight's own moves: a right-answer attack, then a blow landing
+		f._bash()
+		await _hold(36)
+		f._hit()
+		await _hold(36)
+		f.queue_free()
+		await get_tree().process_frame
+		return
 	match weapon:
 		"acorn_shield":
 			f.fight.phase = Fight.Phase.BASH
