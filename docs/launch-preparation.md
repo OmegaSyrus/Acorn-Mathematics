@@ -2,14 +2,14 @@
 
 **Release candidate 0.75.0 · Android code 96 · package `com.omegasyrus.acornmath`**
 
-The game works offline. **Hold distribution until the original signing certificate is verified and an upgrade and a clean install pass on a real tablet.** This candidate keeps the Family button and network sync off in release builds until a production API is set. Editor and debug builds still use staging. Decide whether the first public launch includes the parent website before preparing the store listing.
+The game works offline. **Hold distribution until the original signing certificate is verified and an upgrade and a clean install pass on a real tablet.** The current checkout targets Acorn Arithmetic for Family in releases. Editor and debug builds still use staging. The earlier offline build remains available at `3d4b85c`. Verify the production service and parent sign-in before signing an online build.
 
 ## Terrence's first two steps
 
 1. **Find the signing environment.** Open the Claude project that built [0.73.0](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/78). Use the request below. Keep the keystore and its password out of Git, chat and release attachments.
-2. **Prepare Family sync if you want it at launch.** Sign in to the [Supabase dashboard](https://supabase.com/dashboard/projects). Find the organization that owns Acorn. Check for an existing production project first. The current project whose reference starts with `maphrtpq` is staging. Leave it intact. The [production walkthrough](#set-up-family-in-production) below starts from that point.
+2. **Finish the [production checks](#set-up-family-in-production).** The production project is Acorn Arithmetic in Oregon. Publish the reviewed parent website and test device pairing before inviting families.
 
-### Request for the previous Android builder
+### Request for the previous Android builder (offline fallback only)
 
 > In the same build environment that signed Acorn Math 0.73.0, check whether the original Acorn release keystore is available. Confirm whether its certificate SHA-256 matches f51ca04bbc25f722a827422acc745021ffb4dfe4d5348bae46faf4032b8f8783. If so, fetch codex/release-readiness from OmegaSyrus/Acorn-Mathematics and build the offline candidate at commit 3d4b85c1d4aa8658d2d898801cbe6de18d56d646 with tools/android/build_apk.sh and return the signed APK, its file SHA-256 and the commit ID. Keep the keystore and passwords private. If the key is missing, stop and tell me where its secure backup or environment configuration was managed.
 
@@ -35,6 +35,10 @@ The offline package was exported from [game 3d4b85c](https://github.com/OmegaSyr
 | Android inspection | The unsigned export passed package ID, version, both ARM targets, content, permission and debug checks. Never install or distribute this inspection file. Recheck the actual signed build. |
 | Backend | All 18 API tests, row-level access tests, type checking, generated contract and nine samples passed using Deno 2.3.3 and isolated PostgreSQL 15. The test environment simulates sign-in and storage. A deployed project still needs the live checks below. |
 
+## Online candidate checks
+
+The game now targets Acorn Arithmetic. The production runtime selected the correct endpoint, kept Debug off and started unpaired. A read-only Godot connection joined a test Realtime channel and received a heartbeat response. All 309 game unit tests, Python reference tests and contract samples passed. Backend `bcbb2db` passed all 19 tests and its row-level access checks. Headless Chrome displayed the email form and accepted a QR route. These checks did not create hosted records. The live sign-in, parent-to-tablet and device checks below still need the deployment.
+
 ## Release checklist
 
 | Gate | Evidence to collect | Status |
@@ -43,7 +47,7 @@ The offline package was exported from [game 3d4b85c](https://github.com/OmegaSyr
 | Automated tests | Run the full battery from the final commit. Keep the summary and logs. See [test instructions](test-battery.md). | Passed for this candidate. Repeat for any new game changes |
 | Android package | Build an APK for sideloading. Verify ID, code, ABIs, content, internet permission and original signer. | Unsigned package inspected. Signature pending |
 | Device | Perform the upgrade and clean-install checks below. Record device, Android version and results. | Open |
-| Family | Either publish the production service, website and game together, or keep Family disabled and remove online promises from the listing. | Offline default |
+| Family | Either publish the production service, website and game together, or keep Family disabled and remove online promises from the listing. | Production target configured. Verify deployment and an actual pairing |
 | Store | Choose distribution channel, regions, price and age audience. Confirm current store requirements and appropriate package format. For a Play launch prepare a signed app bundle in addition to the sideload build. | Open |
 | Privacy and support | Confirm data collected in the chosen build, retention, consent, guest behavior, deletion, support email and public privacy policy. Review child-directed app disclosures and complete the store questionnaires. | Open |
 | Listing | Approve title, short description, icon, launch screen, phone and tablet screenshots, promo art and optional trailer. Verify art, music and voice licensing records. | Open |
@@ -78,46 +82,20 @@ If the version changes, update `export_presets.cfg`, `logic/core/build_info.gd`,
 
 ## Set up Family in production
 
-### 1. Create or identify the project
+### 1. Verify the target
 
-In Supabase select **New project** only if there is no production project. Choose the intended organization and the Canada region in the [backend deployment plan](https://github.com/OmegaSyrus/Acorn-Backend/blob/486f27cfe9cb490e4e9c3cdab6537075b5a7d1ff/docs/deploy.md). Use a password manager for the database password. Review any plan charges before accepting them.
+Use [Acorn Arithmetic](https://supabase.com/dashboard/project/xwwjnwnegrdapqkwkfbf) in Oregon (`us-west-2`). Keep the old staging project separate. Its parent accounts, data and device tokens do not transfer automatically. The API URL is `https://xwwjnwnegrdapqkwkfbf.supabase.co/functions/v1/api/v1`.
 
-Once the project is ready, copy its **project reference** from project settings. The reference is the public identifier in the project URL. It is safe to share just this identifier with the developer. Keep the database password, access tokens, service keys, cron secret and publisher key private.
+### 2. Deploy and verify the backend
 
-The game API will be `https://<ref>.supabase.co/functions/v1/api/v1`. The first `v1` belongs to Supabase Functions, the second to the game API. A project alone does not serve this URL until the function is deployed.
+Use the reviewed Acorn-Backend checkout and its `docs/deploy.md`. Supabase CLI 3 reads the existing `supabase/config.toml`. Review the migration dry run and configuration diff before applying changes. Check the private storage bucket, Realtime enablement and the `api` function. Run `node tools/check_connection.mjs` from the backend root. Record the live result below.
 
-### 2. Install the backend
+- [ ] Verify email sign-in and [Google OAuth](https://supabase.com/docs/guides/auth/social-login/auth-google). The redirect URI for the Google web client is `https://xwwjnwnegrdapqkwkfbf.supabase.co/auth/v1/callback`. Store credentials in the backend's ignored environment file.
+- [ ] Publish the reviewed parent website. Match its deployed URL to the Supabase site and redirect list. Set `ACORN_PAIR_URL` to that site ending in `/#pair`. Verify a QR code on a second device.
+- [ ] Configure production publisher and cron secrets, the retention schedule and secure mail delivery. Publish the game manifest with the current build code and check the latest manifest route. Test weekly reports before offering them to families.
 
-Use a separate clean checkout of **Acorn-Backend** at the reviewed backend revision above. From its root, follow the [Supabase environment guide](https://supabase.com/docs/guides/deployment/managing-environments). Replace `<ref>` with the production reference. Confirm the target and review the dry run before applying migrations.
+### 3. Check the game
 
-```sh
-python3 -I tools/check_contract.py
-npx supabase@2 login
-npx supabase@2 link --project-ref <ref>
-npx supabase@2 db push --dry-run
-npx supabase@2 db push
-```
+Use fictional profiles and a disposable adult account. Check that the release starts unpaired and that consent starts off. Confirm Guest sends no records. Link a child, opt in and finish a run while Records is open. Verify the report updates after upload without a page refresh. Change bedtime and check that the online tablet fetches it. Disconnect, play, reconnect and confirm the offline batch syncs once. Restore purchases and staff charge. Unlink and verify further parent changes stop reaching that tablet. Remove the test family.
 
-Confirm the migrations created the private family bucket. In [Edge Function secrets](https://supabase.com/docs/guides/functions/secrets), set separate random production values for `ACORN_PUBLISH_KEY` and `ACORN_CRON_KEY`. Store matching cron credentials in the production Vault as described in the backend plan. Configure `ACORN_PAIR_URL` as the parent site's full URL ending in `/#pair`. Set `ACORN_APP_URL` to the site root.
-
-Deploy the repository's `api` function from that checkout. Its checked-in configuration supports device tokens and the application handles authentication. Keep that configuration paired with this handler. See [Supabase function deployment](https://supabase.com/docs/guides/functions/deploy).
-
-```sh
-npx supabase@2 functions deploy api --project-ref <ref>
-curl --fail https://<ref>.supabase.co/functions/v1/api/v1/health
-```
-
-Expect `{"ok":true,"api":"v1"}`. Schedule the daily retention job from the backend plan. Before promising weekly reports, configure a verified mail sender, production SMTP and the weekly job. Test email delivery to a designated test account.
-
-### 3. Connect the parent web app
-
-- [ ] Confirm the production parent site URL. The current [web app instructions](https://github.com/OmegaSyrus/Acorn-Backend/blob/main/web/README.md) use `https://omegasyrus.github.io/Acorn-Backend/web/`. If staging stays there, host production separately.
-- [ ] Configure email sign-in and the correct [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) in Authentication. For [Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google), use the callback shown by the production project.
-- [ ] In the production copy of `web/config.js`, set the production Supabase URL, public publishable key, API URL and `staging: false`. Do not put a service-role key in the web app. Publish the reviewed site and test sign-in.
-- [ ] From the game checkout, use a secure build job with `ACORN_PUBLISH_KEY` to publish the game's manifest as described in step 9 of the backend plan. Use the build code from the manifest. Check `GET /games/acorn-math/manifests/latest` on the production API before inviting testers.
-
-### 4. Enable the game
-
-Set `production_url` under `[acorn_family]` in the release checkout's `project.godot` to the tested HTTPS API URL above. Leave the debug URL alone. Rebuild, verify the signature and run the device tests. Use a disposable adult account and fictional profiles. Confirm a Guest sends no records, consent starts off, the correct child is linked, an offline record syncs once, and a restore preserves purchases and staff charge. Unlink the test tablet and remove the test family.
-
-**Release record** — game commit 3d4b85c · backend commit 486f27c · build/code 0.75.0/96 · signer confirmed ___ · file SHA-256 ___ · battery report ___ · devices ___ · production health check ___ · owner/date ___.
+**Release record** — online game commit ___ · online backend commit bcbb2db · build/code 0.75.0/96 · signer confirmed ___ · file SHA-256 ___ · battery report ___ · devices ___ · production health check ___ · owner/date ___.

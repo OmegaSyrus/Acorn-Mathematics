@@ -13,7 +13,8 @@ config/quit_on_go_back=false
 
 [acorn_family]
 
-production_url=""
+production_url="https://xwwjnwnegrdapqkwkfbf.supabase.co/functions/v1/api/v1"
+publishable_key="sb_publishable_NxPMlx5eq8c9_rjsiZYsIA_TQdug8ao"
 base_url="https://maphrtpqbqmjfmhgqonq.supabase.co/functions/v1/api/v1"
 
 [autoload]

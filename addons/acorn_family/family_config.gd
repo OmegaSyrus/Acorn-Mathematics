@@ -46,3 +46,14 @@ static func base_url() -> String:
 		if s != "":
 			return s.rstrip("/")
 	return DEFAULT_BASE_URL
+
+
+## The public key belongs only to the configured production project.
+## Staging, local servers and custom transports never receive it.
+static func realtime_url(base: String) -> String:
+	var api := release_url(str(ProjectSettings.get_setting(PRODUCTION, "")))
+	var key := str(ProjectSettings.get_setting("acorn_family/publishable_key", ""))
+	if base != api or not api.ends_with(".supabase.co/functions/v1/api/v1") or not key.begins_with("sb_publishable_"):
+		return ""
+	var host := api.trim_prefix("https://").get_slice("/", 0)
+	return "wss://" + host + "/realtime/v1/websocket?vsn=1.0.0&apikey=" + key.uri_encode()
