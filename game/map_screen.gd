@@ -76,6 +76,7 @@ const GATE_RECT := Rect2(416, 20, 152, 52)
 const PLAYER_RECT := Rect2(120, 10, 270, 72)
 ## The part of the profile picture shown on the player button, at 1:1.
 const FACE := Vector2(73, 62)
+const M3 := preload("res://game/ui/m3.gd")
 const WhoScreen := preload("res://game/who_screen.gd")
 const PANEL := Rect2(310, 120, 520, 320)  # right of Ellwynn (x 130..290)
 const NO_RECT := Rect2(345, 300, 200, 100)
@@ -421,8 +422,9 @@ func _draw_player(font: Font) -> void:
 		var w := minf(FACE.x, tex.get_width())
 		var src := Rect2(roundf(tex.get_width() / 2.0 - w / 2.0), 0, w, FACE.y)
 		draw_texture_rect_region(tex, Rect2(r.position + Vector2(6 + roundf((FACE.x - w) / 2.0), 5), src.size), src)
-	draw_string(font, r.position + Vector2(FACE.x + 16, 45), str(player.get("nickname", "")), HORIZONTAL_ALIGNMENT_LEFT,
-			r.size.x - FACE.x - 24, 24, Color(0.96, 0.94, 0.9))
+	var nickname := str(player.get("nickname", ""))
+	var name_box := Rect2(r.position + Vector2(FACE.x + 16, 0), Vector2(r.size.x - FACE.x - 24, r.size.y))
+	M3.text_left(self, name_box, nickname, M3.name_size(nickname, name_box.size.x), Color(0.96, 0.94, 0.9))
 
 
 ## The Scrapbook button: a red-brown box with a little closed book and

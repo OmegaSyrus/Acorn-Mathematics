@@ -18,6 +18,7 @@ signal pin
 signal family
 
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
+const M3 := preload("res://game/ui/m3.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const Content := preload("res://logic/core/content.gd")
@@ -151,9 +152,7 @@ func _draw_title(font: Font) -> void:
 			x += tex.get_width() + 10
 	var w := 520.0 - x
 	draw_string(font, Vector2(x, 44), "Grown-ups", HORIZONTAL_ALIGNMENT_LEFT, w, 26, GOLD)
-	var size := 24
-	while size > 16 and font.get_string_size(child_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > w:
-		size -= 2
+	var size := M3.name_size(child_name, w)
 	draw_string(font, Vector2(x, 74), child_name, HORIZONTAL_ALIGNMENT_LEFT, w, size, INK)
 
 

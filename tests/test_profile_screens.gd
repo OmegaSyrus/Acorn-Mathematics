@@ -35,6 +35,15 @@ func _check_targets(rects: Array, what: String) -> void:
 					"%s %d and %d too close" % [what, i, j])
 
 
+func test_player_card_keeps_last_letters() -> bool:
+	var width := WhoScreen.CARD.x - 16.0
+	eq(M3.name_size("Robin", width), M3.BODY, "short names keep their usual size")
+	for nickname in ["CedarRobinPi", "WWWWWWWWWWWW"]:
+		var size := M3.name_size(nickname, width)
+		check(M3.text_width(nickname, size) <= width, "whole nickname fits the player card")
+	return true
+
+
 func test_six_children_guest_and_new_fit() -> bool:
 	var r := Profiles.new_roster(0)
 	for i in Profiles.MAX_PROFILES - 2:
