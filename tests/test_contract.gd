@@ -154,4 +154,6 @@ func test_skill_examples() -> bool:
 	eq(Skills.of("stone", {"q": "3 + 4 - 2 = ?", "dice": [3, 4, 2]}, 5), "addsub3.within20", "three dice")
 	eq(Skills.of("fight", {"q": "count 4", "dice": [4]}, 4), "count.to6", "count")
 	eq(Skills.of("boss", {"rule": "match", "target": 4}, 4), "numeral.match.to6", "boss match")
+	eq(Skills.of("boss", {"rule": "sum", "target": 7, "q": "sum 7 ball 3"}, 4), "missing_addend.within10", "old boss log")
+	eq(Skills.of("boss", {"phase": "block", "rule": "total", "q": "4 + 5 = ?"}, 9), "add.within10", "boss duel")
 	return true

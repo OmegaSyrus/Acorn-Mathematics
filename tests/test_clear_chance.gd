@@ -49,7 +49,7 @@ func _one_try(area: Dictionary, lv: Dictionary, seed_value: int, hand: Rng) -> b
 			# again" after a loss, so it ends in a win; the crossing's hearts stay
 			var dg: Dictionary = run.duel_fight()
 			var d := Duel.new(run.rng, int(dg["grade"]), run.current_monster(), Monsters.hearts_of(run.current_monster()))
-			d.set_top(int(dg["top"]))
+			d.set_math(dg)
 			var guard := 0
 			while d.state != Fight.State.WON and guard < 50:
 				guard += 1

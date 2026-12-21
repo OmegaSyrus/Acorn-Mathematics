@@ -188,6 +188,8 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 				mini_id = f.fight.monster_id
 				_check_once("in_crossing", f.in_crossing, "%s: the miniboss duel is mid-crossing" % _tag)
 			_check_attack(a, kind)
+			if not a.fact.is_empty():
+				await _check_groups(f.fact_tray, a.fact, kind)
 			var pick: int = a.answer_index
 			var go_wrong := false
 			if kind == "boss" and lose_boss:
@@ -222,6 +224,8 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 			if key != last_stone:
 				last_stone = key
 				_check_problem(run.problem)
+				if run.problem.has("groups"):
+					await _check_groups(s.fact_tray, run.problem, "stone")
 				seen["stones"] += 1
 			var n: int = run.problem["choices"].size()
 			var pick: int = run.problem["answer_index"]
@@ -272,6 +276,26 @@ func _count_fight(f: FightScreen, seen: Dictionary, kind: String) -> void:
 		return
 	_fight_ids[id] = true
 	seen[kind] += 1
+
+
+## Once per kind of question in each world, touch the live hint and count
+## a group. Subsequent questions must start with fresh dots and no answer.
+var _group_checks := {}
+
+
+func _check_groups(tray, p: Dictionary, kind: String) -> void:
+	_soft(tray.is_visible_in_tree() and tray.ready_to_count and tray.problem == p, "fact question visible")
+	_soft(tray.groups_visible == p.dots and not tray.answered and tray.lit == 0, "fresh hint")
+	var key := "%s %s %s" % [_tag, kind, p.op]
+	if _group_checks.has(key):
+		return
+	_group_checks[key] = true
+	var at: Vector2 = tray.HINT.get_center()
+	if not tray.groups_visible:
+		await _tap(tray, at)
+		_check(tray.groups_visible, key + " shows equal groups on tap")
+	await _tap(tray, at)
+	_check(tray.lit == 1 and not tray.answered, key + " counts without choosing")
 
 
 func _check_problem(p: Dictionary) -> void:

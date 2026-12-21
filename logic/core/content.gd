@@ -57,13 +57,19 @@ const LEVELS_PATH := "res://content/levels.json"
 ## move.part_moves. Every level gets a 2-stage "ramp": 3 warm-up guesses at
 ## the step before's math, then its own (Phase 1 of the ship plan,
 ## 2026-11-16), and a "monster_fight" (the step before's fight).
-static func levels() -> Dictionary:
+static func levels(legacy_moves := false) -> Dictionary:
 	var out := {}
 	var data = JsonUtil.load_file(LEVELS_PATH)
 	if data == null:
 		return out
 	for l in data["levels"]:
 		out[int(l["id"])] = l
+	# Existing crossings have an immutable sequence of landing distances.
+	# Rebuild their original warm-ups and mix parts only for that attempt.
+	if legacy_moves:
+		var old: Dictionary = JsonUtil.load_file("res://content/legacy_moves_v2.json")
+		for key in old:
+			out[int(key)]["move"] = old[key]
 	for id in out:
 		var mv: Dictionary = out[id]["move"]
 		if mv["draw"] == "mix" and not mv.has("part_moves"):

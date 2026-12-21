@@ -30,6 +30,7 @@ const Attack := preload("res://logic/fight/attack.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const DieView := preload("res://game/ui/die_view.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
+const FactTray := preload("res://game/ui/fact_tray.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
@@ -141,6 +142,7 @@ var bucket: GemBucket
 var debug_on := false
 
 var dice: Array = []
+var fact_tray: FactTray
 ## A Level 2 swing (Attack PLUS_MINUS, the ramp sheet 2026-12-14): green-pip
 ## dice, a red-pip die taken away, "=" and the black result die, which
 ## follows the pips tapped (game/ui/result_dice.gd).
@@ -238,6 +240,13 @@ func _ready() -> void:
 		d.pip_tapped.connect(_on_pip_tapped)
 		d.peeked.connect(func() -> void: Beeper.tone(880.0, 0.06, -8.0))
 		dice.append(d)
+	fact_tray = FactTray.new()
+	fact_tray.dice = dice
+	add_child(fact_tray)
+	fact_tray.position = Vector2(435, 105)
+	fact_tray.counted.connect(func(value: int):
+		Ellwynn.say_count(value)
+		tutor.numbers(0.0, 1.0))
 	result = ResultDice.new()
 	add_child(result)
 	choice = ChoiceWidget.new()
@@ -313,14 +322,16 @@ func _loop() -> void:
 			if persist and save.has("profile"):
 				SaveStore.write(save)
 		impact.answer(out["right"])
-		var where := "duel" if is_duel else "fight"
+		var where := "boss" if is_boss else ("duel" if is_duel else "fight")
 		PlayLog.answer(where, shown, int(out["answer"]), int(fight.attack.choices[pick]),
 				(Time.get_ticks_msec() - asked_ms) / 1000.0)
 		if out["hero_hit"]:
 			PlayLog.event("heart_lost", {"where": where, "hearts_left": fight.hero_hearts})
 		revealed = true
+		if fact_tray.visible:
+			fact_tray.reveal()
 		for d in dice:
-			if d.visible:
+			if d.visible and not fact_tray.visible:
 				d.lift_cover()
 				if fight.dice_numbers:
 					d.show_numeral()
@@ -415,6 +426,7 @@ func _loop() -> void:
 ## The attacker winds up while the dice tumble in. Wait for the child.
 func _wind_up() -> void:
 	await _count_settle()
+	fact_tray.clear()
 	_count_gen += 1
 	shields_shown = false
 	picked = -1
@@ -428,6 +440,20 @@ func _wind_up() -> void:
 		monster_state = "wind_up"
 		await _tween_prop("monster_dx", -18.0, 0.25)
 	var atk = fight.attack
+	if atk.kind == Attack.Kind.FACT:
+		Beeper.roll()
+		await fact_tray.roll(atk.fact)
+	else:
+		await _roll_dice(atk)
+	_swing += 1
+	monster_state = "idle"
+	if attacking:
+		hero_dx = 0.0
+	shields_shown = true
+	_swing_voice(prompt)
+
+
+func _roll_dice(atk) -> void:
 	signed = atk.kind == Attack.Kind.PLUS_MINUS
 	result.clear()
 	if signed:
@@ -459,13 +485,7 @@ func _wind_up() -> void:
 			break
 	for i in atk.dice.size():
 		dice[i].countable = true
-	_swing += 1
 	_dress_dice(atk)
-	monster_state = "idle"
-	if attacking:
-		hero_dx = 0.0
-	shields_shown = true
-	_swing_voice(prompt)
 
 
 ## The miniboss's rule on the landed dice (logic/fight/duel.gd): a die
@@ -671,6 +691,7 @@ const DUEL_CELEBRATE_S := 2.0
 ## Miniboss beaten: the hero hops for joy for DUEL_CELEBRATE_S under
 ## "You won!". Nothing is tappable meanwhile.
 func _celebrate() -> void:
+	fact_tray.clear()
 	revealed = false
 	shields_shown = false
 	for d in dice:
@@ -757,7 +778,7 @@ func _say_wrong(answer: int) -> void:
 	if is_duel:
 		for i in atk.dice.size():
 			dots = dots and fight.die_face(i) == Duel.PIPS
-	if dots and int(atk.answer) == answer:
+	if atk.kind != Attack.Kind.FACT and dots and int(atk.answer) == answer:
 		if fight.count_all:
 			steps = CountHelp.plan_all(Array(atk.dice))
 			# a fresh count from one: the taps' lights go out first
@@ -1045,7 +1066,7 @@ func _foe_row(k: int) -> Vector2:
 ## then "+ ? =", then the target as dots.
 func _draw_target(font: Font) -> void:
 	var atk = fight.attack
-	if not dice[0].visible or not dice[0].face_on:
+	if atk.kind == Attack.Kind.FACT or not dice[0].visible or not dice[0].face_on:
 		return
 	if signed:
 		_draw_signed(font, atk)

@@ -48,19 +48,21 @@ func test_world_cues_by_world_order() -> bool:
 	return true
 
 
-## Every step of the level path that adds something has its first-time
-## line, and each line is one the sheet lists for it.
+## Check the recorded first-time lines and the stages with visual help.
 func test_level_cues_follow_the_path() -> bool:
 	var levels := Content.levels()
 	var want := {1: "", 21: "N1", 31: "N4", 41: "N2", 51: "N7", 12: "N3", 22: "N2", 32: "N4", 42: "N2", 52: "N5", 23: "N6", 14: "N7",
-			15: "N8", 45: "N9", 16: "N10", 46: "N11", 56: "N11"}
+			15: "", 45: "", 16: "", 46: "", 56: ""}
 	for id in want:
 		eq(FirstTurn.level_cue(levels[id]), want[id], "level %d" % id)
 	var cues := _cues()
 	for id in levels:
 		var c := FirstTurn.level_cue(levels[id])
 		check(c == "" or cues.has(c), "level %d cue %s listed" % [id, c])
-		check(c != "" or String(levels[id].get("new", "")) == "start", "level %d has a first-time line" % id)
+		if levels[id].move.draw == "fact":
+			eq(c, "", "no additive voice instruction over equal groups")
+		else:
+			check(c != "" or String(levels[id].get("new", "")) == "start", "level %d has a first-time line" % id)
 	return true
 
 
@@ -90,12 +92,11 @@ func test_new_math_from_the_roll() -> bool:
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [1, 2, 3], "signs": "+++"}, _stage(lv[23], false), lv[23])[0], "N6", "rails")
 	# Lava 4: four dice
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [1, 2, 3, 4], "signs": "++++"}, _stage(lv[14], false), lv[14])[0], "N7", "four dice")
-	# Lava 5: the hidden die; Mushroom 5: hidden in any place
-	eq(FirstTurn.new_math_cues({"op": "add", "dice": [3, 2], "signs": "++", "hidden": 1, "total": 5}, _stage(lv[15], false), lv[15])[0], "N8", "hidden")
-	eq(FirstTurn.new_math_cues({"op": "add", "dice": [3, 2, 1], "signs": "+++", "hidden": 0, "total": 6}, _stage(lv[45], false), lv[45])[0], "N9", "hidden anywhere")
-	# Lava 6 and Mushroom 6: about the level, on its own stage
-	eq(FirstTurn.new_math_cues({"op": "sub", "dice": [6, 6, 3], "signs": "++-"}, _stage(lv[16], false), lv[16])[0], "N10", "across ten")
-	eq(FirstTurn.new_math_cues({"op": "add", "dice": [6, 6], "signs": "++"}, _stage(lv[46], false), lv[46])[0], "N11", "mixed")
+	# An equal-groups roll has its own visual help. Never tell a child to
+	# add two factors, take away a die or count across ten.
+	for id in [15, 45, 16, 46]:
+		var p := {"op": lv[id].move.fact.op, "dice": [3, 2], "groups": 3}
+		eq(FirstTurn.new_math_cues(p, _stage(lv[id], false), lv[id]), [], "fact cues")
 	return true
 
 

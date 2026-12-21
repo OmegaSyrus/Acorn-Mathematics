@@ -1,6 +1,6 @@
 {
- "version": 2,
- "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size. Level 1 skill ramp (Terrence 2026-12-13): a level may set \"dice\" (numbers = every die written as its number, no dots), \"rule\" (its miniboss duel's), \"dice_numbers\" (false = dots only), \"shields\" (numbers or dots) and a \"boss\" entry (fight, rule, shields, dice_numbers) that previews the next world's idea; a level's own \"warmup\" replaces the step before's (logic/fight/level_look.gd). Level 1 follows Terrence's Difficulty Ramp sheet (2026-12-13, second pass; replaces the numbers-alone ramp): every world counts pips; a level may set \"miniboss\" {fight} for its miniboss duel; a fight may set \"dice\" (3 or 4 added) and \"die_max\", and a move \"die_max\" (highest face of each die); the Lava boss has \"count_all\" (Ellwynn counts every pip). Level 2 follows the same sheet (Terrence 2026-12-14): green-pip dice (\"dice\", up to \"die_max\") minus one red-pip die (1 to \"red_max\"), answers at least 1; a move or fight with \"red_max\" shows the green and red pips and the black result die after the \"=\" (game/ui/result_dice.gd).",
+ "version": 3,
+ "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size. Level 1 skill ramp (Terrence 2026-12-13): a level may set \"dice\" (numbers = every die written as its number, no dots), \"rule\" (its miniboss duel's), \"dice_numbers\" (false = dots only), \"shields\" (numbers or dots) and a \"boss\" entry (fight, rule, shields, dice_numbers) that previews the next world's idea; a level's own \"warmup\" replaces the step before's (logic/fight/level_look.gd). Level 1 follows Terrence's Difficulty Ramp sheet (2026-12-13, second pass; replaces the numbers-alone ramp): every world counts pips; a level may set \"miniboss\" {fight} for its miniboss duel; a fight may set \"dice\" (3 or 4 added) and \"die_max\", and a move \"die_max\" (highest face of each die); the Lava boss has \"count_all\" (Ellwynn counts every pip). Level 2 follows the same sheet (Terrence 2026-12-14): green-pip dice (\"dice\", up to \"die_max\") minus one red-pip die (1 to \"red_max\"), answers at least 1; a move or fight with \"red_max\" shows the green and red pips and the black result die after the \"=\" (game/ui/result_dice.gd). Levels 5 and 6 use fact entries (groups, face and product bounded by limit). See docs/difficulty-ramp-proposal.md.",
  "bands": {
   "acorn": {
    "name": "Acorn",
@@ -802,23 +802,69 @@
    "num": 5,
    "name": "Lava 5",
    "band": "sapling",
-   "new": "hidden",
-   "adds": "the hidden die: find the missing number",
+   "new": "multiply",
+   "adds": "two matching dice, then three",
    "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12,
+     "dots": true,
+     "equal": true
+    },
+    "max_answer": 12
    },
    "fight": {
-    "grade": 3,
-    "top": 12
-   }
+    "grade": 2,
+    "top": 12,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12,
+     "dots": true,
+     "equal": true
+    }
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       3,
+       3
+      ],
+      "limit": 18,
+      "dots": true,
+      "equal": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 18,
+      "dots": true,
+      "equal": true
+     }
+    }
+   },
+   "shields": "numbers"
   },
   {
    "id": 25,
@@ -827,28 +873,65 @@
    "num": 5,
    "name": "Crystal 5",
    "band": "sapling",
-   "new": "take_away",
-   "adds": "a hidden take-away die",
+   "new": "multiply",
+   "adds": "multiply by two and three",
    "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
      ],
-     [
-      "+-",
-      "last"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
+     "limit": 12,
+     "dots": true
+    },
+    "max_answer": 12
    },
    "fight": {
-    "grade": 3,
-    "top": 12
+    "grade": 2,
+    "top": 12,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12,
+     "dots": true
+    }
    },
-   "rails": true
+   "rails": true,
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       3,
+       3
+      ],
+      "limit": 18,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 18
+     }
+    }
+   },
+   "shields": "numbers"
   },
   {
    "id": 35,
@@ -857,31 +940,65 @@
    "num": 5,
    "name": "Bog 5",
    "band": "sapling",
-   "new": "die",
-   "adds": "a hidden die among three",
+   "new": "multiply",
+   "adds": "four equal groups",
    "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      4,
+      4
      ],
-     [
-      "+-",
-      "last"
-     ],
-     [
-      "+++",
-      "last"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
+     "limit": 24,
+     "dots": true,
+     "equal": true
+    },
+    "max_answer": 24
    },
    "fight": {
-    "grade": 3,
-    "top": 12
-   }
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24,
+     "dots": true,
+     "equal": true
+    }
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       4,
+       4
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "shields": "numbers"
   },
   {
    "id": 45,
@@ -890,31 +1007,63 @@
    "num": 5,
    "name": "Mushroom 5",
    "band": "sapling",
-   "new": "place",
-   "adds": "the hidden die can be any of the three",
+   "new": "multiply",
+   "adds": "multiply by five, then swap the factors",
    "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      5,
+      5
      ],
-     [
-      "+-",
-      "last"
-     ],
-     [
-      "+++",
-      "any"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
+     "limit": 20
+    },
+    "max_answer": 20
    },
    "fight": {
-    "grade": 3,
-    "top": 12
-   }
+    "grade": 2,
+    "top": 20,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 20
+    }
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       4,
+       5
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24,
+      "swap": true
+     }
+    }
+   },
+   "shields": "numbers",
+   "rule": "numerals"
   },
   {
    "id": 55,
@@ -923,36 +1072,62 @@
    "num": 5,
    "name": "Space 5",
    "band": "sapling",
-   "new": "die",
-   "adds": "a hidden die among four",
+   "new": "multiply",
+   "adds": "multiply by six, then find a missing factor",
    "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      6,
+      6
      ],
-     [
-      "+-",
-      "last"
-     ],
-     [
-      "+++",
-      "any"
-     ],
-     [
-      "++++",
-      "any"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
+     "limit": 24
+    },
+    "max_answer": 24
    },
    "fight": {
-    "grade": 3,
-    "top": 12
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24
+    }
    },
-   "track": true
+   "track": true,
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "shields": "numbers"
   },
   {
    "id": 16,
@@ -961,21 +1136,62 @@
    "num": 6,
    "name": "Lava 6",
    "band": "oak",
-   "new": "ten",
-   "adds": "take away across ten",
+   "new": "divide",
+   "adds": "find the missing factor, then divide by 2",
    "move": {
-    "draw": "patterns",
-    "patterns": [
-     "++-"
-    ],
-    "min_answer": 1,
-    "max_answer": 9,
-    "constraint": "across_ten"
+    "draw": "fact",
+    "fact": {
+     "op": "factor",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12
+    },
+    "max_answer": 6
    },
    "fight": {
     "grade": 2,
-    "top": 12
-   }
+    "top": 6,
+    "fact": {
+     "op": "factor",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12
+    }
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       2
+      ],
+      "limit": 12,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       2
+      ],
+      "limit": 12
+     }
+    }
+   },
+   "shields": "numbers"
   },
   {
    "id": 26,
@@ -984,23 +1200,62 @@
    "num": 6,
    "name": "Crystal 6",
    "band": "oak",
-   "new": "die",
-   "adds": "across ten with four dice",
+   "new": "divide",
+   "adds": "find the missing factor, then divide by 3",
    "move": {
-    "draw": "patterns",
-    "patterns": [
-     "++-",
-     "+++-"
-    ],
-    "min_answer": 1,
-    "max_answer": 9,
-    "constraint": "across_ten"
+    "draw": "fact",
+    "fact": {
+     "op": "factor",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 18
+    },
+    "max_answer": 6
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 6,
+    "fact": {
+     "op": "factor",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 18
+    }
    },
-   "rails": true
+   "rails": true,
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       3,
+       3
+      ],
+      "limit": 18
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 18
+     }
+    }
+   },
+   "shields": "numbers"
   },
   {
    "id": 36,
@@ -1009,23 +1264,61 @@
    "num": 6,
    "name": "Bog 6",
    "band": "oak",
-   "new": "take_away",
-   "adds": "across ten with two take-aways",
+   "new": "divide",
+   "adds": "find the missing factor, then divide by 4",
    "move": {
-    "draw": "patterns",
-    "patterns": [
-     "++-",
-     "+++-",
-     "++--"
-    ],
-    "min_answer": 1,
-    "max_answer": 9,
-    "constraint": "across_ten"
+    "draw": "fact",
+    "fact": {
+     "op": "factor",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
    },
    "fight": {
     "grade": 2,
-    "top": 12
-   }
+    "top": 6,
+    "fact": {
+     "op": "factor",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24
+    }
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       4,
+       4
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "shields": "numbers"
   },
   {
    "id": 46,
@@ -1034,21 +1327,62 @@
    "num": 6,
    "name": "Mushroom 6",
    "band": "oak",
-   "new": "mix",
-   "adds": "mixed: adding to 20 and across ten",
+   "new": "divide",
+   "adds": "divide by five and mix divisors",
    "move": {
-    "draw": "mix",
-    "parts": [
-     54,
-     36
-    ],
-    "min_answer": 1,
-    "max_answer": 20
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 20
+    },
+    "max_answer": 6
    },
    "fight": {
-    "grade": 3,
-    "top": 12
-   }
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "div",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 20
+    }
+   },
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       4,
+       5
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "shields": "numbers",
+   "rule": "numerals"
   },
   {
    "id": 56,
@@ -1057,23 +1391,63 @@
    "num": 6,
    "name": "Space 6",
    "band": "oak",
-   "new": "mix",
-   "adds": "everything mixed",
+   "new": "divide",
+   "adds": "divide by six, then compare related facts",
    "move": {
-    "draw": "mix",
-    "parts": [
-     54,
-     55,
-     36
-    ],
-    "min_answer": 1,
-    "max_answer": 20
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
    },
    "fight": {
-    "grade": 3,
-    "top": 12
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "div",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24
+    }
    },
-   "track": true
+   "track": true,
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24,
+      "related": true
+     }
+    }
+   },
+   "shields": "numbers"
   }
  ]
 }

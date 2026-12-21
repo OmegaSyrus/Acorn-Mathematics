@@ -14,7 +14,15 @@ const LIST_PATH := "res://docs/contract/skills.json"
 ## where: stone, fight, duel or boss. shown: the play log's shown fields
 ## (PlayLog.stone_shown, fight_shown). answer: the right number.
 static func of(where: String, shown: Dictionary, answer: int) -> String:
-	if where == "boss":
+	# Use the actual question, including warm-ups and boss duels.
+	match shown.get("op", ""):
+		"mul":
+			return "multiply.within24"
+		"factor":
+			return "missing_factor.within24"
+		"div":
+			return "divide.within24"
+	if where == "boss" and not shown.has("phase"):
 		return _boss(shown)
 	var q := str(shown.get("q", ""))
 	var dice: Array = shown.get("dice", [])

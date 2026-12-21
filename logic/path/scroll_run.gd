@@ -6,6 +6,7 @@ extends RefCounted
 
 const Rng := preload("res://logic/core/rng.gd")
 const MoveGen := preload("res://logic/core/move_gen.gd")
+const Content := preload("res://logic/core/content.gd")
 const LevelGen := preload("res://logic/core/level_gen.gd")
 
 const AWAIT_ROLL := "await_roll"
@@ -38,6 +39,7 @@ var rolls := 0    # rolls this attempt (the area's "rolls" [min, max] bounds a c
 ## attempt's right answers up front, one per guess; the crossing is as long as
 ## their sum and its "steps" land on the spaces those answers reach.
 var answers := []
+var _legacy_level := {}
 var _length := 0
 var problem := {}
 var phase := AWAIT_ROLL
@@ -85,6 +87,7 @@ func is_guessed() -> bool:
 ## Draws a fresh set of answers (one rng draw each, 1..max_answer) and lays
 ## the crossing out from them: step n sits on the space the first n answers reach.
 func _new_answers() -> void:
+	_legacy_level = {}
 	answers = []
 	var top: int = grade["move"]["max_answer"]
 	var total := int(area["guesses"])
@@ -107,7 +110,7 @@ func is_level() -> bool:
 ## level on the path has two: 3 warm-up guesses at the step before's math,
 ## then its own (Content.levels()). A level without one is a single stage.
 func stage(k: int) -> Dictionary:
-	return stage_of(grade, k)
+	return stage_of(grade if _legacy_level.is_empty() else _legacy_level, k)
 
 
 ## stage() for any level: the ramp stage that covers guess k (0 = the first).
@@ -237,6 +240,8 @@ func to_save() -> Dictionary:
 	}
 	if is_guessed():
 		d["answers"] = answers.duplicate()
+		if grade.move.get("draw", "") == "fact" and _legacy_level.is_empty():
+			d["fact_rolls"] = true
 	return d
 
 
@@ -258,7 +263,10 @@ func restore(data: Dictionary) -> void:
 	phase = AWAIT_ROLL if data["phase"] == AWAIT_CHOICE else data["phase"]
 	rng.set_state(data["rng_state"])
 	if is_guessed():
+		_legacy_level = {}
 		if data.has("answers"):
+			if grade.move.get("draw", "") == "fact" and not data.get("fact_rolls", false):
+				_legacy_level = Content.levels(true)[grade.id]
 			answers = data["answers"].duplicate()
 			_lay_out()
 		else:

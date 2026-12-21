@@ -122,6 +122,10 @@ static func warmup_done(stage_before: Dictionary, stage_now: Dictionary) -> bool
 ## step before's math, so they only bring what the child has already seen
 ## (unless a grown-up skipped ahead, when it is new to them too).
 static func new_math_cues(problem: Dictionary, stage: Dictionary, level: Dictionary) -> Array:
+	# The fact tray teaches equal groups. The two-dice recording tells
+	# children to add, which would give the wrong instruction here.
+	if problem.has("groups"):
+		return []
 	var found := []
 	var dice: Array = problem.get("dice", [])
 	var n := dice.size()

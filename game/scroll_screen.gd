@@ -15,6 +15,7 @@ const InputGate := preload("res://logic/core/input_gate.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const DieView := preload("res://game/ui/die_view.gd")
+const FactTray := preload("res://game/ui/fact_tray.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const WorldPanel := preload("res://game/ui/world_panel.gd")
@@ -169,6 +170,7 @@ var overlay: Node2D
 var choice: ChoiceWidget
 var hud_choice: ChoiceWidget
 var dice: Array = []
+var fact_tray: FactTray
 var tex := {}
 var theme: Dictionary
 var stone_tex: Array = []
@@ -320,6 +322,13 @@ func _ready() -> void:
 		hud.add_child(d)
 		d.pip_tapped.connect(_on_pip_tapped)
 		dice.append(d)
+	fact_tray = FactTray.new()
+	fact_tray.dice = dice
+	hud.add_child(fact_tray)
+	fact_tray.position = Vector2(TRAY.get_center().x, 105)
+	fact_tray.counted.connect(func(value: int):
+		Ellwynn.say_count(value)
+		tutor.numbers(0.0, 1.0))
 	result = ResultDice.new()
 	hud.add_child(result)
 	hud_choice = ChoiceWidget.new()
@@ -383,7 +392,7 @@ func _loop() -> void:
 		choice.present(_stone_rects(), 0)
 		# the first turn: count the dots first (the die glows), then the
 		# stones; everyone else hears the question (or a first-time line)
-		if not tutor.begin("T3", _die_rect, "up", FirstTurn.T3_MOVE_ON_S, true, Vector2(30, 0)):
+		if p.has("groups") or not tutor.begin("T3", _die_rect, "up", FirstTurn.T3_MOVE_ON_S, true, Vector2(30, 0)):
 			_stones_voice(p)
 		var asked_ms := Time.get_ticks_msec()
 		var pick: int = await choice.picked
@@ -398,6 +407,8 @@ func _loop() -> void:
 			PlayLog.event("heart_lost", {"where": "stone", "hearts_left": run.hearts})
 		elif out["result"] == "sink":
 			PlayLog.event("restart", {"why": "fall", "attempt": run.attempt})
+		if p.has("groups"):
+			fact_tray.reveal()
 		if hidden_place >= 0:
 			# the face-down die turns over: its face is the stone picked right
 			var hd: DieView = dice[hidden_place]
@@ -505,6 +516,10 @@ func _roll_dice(p: Dictionary) -> void:
 	Beeper.roll()
 	_count_gen += 1
 	_shown_problem = p
+	if p.has("groups"):
+		signed = false
+		await fact_tray.roll(p)
+		return
 	op_sign = "+" if p["op"] == "add" else "-"
 	op_alpha = 0.0
 	var n: int = p["dice"].size()
@@ -580,6 +595,7 @@ func tray_layout(n: int) -> Dictionary:
 
 
 func _hide_dice() -> void:
+	fact_tray.clear()
 	_count_gen += 1
 	answer_shown = -1
 	result.clear()
@@ -972,7 +988,7 @@ func _on_pip_tapped(_count: int) -> void:
 func _say_wrong(answer: int) -> void:
 	var steps := []
 	var p := _shown_problem
-	if hidden_place < 0 and not p.is_empty() and int(p.get("answer", -1)) == answer:
+	if not p.has("groups") and hidden_place < 0 and not p.is_empty() and int(p.get("answer", -1)) == answer:
 		steps = CountHelp.plan(p["dice"], signs)
 	if signed and steps.is_empty():
 		# no count to follow: the result die rolls to the answer

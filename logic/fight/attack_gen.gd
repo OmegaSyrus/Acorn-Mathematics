@@ -15,6 +15,7 @@ extends RefCounted
 ##   the near misses can fill that spot. So "always tap the biggest" or
 ##   "always tap the smallest" wins exactly as often as guessing.
 
+const Facts = preload("res://logic/core/facts.gd")
 const Attack = preload("res://logic/fight/attack.gd")
 const GradesLib = preload("res://logic/core/grades.gd")
 
@@ -38,6 +39,12 @@ static func near_miss_tiers(attack) -> Array:
 	var primary: Array[int] = [a - 1, a + 1]
 	var secondary: Array[int] = [a - 2, a + 2]
 	match attack.kind:
+		Attack.Kind.FACT:
+			var groups: int = attack.fact.groups
+			if attack.fact.op == "mul":
+				primary.append_array([a - groups, a + groups, groups + attack.fact.face])
+			else:
+				secondary.append(groups)
 		Attack.Kind.TWO_DICE:
 			primary.append_array(attack.dice)
 		Attack.Kind.DIE_AND_TARGET:
@@ -65,7 +72,22 @@ static func near_miss_tiers(attack) -> Array:
 ## red_max > 0 (the Level 2 ramp sheet, Terrence 2026-12-14): green dice
 ## (dice of them, default one, each 1 to die_max) minus one red die (1 to
 ## red_max), the answer at least 1 ("positive up to 4, negative 1-3").
-static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0, red_max := 0):
+static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0, red_max := 0,
+		fact := {}, swing := 0):
+	if not fact.is_empty():
+		var attack = Attack.new()
+		attack.grade = grade
+		attack.kind = Attack.Kind.FACT
+		attack.fact = Facts.draw(fact, rng, 0, swing)
+		attack.answer = attack.fact.answer
+		attack.dice.assign(attack.fact.dice)
+		attack.top = top
+		# Keep even the endpoints of a times table and Fenrir's related
+		# questions. Pick a feasible rank instead of rerolling the fact.
+		var low := _side(attack, true)
+		var high := _side(attack, false)
+		var n: int = rng.randi_range(maxi(0, 3 - _count(high)), mini(3, _count(low)))
+		return _choices(rng, attack, low, high, n)
 	# How many of the three wrong choices sit below the answer.
 	var most_below := CHOICE_COUNT - 1
 	if red_max > 0:
@@ -86,15 +108,19 @@ static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0, red_max
 		var below := _side(attack, true)
 		var above := _side(attack, false)
 		if _count(below) >= below_count and _count(above) >= above_count:
-			var choices: Array[int] = [attack.answer]
-			choices.append_array(_take(rng, below, below_count))
-			choices.append_array(_take(rng, above, above_count))
-			rng.shuffle(choices)
-			attack.choices.assign(choices)
-			attack.answer_index = choices.find(attack.answer)
-			return attack
+			return _choices(rng, attack, below, above, below_count)
 	assert(false, "AttackGen: no roll fits the near-miss rules")
 	return null
+
+
+static func _choices(rng, attack, below: Array, above: Array, n: int):
+	var choices: Array[int] = [attack.answer]
+	choices.append_array(_take(rng, below, n))
+	choices.append_array(_take(rng, above, CHOICE_COUNT - 1 - n))
+	rng.shuffle(choices)
+	attack.choices.assign(choices)
+	attack.answer_index = choices.find(attack.answer)
+	return attack
 
 
 ## Green dice minus a red die, rolled again until the answer is at least 1
@@ -179,7 +205,9 @@ static func _side(attack, below: bool) -> Array:
 	var a: int = attack.answer
 	# three or four dice reach past 12 (Mushroom and Space, Level 1)
 	var top := maxi(max_value(attack.grade), 6 * attack.dice.size())
-	if attack.top > 0:
+	if attack.kind == Attack.Kind.FACT:
+		top = attack.top
+	elif attack.top > 0:
 		top = mini(top, attack.top)
 	var seen: Array[int] = []
 	var tiers: Array = []

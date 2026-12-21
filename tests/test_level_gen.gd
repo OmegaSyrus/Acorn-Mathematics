@@ -44,6 +44,11 @@ func test_every_level_roll_reads_to_its_answer() -> bool:
 			seen[a] = true
 			check(a >= int(mv.get("min_answer", 1)) and a <= int(mv["max_answer"]), "level %d answer %d out of range" % [id, a])
 			var p := LevelGen.generate_for(lv, rng, a, int(mv["max_answer"]))
+			if mv.draw == "fact":
+				eq(p.groups * p.face, p.total, "fact product")
+				eq(p.answer, p.total if p.op == "mul" else p.face, "fact answer")
+				eq(p.choices[p.answer_index], a, "fact stone")
+				continue
 			var signs: String = p["signs"]
 			check(allowed.has(signs), "level %d signs %s" % [id, signs])
 			check(p["dice"].size() == signs.length(), "level %d dice count" % id)
@@ -94,7 +99,7 @@ func test_a_perfect_run_clears_every_level() -> bool:
 
 
 const WORLDS := ["lava_caves", "crystal_mines", "bog", "mushroom_forest", "space"]
-const KINDS := ["start", "die", "top", "take_away", "hidden", "place", "ten", "rails", "track", "mix"]
+const KINDS := ["start", "die", "top", "take_away", "hidden", "place", "ten", "rails", "track", "mix", "multiply", "divide"]
 
 
 ## The level path (Phase 1 of the ship plan, 2026-11-16): 30 steps, Level 1
@@ -135,6 +140,10 @@ func test_each_step_adds_one_thing() -> bool:
 		var new := String(lv["new"])
 		var name := String(lv["name"])
 		match new:
+			"multiply", "divide":
+				eq(mv.draw, "fact", "%s uses equal groups" % name)
+				eq(lv.fight.fact, mv.fact, "%s monsters match the crossing" % name)
+				check(mv != pm or lv.boss != prev.get("boss"), "%s introduces a new fact or boss" % name)
 			"top":
 				check(_is_patterns(mv) and _is_patterns(pm), "%s: top steps are pattern draws" % name)
 				eq(mv["patterns"], pm["patterns"], "%s: same signs as %s" % [name, prev["name"]])
@@ -208,7 +217,10 @@ func test_every_level_warms_up_at_the_step_before() -> bool:
 				var st := run.stage(run.rolls)
 				check((run.rolls < 3) == bool(st.get("warmup", false)), "%s roll %d stage" % [name, run.rolls])
 				var p := run.roll()
-				check(_allowed_signs(st["move"]).has(p["signs"]), "%s roll signs %s not in its stage" % [name, p["signs"]])
+				if st.move.draw == "fact":
+					eq(p.op, st.move.fact.op, "%s stage operation" % name)
+				else:
+					check(_allowed_signs(st["move"]).has(p["signs"]), "%s roll signs %s not in its stage" % [name, p["signs"]])
 				check(p["answer"] <= int(st["move"]["max_answer"]), "%s answer above its stage" % name)
 				run.choose(p["answer_index"])
 			check(run.phase == ScrollRun.CLEARED, "%s seed %d clears" % [name, seed_value])

@@ -5,7 +5,7 @@
  "title": "Acorn Mathematics",
  "app": "0.75.0",
  "code": 96,
- "cv": 2,
+ "cv": 3,
  "settings": [
   {
    "key": "daily_minutes",
@@ -42,7 +42,10 @@
   "missing_subtrahend.within10",
   "add3.within20",
   "addsub3.within20",
-  "add.within40"
+  "add.within40",
+  "multiply.within24",
+  "missing_factor.within24",
+  "divide.within24"
  ],
  "labels": {
   "lava_caves": "Lava Caves",
