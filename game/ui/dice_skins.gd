@@ -87,6 +87,9 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 	var tex: Image = null
 	if style == "art" and not slip:
 		tex = _art_image(look.get("art", ""))
+	# A see-through skin (Diamond, Terrence 2026-12-21): only its texture
+	# lets the world through; the outline, pips and pip rings stay solid.
+	var see := float(look.get("alpha", 1.0)) if tex != null else 1.0
 	var px := 1 if tex != null else PX
 	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	var n := SIZE / px
@@ -100,6 +103,7 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 			if _inside(p, PX * 1.0):
 				if tex != null:
 					col = tex.get_pixel(cx, cy)
+					col.a *= see
 				else:
 					col = _material(style, face, shade, p / SIZE, cx, cy)
 				for c in PIPS[value]:
