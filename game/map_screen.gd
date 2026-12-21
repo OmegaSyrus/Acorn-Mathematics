@@ -318,8 +318,8 @@ func _draw_reset_question(font: Font) -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
 	RoundBox.button(self, PANEL, Color(0.16, 0.11, 0.1), 24.0)
 	var ink := Color(0.96, 0.94, 0.9)
-	draw_string(font, PANEL.position + Vector2(0, 70), "Reset all?", HORIZONTAL_ALIGNMENT_CENTER, PANEL.size.x, 44, ink)
-	draw_string(font, PANEL.position + Vector2(0, 116), "Gems, shop and saved play go away.", HORIZONTAL_ALIGNMENT_CENTER,
+	draw_string(font, PANEL.position + Vector2(0, 70), "Reset this player?", HORIZONTAL_ALIGNMENT_CENTER, PANEL.size.x, 44, ink)
+	draw_string(font, PANEL.position + Vector2(0, 116), "This clears their progress, gems and gear.", HORIZONTAL_ALIGNMENT_CENTER,
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))
 	draw_string(font, PANEL.position + Vector2(0, 148), "Hold Yes, then enter the parent PIN.", HORIZONTAL_ALIGNMENT_CENTER,
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))

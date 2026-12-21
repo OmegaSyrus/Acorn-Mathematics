@@ -73,7 +73,7 @@ func _create_flow() -> void:
 	await _frames(2)
 	_check(s.name_text.length() == 12, "typed name is cut to 12 (%s)" % s.name_text)
 	_shot("create-2-name")
-	await _touch("nav_back")
+	await _touch("back")
 	_check(s.step == Screen.Step.PICK, "touch on Back goes back to Pick")
 	await _touch("next")
 	await _touch("next")
