@@ -3,6 +3,7 @@
 ##   godot --path . res://tools/voice_check/pip_probe.tscn
 extends Node2D
 
+const Finish := preload("res://tools/battery/finish.gd")
 const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
@@ -64,4 +65,4 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
 	await _tap_pips(s.dice, "crossing")
-	get_tree().quit()
+	await Finish.quit(get_tree(), 0)

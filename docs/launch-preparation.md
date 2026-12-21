@@ -2,7 +2,7 @@
 
 **Release candidate 0.75.0 · Android code 96 · package `com.omegasyrus.acornmath`**
 
-The game works offline. This candidate keeps the Family button and network sync off in release builds until a production API is set. Editor and debug builds still use staging. Decide whether the first public launch includes the parent website before preparing the store listing.
+The game works offline. **Hold distribution until the original signing certificate is verified and an upgrade and a clean install pass on a real tablet.** This candidate keeps the Family button and network sync off in release builds until a production API is set. Editor and debug builds still use staging. Decide whether the first public launch includes the parent website before preparing the store listing.
 
 ## Terrence's first two steps
 
@@ -11,7 +11,7 @@ The game works offline. This candidate keeps the Family button and network sync 
 
 ### Request for the previous Android builder
 
-> In the same build environment that signed Acorn Math 0.73.0, check whether the original Acorn release keystore is available. Tell me only whether the signing certificate matches the SHA-256 below. If it matches, build the approved release commit with tools/android/build_apk.sh and return the signed APK, its file SHA-256 and the commit ID. Keep the keystore and passwords private. If the key is missing, stop and tell me where its secure backup or environment configuration was managed.
+> In the same build environment that signed Acorn Math 0.73.0, check whether the original Acorn release keystore is available. Confirm whether its certificate SHA-256 matches f51ca04bbc25f722a827422acc745021ffb4dfe4d5348bae46faf4032b8f8783. If so, fetch codex/release-readiness from OmegaSyrus/Acorn-Mathematics and build the offline candidate at commit 3d4b85c1d4aa8658d2d898801cbe6de18d56d646 with tools/android/build_apk.sh and return the signed APK, its file SHA-256 and the commit ID. Keep the keystore and passwords private. If the key is missing, stop and tell me where its secure backup or environment configuration was managed.
 
 The public **certificate** fingerprint was verified on the archived 0.25.0 APK and matches the abbreviated fingerprint in [the later build notes](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/78).
 
@@ -21,12 +21,26 @@ f51ca04bbc25f722a827422acc745021ffb4dfe4d5348bae46faf4032b8f8783
 
 Each APK has a different **file** hash. The signing certificate should stay the same for a sideload upgrade. A prior APK identifies the certificate but does not contain the private signing key. If the original builder no longer has it, check the organization's encrypted backups and any Play Console signing enrollment before deciding how to proceed. Preserve the installed app and its data. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
 
+## Verification record · 21 December 2026
+
+The offline package was exported from [game 3d4b85c](https://github.com/OmegaSyrus/Acorn-Mathematics/commit/3d4b85c1d4aa8658d2d898801cbe6de18d56d646). It includes the weapons, release fixes and snapshots of [world panels #80](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/80) and [weapon art #81](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/81). Use [backend 486f27c](https://github.com/OmegaSyrus/Acorn-Backend/commit/486f27cfe9cb490e4e9c3cdab6537075b5a7d1ff) for production preparation. Neither branch deploys a production service.
+
+| Check | Result |
+|---|---|
+| Full game battery | 37 of 37 jobs passed on Windows with Godot 4.7.2. All 308 Godot tests, Python reference tests, nine contract samples and 15 scene checks passed. The 18 playthroughs covered five worlds at six Levels with three answer patterns, for 90 world runs. |
+| Test shutdown | The full run reported audio resources in use at exit. After a test-only cleanup, 25 follow-up checks passed without warnings, including the last world at all six Levels in all three modes. The exported game was unchanged. |
+| Art and graphics | 330 files checked. No art regressions against the baseline. The art report flags 19 existing files for polish. A separate rendered run passed the weapon shop, all weapon fights, paired duel and staff carry. |
+| PIN and reset | Simulated rapid taps, repeated digits, keyboard correction and wrong-PIN protection passed. A reset needs a PIN and targets the active player. Test real hardware below. |
+| Packaged release | The Windows release runtime ignored debug unlocks and the desktop server override. Family stayed off and Reset stayed hidden without a PIN. |
+| Android inspection | The unsigned export passed package ID, version, both ARM targets, content, permission and debug checks. Never install or distribute this inspection file. Recheck the actual signed build. |
+| Backend | All 18 API tests, row-level access tests, type checking, generated contract and nine samples passed using Deno 2.3.3 and isolated PostgreSQL 15. The test environment simulates sign-in and storage. A deployed project still needs the live checks below. |
+
 ## Release checklist
 
 | Gate | Evidence to collect | Status |
 |---|---|---|
-| Code | Record final game and backend commit IDs. Integrate the weapons branch and any separate polish branches selected for launch. Check that version and code are unused. | Open |
-| Automated tests | Run the full battery from the final commit. Keep the summary and logs. See [test instructions](test-battery.md). | Repeat after merges |
+| Code | Review the revisions above and confirm code 96 has never been distributed. Increase the code if it has. | Integrated on candidate branches |
+| Automated tests | Run the full battery from the final commit. Keep the summary and logs. See [test instructions](test-battery.md). | Passed for this candidate. Repeat for any new game changes |
 | Android package | Build an APK for sideloading. Verify ID, code, ABIs, content, internet permission and original signer. | Unsigned package inspected. Signature pending |
 | Device | Perform the upgrade and clean-install checks below. Record device, Android version and results. | Open |
 | Family | Either publish the production service, website and game together, or keep Family disabled and remove online promises from the listing. | Offline default |
@@ -66,7 +80,7 @@ If the version changes, update `export_presets.cfg`, `logic/core/build_info.gd`,
 
 ### 1. Create or identify the project
 
-In Supabase select **New project** only if there is no production project. Choose the intended organization and the Canada region in the [backend deployment plan](https://github.com/OmegaSyrus/Acorn-Backend/blob/main/docs/deploy.md). Use a password manager for the database password. Review any plan charges before accepting them.
+In Supabase select **New project** only if there is no production project. Choose the intended organization and the Canada region in the [backend deployment plan](https://github.com/OmegaSyrus/Acorn-Backend/blob/486f27cfe9cb490e4e9c3cdab6537075b5a7d1ff/docs/deploy.md). Use a password manager for the database password. Review any plan charges before accepting them.
 
 Once the project is ready, copy its **project reference** from project settings. The reference is the public identifier in the project URL. It is safe to share just this identifier with the developer. Keep the database password, access tokens, service keys, cron secret and publisher key private.
 
@@ -74,7 +88,7 @@ The game API will be `https://<ref>.supabase.co/functions/v1/api/v1`. The first 
 
 ### 2. Install the backend
 
-Use a separate clean checkout of **Acorn-Backend**. From its root, follow the [Supabase environment guide](https://supabase.com/docs/guides/deployment/managing-environments). Replace `<ref>` with the production reference. Confirm the target and review the dry run before applying migrations.
+Use a separate clean checkout of **Acorn-Backend** at the reviewed backend revision above. From its root, follow the [Supabase environment guide](https://supabase.com/docs/guides/deployment/managing-environments). Replace `<ref>` with the production reference. Confirm the target and review the dry run before applying migrations.
 
 ```sh
 python3 -I tools/check_contract.py
@@ -106,4 +120,4 @@ Expect `{"ok":true,"api":"v1"}`. Schedule the daily retention job from the backe
 
 Set `production_url` under `[acorn_family]` in the release checkout's `project.godot` to the tested HTTPS API URL above. Leave the debug URL alone. Rebuild, verify the signature and run the device tests. Use a disposable adult account and fictional profiles. Confirm a Guest sends no records, consent starts off, the correct child is linked, an offline record syncs once, and a restore preserves purchases and staff charge. Unlink the test tablet and remove the test family.
 
-**Release record** — game commit ___ · backend commit ___ · build/code ___ · signer confirmed ___ · file SHA-256 ___ · battery report ___ · devices ___ · production health check ___ · owner/date ___.
+**Release record** — game commit 3d4b85c · backend commit 486f27c · build/code 0.75.0/96 · signer confirmed ___ · file SHA-256 ___ · battery report ___ · devices ___ · production health check ___ · owner/date ___.
