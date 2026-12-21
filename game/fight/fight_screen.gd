@@ -12,6 +12,7 @@ signal done(won: bool)
 
 const Fight := preload("res://logic/fight/fight.gd")
 const WeaponArt := preload("res://game/ui/weapon_art.gd")
+const AnswerArt := preload("res://game/ui/answer_art.gd")
 const WEAPON_STEPS := {
 	"sword": "T16", "acorn_shield": "T17", "bow": "T18", "warhammer": "T19",
 	"frost_wand": "T20", "magic_staff": "T21", "boomerang": "T22",
@@ -151,6 +152,8 @@ var choice: ChoiceWidget
 var shields_shown := false
 var retry_shown := false
 var picked := -1
+## When the sword's answer was picked, for its slash (AnswerArt).
+var slash_at := -100.0
 var revealed := false
 var monster_state := "idle"
 var monster_dx := 0.0
@@ -302,6 +305,7 @@ func _loop() -> void:
 		if tutor.steps.current != "":
 			tutor.finish(tutor.steps.current)
 		picked = pick
+		slash_at = _t
 		var out: Dictionary = fight.choose(pick)
 		if weapon == "magic_staff" and out.right:
 			save.staff_charge = fight.charge
@@ -1105,20 +1109,41 @@ func _draw_shields(font: Font) -> void:
 			tint = tint.lerp(Color(2.0, 2.0, 2.0), clang)
 		var art := Rect2(r.get_center() - size / 2.0, size)
 		var c := art.get_center() + Vector2(0, -10)
-		if not weapon.ends_with("shield"):
-			# Round targets keep the same answer positions and tap areas.
-			draw_circle(c, 56, Color("211827"))
-			draw_circle(c, 52, Color("8ca6bc") * tint)
-			draw_circle(c, 46, Color("36273a"))
-			draw_circle(c, 42, Color("f5d899") * tint)
+		var fg := Color(0.08, 0.06, 0.05)
+		var edge := Color(1, 0.95, 0.85)
+		if AnswerArt.has(weapon):
+			# each shop weapon has its own answer art (same positions and tap areas)
+			AnswerArt.draw(self, weapon, c, tint, _answer_state(i))
+			c = AnswerArt.number_center(weapon, c)
+			if AnswerArt.light_numbers(weapon):
+				fg = Color(1, 0.97, 0.9)
+				edge = Color(0.1, 0.04, 0.14)
 		else:
 			draw_texture_rect(SHIELD_TEX, art, false, tint)
 		var v: int = atk.choices[i]
 		if fight.choice_style == Fight.ChoiceStyle.NUMERALS:
-			draw_string_outline(font, c + Vector2(-60, 22), str(v), HORIZONTAL_ALIGNMENT_CENTER, 120, 60, 6, Color(1, 0.95, 0.85))
-			draw_string(font, c + Vector2(-60, 22), str(v), HORIZONTAL_ALIGNMENT_CENTER, 120, 60, Color(0.08, 0.06, 0.05))
+			draw_string_outline(font, c + Vector2(-60, 22), str(v), HORIZONTAL_ALIGNMENT_CENTER, 120, 60, 6, edge)
+			draw_string(font, c + Vector2(-60, 22), str(v), HORIZONTAL_ALIGNMENT_CENTER, 120, 60, fg)
 		else:
 			DiceDraw.draw_value(self, c, 44.0 if v <= 6 else 36.0, v)
+
+
+## What the weapon's answer art shows right now (game/ui/answer_art.gd).
+func _answer_state(i: int) -> Dictionary:
+	var lit := 0.0
+	if weapon == "acorn_shield" and fight.phase == Fight.Phase.BASH:
+		lit = 2.0 if fight.charge == 1 else 1.0
+	elif weapon == "magic_staff":
+		lit = shown_charge
+	return {
+		"time": _t,
+		"lit": lit,
+		"frost": shown_charge if weapon == "frost_wand" else 0.0,
+		"ready": weapon == "warhammer" and fight.charge == 1,
+		"drawn": weapon == "bow" and fight.phase == Fight.Phase.SHOOT,
+		"reverse": weapon == "boomerang" and fight.phase == Fight.Phase.BONUS,
+		"slash": _t - slash_at if weapon == "sword" and i == picked else -1.0,
+	}
 
 
 ## The glowing way on to the boss (the crossing's door, scroll_screen.gd)
@@ -1241,8 +1266,8 @@ func _draw_hero(base: Vector2) -> void:
 		if not Rig.behind(slot):
 			Rig.draw_weapon(self, rect, art, shield_up, stint, "", slot)
 	elif weapon != "boomerang" or flight < 0.0:
-		var grip := rect.position + Rig.grip("", art) * rect.size / art + Vector2(12, -8) * shield_up
-		WeaponArt.held(self, weapon, grip.round(), shield_up, stint, fight.phase == Fight.Phase.SHOOT and flight < 0.0)
+		var grip := rect.position + Rig.grip("", art) * rect.size / art
+		WeaponArt.held(self, weapon, grip.round(), shield_up, stint, fight.phase == Fight.Phase.SHOOT and flight < 0.0, _t)
 	# the Level topper over the head (2026-12-21)
 	HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
 
