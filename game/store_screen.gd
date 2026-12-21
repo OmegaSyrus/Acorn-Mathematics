@@ -1,6 +1,7 @@
 ## The store (2026-11-05, Terrence): spend gems on heroes and dice skins.
-## Two tabs (heroes, dice) of big cards, seven by two, all inside what a 4:3
-## tablet shows (x 120..840). Each card: the picture, the price with its
+## Two tabs (heroes, dice) of big cards, six by two a page with a page arrow
+## at each side when a tab holds more (2026-12-21), all inside what a 4:3
+## tablet shows (x 120..840). Each dice card shows the skin's own ROLL badge. Each card: the picture, the price with its
 ## currency's icon, and what a tap does:
 ##   a green "Buy" (enough gems): the first tap picks it and a big Buy
 ##     button pops up, the second tap buys (with a chime) and puts it on;
@@ -36,10 +37,15 @@ const TAB_RECTS := {"hero": Rect2(246, 10, 100, 80), "dice": Rect2(352, 10, 100,
 		"level": Rect2(458, 10, 100, 80)}
 const GEMS_BOX := Rect2(564, 8, 272, 88)
 const GEMS_STEP := 86.0
-const COLS := 7   # 14 cards a tab (2026-11-06: Red and Green Bolt joined the heroes)
-const CARD := Vector2(96, 205)
-const GAP := 6.0
-const GRID_X := 128.0  # 7 cards end at x 836, inside the 4:3 view
+## 2026-12-21: more heroes and dice than one screen holds, so twelve cards a
+## page between two page arrows (x 128..168 and 796..836).
+const COLS := 6
+const PER_PAGE := 12
+const CARD := Vector2(100, 205)
+const GAP := 4.0
+const GRID_X := 172.0  # 6 cards end at x 792, inside the 4:3 view
+const PREV_RECT := Rect2(128, 104, 40, 421)
+const NEXT_RECT := Rect2(796, 104, 40, 421)
 const GRID_YS := [104.0, 320.0]
 const INK := Color(0.96, 0.94, 0.9)
 const DARK := Color(0.07, 0.04, 0.08)
@@ -61,6 +67,7 @@ var save: Dictionary
 var persist := true       # false: stills and tests leave the profile file alone
 var cat: Dictionary
 var tab := "hero"
+var page := 0             # which twelve cards of the tab show
 var selected := ""        # a Buy card tapped once: its big Buy button shows
 var targets: Array = []   # [{rect, what: back|tab|card|buy, id}]
 var choice: ChoiceWidget
@@ -89,6 +96,7 @@ func _ready() -> void:
 	var hero := Store.equipped(cat, save, "hero")
 	if Store.reward_level(Store.item(cat, hero)) > 0:
 		tab = "level"
+	_page_to(hero)
 	_present({"what": "card", "id": hero})
 	_loop()
 	# the Shop's prompt (P13), once the Shop tap's cheer (M5) is done
@@ -119,7 +127,13 @@ func _loop() -> void:
 				if t["id"] != tab:
 					tab = t["id"]
 					selected = ""
+					page = 0
 					Beeper.tone(523.0, 0.07)
+			"page":
+				var n := pages()
+				page = clampi(page + (1 if t["id"] == "next" else -1), 0, n - 1)
+				selected = ""
+				Beeper.tone(587.0 if t["id"] == "next" else 494.0, 0.07)
 			"buy":
 				_buy(t["id"])
 			"card":
@@ -196,7 +210,24 @@ func _tab_items() -> Array:
 	return Store.shop_items(cat, tab)
 
 
+## How many pages the tab has (one at least).
+func pages() -> int:
+	return maxi(1, ceili(_tab_items().size() / float(PER_PAGE)))
+
+
+## The cards on the page showing.
+func _page_items() -> Array:
+	return _tab_items().slice(page * PER_PAGE, (page + 1) * PER_PAGE)
+
+
+## Opens the page that holds an item of the tab showing.
+func _page_to(id: String) -> void:
+	var at := _tab_items().find(Store.item(cat, id))
+	page = maxi(0, at) / PER_PAGE
+
+
 func _card_rect(i: int) -> Rect2:
+	i = i % PER_PAGE
 	var col := i % COLS
 	var row := i / COLS
 	return Rect2(GRID_X + col * (CARD.x + GAP), GRID_YS[mini(row, 1)], CARD.x, CARD.y)
@@ -213,7 +244,7 @@ func _buy_rect(i: int) -> Rect2:
 ## target picked last (`last`, a target dictionary).
 func _present(last: Dictionary) -> void:
 	targets = []
-	var items := _tab_items()
+	var items := _page_items()
 	if selected != "":
 		var si := items.find(Store.item(cat, selected))
 		if si >= 0:
@@ -221,7 +252,11 @@ func _present(last: Dictionary) -> void:
 	targets.append({"rect": BACK_RECT, "what": "back", "id": ""})
 	for k in TAB_RECTS:
 		targets.append({"rect": TAB_RECTS[k], "what": "tab", "id": k})
-	for i in mini(items.size(), COLS * 2):
+	if page > 0:
+		targets.append({"rect": PREV_RECT, "what": "page", "id": "prev"})
+	if page < pages() - 1:
+		targets.append({"rect": NEXT_RECT, "what": "page", "id": "next"})
+	for i in items.size():
 		targets.append({"rect": _card_rect(i), "what": "card", "id": items[i]["id"]})
 	var rects := []
 	for t in targets:
@@ -263,12 +298,36 @@ func _draw() -> void:
 	_draw_back(font)
 	_draw_tabs()
 	_draw_gems(font)
-	var items := _tab_items()
-	for i in mini(items.size(), COLS * 2):
+	var items := _page_items()
+	for i in items.size():
 		_draw_card(font, items[i], _card_rect(i), i)
+	_draw_pages()
 	for s in _sparks:
 		var a: float = clampf(s["life"] * 2.0, 0.0, 1.0)
 		_star(s["pos"], 7.0, Color(s["col"], a), Color(DARK, a * 0.6))
+
+
+## The page arrows (only where there is a page that way) and one dot a
+## page under the cards, the page showing filled.
+func _draw_pages() -> void:
+	var n := pages()
+	if n < 2:
+		return
+	for k in ["prev", "next"]:
+		var on: bool = page > 0 if k == "prev" else page < n - 1
+		if not on:
+			continue
+		var r: Rect2 = PREV_RECT if k == "prev" else NEXT_RECT
+		RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 14.0)
+		var c := r.get_center() + Vector2(sin(_t * 4.0) * 2.0 * (1.0 if k == "next" else -1.0), 0)
+		var d := 1.0 if k == "next" else -1.0
+		var tri := PackedVector2Array([c + Vector2(12 * d, 0), c + Vector2(-9 * d, -18), c + Vector2(-9 * d, 18)])
+		draw_colored_polygon(tri, GOLD)
+		draw_polyline(tri + PackedVector2Array([tri[0]]), DARK, 2.0)
+	for k in n:
+		var c := Vector2(482 + (k - (n - 1) / 2.0) * 22, 532)
+		draw_circle(c, 6.0, DARK)
+		draw_circle(c, 4.5, GOLD if k == page else Color(0.5, 0.46, 0.44))
 
 
 func _draw_back(font: Font) -> void:
@@ -369,7 +428,7 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 		draw_texture_rect(tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
 	else:
 		var big := 74.0 * (1.0 + pop)
-		var c := pic.get_center() + Vector2(-8, -6)
+		var c := pic.get_center() + Vector2(-8, -24)
 		var theme: String = DiceEffects.THEMES.get(id, "")
 		draw_texture_rect(DiceSkins.face(id, 5, false, floori(_t)), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
 		# Stagger the previews. A tap replays the selected effect immediately.
@@ -381,8 +440,10 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 			DiceEffects.draw(self, theme, preview)
 			draw_set_transform(Vector2.ZERO)
 		var small := 44.0 * (1.0 + pop)
-		var c2 := c + Vector2(34, 40)
+		var c2 := c + Vector2(36, 14)
 		draw_texture_rect(DiceSkins.face(id, 2, true), Rect2(c2 - Vector2(small, small) / 2.0, Vector2(small, small)), false, tint)
+		# the skin's own ROLL badge on the dice faces, 1:1
+		DiceSkins.draw_roll_badge(self, id, Vector2(r.get_center().x, pic.end.y - 30), 1, tint)
 	# what a tap does
 	var mid := r.position.x + r.size.x / 2.0
 	match st:

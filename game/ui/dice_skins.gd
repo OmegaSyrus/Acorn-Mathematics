@@ -1,7 +1,9 @@
 ## Dice skins from the store, drawn in code (no art): each skin's six
 ## 96 px faces, built once in chunky 2 px pixels to sit beside the pixel art,
 ## with the pips exactly where the art has them (DieView counts taps there).
-## Styles: plain, metal (brushed steel), gold (shine stripes), gem (facets), lava, galaxy.
+## Styles: plain, metal (brushed steel), gold (shine stripes), gem (facets), lava, galaxy,
+## and art: a 96 px PixelLab face texture (look.art, art/dice/) under the
+## same code-drawn pips, built at 1 px so the texture keeps its detail.
 ## The die taken away (subtract) is always red: it keeps the skin's style
 ## but uses the catalog's subtract_look colours, so "red = take away" holds
 ## whatever the skin. The classic skin is the original face art.
@@ -45,7 +47,7 @@ static func face(skin_id: String, value: int, slip := false, hue_step := 0) -> T
 			look = look.duplicate()
 			look["face"] = ["", "#ffd67e", "#f4f989", "#88ffc2", "#81eaff", "#c0adff"][hue]
 			look["shade"] = Color(look["face"]).darkened(0.35).to_html()
-		if slip and skin_id in ["lava", "galaxy"]:
+		if slip and (skin_id in ["lava", "galaxy"] or look["style"] == "art"):
 			look = look.duplicate()
 			look["style"] = "plain"
 		tex = ImageTexture.create_from_image(_build(look, value, slip))
@@ -86,16 +88,26 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 		pip = Color(red["pip"])
 	var light_pips := pip.get_luminance() > 0.5
 	var ring := shade.darkened(0.45)
+	if look.has("ring"):
+		ring = Color(look["ring"])
+	var tex: Image = null
+	if style == "art" and not slip:
+		tex = _art_image(look.get("art", ""))
+	var px := 1 if tex != null else PX
 	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var n := SIZE / PX
+	var n := SIZE / px
 	for cy in n:
 		for cx in n:
-			var p := Vector2((cx + 0.5) * PX, (cy + 0.5) * PX)
+			# edge and pips stay on the chunky 2 px grid; only a texture is 1 px
+			var p := Vector2((floorf(cx * px / float(PX)) + 0.5) * PX, (floorf(cy * px / float(PX)) + 0.5) * PX)
 			if not _inside(p, 0.0):
 				continue
 			var col := EDGE
 			if _inside(p, PX * 1.0):
-				col = _material(style, face, shade, p / SIZE, cx, cy)
+				if tex != null:
+					col = tex.get_pixel(cx, cy)
+				else:
+					col = _material(style, face, shade, p / SIZE, cx, cy)
 				for c in PIPS[value]:
 					var d := p.distance_to(c)
 					if d <= PIP_R:
@@ -103,9 +115,23 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 						# a little shine on the upper left of each pip
 						if (p - c).x < -2.5 and (p - c).y < -2.5 and d > 3.0:
 							col = pip.lightened(0.35) if not light_pips else pip
-					elif d <= PIP_R + PX * 1.0 and light_pips:
+					elif d <= PIP_R + PX * 1.0 and (light_pips or tex != null):
 						col = ring
-			img.fill_rect(Rect2i(cx * PX, cy * PX, PX, PX), col)
+			img.fill_rect(Rect2i(cx * px, cy * px, px, px), col)
+	return img
+
+
+## A skin's 96 px face texture as an RGBA8 image, or null when missing.
+static func _art_image(path: String) -> Image:
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var t: Texture2D = load(path)
+	var img: Image = t.get_image().duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	if img.get_width() != SIZE or img.get_height() != SIZE:
+		return null
 	return img
 
 
@@ -187,3 +213,32 @@ static func _inside(p: Vector2, inset: float) -> bool:
 	var cx := clampf(p.x, lo + r, hi - r)
 	var cy := clampf(p.y, lo + r, hi - r)
 	return p.x >= lo and p.x <= hi and p.y >= lo and p.y <= hi and Vector2(p.x - cx, p.y - cy).length() <= r
+
+
+## Each dice skin's own ROLL badge (Terrence 2026-12-21: "each dice purchase
+## should get its own ROLL badge on top of the dice faces"): PixelLab art at
+## art/dice/roll/<skin>.png, about 96x50 on the 1 art px = 1 unit grid. The
+## shop card draws it 1:1, the waiting dice tray at 2:1 (whole steps only, so
+## its pixels stay square). A skin with no badge of its own uses White's.
+const ROLL_DIR := "res://art/dice/roll/"
+
+
+static func roll_badge(skin_id: String) -> Texture2D:
+	var key := "roll:" + skin_id
+	if _cache.has(key):
+		return _cache[key]
+	var path := ROLL_DIR + skin_id + ".png"
+	if not ResourceLoader.exists(path):
+		path = ROLL_DIR + "classic.png"
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_cache[key] = tex
+	return tex
+
+
+## The badge centred on c at a whole-number scale, its pixels on the grid.
+static func draw_roll_badge(ci: CanvasItem, skin_id: String, c: Vector2, scale := 1, modulate := Color.WHITE) -> void:
+	var tex := roll_badge(skin_id)
+	if tex == null:
+		return
+	var size := tex.get_size() * float(scale)
+	ci.draw_texture_rect(tex, Rect2((c - size / 2.0).round(), size), false, modulate)
