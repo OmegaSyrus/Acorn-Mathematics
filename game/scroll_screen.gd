@@ -17,6 +17,7 @@ const PlayLog := preload("res://game/play_log.gd")
 const DieView := preload("res://game/ui/die_view.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
+const WorldFrame := preload("res://game/ui/world_frame.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Look := preload("res://game/ui/look.gd")
@@ -170,6 +171,7 @@ var hud_choice: ChoiceWidget
 var dice: Array = []
 var tex := {}
 var theme: Dictionary
+var world_id := WorldTheme.DEFAULT  # picks the name boxes' frame
 var stone_tex: Array = []
 var ceiling_tex: Array = []
 var backdrop_tex: Texture2D  # a 320x180 tile at 3x, or null for the Lava strip
@@ -262,7 +264,8 @@ func setup(scroll_run: ScrollRun, profile: Dictionary, show_debug: bool) -> void
 func _ready() -> void:
 	for f in ["strip", "marker-treasure", "marker-enemy", "tile-wall-basalt", "chest-closed", "chest-open", "gem"]:
 		tex[f] = load(ART + f + ".png")
-	theme = WorldTheme.get_theme(str(run.area.get("world", WorldTheme.DEFAULT)))
+	world_id = str(run.area.get("world", WorldTheme.DEFAULT))
+	theme = WorldTheme.get_theme(world_id)
 	# the world's own currency in its chests and on the counter (Phase 0):
 	# gems in the Lava Caves, crystals, brooches, leaves and feathers after
 	currency = Store.currency_of_world(Store.catalog(), str(run.area.get("world", WorldTheme.DEFAULT)))
@@ -1431,11 +1434,14 @@ func _draw_name(text: String, center: Vector2, alpha: float) -> void:
 	var font := ThemeDB.fallback_font
 	var k := 1.0 / zoom  # the same size on screen at half size
 	var fs := int(22 * k)
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 32.0 * k
-	var box := Rect2(center.x - w / 2.0, center.y, w, 36 * k)
-	RoundBox.fire(world, box, _t, 12.0 * k)
-	world.draw_string_outline(font, box.position + Vector2(0, 26 * k), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, int(6 * k), DARK)
-	world.draw_string(font, box.position + Vector2(0, 26 * k), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, INK)
+	var w := maxf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 32.0 * k, WorldFrame.min_width(world_id, k))
+	var box := Rect2(center.x - w / 2.0, center.y, w, maxf(36 * k, WorldFrame.min_height(world_id, k)))
+	# the world's pixel-art frame (Terrence 2026-12-21), the fire box if none
+	if not WorldFrame.draw(world, box, world_id, k):
+		RoundBox.fire(world, box, _t, 12.0 * k)
+	var at := box.position + Vector2(0, box.size.y / 2.0 + fs * 0.36)
+	world.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, int(6 * k), DARK)
+	world.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, INK)
 
 
 ## "chest", "monster" or "heart" while that space still holds something, else "".

@@ -19,6 +19,7 @@ const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
+const WorldFrame := preload("res://game/ui/world_frame.gd")
 const Look := preload("res://game/ui/look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
 const HeadTopper := preload("res://game/ui/head_topper.gd")
@@ -895,17 +896,18 @@ func _draw() -> void:
 	if is_boss and door_alpha < 0.0:
 		name = boss_label
 		fs = 20
-	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
+	var w := maxf(font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0, WorldFrame.min_width(world_id))
+	var bh := maxf(34.0, WorldFrame.min_height(world_id))
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
 	if is_boss:
 		name_x = _boss_x()
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
-	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
+	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, bh)
 	if is_boss and door_alpha < 0.0:
 		# on the floor right of the last shield: the boss fills the space above
-		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - 17.0, w, 34)
-	RoundBox.fire(self, box, _t, 12.0)
-	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, fs)
+		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - bh / 2.0, w, bh)
+	_panel(box, 12.0)
+	_outlined(font, Vector2(box.position.x, _baseline(box, fs)), name, box.size.x, fs)
 	if shields_shown or revealed:
 		_draw_shields(font)
 	# a breaking heart draws over everything
@@ -914,9 +916,10 @@ func _draw() -> void:
 	if monster_break >= 0.0:
 		_draw_breaking_heart(monster_break_row + Vector2(36 * monster_break_i, 0), monster_break)
 	if bubble != "":
-		var b := Rect2(360, 12, 240, 44)
-		RoundBox.fire(self, b, _t, 16.0)
-		_outlined(font, b.position + Vector2(0, 32), bubble, b.size.x, 28)
+		var bw := maxf(240.0, font.get_string_size(bubble, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 40.0)
+		var b := Rect2(480.0 - bw / 2.0, 12, bw, maxf(44.0, WorldFrame.min_height(world_id)))
+		_panel(b, 16.0)
+		_outlined(font, Vector2(b.position.x, _baseline(b, 28)), bubble, b.size.x, 28)
 	if retry_shown:
 		RoundBox.fill(self, RETRY_RECT, Color(0.2, 0.62, 0.3), 18.0)
 		RoundBox.frame(self, RETRY_RECT, Color(0.07, 0.04, 0.08), 4.0, 18.0)
@@ -1050,6 +1053,18 @@ func _draw_door(a: float) -> void:
 
 
 ## Light text with a dark outline, for the fiery boxes.
+## The talk box and the name box: the world's pixel-art frame
+## (game/ui/world_frame.gd), or the old fire box for a world without one.
+func _panel(r: Rect2, radius: float) -> void:
+	if not WorldFrame.draw(self, r, world_id):
+		RoundBox.fire(self, r, _t, radius)
+
+
+## The text's baseline so a line of `fs` sits in the middle of `r`.
+func _baseline(r: Rect2, fs: int) -> float:
+	return r.position.y + r.size.y / 2.0 + fs * 0.36
+
+
 func _outlined(font: Font, pos: Vector2, text: String, width: float, size: int) -> void:
 	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, size, 7, Color(0.08, 0.03, 0.03))
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, size, INK)
