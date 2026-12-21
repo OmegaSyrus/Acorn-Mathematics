@@ -512,14 +512,13 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 
 func _draw_weapon(font: Font, it: Dictionary, r: Rect2, pop: float, tint: Color, st: String, i: int) -> void:
 	draw_string(font, r.position + Vector2(0, 25), it["name"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, INK)
-	var h := 73.0
+	# the art's own height (1:1) for most; the tall staff and the small shields fit the card
+	var h := float(WeaponArt.texture(it.id).get_height())
 	match it.id:
-		"basic_shield", "acorn_shield", "boomerang":
+		"basic_shield", "acorn_shield":
 			h = 60.0
-		"warhammer":
-			h = 58.0
-		"bow":
-			h = 64.0
+		"magic_staff":
+			h = 76.0
 	WeaponArt.icon(self, it["id"], r.get_center() - Vector2(0, 41), h * (1.0 + pop * 0.5), tint)
 	for j in it["rules"].size():
 		var at := r.position + Vector2(0, 109 + 19 * j)

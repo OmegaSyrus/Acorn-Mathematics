@@ -44,7 +44,8 @@ func test_every_item_is_drawn() -> bool:
 				var tex := WeaponArt.SHIELD if id == "basic_shield" else WeaponArt.ACORN_SHIELD
 				check(tex.get_width() > 0, "%s: shield texture draws" % id)
 			else:
-				check(not WeaponArt.SPRITES.get(id, []).is_empty(), "%s: weapon has a pixel grid" % id)
+				check(WeaponArt.texture(id).get_width() > 0, "%s: weapon art draws" % id)
+				check(WeaponArt.GRIPS.has(id) and WeaponArt.POSES.has(id), "%s: weapon has a grip and a pose" % id)
 		elif it["kind"] == "topper":
 			# Level toppers (PR #72) are code-drawn pixel grids; "None" has none
 			if id == Store.default_id(cat, "topper"):

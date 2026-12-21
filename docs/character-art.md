@@ -64,3 +64,14 @@ same pixel resolution and ... a consistent style."
 - Ghosts (wispling, Wisp King and Queen) keep their soft glow edges: cleaned
   without `--outline`.
 - Crossing monsters about 100 to 200 px tall, minibosses up to about 225.
+
+## Shop weapons and answer art (2026-12-21)
+
+- Held weapons: `art/weapons/<id>.png` (PixelLab Pro 64x64, staff 64x128,
+  cleaned with `clean.py --outline`), drawn 1:1 by `game/ui/weapon_art.gd`.
+  `GRIPS` = the art pixel in the hand, `POSES` = rest angle, swing angle and
+  lift. The staff stands upright in the hand, crystal above the head.
+- Answer art: `art/ui/answers/<weapon>.png` (PixelLab Pro 128x128) and the
+  effect overlays made from them (lit leaves, cracks, frost, runes), drawn by
+  `game/ui/answer_art.gd`. The basic shield keeps the studded shield.
+- Clips: `tools/stills/weapon_stills.tscn -- --out=DIR --heroes=fox,turtle`.
