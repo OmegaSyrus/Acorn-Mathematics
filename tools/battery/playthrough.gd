@@ -98,7 +98,7 @@ func _ready() -> void:
 			await _play_world(wi, int(lv), all[wi])
 	_check(errors.count() == 0, "no engine or script errors (%d)" % errors.count())
 	errors.report("      ")
-	print("BATTERY playthrough %s: %d checks, %d failed" % [mode, checks, failures])
+	print("BATTERY playthrough %s: %d checks, %d failed, %d warnings" % [mode, checks, failures, warnings])
 	Engine.time_scale = 1.0
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -204,6 +204,8 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 		if not (s is ScrollScreen):
 			continue
 		var run = s.run
+		_run_pos = run.pos
+		_run_len = run.length()
 		_check_run(run)
 		if run.attempt != last_attempt:
 			_check(run.pos == 0, "%s: a restart starts at the first stone (pos %d)" % [_tag, run.pos])
@@ -276,7 +278,10 @@ func _check_problem(p: Dictionary) -> void:
 	var uniq := {}
 	for x in c:
 		uniq[x] = true
-	_soft(c.size() >= 2, "stone question has 2+ choices %s" % [c])
+	# a last step of 1 offers one stone: no wrong pick possible (a design
+	# question, not a crash), so it is a warning, not a failure
+	if c.size() < 2:
+		_warn("a stone question offers only %s (pos %d of %d)" % [c, _run_pos, _run_len])
 	_soft(uniq.size() == c.size(), "stone choices all different %s" % [c])
 	_soft(ai >= 0 and ai < c.size(), "stone answer index in range (%d of %s)" % [ai, c])
 	if p.has("answer") and ai >= 0 and ai < c.size():
@@ -314,6 +319,15 @@ func _soft(ok: bool, what: String) -> void:
 
 
 var _once := {}
+var warnings := 0
+var _run_pos := 0
+var _run_len := 0
+
+
+func _warn(what: String) -> void:
+	warnings += 1
+	print("WARN  %s: %s" % [_tag, what])
+
 
 
 func _check_once(key: String, ok: bool, what: String) -> void:

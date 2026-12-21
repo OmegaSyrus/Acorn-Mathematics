@@ -33,14 +33,30 @@ static func read() -> Dictionary:
 
 
 static func read_profile(profile_id: String) -> Dictionary:
-	var p := path_for(profile_id)
-	var text := ""
-	if FileAccess.file_exists(p):
-		text = FileAccess.get_file_as_string(p)
+	var text := read_text(path_for(profile_id))
 	var save := SaveData.from_text(text, profile_id)
 	# a save that beat a Level before its hero came in gets the hero now
 	Store.grant_level_rewards(Store.catalog(), save, Content.worlds())
 	return save
+
+
+## A file written by write_to, as text ("" when there is none). write_to
+## removes the old file before renaming the temp file over it, so if the game
+## was closed between the two the whole file is still in the temp file.
+static func read_text(p: String) -> String:
+	var text := FileAccess.get_file_as_string(p) if FileAccess.file_exists(p) else ""
+	if not _is_save_text(text) and FileAccess.file_exists(p + ".tmp"):
+		var tmp := FileAccess.get_file_as_string(p + ".tmp")
+		if _is_save_text(tmp):
+			return tmp
+	return text
+
+
+static func _is_save_text(text: String) -> bool:
+	if text.is_empty():
+		return false
+	var json := JSON.new()
+	return json.parse(text) == OK and typeof(json.data) == TYPE_DICTIONARY
 
 
 static func write(save: Dictionary) -> void:
