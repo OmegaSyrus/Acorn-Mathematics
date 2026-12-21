@@ -9,7 +9,7 @@ const JsonUtil := preload("res://logic/core/json_util.gd")
 const GAME := "acorn-math"
 const TITLE := "Acorn Mathematics"
 const APP := "0.75.0"
-const CODE := 95
+const CODE := 96
 
 static var _cv := 0
 
