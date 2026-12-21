@@ -1,0 +1,77 @@
+{
+ "_notes": "Weapon slots, game/ui/rig.gd. Key = hero art file base name. grip = centre of the empty front hand, art pixels from the sprite's top-left (sprites face right). Measured by tools/art/find_grip.py, checked by eye. docs/character-art.md has the pose rules.",
+ "rigs": {
+  "fox": {
+   "grip": [
+    80,
+    57
+   ]
+  },
+  "elf_mage": {
+   "grip": [
+    76,
+    60
+   ]
+  },
+  "phoenix": {
+   "grip": [
+    107,
+    55
+   ]
+  },
+  "bunny": {
+   "grip": [
+    70,
+    65
+   ]
+  },
+  "eagle": {
+   "grip": [
+    108,
+    49
+   ]
+  },
+  "gryphon": {
+   "grip": [
+    83,
+    52
+   ]
+  },
+  "hedgehog": {
+   "grip": [
+    88,
+    63
+   ]
+  },
+  "lion": {
+   "grip": [
+    84,
+    65
+   ]
+  },
+  "slime_knight": {
+   "grip": [
+    90,
+    66
+   ]
+  },
+  "templar": {
+   "grip": [
+    77,
+    64
+   ]
+  },
+  "turtle": {
+   "grip": [
+    74,
+    57
+   ]
+  },
+  "robodragon": {
+   "grip": [
+    100,
+    60
+   ]
+  }
+ }
+}

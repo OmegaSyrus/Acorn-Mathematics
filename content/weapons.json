@@ -1,0 +1,18 @@
+{
+ "_notes": "Held weapons, game/ui/rig.gd. art is 1:1 (never scaled). grip = the art pixel the hand holds. raise = units it moves (forward, up) when raised to block or bash. layer front|back.",
+ "weapons": {
+  "shield": {
+   "name": "Acorn Shield",
+   "art": "res://art/weapons/shield.png",
+   "grip": [
+    17,
+    22
+   ],
+   "raise": [
+    12,
+    -8
+   ],
+   "layer": "front"
+  }
+ }
+}
