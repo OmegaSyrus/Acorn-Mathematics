@@ -42,7 +42,9 @@ input,select{width:100%;min-width:0;font-size:15px}
 .row{display:flex;align-items:center;gap:10px;width:100%;padding:9px;text-align:left;font-size:14px;background:none;border:1px solid transparent;font-weight:400}
 .row:hover:enabled{box-shadow:none;background:#f6f5ee}
 .row[aria-current=true]{background:#e0eee6;border-color:#95bbab}
-.row span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span:last-child{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.row strong{display:block;font-size:13px;color:var(--leaf);margin-bottom:2px}
+#detail{scroll-margin-top:16px}
 .dot{width:22px;height:22px;flex-shrink:0;border:1px solid #9fada6;border-radius:6px;display:grid;place-items:center}
 .approved,.primary{background:var(--leaf);border-color:var(--leaf);color:white}
 .rewritten{background:var(--blue);border-color:var(--blue);color:white}
@@ -158,10 +160,12 @@ try{
 }catch{tell("Use Save decisions to keep your work.")}
 $("voice").textContent=voice+"  ·  "+voiceId;
 for(const name of new Set(rows.map(r=>r.group))) $("group").add(new Option(name,name));
+const topics={N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots"};
+const heading=r=>topics[r.id]?r.id+" · "+topics[r.id]:r.id;
 function matches(r){
   const group=$("group").value, filter=$("filter").value, search=$("search").value.toLowerCase().trim();
   if(group && group!==r.group) return false;
-  if(search && ![r.id,r.text,r.current,r.when,r.group,result(r)].join(" ").toLowerCase().includes(search)) return false;
+  if(search && ![heading(r),r.text,r.current,r.when,r.group,result(r)].join(" ").toLowerCase().includes(search)) return false;
   if(filter==="open") return !done(status(r));
   if(filter==="recorded") return !!r.src;
   if(filter==="missing") return !r.src;
@@ -186,11 +190,18 @@ function list(){
     }
     const b=document.createElement("button"),mark=document.createElement("span"),label=document.createElement("span");
     mark.className="dot "+status(r);mark.textContent=icons[status(r)];
-    b.className="row";b.title=status(r)+" · "+r.id+" · "+result(r);
+    b.className="row";b.title=status(r)+" · "+heading(r)+" · "+result(r);
     b.setAttribute("aria-label",b.title);
     if(r===current){b.setAttribute("aria-current","true");selected=b;}
-    label.textContent=r.id+"   "+result(r);
-    b.append(mark,label);b.onclick=()=>show(r);box.append(b);
+    const title=document.createElement("strong");
+    title.textContent=heading(r);
+    label.append(title,result(r));
+    b.append(mark,label);
+    b.onclick=()=>{
+      show(r);
+      if($("detail").getBoundingClientRect().top<0) $("detail").scrollIntoView({block:"start"});
+    };
+    box.append(b);
   }
   if(selected){
     const rect=selected.getBoundingClientRect(),bounds=box.getBoundingClientRect();
@@ -209,7 +220,7 @@ function show(r){
   $("prev").disabled=i===0;$("next").disabled=i===visible.length-1;
   $("reset").disabled=s==="pending";
   $("unreviewed").disabled=!visible.some(t=>t!==r&&!done(status(t)));
-  $("cue").textContent=r.id;$("section").textContent=r.group;
+  $("cue").textContent=heading(r);$("section").textContent=r.group;
   $("state").textContent=states[s];$("state").className=s;
   $("when").textContent=r.when;$("note").textContent=r.note;
   $("script").textContent=s==="rewritten"?result(r):r.text;
