@@ -261,6 +261,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		hold_t = 0.0
 
 
+func needs_fast_frames() -> bool:
+	return holding
+
+
 func _process(delta: float) -> void:
 	if not asking:
 		return

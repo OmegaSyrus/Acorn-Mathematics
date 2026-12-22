@@ -256,6 +256,8 @@ for crisp shapes; switch to `viewport` with integer scaling when pixel art arriv
 - Add `*.json` to "Filters to export non-resource files" in each export preset, or the
   content files are left out of the build.
 - Android/iOS: landscape (sensor) is set; renderer is GL Compatibility for older tablets.
+- See [Mobile performance](docs/mobile-performance.md) for device requirements,
+  frame targets, benchmark results and the tablet battery test.
 - The Android back gesture never quits (`application/config/quit_on_go_back=false`)
   and does nothing on any screen. When the app goes to the background the save is
   written and the music held; it plays on when the app comes back (`game/app_life.gd`).

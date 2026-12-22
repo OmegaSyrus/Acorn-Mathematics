@@ -157,7 +157,11 @@ const HEART_EMPTY_TEX := preload("res://art/ui/heart-empty.png")
 
 var run: ScrollRun
 var save: Dictionary
-var debug_on := false
+var debug_on := false:
+	set(value):
+		debug_on = value
+		if overlay != null:
+			overlay.queue_redraw()
 var debug_jump := false  # true when launched from Debug screen; does not add cards to the scrapbook
 
 ## The world's backdrop, behind the stones: always drawn at its own 2x art
@@ -168,6 +172,7 @@ var back: Node2D
 var world: Node2D
 var hud: Node2D
 var overlay: Node2D
+var _combat: FightScreen
 var choice: ChoiceWidget
 var hud_choice: ChoiceWidget
 var dice: Array = []
@@ -243,7 +248,11 @@ var op_sign := ""
 var op_alpha := 0.0
 var bubble := ""
 var question := ""
-var fade := 0.0
+var fade := 0.0:
+	set(value):
+		fade = value
+		if overlay != null:
+			overlay.queue_redraw()
 var cleared_banner := false
 var tray_gate := InputGate.new()
 var tray_waiting := false
@@ -276,7 +285,7 @@ func _refresh_content() -> void:
 
 func _ready() -> void:
 	ContentPack.commit()
-	for f in ["strip", "marker-treasure", "marker-enemy", "tile-wall-basalt", "chest-closed", "chest-open", "gem"]:
+	for f in ["marker-treasure", "marker-enemy", "tile-wall-basalt", "chest-closed", "chest-open"]:
 		tex[f] = load(ART + f + ".png")
 	world_id = str(run.area.get("world", WorldTheme.DEFAULT))
 	theme = WorldTheme.get_theme(world_id)
@@ -284,8 +293,7 @@ func _ready() -> void:
 	# gems in the Lava Caves, crystals, brooches, leaves and feathers after
 	currency = Store.currency_of_world(Store.catalog(), str(run.area.get("world", WorldTheme.DEFAULT)))
 	var icon := CurrencyIcon.texture(currency)
-	if icon != null:
-		tex["gem"] = icon
+	tex["gem"] = icon if icon != null else load(ART + "gem.png")
 	gem_scale = 40.0 / maxf(tex["gem"].get_width(), tex["gem"].get_height())
 	for p in theme["stones"]:
 		stone_tex.append(load(p))
@@ -293,6 +301,8 @@ func _ready() -> void:
 		ceiling_tex.append(load(p))
 	if theme["backdrop"] != "strip":
 		backdrop_tex = load(theme["backdrop"])
+	else:
+		tex["strip"] = load(ART + "strip.png")
 	stone_word = WorldTheme.stone_word(str(run.area.get("world", WorldTheme.DEFAULT)))
 	Ellwynn.stone_word = stone_word
 	ContentPack.updates.changed.connect(_refresh_content)
@@ -661,12 +671,22 @@ func _fight() -> void:
 	f.fight.set_math(fg)
 	LevelLook.apply(f.fight, run.grade)
 	await _fade_to(1.0)
+	# The fight is opaque. Keep the fade above it but don't build or submit
+	# the crossing's draw lists underneath it for the entire battle.
+	_combat = f
+	back.hide()
+	world.hide()
+	hud.hide()
 	add_child(f)
 	await _fade_to(0.0)
 	var won: bool = await f.done
 	debug_on = f.debug_on
 	await _fade_to(1.0)
 	f.queue_free()
+	_combat = null
+	back.show()
+	world.show()
+	hud.show()
 	var at := run.pos
 	var foe := run.current_monster()
 	var out := run.resolve_fight(won, -1 if mid_duel else f.fight.hero_hearts, f.fight.took_damage)
@@ -1140,14 +1160,26 @@ func _door_screen_rect() -> Rect2:
 
 # --- input -----------------------------------------------------------------
 
+func needs_fast_frames() -> bool:
+	if _combat != null:
+		return fade > 0.0 or _combat.needs_fast_frames()
+	return not (tray_waiting or choice.active or hud_choice.active) or absf(cam_x - _cam_target()) * zoom > 0.5
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if debug_on:
+		overlay.queue_redraw()
+	if _combat != null:
+		return
 	cam_x = lerpf(cam_x, _cam_target(), minf(1.0, delta * 6.0))
 	gem_pop = maxf(0.0, gem_pop - delta * 4.0)
-	world.position.x = -roundf(cam_x * zoom)
-	back.position.x = world.position.x
-	if offering and choice.active:
-		choice.rects = _stone_rects()
+	var x := -roundf(cam_x * zoom)
+	if world.position.x != x:
+		world.position.x = x
+		back.position.x = x
+		if offering and choice.active:
+			choice.rects = _stone_rects()
 	if hero_frame.begins_with("idle") or hero_frame == "blink":
 		hero_frame = "idle-1" if fmod(_t, 1.2) > 0.6 else "idle-0"
 		if _t > _blink_at:
@@ -1167,10 +1199,11 @@ func _process(delta: float) -> void:
 	back.queue_redraw()
 	world.queue_redraw()
 	hud.queue_redraw()
-	overlay.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _combat != null:
+		return
 	var press := Pointer.is_press(event)
 	var release := Pointer.is_release(event)
 	var drag := Pointer.is_drag(event)
@@ -1313,20 +1346,30 @@ func _draw_back() -> void:
 func _draw_world() -> void:
 	if theme.get("stars", false):
 		_draw_stars()
-	var view_l := roundf(cam_x * zoom) / zoom - 60.0
-	var view_r := view_l + 960.0 / zoom + 120.0
+	# Cull in world coordinates. Include the extra scenery on wide phones
+	# and a full step of overhang for the widest rock, heart and number.
+	var width := maxf(960.0, get_viewport_rect().size.x)
+	var center := (roundf(cam_x * zoom) + 480.0) / zoom
+	var view_l := center - width * 0.5 / zoom - step
+	var view_r := center + width * 0.5 / zoom + step
+	var first := maxi(1, floori((view_l - SPACE0_X) / step))
+	var end := mini(run.length(), ceili((view_r - SPACE0_X) / step) + 1)
 	# stalactites hanging from the top of the screen, scrolling with the stones
 	if not ceiling_tex.is_empty():
 		world.draw_set_transform(Vector2(0, -world_y / zoom))
-		var step: float = theme["ceiling_step"]
-		var k := 0
-		var x := SPACE0_X - step / 2.0
-		while x < _world_w():
+		var spacing: float = theme["ceiling_step"]
+		var start := SPACE0_X - spacing / 2.0
+		var k := maxi(0, floori((view_l - start) / spacing) - 1)
+		var x := start + k * spacing
+		var limit := minf(view_r, _world_w())
+		while x < limit:
 			var ct: Texture2D = ceiling_tex[k % ceiling_tex.size()]
 			world.draw_texture_rect(_art(ct), Rect2(Vector2(x, 0), _art_size(ct)), false)
-			x += step
+			x += spacing
 			k += 1
-		Ambient.ceiling_drips(world, _t, view_l, view_r, theme["ceiling"], SPACE0_X - step / 2.0, step, zoom)
+		# Keep the same drip emitters as the original 960-unit play area.
+		var left := roundf(cam_x * zoom) / zoom - 60.0
+		Ambient.ceiling_drips(world, _t, left, left + 960.0 / zoom + 120.0, theme["ceiling"], start, spacing, zoom)
 		world.draw_set_transform(Vector2.ZERO)
 	# the ledges at the start and the far shore
 	var wall: Texture2D = tex["tile-wall-basalt"]
@@ -1335,9 +1378,10 @@ func _draw_world() -> void:
 	for r in [start_ledge, end_ledge]:
 		world.draw_texture_rect(wall, r, true, theme["ledge_tint"])
 		world.draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), Color(0.45, 0.3, 0.5))
-	_draw_goal(Vector2(_goal_x(), FEET_Y))
+	if _goal_x() <= view_r:
+		_draw_goal(Vector2(_goal_x(), FEET_Y))
 	# rocks
-	for i in range(1, run.length()):
+	for i in range(first, end):
 		var rock: Texture2D = stone_tex[i % stone_tex.size()]
 		var p := Vector2(_space_x(i) - rock.get_width() / 2.0, WATER_Y - float(theme["waterline"]))
 		if theme["stone_top"]:
@@ -1355,7 +1399,7 @@ func _draw_world() -> void:
 		else:
 			world.draw_texture_rect(_art(rock), Rect2(p, _art_size(rock)), false)
 	# markers on event rocks not reached yet
-	for i in range(1, run.length()):
+	for i in range(first, end):
 		var kind := _event_at(i)
 		if kind == "" or i == revealed or not MARKERS_AHEAD or i == sink_space:
 			continue
@@ -1368,7 +1412,7 @@ func _draw_world() -> void:
 		var m: Texture2D = tex["marker-treasure" if kind == "chest" else "marker-enemy"]
 		var ms := m.get_size() * MARKER_SCALE
 		world.draw_texture_rect(m, Rect2(Vector2(_space_x(i), MARKER_Y + bob) - ms / 2.0, ms), false)
-	_draw_stone_numbers()
+	_draw_stone_numbers(view_l, view_r)
 	# the dragon
 	_draw_hero()
 	# the monster on the rock just reached, beside the dragon and facing it
@@ -1421,7 +1465,7 @@ func _draw_stars() -> void:
 ## On a "track" level (Space) each star stone shows its place on the track
 ## instead, and so does the stone the hero stands on: "I'm on 23, the dice
 ## make 7, which stone is 30?"
-func _draw_stone_numbers() -> void:
+func _draw_stone_numbers(view_l: float, view_r: float) -> void:
 	if stone_from < 0:
 		return
 	var font := ThemeDB.fallback_font
@@ -1435,7 +1479,7 @@ func _draw_stone_numbers() -> void:
 	var k := 1.0 if zoom >= 1.0 else 40.0 / 48.0 / zoom
 	for d in range(0 if track and stone_from > 0 else 1, m + 1):
 		var i := stone_from + d
-		if i == sink_space:
+		if i == sink_space or _space_x(i) < view_l or _space_x(i) > view_r:
 			continue
 		var shore := i >= run.length()
 		# no gold ring, gold ink or bigger text on 5, 10, 15 (or 10, 20, 30 on

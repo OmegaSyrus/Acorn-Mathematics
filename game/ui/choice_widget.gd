@@ -72,7 +72,8 @@ func _process(delta: float) -> void:
 			_select(highlight)
 		else:
 			_pick(highlight)
-	queue_redraw()
+	if confirm and chosen >= 0:
+		queue_redraw()  # only the selected Go button pulses
 
 
 func _unhandled_input(event: InputEvent) -> void:

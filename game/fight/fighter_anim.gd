@@ -22,7 +22,11 @@ const PATH := "res://content/fighter_anims.json"
 const FPS := 14.0
 
 static var _data := {}
-static var _tex := {}
+static var _available := {}
+
+## A strip can be over 2 MiB decoded. Release this opponent's strips with
+## the fight, while still reusing them for every exchange in the fight.
+var _tex := {}
 
 var id := ""
 var kind := ""
@@ -50,12 +54,16 @@ static func clip(fighter: String, which: String) -> Dictionary:
 	if ContentPack.has_image("enemy", fighter):
 		return {}
 	var c: Dictionary = entry(fighter).get(which, {})
-	if c.is_empty() or not ResourceLoader.exists(str(c.get("strip", ""))):
+	if c.is_empty():
 		return {}
-	return c
+	# Shipped paths never change. Check family overrides above on every call.
+	var path := str(c.get("strip", ""))
+	if not _available.has(path):
+		_available[path] = ResourceLoader.exists(path)
+	return c if _available[path] else {}
 
 
-static func texture(path: String) -> Texture2D:
+func texture(path: String) -> Texture2D:
 	if not _tex.has(path):
 		_tex[path] = load(path)
 	return _tex[path]
@@ -153,5 +161,8 @@ func draw(ci: CanvasItem, now: float, tl: Vector2, art: Vector2, mirror: bool, t
 	if mirror:
 		x = tl.x + art.x + ax - fw
 	var dst := Rect2(Vector2(x, tl.y - ay).round(), Vector2(-fw if mirror else fw, fh))
-	ci.draw_texture_rect_region(tex, dst, Rect2(f * fw, 0, fw, fh), tint)
+	# Long clips wrap onto multiple rows to fit 2048-pixel texture limits.
+	var columns := int(tex.get_width() / fw)
+	var src := Rect2((f % columns) * fw, floorf(float(f) / columns) * fh, fw, fh)
+	ci.draw_texture_rect_region(tex, dst, src, tint)
 	return true

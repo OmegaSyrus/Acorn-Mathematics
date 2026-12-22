@@ -25,6 +25,7 @@ const DebugScreen := preload("res://game/debug_screen.gd")
 const GrownUpsScreen := preload("res://game/grownups_screen.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const AppLife := preload("res://game/app_life.gd")
+const FramePacing := preload("res://game/frame_pacing.gd")
 const DeviceId := preload("res://game/device_id.gd")
 const ProfileStore := preload("res://game/profile_store.gd")
 const Profiles := preload("res://logic/core/profiles.gd")
@@ -50,6 +51,7 @@ const DEFAULT_AREA := "lava_scroll"
 var stage: Node2D
 var screen: Node2D
 var menu: GameMenu
+var pacing: FramePacing
 var save: Dictionary
 var grades: Dictionary
 var _family_enabled := false
@@ -90,6 +92,11 @@ func _ready() -> void:
 	life.pause_music = Music.pause
 	life.resume_music = Music.resume
 	add_child(life)
+	# Keep desktop tools, fixed-rate movies and accelerated tests independent.
+	if OS.has_feature("mobile") or "--mobile-pacing" in OS.get_cmdline_user_args():
+		pacing = FramePacing.new()
+		pacing.life = life
+		add_child(pacing)
 	# the family add-on: idle until a grown-up pairs the tablet (Grown-ups, Family)
 	_family_enabled = not FamilyConfig.base_url().is_empty()
 	var fam := _family()
@@ -422,6 +429,8 @@ func _swap(next: Node2D) -> void:
 			debug_on = screen.get("debug_on")
 		screen.queue_free()
 	screen = next
+	if pacing != null:
+		pacing.show_screen(next)
 	var fam := _family()
 	if fam != null:
 		# minutes count while a child plays, not on the grown-up screens

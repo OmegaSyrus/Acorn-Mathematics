@@ -190,6 +190,9 @@ def measure(path):
 
 def hard_problems(rel, m):
     out = []
+    w, h = (int(v) for v in m["size"].split("x"))
+    if max(w, h) > 2048:
+        out.append("exceeds 2048 px on mobile, pack frames in rows")
     if m["kind"] == "branding":
         expected = {"icon.png": "512x512", "icon-foreground.png": "432x432",
                     "icon-background.png": "432x432", "icon-monochrome.png": "432x432",
@@ -202,7 +205,6 @@ def hard_problems(rel, m):
     if m["opaque_bg"]:
         out.append("sprite has an opaque background (all four corners opaque)")
     if m["kind"] == "background":
-        w, h = (int(v) for v in m["size"].split("x"))
         if h != 270 and not (w, h) == (960, 540):
             out.append("background is %s, not on the 2x grid (270 tall, 480 wide or tiling)" % m["size"])
     return out

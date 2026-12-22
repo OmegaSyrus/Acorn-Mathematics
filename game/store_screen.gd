@@ -299,6 +299,10 @@ func _index_of(t: Dictionary) -> int:
 	return 0
 
 
+func needs_fast_frames() -> bool:
+	return not _sparks.is_empty() or not _pop.is_empty() or not _shake.is_empty()
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	for d in [_shake, _pop]:
@@ -308,9 +312,10 @@ func _process(delta: float) -> void:
 				d.erase(k)
 	for s in _sparks:
 		s["pos"] += s["vel"] * delta
-		s["vel"] = s["vel"] * 0.93 + Vector2(0, 420.0 * delta)
+		s["vel"] = s["vel"] * pow(0.93, delta * 60.0) + Vector2(0, 420.0 * delta)
 		s["life"] -= delta
-	_sparks = _sparks.filter(func(s): return s["life"] > 0.0)
+	if not _sparks.is_empty():
+		_sparks = _sparks.filter(func(s): return s["life"] > 0.0)
 	queue_redraw()
 
 

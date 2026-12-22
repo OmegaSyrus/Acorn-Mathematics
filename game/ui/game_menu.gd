@@ -31,12 +31,13 @@ var is_open := false
 var ask_first := false
 ## The question is up instead of the menu.
 var asking := false
-var _t := 0.0
+var _panel_time := 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 100
+	get_viewport().size_changed.connect(queue_redraw)
 
 
 ## Top right of what the screen shows (x 840 on a 4:3 tablet, 912 on 16:10,
@@ -52,6 +53,7 @@ func open() -> void:
 	if is_open:
 		return
 	is_open = true
+	_panel_time = Time.get_ticks_msec() / 1000.0
 	get_tree().paused = true
 	# timers made with create_timer keep running while paused; this stops them
 	Engine.time_scale = 0.0
@@ -65,11 +67,6 @@ func close() -> void:
 	asking = false
 	get_tree().paused = false
 	Engine.time_scale = 1.0
-	queue_redraw()
-
-
-func _process(delta: float) -> void:
-	_t += delta
 	queue_redraw()
 
 
@@ -126,7 +123,7 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
-	RoundBox.fire(self, PANEL, _t, 24.0)
+	RoundBox.fire(self, PANEL, _panel_time, 24.0)
 	if asking:
 		_label(font, Vector2(PANEL.position.x, PANEL.position.y + 60), PANEL.size.x, "Leave the game?", 36)
 		_label(font, Vector2(PANEL.position.x, PANEL.position.y + 116), PANEL.size.x, "Unsaved progress", 28)

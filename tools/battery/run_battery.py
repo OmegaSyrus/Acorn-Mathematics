@@ -3,6 +3,7 @@
     python3 -I tools/battery/run_battery.py                 # everything
     python3 -I tools/battery/run_battery.py --suite play --levels 1,2
     python3 -I tools/battery/run_battery.py --suite quick   # unit + art + checks + Level 1 play
+    python3 -I tools/battery/run_battery.py --suite profile # optional, requires a display
     python3 -I tools/battery/run_battery.py --list
 
 Suites (combine with commas):
@@ -44,6 +45,7 @@ CHECK_SCENES = [
     "tools/boss_flow_check/boss_flow_check.tscn",
     "tools/debug_check/debug_check.tscn",
     "tools/dice_check/dice_check.tscn",
+    "tools/energy_check/energy_check.tscn",
     "tools/first_turn_check/first_turn_check.tscn",
     "tools/level2_check/level2_check.tscn",
     "tools/level_resume_check/level_resume_check.tscn",
@@ -138,6 +140,12 @@ def run(name, cmd, timeout, env_extra=None, seed_child=True, cwd=ROOT):
 
 def plan(suites, levels, modes):
     jobs = []
+    if "profile" in suites:
+        # Opt in separately. A headless renderer cannot measure drawing.
+        jobs.append(("profile", [GODOT, "--path", ROOT, "--rendering-driver", "opengl3",
+                     "--resolution", "1340x800", "--audio-driver", "Dummy", "--disable-vsync",
+                     "res://tools/energy_check/profile.tscn", "--", "--seed=2", "--mobile-pacing"],
+                     120, None, True))
     if "unit" in suites:
         jobs.append(("unit-godot", godot_cmd("tests/run_tests.gd", script=True), 1800, {"FUZZ_COUNT": "20000"}, True))
         jobs.append(("unit-python-ref", [sys.executable, "-I", "tools/ref/test_ref.py"], 600, None, True))
@@ -148,7 +156,8 @@ def plan(suites, levels, modes):
     if "checks" in suites:
         for sc in CHECK_SCENES:
             name = "check-" + os.path.splitext(os.path.basename(sc))[0]
-            jobs.append((name, godot_cmd("res://" + sc, window=True), 900, None, sc not in FRESH_SCENES))
+            args = ["--mobile-pacing"] if name == "check-energy_check" else []
+            jobs.append((name, godot_cmd("res://" + sc, args, window=True), 900, None, sc not in FRESH_SCENES))
     if "play" in suites:
         for lv in levels:
             for m in modes:

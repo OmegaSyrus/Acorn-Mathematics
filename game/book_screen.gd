@@ -144,6 +144,10 @@ func _face_rect() -> Rect2:
 	return Rect2(STRIP.position + Vector2(10, (STRIP.size.y - FACE_WIN.y) / 2.0), FACE_WIN)
 
 
+func needs_fast_frames() -> bool:
+	return reaction.active()
+
+
 func _process(delta: float) -> void:
 	reaction.advance(delta)
 	if not reaction.active():
