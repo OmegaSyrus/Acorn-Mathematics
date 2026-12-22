@@ -1076,7 +1076,7 @@ func _tray_voice() -> void:
 	var again := _again
 	_again = false
 	# the hand points up at the ROLL button
-	if tutor.begin("T2", func() -> Rect2: return ROLL_BOX.grow(WorldFrame.overhang(world_id)) if tray_waiting or run.phase == ScrollRun.AWAIT_ROLL else Rect2(),
+	if tutor.begin("T2", func() -> Rect2: return roll_box().grow(WorldFrame.overhang(world_id)) if tray_waiting or run.phase == ScrollRun.AWAIT_ROLL else Rect2(),
 			"up", -1.0, false, Vector2(0, -50)):
 		return
 	tutor.prompt("P5" if again else "P3", func() -> bool: return run.phase == ScrollRun.AWAIT_ROLL)
@@ -1625,21 +1625,25 @@ func _grow_poly(pts: PackedVector2Array, px: float) -> PackedVector2Array:
 ## ROLL ui element ... needs to totally replace the panel for the roll, not
 ## hover above it. Panel needs to go, replaced by a panel of the nine slice
 ## background from the world, the ROLL element can stay the same size").
-## No dice tray and no dimmed dice behind it any more: one world-frame
-## panel, the size the 2:1 ROLL badge was, with ROLL written on it. It does
-## not bob. A world with no frame keeps the dice skin's own badge.
-## ROLL_BOX is where the word sits; the frame's border hangs outside it.
-const ROLL_BOX := Rect2(398, 102, 192, 72)
-const ROLL_FONT := 56
+## No dice tray and no dimmed dice any more: the dice skin's own stylized
+## ROLL badge, still 2:1, sits on one panel in the world's nine-slice frame
+## that hugs it. It does not bob.
+const ROLL_PAD := Vector2(6, 4)
 
 
-func _draw_roll_button(font: Font) -> void:
-	if not WorldFrame.draw(hud, ROLL_BOX, world_id, 1.0, 1.0):
-		DiceSkins.draw_roll_badge(hud, Look.dice_id, TRAY.get_center(), 2)
-		return
-	var at := Vector2(ROLL_BOX.position.x, ROLL_BOX.get_center().y + ROLL_FONT * 0.36).round()
-	hud.draw_string_outline(font, at, "ROLL", HORIZONTAL_ALIGNMENT_CENTER, ROLL_BOX.size.x, ROLL_FONT, 10, DARK)
-	hud.draw_string(font, at, "ROLL", HORIZONTAL_ALIGNMENT_CENTER, ROLL_BOX.size.x, ROLL_FONT, INK)
+## The panel under the ROLL badge, centred where the dice tray was.
+func roll_box() -> Rect2:
+	var tex := DiceSkins.roll_badge(Look.dice_id)
+	var size := Vector2(192, 96) if tex == null else tex.get_size() * 2.0
+	size += ROLL_PAD * 2.0
+	size.x = maxf(size.x, WorldFrame.min_width(world_id))
+	size.y = maxf(size.y, WorldFrame.min_height(world_id))
+	return Rect2((TRAY.get_center() - size / 2.0).round(), size)
+
+
+func _draw_roll_button() -> void:
+	WorldFrame.draw(hud, roll_box(), world_id, 1.0, 1.0)
+	DiceSkins.draw_roll_badge(hud, Look.dice_id, roll_box().get_center(), 2)
 
 
 ## Short words sit on one big line; a longer question wraps onto two.
@@ -1674,7 +1678,7 @@ func _draw_hud() -> void:
 	# dice tray: see-through over the world (Terrence 2026-12-13); while the
 	# dice wait, the world-frame ROLL button stands in its place instead
 	if tray_waiting:
-		_draw_roll_button(font)
+		_draw_roll_button()
 	elif not WorldFrame.draw(hud, TRAY, world_id, 1.0, 0.5):
 		RoundBox.glass(hud, TRAY, theme["panel_rim"], 18.0)
 	if hidden_place >= 0 and not dice[hidden_place].visible and signs.length() > hidden_place:

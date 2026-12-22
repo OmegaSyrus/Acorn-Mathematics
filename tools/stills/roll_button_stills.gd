@@ -1,4 +1,4 @@
-## Stills of the world-frame ROLL button that stands in for the dice tray
+## Stills of the ROLL badge on its world-frame panel, which stands in for the dice tray
 ## while the dice wait (Terrence 2026-12-22), one per world.
 ##   godot --path . res://tools/stills/roll_button_stills.tscn -- --out=/tmp/shots
 extends Node2D
