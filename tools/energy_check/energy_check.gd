@@ -11,6 +11,7 @@ const Pacing := preload("res://game/frame_pacing.gd")
 
 var failures := 0
 var redraws := 0
+var simulating_action := false
 
 
 class PowerService:
@@ -138,6 +139,10 @@ func _settled_question(choice: Node) -> void:
 	await _wait(Pacing.SETTLE_MS / 1000.0 + 0.25)
 
 
+func needs_fast_frames() -> bool:
+	return simulating_action
+
+
 func _settings(main: Node) -> void:
 	var p: Pacing = main.pacing
 	_check(p.preference == Pacing.NATIVE and p.target(true) == 0, "fresh device defaults to native")
@@ -146,6 +151,10 @@ func _settings(main: Node) -> void:
 	p._power_manager = power
 	p._game_manager = game
 	var menu = main.screen
+	# Keep the player in motion across multiple input and OS events. On a
+	# software renderer, even a few frames can outlast a single tap boost.
+	p.show_screen(self)
+	simulating_action = true
 	await _tap(menu, menu.RATE_RECT.get_center())
 	_check(main.frame_picker.visible, "main menu opens frame picker")
 	await _choose(main, 120)
@@ -155,8 +164,10 @@ func _settings(main: Node) -> void:
 	p._next_check = 0
 	await _wait(0.1)
 	_rate(30, "system power saving during action", false)
-	await _wait(0.6)
+	simulating_action = false
+	await _wait(0.8)
 	_rate(15, "system power saving while waiting")
+	simulating_action = true
 	await _tap(menu, menu.RATE_RECT.get_center())
 	await _choose(main, 45)
 	_rate(30, "system saver still applies to a new choice", false)
@@ -174,15 +185,19 @@ func _settings(main: Node) -> void:
 	await _tap(menu, menu.RATE_RECT.get_center())
 	await _choose(main, Pacing.SAVER)
 	_rate(30, "manual saver while active", false)
-	await _wait(0.6)
+	simulating_action = false
+	await _wait(0.8)
 	_rate(15, "manual saver while thinking")
 	await _tap(menu, menu.RATE_RECT.get_center())
 	await _tap(main.frame_picker, main.frame_picker.BACK.get_center())
 	_check(not main.frame_picker.visible and p.preference == Pacing.SAVER, "Back leaves the preference alone")
 	await _wait(0.4)
+	simulating_action = true
 	await _tap(menu, menu.RATE_RECT.get_center())
 	await _choose(main, Pacing.NATIVE)
 	_rate(0, "native removes the game limit", false)
+	p.show_screen(menu)
+	simulating_action = false
 	p.select_rate(60)
 
 
