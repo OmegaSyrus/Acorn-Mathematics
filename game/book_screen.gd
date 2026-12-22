@@ -107,6 +107,7 @@ func _ready() -> void:
 		choice.present(rects, at)
 		var i: int = await choice.picked
 		if i == 0:
+			reaction.reset()
 			Beeper.tone(440.0, 0.08)
 			back.emit()
 			return

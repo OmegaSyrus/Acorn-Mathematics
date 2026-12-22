@@ -17,6 +17,12 @@
 ## Draws in the 960x540 design space: main.gd keeps `offset` on the stage's.
 extends CanvasLayer
 
+const VoiceTurns := preload("res://logic/core/voice_turns.gd")
+const ROUTINE_PROMPTS := ["P3", "P4", "P5", "P6", "P7", "P8", "P10", "P14", "P15",
+		"P16", "P17", "P18", "P19", "P20", "P21"]
+const INCIDENTAL_EVENTS := ["F1", "F3", "R1", "W6", "C6", "B4", "L2", "L3"]
+var _spacing := VoiceTurns.new()
+
 const SaveStoreRef := preload("res://game/save_store.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const LINES_PATH := "res://content/ellwynn_lines.json"
@@ -60,15 +66,15 @@ const DUCK_DB := 2.0
 ## a little more space for the spoken number.
 const ANSWER_DELAY := 1.0
 const ANSWER_DUCK_DB := 3.0
-## Counting on after a wrong guess (Phase 2, logic/core/count_help.gd): one
-## number this often, each cutting off the one before; the number takes
-## start this far in, past their quiet lead-in. A "then" with no recording
-## is a short beat instead; one with a recording gets its own length, within
-## THEN_MAX_S. The last number gets COUNT_TAIL_S before the count is done.
+## Counting on after a wrong guess (logic/core/count_help.gd).
+## Leave a beat between numbers. Preserve the beginning and end of each
+## recorded word, including longer two-part numbers like twenty-three.
 const COUNT_STEP_S := 0.5
-const COUNT_SKIP_S := 0.15
+const COUNT_GAP_S := 0.055
+## Safety timeout only. The dice normally go away as soon as the last
+## word ends. Allow for twelve pips and both directions in a mixed roll.
+const COUNT_HOLD_S := 16.0
 const THEN_GAP_S := 0.25
-const THEN_MAX_S := 1.0
 const COUNT_TAIL_S := 0.6
 ## Loudness (linear magnitude) for the half and open mouth.
 const HALF_AT := 0.012
@@ -270,9 +276,34 @@ func menu_tap(cue: String) -> void:
 	say(cue)
 
 
-## A monster was beaten: 1 time in 3 the quick pop-in with a "Yay!".
+## Automatic speech only. Tapping the talk box bypasses the cooldown.
+## A short reaction may use the quiet second before a count starts.
+func _bark(id: String, before_number := false) -> bool:
+	if is_talking() or (is_counting() and not before_number):
+		return false
+	return _spacing.admit_bark(id, Time.get_ticks_msec(), rng.randi_range(0, 4000))
+
+
+func remember_prompt(id: String) -> void:
+	last_prompt = resolve(id)
+	_last_take = 0
+
+
+func routine_prompt(id: String) -> void:
+	if id in ROUTINE_PROMPTS and not _bark(id):
+		remember_prompt(id)
+		return
+	prompt(id)
+
+
+func event_line(id: String) -> void:
+	if id not in INCIDENTAL_EVENTS or _bark(id):
+		cue_play(id)
+
+
+## A monster was beaten: 1 time in 3 when there is room for a cheer.
 func enemy_beaten() -> void:
-	if rng.randf() >= POP_CHANCE:
+	if rng.randf() >= POP_CHANCE or not _bark("F5"):
 		return
 	_set_mode("pop")
 	say("enemy")
@@ -284,7 +315,7 @@ func enemy_beaten() -> void:
 
 ## A chest opened: voice only, on most chests.
 func chest_opened() -> void:
-	if rng.randf() < CHEST_CHANCE:
+	if rng.randf() < CHEST_CHANCE and _bark("C5"):
 		say("chest")
 
 
@@ -362,15 +393,16 @@ func say_counting(steps: Array, answer: int, on_step: Callable) -> void:
 		var wait := COUNT_STEP_S
 		if st.has("n"):
 			var n := int(st["n"])
-			_play_now(_number_file(n), str(n), COUNT_SKIP_S)
+			_play_now(_number_file(n), str(n))
+			wait = maxf(COUNT_STEP_S, _line_len + COUNT_GAP_S)
 		else:
 			var line := _own_line(String(st.get("cue", "")))
 			if line.is_empty():
 				wait = THEN_GAP_S
 			else:
 				_play_now(String(line.get("file", "")), String(line.get("bubble", "")))
-				wait = clampf(_line_len, COUNT_STEP_S, THEN_MAX_S)
-		await get_tree().create_timer(wait if k < last else COUNT_TAIL_S, true, false, true).timeout
+				wait = maxf(_line_len + COUNT_GAP_S, COUNT_STEP_S)
+		await get_tree().create_timer(wait if k < last else maxf(wait, COUNT_TAIL_S), true, false, true).timeout
 		if token != _answer_token:
 			_portrait_off(g)
 			return
@@ -442,7 +474,7 @@ func say_right(n: int) -> void:
 	var file := answer_file(n)
 	if file != "":
 		line.append({"file": file, "bubble": ""})
-	if rng.randf() < chance:
+	if rng.randf() < chance and _bark("C3"):
 		var cheer := lines_for("C3")
 		line.append({"file": WOOHOO if cheer.is_empty() else String(cheer[rng.randi() % cheer.size()]["file"]), "bubble": ""})
 	if line.is_empty():
@@ -484,8 +516,7 @@ func cue_play(cue: String) -> bool:
 ## A talk box prompt (the P cues, and any line that tells the child what to
 ## do): said now, and again when the talk box is tapped (replay_prompt).
 func prompt(cue: String) -> bool:
-	last_prompt = resolve(cue)
-	_last_take = 0
+	remember_prompt(cue)
 	return cue_play(cue)
 
 
@@ -553,6 +584,7 @@ func use_save(save: Dictionary) -> void:
 	var profile := str(save.get("profile", ""))
 	if profile != _cheer_profile:
 		_recent_answers.clear()
+		_spacing = VoiceTurns.new()
 		_cheer_profile = profile
 	_save_ref = save
 
@@ -634,7 +666,7 @@ func say_before_number(cue: String, room_s := ANSWER_DELAY - 0.1) -> bool:
 		var s = load(String(l.get("file", "")))
 		if s != null and s.get_length() <= room_s:
 			fits.append(l)
-	if fits.is_empty():
+	if fits.is_empty() or not _bark(cue, true):
 		return false
 	var line: Dictionary = fits[rng.randi() % fits.size()]
 	_play_now(String(line["file"]), "")
@@ -787,7 +819,7 @@ func _own_line(cue: String) -> Dictionary:
 
 ## Plays a file now, cutting off whatever she was saying, without dropping
 ## a count in progress (stop_voice would).
-func _play_now(file: String, bub: String, from := 0.0) -> void:
+func _play_now(file: String, bub: String) -> void:
 	var stream = load(file) if file != "" else null
 	if stream == null:
 		return
@@ -797,8 +829,8 @@ func _play_now(file: String, bub: String, from := 0.0) -> void:
 	_cur_file = file
 	player.stream = stream
 	_line_len = stream.get_length()
-	_line_t = minf(from, _line_len)
-	player.play(_line_t)
+	_line_t = 0.0
+	player.play()
 	_duck(ANSWER_DUCK_DB)
 	_fig.queue_redraw()
 
@@ -857,6 +889,8 @@ func _unduck() -> void:
 func _process(delta: float) -> void:
 	var previous_bob := _menu_bob() if mode == "menu" else 0.0
 	_t += delta
+	if is_talking():
+		_spacing.heard(Time.get_ticks_msec())
 	if _line_len > 0.0:
 		_line_t += delta
 		# no sound (muted or no audio device): move on when the line's time is up

@@ -159,16 +159,21 @@ static func _stop() -> void:
 
 
 static func play(screen: Node, id: String, cue: String) -> bool:
+	return play_clip(screen, id, cue) != null
+
+
+## Fight introductions use the player to time Ellwynn's first line.
+static func play_clip(screen: Node, id: String, cue: String) -> AudioStreamPlayer:
 	var clip := sound(id, cue)
 	if clip == null:
-		return false
+		return null
 	if not is_instance_valid(_player) or _player.get_parent() != screen:
 		_stop()
 		_player = AudioStreamPlayer.new()
 		screen.add_child(_player)
 	_player.stream = clip
 	_player.play()
-	return true
+	return _player
 
 
 ## Preserve the built-in texture dimensions, feet, facing and collision geometry.

@@ -21,6 +21,10 @@ const AUDIO_EXT := ["mp3", "ogg", "wav"]
 const VOLUME_DB := -8.0
 const DUCK_ATTACK_S := 0.12
 const DUCK_RELEASE_S := 0.55
+const AMBIENCE_DB := -17.0
+
+var ambience: AudioStreamPlayer
+var _ambient_world := ""
 
 var player: AudioStreamPlayer
 var _duck_fade: Tween
@@ -53,6 +57,32 @@ func _ready() -> void:
 	_presence_low = _shelf(bus, 1500.0)
 	add_child(player)
 	player.finished.connect(_next)
+	ambience = AudioStreamPlayer.new()
+	ambience.volume_db = AMBIENCE_DB
+	ambience.bus = player.bus
+	add_child(ambience)
+
+
+# World sounds loop independently of the shuffled tracks. Keep the position
+# on the crossing, but leave the boss theme and main menu clear.
+func _environment(world: String) -> void:
+	if world == _ambient_world:
+		return
+	_ambient_world = ""
+	ambience.stop()
+	ambience.stream = null
+	if world not in WORLDS:
+		return
+	var path := "res://audio/ambient/" + world + ".ogg"
+	if not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStreamOggVorbis
+	if stream != null:
+		_ambient_world = world
+		stream.loop = true
+		ambience.stream = stream
+		ambience.play()
+		ambience.stream_paused = _paused
 
 
 func _shelf(bus: int, hz: float) -> AudioEffectLowShelfFilter:
@@ -87,6 +117,7 @@ func set_voice_duck(db: float) -> void:
 
 
 func play_menu() -> void:
+	_environment("")
 	_start(MENU_LIST, songs_in(DIR, MENU_LIST))
 
 
@@ -97,6 +128,7 @@ func play_lava() -> void:
 ## A world's songs. Two worlds that both fall back to the Lava songs share
 ## one list, so walking from one to the other doesn't restart the song.
 func play_world(world_id: String) -> void:
+	_environment(world_id)
 	_start(list_name_for(DIR, world_id), songs_for(world_id))
 
 
@@ -106,6 +138,7 @@ func play_boss(world_id: String) -> void:
 	if list == "":
 		play_world(world_id)
 	else:
+		_environment("")
 		_start(list, songs_in(DIR, list))
 
 
@@ -158,6 +191,7 @@ static func pick_next(tracks: Array, last: String, rng: RandomNumberGenerator) -
 
 
 func stop() -> void:
+	_environment("")
 	playlist = ""
 	current = ""
 	player.stop()
@@ -167,6 +201,7 @@ func stop() -> void:
 func pause() -> void:
 	_paused = true
 	player.stream_paused = true
+	ambience.stream_paused = true
 
 
 ## Back from the background: the held song plays on, or the list starts
@@ -174,6 +209,9 @@ func pause() -> void:
 func resume() -> void:
 	_paused = false
 	player.stream_paused = false
+	ambience.stream_paused = false
+	if ambience.stream != null and not ambience.playing:
+		ambience.play()
 	if playlist != "" and not player.playing and not _loading.has(current):
 		_next()
 

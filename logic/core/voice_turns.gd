@@ -27,6 +27,27 @@ const DUE_PAD_S := 0.25
 ## last number has a tail after the count is done).
 const COUNT_TAIL_S := 1.5
 
+## A shared budget for optional reactions and routine instructions across
+## screen changes. The caller supplies the clock and variation for tests.
+const BARK_GAP_MS := 8000
+const SAME_BARK_MS := 26000
+const BREATH_MS := 1600
+var _next_bark := 0
+var _repeat_after := {}
+
+
+func heard(now_ms: int) -> void:
+	_next_bark = maxi(_next_bark, now_ms + BREATH_MS)
+
+
+func admit_bark(id: String, now_ms: int, variation_ms: int) -> bool:
+	if now_ms < _next_bark or now_ms < int(_repeat_after.get(id, 0)):
+		return false
+	_next_bark = now_ms + BARK_GAP_MS + variation_ms
+	_repeat_after[id] = now_ms + SAME_BARK_MS + variation_ms
+	return true
+
+
 ## Before this (msec) a number is due: nothing may start.
 static var due_ms := 0
 ## Until this (msec) she may be saying a number: nothing may cut her.
@@ -60,8 +81,10 @@ static func numbers_free(now_ms: int, talking: bool, counting: bool) -> bool:
 
 
 ## What a waiting line does now: "play", "wait" or "skip". kind is
-## "prompt", "event" or "teach"; waited_s how long it has waited.
+## "prompt", "event", "lesson" or "teach"; waited_s how long it has waited.
 static func decide(kind: String, waited_s: float, now_ms: int, talking: bool, counting: bool) -> String:
+	if kind == "lesson":
+		return "play" if numbers_free(now_ms, talking, counting) and not talking else "wait"
 	var cap := PROMPT_WAIT_S
 	if kind == "event":
 		cap = EVENT_WAIT_S

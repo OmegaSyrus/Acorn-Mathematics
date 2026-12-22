@@ -196,6 +196,36 @@ func test_real_music_folders() -> bool:
 	return true
 
 
+func test_crystal_mines_music_roles() -> bool:
+	var exploration := MusicScript.songs_for("crystal_mines")
+	var boss_list := MusicScript.boss_list_for(MusicScript.DIR, "crystal_mines")
+	var boss_track := MusicScript.DIR + "crystal_mines/boss/gem-boss.ogg"
+	eq(boss_list, "crystal_mines/boss", "Crystal Mines uses its dedicated boss playlist")
+	check(boss_track in MusicScript.songs_in(MusicScript.DIR, boss_list), "Gem Boss plays in boss fights")
+	check(boss_track not in exploration, "Gem Boss stays out of exploration")
+	check(MusicScript.DIR + "crystal_mines/cave-of-curious-gems.ogg" in exploration, "Cave of Curious Gems explores")
+	return true
+
+
+func test_forest_and_bog_music_roles() -> bool:
+	var forest := MusicScript.songs_for("mushroom_forest")
+	var boss_list := MusicScript.boss_list_for(MusicScript.DIR, "mushroom_forest")
+	var boss := MusicScript.songs_in(MusicScript.DIR, boss_list)
+	for name in ["firefly-trail", "mossy-hollow", "puffball-parade", "toadstool-hop"]:
+		var track := MusicScript.DIR + "mushroom_forest/" + String(name) + ".ogg"
+		check(track in forest, "%s plays during Mushroom Forest exploration" % name)
+		check(load(track) is AudioStream, "%s loads" % name)
+	check(MusicScript.DIR + "mushroom_forest/woodland-boss-battle.ogg" not in forest, "Mossy Hollow only appears once")
+	check(MusicScript.DIR + "mushroom_forest/boss/mushroom-overgrowth.ogg" in boss, "Mushroom Overgrowth fights")
+	var bog := MusicScript.songs_for("bog")
+	for name in ["woodland-waltz", "woodland-waltz-2", "woodland-waltz-3", "woodland-waltz-4"]:
+		var path := MusicScript.DIR + "bog/" + String(name) + ".ogg"
+		check(path in bog, "%s plays during Bog exploration" % name)
+		var stream = load(path)
+		check(stream is AudioStream and stream.get_length() > 90.0, "%s loads in full" % name)
+	return true
+
+
 func test_worlds_match_content() -> bool:
 	var f := FileAccess.open("res://content/worlds.json", FileAccess.READ)
 	var data = JSON.parse_string(f.get_as_text())
@@ -205,4 +235,34 @@ func test_worlds_match_content() -> bool:
 	eq(ids, MusicScript.WORLDS, "a music folder per world")
 	for id in ids:
 		check(DirAccess.dir_exists_absolute(MusicScript.DIR + id), "audio/music/%s/ exists" % id)
+	return true
+
+
+func test_reviewed_sound_coverage() -> bool:
+	var sounds := BeeperScript.scan(BeeperScript.BUILTIN_DIR, BeeperScript.SFX_DIR)
+	var roster := preload("res://logic/fight/monsters.gd").ROSTER
+	var catalog := preload("res://logic/core/store.gd").catalog()
+	var ids := ["weapon_bow_draw", "buy", "heart", "equip", "trophy", "chest_open", "checkpoint"]
+	for foe in roster:
+		ids.append("enemy_" + foe)
+	for item in catalog.items:
+		var id := String(item.id)
+		if item.kind == "hero":
+			ids.append("hero_robodragon" if id.begins_with("bolt_") else "hero_" + id)
+		elif item.kind == "weapon":
+			ids.append("weapon_" + id)
+	for id in ids:
+		var path: String = BeeperScript.SFX_DIR + id + ".ogg"
+		eq(sounds.get(id, []), [path], "%s has its reviewed take" % id)
+		var stream := load(path) as AudioStreamOggVorbis
+		check(stream != null and not stream.loop and stream.get_length() > 0.02, "%s plays once" % id)
+		if id.begins_with("enemy_"):
+			check(stream.get_length() <= 0.84, "%s fits before the entrance voice" % id)
+	return true
+
+
+func test_world_ambience() -> bool:
+	for world in MusicScript.WORLDS:
+		var stream := load("res://audio/ambient/%s.ogg" % world) as AudioStreamOggVorbis
+		check(stream != null and stream.get_length() >= 10.0, "ambience for " + world)
 	return true

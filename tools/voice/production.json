@@ -1,0 +1,2036 @@
+{
+  "voice": "Bubbles",
+  "voice_id": "cl7Lq9M5lHPrBM5kbtI6",
+  "model_id": "eleven_v4",
+  "flow_id": "3ibKz8sYePSIinC3mS5G",
+  "recordings": [
+    {
+      "id": "N17",
+      "text": "Start at the number. Count on one for each dot.",
+      "target": "audio/voice/lines/N17.mp3",
+      "generation_id": "84GAwO7x2Cit14c22ACp",
+      "prompt": "[patiently] Start at the number. Count ON one for each dot.",
+      "sha256": "6333e2e8fe14625d2c1be37d00d17ac3bde84753fdd4cc838f639314e0291b06"
+    },
+    {
+      "id": "N18",
+      "text": "Start at the number. Count back one for each red dot.",
+      "target": "audio/voice/lines/N18.mp3",
+      "generation_id": "kTAAwQjIvolIPjFTYbr5",
+      "prompt": "[patiently] Start at the number. Count BACK one for each red dot.",
+      "sha256": "c8e20c56a41ddd157cc20a703e05bbb4e076ebf41c8b90290538a174623c8a7d"
+    },
+    {
+      "id": "N20",
+      "text": "Start at the number. Count on to add, then count back for the red die.",
+      "target": "audio/voice/lines/N20.mp3",
+      "generation_id": "YMslR0R7srt35igqZUiH",
+      "prompt": "[clearly] Start at the number. Count on to add, [short pause] then count back for the red die.",
+      "sha256": "50c566f1bc14d6c7906bfd0f171cfc3e90f21cec8940d28592f4698e876c37c7"
+    },
+    {
+      "id": "N19",
+      "text": "Read the numbers. Tap the dots and I’ll count with you!",
+      "target": "audio/voice/lines/N19.mp3",
+      "generation_id": "v9SlLSWmHB2Lu04UvfQW",
+      "prompt": "[clearly] Read the numbers. Tap the dots and I’ll count with you!",
+      "sha256": "d436279bad163f907bbef8280717f7276b41b3b8ca9abd336bcc1c9984322680"
+    },
+    {
+      "id": "N8",
+      "text": "One die is hiding! Find the missing number!",
+      "target": "audio/voice/lines/N8.mp3",
+      "generation_id": "twdZLV4n2362Y5YgSbcw",
+      "prompt": "[clearly] One die is hiding! Find the missing number!",
+      "sha256": "a418a03a0aed3add82f676bff434b0dd2194cb2859295b49af1b6667cfcef343"
+    },
+    {
+      "id": "N9",
+      "text": "Look for the hidden die. Which number is missing?",
+      "target": "audio/voice/lines/N9.mp3",
+      "generation_id": "1YhM0fx8IIMFMmTliiUk",
+      "prompt": "[clearly] Look for the hidden die. Which number is missing?",
+      "sha256": "8f801085e11832449817eafd7a24e1252dcf5e346b8fd498c319e48a88729bd6"
+    },
+    {
+      "id": "N12",
+      "text": "Each die has the same number of dots. How many dots altogether?",
+      "target": "audio/voice/lines/N12.mp3",
+      "generation_id": "z5m7UN9newGwMiItnjzL",
+      "prompt": "[clearly] Each die has the same number of dots. How many dots altogether?",
+      "sha256": "33380a46f6c80ebb383531119d96d413f11f00fb77d9193d4c5a04a706169e63"
+    },
+    {
+      "id": "N13",
+      "text": "Times means adding the equal dice multiple times. How many dots are there altogether?",
+      "target": "audio/voice/lines/N13.mp3",
+      "generation_id": "wEJLyY4Fgf2WBEGAcm5Q",
+      "prompt": "[clearly] Times means adding the equal dice multiple times. [curious] How many dots are there altogether?",
+      "sha256": "3584a6444c3d2b3d184a73e8af956bf82ac8c1cff667cc5858b6ce20780c2995"
+    },
+    {
+      "id": "N14",
+      "text": "Each side is equal. How many dots go in each one?",
+      "target": "audio/voice/lines/N14.mp3",
+      "generation_id": "5ZKTLF7wSxoQijc4xdoc",
+      "prompt": "[gently] Each side is equal. [curious] How many dots go in each one?",
+      "sha256": "be235d56925acfdd7ef030b4f22baa4ce1695b814a576ce3641f6a721e22f1c4"
+    },
+    {
+      "id": "N15",
+      "text": "Share the dots equally. How many go in each group?",
+      "target": "audio/voice/lines/N15.mp3",
+      "generation_id": "qg3UwTKFR1ggNt2tCsp1",
+      "prompt": "[patiently] Share the dots equally. [curious] How many go in each group?",
+      "sha256": "5af9ed7c47ea15306f0291a61254a6482a60ca1551e87317f2cf1783c473c6f8"
+    },
+    {
+      "id": "R4",
+      "text": "Checkpoint! If you run out of hearts, you’ll come back here.",
+      "target": "audio/voice/lines/R4.mp3",
+      "generation_id": "bu0yOEIJpNHstZekMD4k",
+      "prompt": "[pleased] Checkpoint! [reassuring] If you run out of hearts, you’ll come back here.",
+      "sha256": "e9f8c8cc90722405008c57341361cfa2b969d54db047fe441d778a2280a051da"
+    },
+    {
+      "id": "R5",
+      "text": "Back at the flag with three hearts. Let’s go!",
+      "target": "audio/voice/lines/R5.mp3",
+      "generation_id": "Yi4ndOHRFc3koc4Z7AU9",
+      "prompt": "[warmly] Back at the flag with three hearts. Let’s go!",
+      "sha256": "fd7aa745d1b1942037685b7e39230b78fea8ed159cab4913a07f243c5a9da185"
+    },
+    {
+      "id": "T7",
+      "text": "Oh! That stone sank. You lost a heart. Keep going, you can do it!",
+      "target": "audio/voice/lines/T7.mp3",
+      "generation_id": "GFiTXEVcyEYR7l0NueWY",
+      "prompt": "[surprised] Oh! That stone sank. [gently] You lost a heart. [encouraging] Keep going, you can do it!",
+      "sha256": "c5550a06e1fd68ac2aaf6ee9bd2966c9f393eda6193b0b69b9351228d952c0f8"
+    },
+    {
+      "id": "N3",
+      "text": "Ooh, the red die takes away!",
+      "target": "audio/voice/lines/N3.mp3",
+      "generation_id": "AP8Xws0VnKTmn81V2zEm",
+      "prompt": "[clearly] Ooh, the red die takes away!",
+      "sha256": "b7f2335619585f245fc19adc85d930710fe487e3d1c8edb992d1205fab0547cf"
+    },
+    {
+      "id": "N1",
+      "text": "Two dice! Add them up!",
+      "target": "audio/voice/lines/N1.mp3",
+      "generation_id": "bLzPBt6TrxdPPYQGYb8U",
+      "prompt": "[clearly] Two dice! Add them up!",
+      "sha256": "304eccf45d9e742819a86616cbb57933ac21fa7816065c0acafb229a0c4adb2c"
+    },
+    {
+      "id": "N16",
+      "text": "Add the dice that aren’t red. Then take away the red dots.",
+      "target": "audio/voice/lines/N16.mp3",
+      "generation_id": "osm2CtkJHmYzfwCVMms2",
+      "prompt": "[patiently] Add the dice that aren’t red. Then take away the red dots.",
+      "sha256": "33f8f4b010fd935be2c129e0ee9fea6c18070dcec7c0b3ba4d335033eb7494fb"
+    },
+    {
+      "id": "H3",
+      "text": "Then…",
+      "target": "audio/voice/lines/H3.mp3",
+      "generation_id": "9M1Kw9shARc4VCrUPCzP",
+      "prompt": "[gently] Then…",
+      "sha256": "6cacaa70ad781eabae141c2cf04b0c7f47681576b4f228248bfe36473931bb01"
+    },
+    {
+      "id": "H4",
+      "text": "Count back…",
+      "target": "audio/voice/lines/H4.mp3",
+      "generation_id": "UiCyJFe0cb0wgrmcnBfq",
+      "prompt": "[gently] Count back…",
+      "sha256": "aedf2a7e39fbd74c6f11c1701e1846b08165d7b74645fd4c9564c5f84ae7dfb6"
+    },
+    {
+      "id": "T3",
+      "text": "Count the dots. Tap each dot to count it.",
+      "target": "audio/voice/lines/T3.mp3",
+      "generation_id": "OuoB7E15sxKf5wB9kTU6",
+      "prompt": "[encouraging] Count the dots. Tap each dot to count it.",
+      "sha256": "f2f8cf1305a7e0e62e065de57563c9e4310734466c269430d65059d6fd43eca8"
+    },
+    {
+      "id": "T4",
+      "text": "Find the right answer and tap it!",
+      "target": "audio/voice/lines/T4.mp3",
+      "generation_id": "RH0NFIeomngYl3uWr28M",
+      "prompt": "[encouraging] Find the right answer and tap it!",
+      "sha256": "ab91889708034e3edf0416dcdb844ebc54b96aee70b868b962d0e73a84207022"
+    },
+    {
+      "id": "T9",
+      "text": "A monster!! Pick the shield with the right answer to block!",
+      "target": "audio/voice/lines/T9.mp3",
+      "generation_id": "xQie15CxR1ZNRuouid6v",
+      "prompt": "[alert] A monster! [guiding] Pick the shield with the right answer to block!",
+      "sha256": "d3a2d8aecf2daeb5313f29a66b18e0684c065d31f841c8cbe57bb9ee943f2b9c"
+    },
+    {
+      "id": "K1",
+      "text": "Ooh, who's playing today?",
+      "target": "audio/voice/lines/K1.mp3",
+      "generation_id": "zn0snXLfXG8WjsSEYKCs",
+      "prompt": "[warmly] Ooh, who's playing today?",
+      "sha256": "225d2df2a4ebc2003d2d3cd2896e2485d252677b8635b3f3b2227811a372a7f3"
+    },
+    {
+      "id": "K2",
+      "text": "Hi there!",
+      "target": "audio/voice/lines/K2.mp3",
+      "generation_id": "Kf6WDfD1dng8n4ATMXw8",
+      "prompt": "[warmly] Hi there!",
+      "sha256": "c6eb0bd3391b584819bbedb2dfe341693f2d0f01b2350dfcba0cb6acac3f2534"
+    },
+    {
+      "id": "K2_2",
+      "text": "There you are!",
+      "target": "audio/voice/lines/K2_2.mp3",
+      "generation_id": "dgGa21tU1Dbktzfqsb7P",
+      "prompt": "[warmly] There you are!",
+      "sha256": "499a89798085736e179994652b42e098e4b6b99f65d9414045a800d3101e9c14"
+    },
+    {
+      "id": "K2_3",
+      "text": "Hello, adventurer!",
+      "target": "audio/voice/lines/K2_3.mp3",
+      "generation_id": "QlPsfVF1jJNw66IMeTNr",
+      "prompt": "[warmly] Hello, adventurer!",
+      "sha256": "98b71075561d321dcf215736d6aa8949df410969c3d9a1746076c45c4deb3aa3"
+    },
+    {
+      "id": "K3",
+      "text": "Pick a picture",
+      "target": "audio/voice/lines/K3.mp3",
+      "direction": "normal tone on \"picture\" it's a suggestion to the player",
+      "generation_id": "SCrMxnvl16xigPQCvHF3",
+      "prompt": "[gently inviting] Pick a picture.",
+      "sha256": "4a8f8645bf0dcc96d9841735439a43eae17813ce5fcf44309e41ff09ab9006b7"
+    },
+    {
+      "id": "K4",
+      "text": "Ask a grown-up to type your name, or type it yourself (if you know it!)",
+      "target": "audio/voice/lines/K4.mp3",
+      "direction": "the brackets denote her talking softly and understandingly to the player\n\nafter she says \"or\" have her do a tiny playful pause",
+      "generation_id": "hVFdErkijmNIwF0VdYdp",
+      "prompt": "[warmly] Ask a grown-up to type your name, or [short pause] [playfully] type it yourself [softly] if you know it!",
+      "sha256": "8db9531a0e2f5cf97a35a4bfa416d5926ae7911127cb8f783d95f2be0a66d890"
+    },
+    {
+      "id": "K5",
+      "text": "Nice to meet you!",
+      "target": "audio/voice/lines/K5.mp3",
+      "generation_id": "2h9Jhon95rdZ7MAZbRQS",
+      "prompt": "[warmly] Nice to meet you!",
+      "sha256": "939e7895d89dfc3e5efbda7aae9087b52fcef7909dfbc0652b047b5ad5e6f45a"
+    },
+    {
+      "id": "K5_2",
+      "text": "We're a team now!",
+      "target": "audio/voice/lines/K5_2.mp3",
+      "generation_id": "mthzxV99UgfUU6nh1Xj9",
+      "prompt": "[warmly] We're a team now!",
+      "sha256": "7068faf1d38c564a7220ee9726b86911e06d5e3d789507450f7311148b378330"
+    },
+    {
+      "id": "M1",
+      "text": "Hi, I'm Ellwynn! Tap Play to start an adventure, or Shop to spend your gems. Tap me to hear this again.",
+      "target": "audio/voice/lines/M1.mp3",
+      "generation_id": "aZL41ikva0vGES3SEyUj",
+      "prompt": "[warmly] Hi, I'm Ellwynn! [inviting] Tap Play to start an adventure, or Shop to spend your gems. Tap me to hear this again.",
+      "sha256": "a2f972be26bfc00b7c0f23b52a934f0ba5c9c709d92c862efdc7e69090a8b974"
+    },
+    {
+      "id": "M2",
+      "text": "Welcome back!",
+      "target": "audio/voice/lines/M2.mp3",
+      "generation_id": "xXxTgkNeLwsHARviRGvq",
+      "prompt": "[warmly] Welcome back!",
+      "sha256": "3536395da76e1b143e154ecc7653a71c2f4bca420970e916be16f99dd0f204d3"
+    },
+    {
+      "id": "M2_2",
+      "text": "Ready for another adventure?",
+      "target": "audio/voice/lines/M2_2.mp3",
+      "generation_id": "bkadNMW2va7xWzSon7Ja",
+      "prompt": "[warmly] Ready for another adventure?",
+      "sha256": "6cf7edb6a3547439823d11a806c2285244da4891939c5aacb46ab969b6e01332"
+    },
+    {
+      "id": "M2_3",
+      "text": "Ooh, it's you!",
+      "target": "audio/voice/lines/M2_3.mp3",
+      "generation_id": "BJciUpt5l4ZVFWl2uW3U",
+      "prompt": "[warmly] Ooh, it's you!",
+      "sha256": "dcacbfb8263fd29f60b8940fde45efabc2ef0e1e1aeb317bee99a307b84b17d9"
+    },
+    {
+      "id": "M3",
+      "text": "Let's go!",
+      "target": "audio/voice/lines/M3.mp3",
+      "generation_id": "X8UVp4htU4InxosQhRdz",
+      "prompt": "[warmly] Let's go!",
+      "sha256": "8c78ad507007646130a3c709779a20fd72d00f53f882afe843da35b85ce240a0"
+    },
+    {
+      "id": "M3_2",
+      "text": "Off we go!",
+      "target": "audio/voice/lines/M3_2.mp3",
+      "generation_id": "FQTf66DS0mtUHFqBx0Fs",
+      "prompt": "[warmly] Off we go!",
+      "sha256": "2bf452be1b9602ad9271efe37c4713130429140fb2b1871b9360ae0829d9a364"
+    },
+    {
+      "id": "M3_3",
+      "text": "Adventure time!",
+      "target": "audio/voice/lines/M3_3.mp3",
+      "generation_id": "ksVPLfcy7OfcVTqLGskP",
+      "prompt": "[warmly] Adventure time!",
+      "sha256": "dbd50f59c70bc8baf04e974d72497cfec189c3d45c64b2ae9c1f9b03b3b088f8"
+    },
+    {
+      "id": "M5",
+      "text": "Let's see what's in the shop!",
+      "target": "audio/voice/lines/M5.mp3",
+      "generation_id": "FJ8QuR01Kl8YRjfsCdkO",
+      "prompt": "[warmly] Let's see what's in the shop!",
+      "sha256": "9266dbc582cc27a3d7720a6147417b49d520a9a82f09e1cf9cab36b6e66ec6f5"
+    },
+    {
+      "id": "M5_2",
+      "text": "Time to spend some gems!",
+      "target": "audio/voice/lines/M5_2.mp3",
+      "generation_id": "BlGC7MhdVMCMZ9vdySMG",
+      "prompt": "[warmly] Time to spend some gems!",
+      "sha256": "72eb6f3c7d24cb777582763db6535a158e0f725f101e0260856537d533ab6cfd"
+    },
+    {
+      "id": "M6",
+      "text": "Ready to play?",
+      "target": "audio/voice/lines/M6.mp3",
+      "generation_id": "XVzCML47q3041iYmnbB8",
+      "prompt": "[warmly] Ready to play?",
+      "sha256": "6d27389ca529e6fa19fcfb7fe66162b6aad4b5c181016e82062255234b8d56b2"
+    },
+    {
+      "id": "M6_2",
+      "text": "Back to our adventure!",
+      "target": "audio/voice/lines/M6_2.mp3",
+      "generation_id": "rmoYkHm6NkwX6qiAEuDR",
+      "prompt": "[warmly] Back to our adventure!",
+      "sha256": "cec11749c6ed2e4964564ae2772300345b3211fcc8bdfae7c138e4dab279968f"
+    },
+    {
+      "id": "M7",
+      "text": "Level picked!",
+      "target": "audio/voice/lines/M7.mp3",
+      "generation_id": "NtxC4TEVd8jM7r958PaW",
+      "prompt": "[warmly] Level picked!",
+      "sha256": "249db0c653f72bf219c2da3c9ef20e1d4593d5569739593b176083c74b2de5e6"
+    },
+    {
+      "id": "T1",
+      "text": "Let's get across!",
+      "target": "audio/voice/lines/T1.mp3",
+      "generation_id": "OeOYOr4Ch0CEq1jLhjKz",
+      "prompt": "[encouraging] Let's get across!",
+      "sha256": "ef5808a33da1665f11189572aaf909b5b8f879f7838a47fbd1f352e5a4e751b0"
+    },
+    {
+      "id": "T2",
+      "text": "Tap Roll!",
+      "target": "audio/voice/lines/T2.mp3",
+      "generation_id": "YEx9tyz0iowdv72kQrOw",
+      "prompt": "[encouraging] Tap Roll!",
+      "sha256": "c155ff3d3985362241b98d6a9f4b52eaf5d7f9132f651d4b1829f54ef76c2485"
+    },
+    {
+      "id": "T5",
+      "text": "Now tap Go!",
+      "target": "audio/voice/lines/T5.mp3",
+      "generation_id": "IqwS2ddlXg7jakoBRE18",
+      "prompt": "[encouraging] Now tap Go!",
+      "sha256": "59fb267d0131ed36df8ee4a1eb9141436c7cf43bb3a77c40c5d047da6c4c2e42"
+    },
+    {
+      "id": "T6",
+      "text": "That's it! You made the jump!",
+      "target": "audio/voice/lines/T6.mp3",
+      "generation_id": "WPTgdNXxp5ujVSZe9AL5",
+      "prompt": "[encouraging] That's it! You made the jump!",
+      "sha256": "1a867f49b10c6c7d20e89505843f43023b4382d7cca21a51f4e058c609acae64"
+    },
+    {
+      "id": "T8",
+      "text": "Gems! You can spend them in the shop!",
+      "target": "audio/voice/lines/T8.mp3",
+      "generation_id": "32f8Ac8Whj0Y7J6Ekjxf",
+      "prompt": "[encouraging] Gems! You can spend them in the shop!",
+      "sha256": "77150c9d096985d1a9dc4c5c9dfeefeebb0f7a1b875a06e2666e011ff57382fa"
+    },
+    {
+      "id": "T10",
+      "text": "Your turn! Hit back!",
+      "target": "audio/voice/lines/T10.mp3",
+      "generation_id": "wbA8ZTNwlGJk4yKWepVd",
+      "prompt": "[encouraging] Your turn! Hit back!",
+      "sha256": "bc002ce440ae57db19f9d9ea8d12dfb8e6cc0c89a6ebd94f6f00e29bcbab932b"
+    },
+    {
+      "id": "T11",
+      "text": "Ooh! A heart stone gives you a heart back.",
+      "target": "audio/voice/lines/T11.mp3",
+      "generation_id": "ik5XLMuG2BfPAjdpH1xK",
+      "prompt": "[encouraging] Ooh! A heart stone gives you a heart back.",
+      "sha256": "ab2eae6ca9046a92898a54759510237a5064f50ee5ef4ee11fd0cc7b9f25f82a"
+    },
+    {
+      "id": "T12",
+      "text": "Tap the door!",
+      "target": "audio/voice/lines/T12.mp3",
+      "generation_id": "rNdz0ZpBK8R4JFhTdrBY",
+      "prompt": "[encouraging] Tap the door!",
+      "sha256": "0647002b7ccb6aa2cff967f75efd05d7417b9788d8ac67c7816fd1c0acd5d554"
+    },
+    {
+      "id": "T13",
+      "text": "Whoa! A big monster! Block it, just like before!",
+      "target": "audio/voice/lines/T13.mp3",
+      "generation_id": "J46D5wgff8SKzSswZsVv",
+      "prompt": "[surprised] Whoa! A big monster! [encouraging] Block it, just like before!",
+      "sha256": "650b65a278a3e6ee0ec4badeb2ce1ebd3d628dd14061409ecad4fdb583489acd"
+    },
+    {
+      "id": "T15",
+      "text": "Let's count!",
+      "target": "audio/voice/lines/T15.mp3",
+      "generation_id": "FuE5LfcG7UoaIPYkdHUa",
+      "prompt": "[encouraging] Let's count!",
+      "sha256": "a184834b79efb049274ca59bdfbf0e6c7d0f8a5919ed3e858c9feb26a1efc461"
+    },
+    {
+      "id": "T16",
+      "text": "Pick the right answer to hit the monster. Get it wrong and you lose a heart!",
+      "target": "audio/voice/lines/T16.mp3",
+      "generation_id": "ug904qa0sYcx51vYx40y",
+      "prompt": "[guiding] Pick the right answer to hit the monster. [gently] Get it wrong and you lose a heart!",
+      "sha256": "afd2c4e566a2930d97ca6af5fa9e86ab95e5f69a3d52916c6dc784d7a332e43a"
+    },
+    {
+      "id": "T17",
+      "text": "Block once to bash twice!",
+      "target": "audio/voice/lines/T17.mp3",
+      "direction": "playful aggressive on \"bash twice\"",
+      "generation_id": "x8ORCc6WKvPfHu8ZISCR",
+      "prompt": "[playfully] Block once to [fiercely playful] BASH twice!",
+      "sha256": "60660cfc9dd2329bd02455ec1ed5e69a7aaa29c27894ce77b4245e4e9f08d8c9"
+    },
+    {
+      "id": "T18",
+      "text": "Get two right in a row to shoot. Miss either one and you lose a heart.",
+      "target": "audio/voice/lines/T18.mp3",
+      "generation_id": "ZMgI9bJ33m0ZJcKOhHXI",
+      "prompt": "[guiding] Get two right in a row to shoot. [gently] Miss either one and you lose a heart.",
+      "sha256": "7fbb5ab77915324bea4455df93a5516325b02a6b7093b4e02256e0baf50838f5"
+    },
+    {
+      "id": "T19",
+      "text": "Hit once, then get the next one right for a double hit!",
+      "target": "audio/voice/lines/T19.mp3",
+      "generation_id": "EKOCj7mqRNuxqPzZNvsp",
+      "prompt": "[playfully] Hit once, then get the next one right for a double hit!",
+      "sha256": "71f21f30735c6bb474fc97b38292df8d73e3fc7e7f20db995a62ef605668b576"
+    },
+    {
+      "id": "T20",
+      "text": "Hit twice in a row to freeze the monster. Then your next mistake is safe.",
+      "target": "audio/voice/lines/T20.mp3",
+      "generation_id": "KuQPT9L6hcMHEjrearSs",
+      "prompt": "[playfully] Hit twice in a row to freeze the monster. Then your next mistake is safe.",
+      "sha256": "8374b92dab2f7871f0d814bf7b694cb2f0c357bac6a63333d7f4092109034014"
+    },
+    {
+      "id": "T21",
+      "text": "Every three hits heal a heart. You keep your lights between fights.",
+      "target": "audio/voice/lines/T21.mp3",
+      "generation_id": "fKRgjiNbZ0Qaw8KZmKUX",
+      "prompt": "[playfully] Every three hits heal a heart. You keep your lights between fights.",
+      "sha256": "2e87e204d8da537222e218a109939828d58639bcbf8af501413d719d23bf6797"
+    },
+    {
+      "id": "T22",
+      "text": "Hit the monster on the way out and try for a free hit on the way back!",
+      "target": "audio/voice/lines/T22.mp3",
+      "generation_id": "74hKFYJjyNfbmLiBKQd0",
+      "prompt": "[playfully] Hit the monster on the way out and try for a free hit on the way back!",
+      "sha256": "b0895114b7fa570135aee9c4c845ac7047f92af47a9742c4c6e6444462390e6e"
+    },
+    {
+      "id": "P1",
+      "text": "Pick a world!",
+      "target": "audio/voice/lines/P1.mp3",
+      "direction": "this is too excited, it should be inviting and happy",
+      "generation_id": "xLYkvwHBjBSfPeibWUi9",
+      "prompt": "[happily inviting] Pick a world.",
+      "sha256": "5a5b7e06ffeb940d598b72345057d8ddb98706a7141825abb0ddae67dcc0e0f3"
+    },
+    {
+      "id": "P2",
+      "text": "It's locked! Beat the one before it first!",
+      "target": "audio/voice/lines/P2.mp3",
+      "generation_id": "AUqcBRsvVYkzWXK4wUuY",
+      "prompt": "[reassuringly] It's locked! Beat the one before it first!",
+      "sha256": "cf737c2e530e09a1b847e36aa6ced9e4fd33264b72acda9859e3fa053718455f"
+    },
+    {
+      "id": "P3",
+      "text": "Roll!",
+      "target": "audio/voice/lines/P3.mp3",
+      "generation_id": "YjJCgxmetlEpIj9WEJ87",
+      "prompt": "[encouraging] Roll!",
+      "sha256": "830d6c7778b54d65c7e6ec780ba7db564b42fadba9a30a6b05f229edbd2124be"
+    },
+    {
+      "id": "P3_2",
+      "text": "Roll the dice!",
+      "target": "audio/voice/lines/P3_2.mp3",
+      "generation_id": "diOmPgNo1G43vg8UGirs",
+      "prompt": "[encouraging] Roll the dice!",
+      "sha256": "6964e88025cdf1c3e409cf3f27ee475c41d30bdc90a26c5df02520b2a05a9c29"
+    },
+    {
+      "id": "P4",
+      "text": "Which stone is safe?",
+      "target": "audio/voice/lines/P4.mp3",
+      "generation_id": "yCJdgarQ97VHCq3lMENf",
+      "prompt": "[curious] Which stone is safe?",
+      "sha256": "fe50d4c76489f3c7404cd8c28d996e78de8dcd5819af2ea48b64c2c10b0bf63e"
+    },
+    {
+      "id": "P4-rock",
+      "text": "Which rock is safe?",
+      "target": "audio/voice/lines/P4-rock.mp3",
+      "generation_id": "TgJf3F6NJXXM8vxIdseI",
+      "prompt": "[curious] Which rock is safe?",
+      "sha256": "84a20a68a18f6c956ff7563aaaf779158695247f628fe52828a84009eb1a2f5d"
+    },
+    {
+      "id": "P4-stalagmite",
+      "text": "Which stalagmite is safe?",
+      "target": "audio/voice/lines/P4-stalagmite.mp3",
+      "generation_id": "SJrFginkPXsUNvG9sHxr",
+      "prompt": "[curious] Which stalagmite is safe?",
+      "sha256": "85ffbfbfda95c0c66acd8d501d20242807624261300e239f3b77f51fd41327ea"
+    },
+    {
+      "id": "P4-tussock",
+      "text": "Which tussock is safe?",
+      "target": "audio/voice/lines/P4-tussock.mp3",
+      "generation_id": "h2XcaF6RDMUvd4GZdJHG",
+      "prompt": "[curious] Which tussock is safe?",
+      "sha256": "b3cabe15757fcab1a849a7339fd057dab10f8562c157bcc66af3f634fd7d1a89"
+    },
+    {
+      "id": "P4-mushroom",
+      "text": "Which mushroom is safe?",
+      "target": "audio/voice/lines/P4-mushroom.mp3",
+      "generation_id": "swyWbAzQZqzCgpvKcwzR",
+      "prompt": "[curious] Which mushroom is safe?",
+      "sha256": "c1208977ebcb24c754450517c86c3c2008ea43e9a978f7e955eab62344e6180c"
+    },
+    {
+      "id": "P4-star",
+      "text": "Which star is safe?",
+      "target": "audio/voice/lines/P4-star.mp3",
+      "generation_id": "l3IFIQNjJCCedN3sLcf4",
+      "prompt": "[curious] Which star is safe?",
+      "sha256": "e2e0256a61324d4d55ac032841456fd49f1e51f2b1ae9cfd8cb67d9f69c9836d"
+    },
+    {
+      "id": "P4_2",
+      "text": "Ooh, which stone is safe?",
+      "target": "audio/voice/lines/P4_2.mp3",
+      "generation_id": "jpdoTp8WuQqMS992R0rb",
+      "prompt": "[curious] Ooh, which stone is safe?",
+      "sha256": "bde2297a878ddf04811b56b98c455d0556c06f21b108feacf5845cb406edadc7"
+    },
+    {
+      "id": "P4-rock_2",
+      "text": "Ooh, which rock is safe?",
+      "target": "audio/voice/lines/P4-rock_2.mp3",
+      "generation_id": "atlNV9AEtkSNMAj2Sr76",
+      "prompt": "[curious] Ooh, which rock is safe?",
+      "sha256": "f375569d89ebfa5443b37d6baa9f47954586dc2bd1605e0e55100451281dfaaa"
+    },
+    {
+      "id": "P4-stalagmite_2",
+      "text": "Ooh, which stalagmite is safe?",
+      "target": "audio/voice/lines/P4-stalagmite_2.mp3",
+      "generation_id": "fbN1zzthGnxVAsL9CjTq",
+      "prompt": "[curious] Ooh, which stalagmite is safe?",
+      "sha256": "c4f6341a2a971e09abf857c2a5a5976055b60eaa124e62d16b7ce08e40182769"
+    },
+    {
+      "id": "P4-tussock_2",
+      "text": "Ooh, which tussock is safe?",
+      "target": "audio/voice/lines/P4-tussock_2.mp3",
+      "generation_id": "nI1yMjcNp1ZjBPoad8Df",
+      "prompt": "[curious] Ooh, which tussock is safe?",
+      "sha256": "67bb3968b29f0e164a79a0632fa123bce68fcbeaf41a2678d2029cdc7ca2295d"
+    },
+    {
+      "id": "P4-mushroom_2",
+      "text": "Ooh, which mushroom is safe?",
+      "target": "audio/voice/lines/P4-mushroom_2.mp3",
+      "generation_id": "75pK3917y8unddRgUjM2",
+      "prompt": "[curious] Ooh, which mushroom is safe?",
+      "sha256": "1ed8dd21de2ad813c3fff3a9a2f75b6047e100e14d8fae5984fa2df98fa1bfd3"
+    },
+    {
+      "id": "P4-star_2",
+      "text": "Ooh, which star is safe?",
+      "target": "audio/voice/lines/P4-star_2.mp3",
+      "generation_id": "4hs8xJHzI52ezhHPDOqv",
+      "prompt": "[curious] Ooh, which star is safe?",
+      "sha256": "b890323dd36ccacff7ec11f5e64341335c9a23ba79ac79d525f23f35279a8365"
+    },
+    {
+      "id": "P5",
+      "text": "Roll again!",
+      "target": "audio/voice/lines/P5.mp3",
+      "generation_id": "N5K25jarYkh8Jz23T4BN",
+      "prompt": "[encouraging] Roll again!",
+      "sha256": "9dd8cb8db6d90c9a6bebc4e2c762df09fc65a0215036336469a1866fbf59b44b"
+    },
+    {
+      "id": "P6",
+      "text": "Go, go, go!",
+      "target": "audio/voice/lines/P6.mp3",
+      "generation_id": "jjlzv23NHY7ST2kb64Cj",
+      "prompt": "[excited] Go, go, go!",
+      "sha256": "78f6e712aa00a5b83e3374d1dbbe276cbe071b213939eee6d717f107fbd4c23c"
+    },
+    {
+      "id": "P7",
+      "text": "Block!",
+      "target": "audio/voice/lines/P7.mp3",
+      "generation_id": "l51JSLovKgdABcrA9b80",
+      "prompt": "[briskly] Block!",
+      "sha256": "a01dd7b23e02a4c7e2eab25d6b51fd5613abd21d8bf82b164f6d08b19f3f5e00"
+    },
+    {
+      "id": "P7_2",
+      "text": "Block it!",
+      "target": "audio/voice/lines/P7_2.mp3",
+      "generation_id": "lpfNsk7LUUK04nHLy7WF",
+      "prompt": "[briskly] Block it!",
+      "sha256": "d1f923b545537dc3be916b7d1cffde67ee172a779e819d24a604b87bf3a99dc7"
+    },
+    {
+      "id": "P8",
+      "text": "Shield bash!",
+      "target": "audio/voice/lines/P8.mp3",
+      "generation_id": "cqaW8D7fMHpNk42wGnVc",
+      "prompt": "[briskly] Shield bash!",
+      "sha256": "7018be0d6ba0215faa083baacd109c1db8fa033d0382c8a418cf22b416433966"
+    },
+    {
+      "id": "P8_2",
+      "text": "Bash it!",
+      "target": "audio/voice/lines/P8_2.mp3",
+      "generation_id": "D1FONIrU3RH5JBXgY26B",
+      "prompt": "[briskly] Bash it!",
+      "sha256": "e7e3c0838531a663656931f622f5e04b0a345646741f49e25361f71d6da6aac3"
+    },
+    {
+      "id": "P10",
+      "text": "Try again! You can do it!",
+      "target": "audio/voice/lines/P10.mp3",
+      "generation_id": "LhZba7Pwou3fskWkloOq",
+      "prompt": "[reassuringly] Try again! You can do it!",
+      "sha256": "d052ee72a8e53db93a2df0986a62cd4ea82435f214cf2de6edfa5904d09450c9"
+    },
+    {
+      "id": "P13",
+      "text": "Tap a picture, then tap Buy.",
+      "target": "audio/voice/lines/P13.mp3",
+      "generation_id": "e6x3idhArYmBZEHD5Yaa",
+      "prompt": "[guiding] Tap a picture, then tap Buy.",
+      "sha256": "805b66c78318e483748b037a24a2b842a2138a4b7f786b85d613751f13dfbe28"
+    },
+    {
+      "id": "P14",
+      "text": "Strike!",
+      "target": "audio/voice/lines/P14.mp3",
+      "generation_id": "iLP591BGm5R2jpYySpwq",
+      "prompt": "[briskly] Strike!",
+      "sha256": "49bb899d0ba14fe1f008b4311171800ce324138089467b1e9e65e275df509eac"
+    },
+    {
+      "id": "P15",
+      "text": "Draw!",
+      "target": "audio/voice/lines/P15.mp3",
+      "generation_id": "2oyytixRYbTmZIaCVFTT",
+      "prompt": "[briskly] Draw!",
+      "sha256": "d1627800dbbaaa66ed0f653010c9d46861664dc9ab67bda9b4a0afb5795c4064"
+    },
+    {
+      "id": "P16",
+      "text": "Shoot!",
+      "target": "audio/voice/lines/P16.mp3",
+      "generation_id": "Lshw424UYmY6SGtlmhig",
+      "prompt": "[briskly] Shoot!",
+      "sha256": "265b407965226951a891b055dd725a825ea11b249e151fd34a10d2f630a99372"
+    },
+    {
+      "id": "P17",
+      "text": "Bonus hit!",
+      "target": "audio/voice/lines/P17.mp3",
+      "generation_id": "RLVuSuajI7o5lLBaNt92",
+      "prompt": "[briskly] Bonus hit!",
+      "sha256": "4950f9c0a7b3e757298a6e48f6159dc5692674d617ce505ec04c55f978f6cd97"
+    },
+    {
+      "id": "P18",
+      "text": "Frozen!",
+      "target": "audio/voice/lines/P18.mp3",
+      "generation_id": "0gCwe7nfxAam4VBSoQ9i",
+      "prompt": "[briskly] Frozen!",
+      "sha256": "07110b961b166bc4533ac9955d27d69fd12c1d37be30784d61c001f1ae5c8a62"
+    },
+    {
+      "id": "P19",
+      "text": "Double hit!",
+      "target": "audio/voice/lines/P19.mp3",
+      "generation_id": "eDAJYnKNtXUQLdv4gDck",
+      "prompt": "[briskly] Double hit!",
+      "sha256": "badffc17d3ba1506852de3f35c4d3c72286c04fad5caf86d3f683cf8e919a20f"
+    },
+    {
+      "id": "P20",
+      "text": "Throw!",
+      "target": "audio/voice/lines/P20.mp3",
+      "generation_id": "jwE8xgTodcVL2kDmbkFw",
+      "prompt": "[reassuringly] Throw!",
+      "sha256": "aa95eeb465625e4069a09e74e4ccbaa454ee86506d3af372e203c18eab56a455"
+    },
+    {
+      "id": "P21",
+      "text": "Bash again!",
+      "target": "audio/voice/lines/P21.mp3",
+      "generation_id": "zwlr4AXYpAjco4I5YIC3",
+      "prompt": "[reassuringly] Bash again!",
+      "sha256": "0b1abce5ed0a8ef90a77dea8ac45374e31fa0762ab4c2bcc375769005e3947ae"
+    },
+    {
+      "id": "W1",
+      "text": "Watch out for the lava!",
+      "target": "audio/voice/lines/W1.mp3",
+      "generation_id": "a669EdAIrBbq3syGLwQp",
+      "prompt": "[playfully] Watch out for the lava!",
+      "sha256": "36f124b4aab32660f6833a53b91258214a81a11b50afc18a42c914714ed2a77f"
+    },
+    {
+      "id": "W1_2",
+      "text": "Into the Lava Caves!",
+      "target": "audio/voice/lines/W1_2.mp3",
+      "generation_id": "WkdmjjY2ftDhxl8lfInd",
+      "prompt": "[playfully] Into the Lava Caves!",
+      "sha256": "516e93cdecda942c3e1bfb964ffaa3ad81c62cf9bed73d7c7fac6132c166718b"
+    },
+    {
+      "id": "W2",
+      "text": "Look at those crystals!",
+      "target": "audio/voice/lines/W2.mp3",
+      "generation_id": "dXLT4iLIruRGBiMLQ8a1",
+      "prompt": "[amazed] Look at those crystals!",
+      "sha256": "c0f50ed6fddc50a23fc59f097fdf9e5c2df875219d5b89c407c5592f9a41d974"
+    },
+    {
+      "id": "W2_2",
+      "text": "Welcome to the Crystal Mines!",
+      "target": "audio/voice/lines/W2_2.mp3",
+      "generation_id": "CFFMI4Oo2edAAkhcAKkk",
+      "prompt": "[amazed] Welcome to the Crystal Mines!",
+      "sha256": "98d1b91fbe87b6b7bbaa77b2b673787d75f6f4e48ba5a76aaa9c6579bb211049"
+    },
+    {
+      "id": "W3",
+      "text": "Ooh, a squishy bog!",
+      "target": "audio/voice/lines/W3.mp3",
+      "generation_id": "anrDYMkF4RrDjyVy2jqa",
+      "prompt": "[amazed] Ooh, a squishy bog!",
+      "sha256": "20e686217cd6d5170bbdd737aaad05e0b09c0bffe6fae484f3f09bde68c8c1a9"
+    },
+    {
+      "id": "W3_2",
+      "text": "Let's hop across the bog!",
+      "target": "audio/voice/lines/W3_2.mp3",
+      "generation_id": "D71VhoWNpRI6LyaUZSQg",
+      "prompt": "[amazed] Let's hop across the bog!",
+      "sha256": "5237e0528e5b376eda0fbbe3f2b5763ff79b179caf24b3b3fb1c39044ab7079e"
+    },
+    {
+      "id": "W4",
+      "text": "Look at those mushrooms!",
+      "target": "audio/voice/lines/W4.mp3",
+      "generation_id": "liDCWAf16BkH0Eqztie6",
+      "prompt": "[playfully] Look at those mushrooms!",
+      "sha256": "5ed01f3c706e593ddd88ed38c4f9badc595c2cd4e10a780adcd88ba7bf126e84"
+    },
+    {
+      "id": "W4_2",
+      "text": "Into the Mushroom Forest!",
+      "target": "audio/voice/lines/W4_2.mp3",
+      "generation_id": "Sl62coH67bqwq4fOhN92",
+      "prompt": "[playfully] Into the Mushroom Forest!",
+      "sha256": "f4bb94baaaf1d9a9af59c595f097a4cacd9ddf21d7c5854779801595145653f5"
+    },
+    {
+      "id": "W5",
+      "text": "We're in space!",
+      "target": "audio/voice/lines/W5.mp3",
+      "generation_id": "PwsevHYhTbPiAEY4qYH7",
+      "prompt": "[amazed] We're in space!",
+      "sha256": "77a70c95868753cb8cf1b737e800a33db47fe9cbda0fdfbff66889ef05bbad43"
+    },
+    {
+      "id": "W5_2",
+      "text": "Let's hop across the stars!",
+      "target": "audio/voice/lines/W5_2.mp3",
+      "generation_id": "wnppO9XWE0ElsOHepOj8",
+      "prompt": "[amazed] Let's hop across the stars!",
+      "sha256": "415213179845beb9ab91eeff7aae6fe5d20ec61d1b2908e87f7b41446cd27260"
+    },
+    {
+      "id": "W6",
+      "text": "All warmed up!",
+      "target": "audio/voice/lines/W6.mp3",
+      "generation_id": "bQHs9goq1T8yPXyVQzGS",
+      "prompt": "[playfully] All warmed up!",
+      "sha256": "34349398b70fe612600ce9384bd048a19a53a3158309441daa6f066d18534d24"
+    },
+    {
+      "id": "W6_2",
+      "text": "Ready for the next challenge?",
+      "target": "audio/voice/lines/W6_2.mp3",
+      "generation_id": "OelIAy7wfmzo0PKm7ORd",
+      "prompt": "[playfully] Ready for the next challenge?",
+      "sha256": "9fd2f5b75a77084f1cc857a490f11b88635ccdc8a2512a67e14dff6775c4d457"
+    },
+    {
+      "id": "N2",
+      "text": "Here come some bigger numbers!",
+      "target": "audio/voice/lines/N2.mp3",
+      "generation_id": "226VnTY1fe3NgxSwxofw",
+      "prompt": "[clearly] Here come some bigger numbers!",
+      "sha256": "1ff41e0671bfb52f7c52786de2a920973fe3b5d04b363d7a0f4018ce624f02d2"
+    },
+    {
+      "id": "N4",
+      "text": "Three dice!",
+      "target": "audio/voice/lines/N4.mp3",
+      "generation_id": "StknK1ki5nchiqpOFQAs",
+      "prompt": "[clearly] Three dice!",
+      "sha256": "aafaad4fb76a588914a52d03f5b2354fb6bccb8411df029ef43a84834d51f775"
+    },
+    {
+      "id": "N5",
+      "text": "The stones show their place.",
+      "target": "audio/voice/lines/N5.mp3",
+      "generation_id": "4tOE3f8SlTDN05NLnq66",
+      "prompt": "[clearly] The stones show their place.",
+      "sha256": "f7b81983fc10ecf01a0abfa49a1b3bc6720e2a8ef06f5b2cde579535a447b11f"
+    },
+    {
+      "id": "N6",
+      "text": "Use the numbers to find your way!",
+      "target": "audio/voice/lines/N6.mp3",
+      "generation_id": "xOtMsRd5C6huPyWvGRSp",
+      "prompt": "[clearly] Use the numbers to find your way!",
+      "sha256": "5cf1c30b6e25705b56e9a2cfec763d8442b7c05cc2394406d04592e1006b6cab"
+    },
+    {
+      "id": "N7",
+      "text": "Four dice! Take your time.",
+      "target": "audio/voice/lines/N7.mp3",
+      "generation_id": "KWPA5I01kBJu7zIA2KBh",
+      "prompt": "[clearly] Four dice! Take your time.",
+      "sha256": "243d367709da5f9d9fab49797916fe0bceccd449abd8c4469740044eb21a562e"
+    },
+    {
+      "id": "C3",
+      "text": "You got it!",
+      "target": "audio/voice/lines/C3.mp3",
+      "generation_id": "jrGiFINpIf5BTcBU7Qvv",
+      "prompt": "[pleased] You got it!",
+      "sha256": "dd4e2a27d5fe3609a3d2f8fdc334171f76a303f7f9f860b355c10e2d80db4e6b"
+    },
+    {
+      "id": "C3_2",
+      "text": "That's right!",
+      "target": "audio/voice/lines/C3_2.mp3",
+      "generation_id": "87JX1pXNliZwG5HVSh5h",
+      "prompt": "[pleased] That's right!",
+      "sha256": "242f9846d3390cdf63c3b07615a360355715f3513aba2ed9cd42f73fb9ae03ef"
+    },
+    {
+      "id": "C3_3",
+      "text": "Nice work!",
+      "target": "audio/voice/lines/C3_3.mp3",
+      "generation_id": "wJfdM4zYeHrYmU9fs86m",
+      "prompt": "[pleased] Nice work!",
+      "sha256": "a2919b6583b9fb427d63a869de3ad7cb3f170145f7106df175e04e9f0fb86072"
+    },
+    {
+      "id": "C3_4",
+      "text": "Woo-hoo!",
+      "target": "audio/voice/lines/C3_4.mp3",
+      "generation_id": "58PgcO0n8W0OZLwKrko4",
+      "prompt": "[pleased] Woo-hoo!",
+      "sha256": "2729da78c5f575db1cb4e8357b03f15638e4c47615cf364d41c7bd10bb8d569b"
+    },
+    {
+      "id": "C5",
+      "text": "Gems! Woo hoo!",
+      "target": "audio/voice/lines/C5.mp3",
+      "generation_id": "iAIJj3ulz6zURK1nI265",
+      "prompt": "[delighted] Gems! Woo hoo!",
+      "sha256": "e0bed59583493d9fb18c7324b06981d384c94d0c8f1c34b0e3a5471b4bd0f787"
+    },
+    {
+      "id": "C5_2",
+      "text": "Treasure!",
+      "target": "audio/voice/lines/C5_2.mp3",
+      "generation_id": "TytxnyNPbAnG23ifxtuJ",
+      "prompt": "[delighted] Treasure!",
+      "sha256": "10aca04168845d01c24b23bfbfa41119407b906a79146c9e1385d8f9778bec58"
+    },
+    {
+      "id": "C5_3",
+      "text": "Ooh, shiny!",
+      "target": "audio/voice/lines/C5_3.mp3",
+      "direction": "she's impressed",
+      "generation_id": "xuynELyatgkMARefStNk",
+      "prompt": "[impressed] Ooh, shiny!",
+      "sha256": "9a3f31a041d9f2dea378078e13ddb54730c43f03555e9c202f51aede39f52df9"
+    },
+    {
+      "id": "C5_4",
+      "text": "Look what you found!",
+      "target": "audio/voice/lines/C5_4.mp3",
+      "generation_id": "oFysXPK9ylHk7FwMJTuc",
+      "prompt": "[delighted] Look what you found!",
+      "sha256": "41979252c85828c37b85abcc950548c789e2d0d53044fce8f1863d2d0e9c8df0"
+    },
+    {
+      "id": "C6",
+      "text": "We made it!",
+      "target": "audio/voice/lines/C6.mp3",
+      "generation_id": "V3MavIgpDtsPoOTL61FE",
+      "prompt": "[proudly] We made it!",
+      "sha256": "67dca498d58bdfd3ad94c86fbef7edf7367c8fdbd586447cc4b28c1b4545019f"
+    },
+    {
+      "id": "C6_2",
+      "text": "Safe and sound!",
+      "target": "audio/voice/lines/C6_2.mp3",
+      "generation_id": "RAxwbl9FrK8w8nygG7br",
+      "prompt": "[proudly] Safe and sound!",
+      "sha256": "78138c0520ff15febc816afb1a58e9af3b5dc724a3d10491422078e6de77a6df"
+    },
+    {
+      "id": "C7",
+      "text": "A star! You kept all your hearts",
+      "target": "audio/voice/lines/C7.mp3",
+      "generation_id": "gQhKwxFQhhqRAhgnx6ZR",
+      "prompt": "[delighted] A star! You kept all your hearts!",
+      "sha256": "c6f3d37cf30cd3b6e0212991ae8df3cbdd0abc642aeec27c3c9071550622fd7f"
+    },
+    {
+      "id": "C7_2",
+      "text": "A perfect crossing",
+      "target": "audio/voice/lines/C7_2.mp3",
+      "direction": "approving, sly",
+      "generation_id": "uNELndH0rnIKSNjgiQiO",
+      "prompt": "[slyly approving] A perfect crossing.",
+      "sha256": "747e53bd389ec013163c78e7681383a7bbe0a736e93c2965d964783d2fd4d951"
+    },
+    {
+      "id": "F1",
+      "text": "A monster!",
+      "target": "audio/voice/lines/F1.mp3",
+      "direction": "slight urgency",
+      "generation_id": "0OCKHMirDZfApApjIejD",
+      "prompt": "[slightly urgent] A monster!",
+      "sha256": "65bbc9c573c961688bc4650fda630fd9fb4d0558b9dee8f7ddf378e63d25b84c"
+    },
+    {
+      "id": "F1_2",
+      "text": "Here comes trouble!",
+      "target": "audio/voice/lines/F1_2.mp3",
+      "direction": "slight urgency",
+      "generation_id": "XTzqJwUZsAPnASGXaOhC",
+      "prompt": "[slightly urgent] Here comes trouble!",
+      "sha256": "21d35929eda7d893c94f218bd247294e6cd2d39ad7ee12f5b1b8ea53b0d9672f"
+    },
+    {
+      "id": "F1_3",
+      "text": "Get ready!",
+      "target": "audio/voice/lines/F1_3.mp3",
+      "direction": "slight urgency",
+      "generation_id": "erYkzHqNOSz3ZvWqDy4J",
+      "prompt": "[slightly urgent] Get ready!",
+      "sha256": "f98fdbb1523e435f79e34c02bbb29e5db7cfd3f2c0cf7ca8b21fc913ff383861"
+    },
+    {
+      "id": "F3",
+      "text": "Blocked!",
+      "target": "audio/voice/lines/F3.mp3",
+      "direction": "slight urgency",
+      "generation_id": "7uaHPXsoXppBfZlaQof9",
+      "prompt": "[slightly urgent] Blocked!",
+      "sha256": "254494e5f54bb7f23085aa0dd507cfd779b6279a0ebbce910b415d6a810f9e95"
+    },
+    {
+      "id": "F3_2",
+      "text": "Great block!",
+      "target": "audio/voice/lines/F3_2.mp3",
+      "generation_id": "TY7juDl13ljDFnqZUFGG",
+      "prompt": "[pleased] Great block!",
+      "sha256": "5640e103d9da01ac09383e0623b229688789782c57f2f9e7d3be79a3df5f800e"
+    },
+    {
+      "id": "F3_3",
+      "text": "Nice save!",
+      "target": "audio/voice/lines/F3_3.mp3",
+      "generation_id": "1HdtKocMt229XrAizym7",
+      "prompt": "[pleased] Nice save!",
+      "sha256": "4a2ffe9bb06f64b9590e326d5b6fe5fdc51972d2261a1e27eaf76f5313c2f883"
+    },
+    {
+      "id": "F4",
+      "text": "Ouch!",
+      "target": "audio/voice/lines/F4.mp3",
+      "direction": "slight urgency",
+      "generation_id": "uvPtVw8RzqIjM1FFhuK5",
+      "prompt": "[slightly urgent] Ouch!",
+      "sha256": "ec78edfbe4581c5fedc07a7fda7e25bcfb2063dcf820d73ec17d9f714b1196bd"
+    },
+    {
+      "id": "F4_2",
+      "text": "Oh no, a heart!",
+      "target": "audio/voice/lines/F4_2.mp3",
+      "generation_id": "fA5caLkfw7Y6SnnZ1L7p",
+      "prompt": "[sympathetically] Oh no, a heart!",
+      "sha256": "2000c68da3ab880bd1390933897a016bebb2070297d3d9402982d650e98074b7"
+    },
+    {
+      "id": "F5",
+      "text": "You beat it!",
+      "target": "audio/voice/lines/F5.mp3",
+      "generation_id": "7ItxHy6gQuHIuzmthn2M",
+      "prompt": "[triumphant] You beat it!",
+      "sha256": "439848c788063edafa64963dbcc81a74e95b3576a05163fce80a7f70d6fa7c34"
+    },
+    {
+      "id": "F5_2",
+      "text": "Hooray!",
+      "target": "audio/voice/lines/F5_2.mp3",
+      "generation_id": "aiJBnPvztzpBqa8meDtb",
+      "prompt": "[triumphant] Hooray!",
+      "sha256": "321f63a44ca20c206b8d3e997c7fc1cdcdf82b1d7cd6f4c093b17a0eac0b4eec"
+    },
+    {
+      "id": "F5_3",
+      "text": "We did it!",
+      "target": "audio/voice/lines/F5_3.mp3",
+      "generation_id": "V5nOx4eohsNEjifPtdrK",
+      "prompt": "[triumphant] We did it!",
+      "sha256": "0d6cfdcae6e2f88c5a4974358059643cac908ac2ecbddda8bb0bbc9bc51726d3"
+    },
+    {
+      "id": "F5_4",
+      "text": "What a win!",
+      "target": "audio/voice/lines/F5_4.mp3",
+      "generation_id": "AFMZGI8URiBwaOYEUr23",
+      "prompt": "[triumphant] What a win!",
+      "sha256": "ae24a7e75243a1564a1831768ddcc4f7212b5ba44aaaa07f8999b810ee7cd799"
+    },
+    {
+      "id": "F6",
+      "text": "Let’s give it another go!",
+      "target": "audio/voice/lines/F6.mp3",
+      "generation_id": "UxFEqDHynExcY0Pj70lU",
+      "prompt": "[reassuringly] Let’s give it another go!",
+      "sha256": "3edcaa218515033d44a88ee4f889478c35de4382c361776a40b6cb8853b75118"
+    },
+    {
+      "id": "F6_2",
+      "text": "We’ll get it next time!",
+      "target": "audio/voice/lines/F6_2.mp3",
+      "generation_id": "LLCRPPMESJ0y4oiDUerD",
+      "prompt": "[reassuringly] We’ll get it next time!",
+      "sha256": "22227ce69fc24eee648bdcffcce154bd469dd37fa0ac140bdcf623c6ae069671"
+    },
+    {
+      "id": "D1",
+      "text": "It's the Surtling Chief!",
+      "target": "audio/voice/lines/D1.mp3",
+      "generation_id": "HpsvUDvajZ2EE3I32CNx",
+      "prompt": "[alert] It's the Surtling Chief!",
+      "sha256": "fb336911e4a5f1cc07fb08992d0dc39baecdc3998ba11674511b27277e8d8853"
+    },
+    {
+      "id": "D2",
+      "text": "The Lantern Lord! Look at his dice!",
+      "target": "audio/voice/lines/D2.mp3",
+      "generation_id": "u8hR7Vx7kENlioWyqaXi",
+      "prompt": "[alert] The Lantern Lord! Look at his dice!",
+      "sha256": "785e67e46ee31898fbc0ffdf475868bef7f2088c1a2c0173dfe02ff8f38a1cac"
+    },
+    {
+      "id": "D3",
+      "text": "Two foes! They take turns!",
+      "target": "audio/voice/lines/D3.mp3",
+      "generation_id": "A6dPZX5ysXL6jL8iTZ7B",
+      "prompt": "[guiding] Two foes! They take turns!",
+      "sha256": "ed2c4477f3bfadf7aebbe788a15670739c4368098ef24b28020e042a5ff2f5c4"
+    },
+    {
+      "id": "D4",
+      "text": "Count on! Start from the number, then count the dots.",
+      "target": "audio/voice/lines/D4.mp3",
+      "generation_id": "camSrubF40Sre4og3uUJ",
+      "prompt": "[guiding] Count on! Start from the number, then count the dots.",
+      "sha256": "29bca102f1ea2ad0b8565ab40652748d2a8cc0303748158c8d793dbe206ed3da"
+    },
+    {
+      "id": "D5",
+      "text": "Tap a numbered die to see its dots.",
+      "target": "audio/voice/lines/D5.mp3",
+      "generation_id": "Kw5vkFBxPrKa6JRoFq7W",
+      "prompt": "[guiding] Tap a numbered die to see its dots.",
+      "sha256": "cae942f28c06de1680edeca79693f89ab46e9839b057448c325aa9c19236aeaa"
+    },
+    {
+      "id": "D7",
+      "text": "Let's try again!",
+      "target": "audio/voice/lines/D7.mp3",
+      "generation_id": "BPV0QkPyxyQ2Ht5VEj4X",
+      "prompt": "[reassuringly] Let's try again!",
+      "sha256": "76447422c2b1e3829000a27b8894d2bab34a45f3a4037dc8bc14e557d0bce84c"
+    },
+    {
+      "id": "D7_2",
+      "text": "One more go?",
+      "target": "audio/voice/lines/D7_2.mp3",
+      "generation_id": "zb5BovsHv6dVIwdEhbY8",
+      "prompt": "[reassuringly] One more go?",
+      "sha256": "1f04f56e39192fd59ff8838bf18d7925f4f16607ce6525ab07afe822cc77bece"
+    },
+    {
+      "id": "D8",
+      "text": "Just one left!",
+      "target": "audio/voice/lines/D8.mp3",
+      "generation_id": "pzpJ66YvyHeblbUzCiH3",
+      "prompt": "[warmly] Just one left!",
+      "sha256": "b94c7aa87c709959c35426686386beb5f8e512d57654f3aed2f03e1e2ebc4f96"
+    },
+    {
+      "id": "D8_2",
+      "text": "One down, one to go!",
+      "target": "audio/voice/lines/D8_2.mp3",
+      "generation_id": "vI561wGMrV1KAFf1OrcP",
+      "prompt": "[warmly] One down, one to go!",
+      "sha256": "a0ad320d1ac196ea54ff8801f062fda5d0b1d22aa4cb28c99c6cde978d9adb8a"
+    },
+    {
+      "id": "B1-lava",
+      "text": "The Skeleton Dragon! Watch out!",
+      "target": "audio/voice/lines/B1-lava.mp3",
+      "generation_id": "7lWZrkxZMZaxG8KaAHzg",
+      "prompt": "[alert] The Skeleton Dragon! Watch out!",
+      "sha256": "eaaa304d3db0beb16f45374b1ca13fe172be9d54800edcbcbee05ee0bd8b4a84"
+    },
+    {
+      "id": "B1-crystal",
+      "text": "It's the Knocker King! Watch your toes",
+      "target": "audio/voice/lines/B1-crystal.mp3",
+      "generation_id": "H7VFGUqwN8juf3qARtMa",
+      "prompt": "[alert] It's the Knocker King! [playfully] Watch your toes!",
+      "sha256": "9c16014c27a68e7a5005ba56d754a7d1f7986283505a8d091de2caf80fb04fe3"
+    },
+    {
+      "id": "B1-bog",
+      "text": "Look out! Jenny Greenteeth! Stay away from the water",
+      "target": "audio/voice/lines/B1-bog.mp3",
+      "generation_id": "4D5tiqXAFCPXXtZLYKka",
+      "prompt": "[cautiously] Look out! Jenny Greenteeth! Stay away from the water.",
+      "sha256": "a0c47b4adca0bda81f3a3ffe8ce7c97bd77df125749c95db19ed519ce91f0e50"
+    },
+    {
+      "id": "B1-mushroom",
+      "text": "Here comes the Green Man! We're not interested, Greenie!",
+      "target": "audio/voice/lines/B1-mushroom.mp3",
+      "direction": "she's addressing the green man scornfully in the second sentence",
+      "generation_id": "rt8pJ2vCMTRKScjQQGaq",
+      "prompt": "[alert] Here comes the Green Man! [mocking] We're not interested, Greenie!",
+      "sha256": "436698f11c49d27be779e3a064863d48da48cd0d445db0ef4382e160a68a9b5e"
+    },
+    {
+      "id": "B1-space",
+      "text": "It's Fenrir! What big teeth he has!",
+      "target": "audio/voice/lines/B1-space.mp3",
+      "generation_id": "TCZQnabECjpUbfiN43o7",
+      "prompt": "[alert] It's Fenrir! What big teeth he has!",
+      "sha256": "0b06ed801108c3a4b2888e79a994819fd56524329fcf90d11ef5e268d2683ad1"
+    },
+    {
+      "id": "B2-lava",
+      "text": "You beat the Skeleton Dragon!",
+      "target": "audio/voice/lines/B2-lava.mp3",
+      "generation_id": "YiIIibmLA6WpJ4D3H4s9",
+      "prompt": "[triumphant] You beat the Skeleton Dragon!",
+      "sha256": "2b04684606a8401769785f10a213da3fc28ea1394a7b1bb5ff1c764d753b7faf"
+    },
+    {
+      "id": "B2-lava_2",
+      "text": "That dragon's all rattled!",
+      "target": "audio/voice/lines/B2-lava_2.mp3",
+      "generation_id": "WJTlQgkkqQuYEb8mc3vP",
+      "prompt": "[triumphant] That dragon's all rattled!",
+      "sha256": "66fb3f1c8e66615f856b9d82b81280ee53d178a6f9451af8382e6f3759f40109"
+    },
+    {
+      "id": "B2-crystal",
+      "text": "You beat the Knocker King, and not a single toe squished",
+      "target": "audio/voice/lines/B2-crystal.mp3",
+      "generation_id": "P5LpG8NZV95gyOwLFa1G",
+      "prompt": "[delighted] You beat the Knocker King, [playfully] and not a single toe squished!",
+      "sha256": "d5b31155afc98a04c563058be860376d11dbe76473efe6d3a876966dd8191be6"
+    },
+    {
+      "id": "B2-crystal_2",
+      "text": "The mines are safe again!",
+      "target": "audio/voice/lines/B2-crystal_2.mp3",
+      "generation_id": "73kleUMDtTBXigugGGMm",
+      "prompt": "[triumphant] The mines are safe again!",
+      "sha256": "36bf7ba47894b5badeff26a410a292109191adb029f7b6ffa9b8902e853e5849"
+    },
+    {
+      "id": "B2-bog",
+      "text": "You beat Jenny Greenteeth! I thought you were a goner",
+      "target": "audio/voice/lines/B2-bog.mp3",
+      "generation_id": "Bagp9Pqyw6Wmz5cQBYyd",
+      "prompt": "[relieved] You beat Jenny Greenteeth! [playfully] I thought you were a goner.",
+      "sha256": "01d7fbc1b66711e34be034a58ea5de24a87ca5ff69a545a7790b93d91d1e3c88"
+    },
+    {
+      "id": "B2-bog_2",
+      "text": "We made it past Jenny!",
+      "target": "audio/voice/lines/B2-bog_2.mp3",
+      "generation_id": "Tgu0hVhhOj6y9MdJJNP2",
+      "prompt": "[triumphant] We made it past Jenny!",
+      "sha256": "9def6cc2d7980ab76371ac8dfed3a0c1dc0b2f92d965008e1834f8663c6d0f83"
+    },
+    {
+      "id": "B2-mushroom",
+      "text": "You beat the Green Man!",
+      "target": "audio/voice/lines/B2-mushroom.mp3",
+      "generation_id": "7tXczonaNkxkc5PeDRqU",
+      "prompt": "[triumphant] You beat the Green Man!",
+      "sha256": "920924e435676c411d0fd1e23d52d4690c98c6b1ad4e1b72c824d62b936e1239"
+    },
+    {
+      "id": "B2-mushroom_2",
+      "text": "The forest is safe!",
+      "target": "audio/voice/lines/B2-mushroom_2.mp3",
+      "generation_id": "KJXe4snRIjbUrOZGN4gn",
+      "prompt": "[triumphant] The forest is safe!",
+      "sha256": "16408f446bb7deadc850243ce8210c39058eb352e685cceb3bd4281f73cba717"
+    },
+    {
+      "id": "B2-space",
+      "text": "You beat Fenrir! That mangy wolf...",
+      "target": "audio/voice/lines/B2-space.mp3",
+      "generation_id": "nNah5CHghKLenGD4h1Wp",
+      "prompt": "[triumphant] You beat Fenrir! [mischievously] That mangy wolf...",
+      "sha256": "d4e1f1221dd2aab5368426728f6b236504b2c55a7f8b72a27cdc079e1ba03ce6"
+    },
+    {
+      "id": "B2-space_2",
+      "text": "We did it, all the way through space!",
+      "target": "audio/voice/lines/B2-space_2.mp3",
+      "generation_id": "zuSorfkwdaI3uKaPq5SS",
+      "prompt": "[triumphant] We did it, all the way through space!",
+      "sha256": "6cfcac6fd1e08afbd6781bd5fb741fa2e0a73abc07843c88406b119584e34abf"
+    },
+    {
+      "id": "B3",
+      "text": "Oh no!",
+      "target": "audio/voice/lines/B3.mp3",
+      "generation_id": "JgeaAlglsWvf5u7gLyiH",
+      "prompt": "[reassuringly] Oh no!",
+      "sha256": "43403bf14800bdb59f3fa84cc17f0962f286436863185fd653d141afb8839079"
+    },
+    {
+      "id": "B3_2",
+      "text": "That was a tough one!",
+      "target": "audio/voice/lines/B3_2.mp3",
+      "generation_id": "2CotAsmTB23GJZhQ4yu5",
+      "prompt": "[reassuringly] That was a tough one!",
+      "sha256": "546ca6f3255edb0255ffb730c8ec96bbadd70de27d6f3784cc79c169d94d555c"
+    },
+    {
+      "id": "B4",
+      "text": "What a haul!",
+      "target": "audio/voice/lines/B4.mp3",
+      "generation_id": "0nULJfUJT1WBJXYGXXQc",
+      "prompt": "[delighted] What a haul!",
+      "sha256": "7ba04658b503ad5bc9b6fefe6f0af37cfae34b13fd6acaef17cb1db98afead88"
+    },
+    {
+      "id": "B4_2",
+      "text": "Look at all those gems!",
+      "target": "audio/voice/lines/B4_2.mp3",
+      "generation_id": "LBd6LeqCZXu1o2c5CYpA",
+      "prompt": "[delighted] Look at all those gems!",
+      "sha256": "e0cb488ffbe2df9aa2a697e3241495f25c97fbec81df0ba891c4ed262c19a4bf"
+    },
+    {
+      "id": "B4_3",
+      "text": "A bucket full of treasure!",
+      "target": "audio/voice/lines/B4_3.mp3",
+      "generation_id": "wC65ATx5aTEb58sL3Jsv",
+      "prompt": "[delighted] A bucket full of treasure!",
+      "sha256": "8c3ee38163798b676505c50c21b288ce2c8938c978050584abf1e1ae344f6e6e"
+    },
+    {
+      "id": "H1",
+      "text": "Oh! It sank!",
+      "target": "audio/voice/lines/H1.mp3",
+      "generation_id": "L7Mdk7Lwn5P6XQfir8S6",
+      "prompt": "[reassuringly] Oh! It sank!",
+      "sha256": "b2be9e31cf4ac03d50028e914fa495f15c9c44c86b628592e545f85447202524"
+    },
+    {
+      "id": "H1_2",
+      "text": "Splash!",
+      "target": "audio/voice/lines/H1_2.mp3",
+      "generation_id": "KylK99d2vKkv7W00bEam",
+      "prompt": "[reassuringly] Splash!",
+      "sha256": "b96eb04276cee236671759c4ea9f90968ca3b60dcc3c69df91fd3776f52d6328"
+    },
+    {
+      "id": "H1_3",
+      "text": "Whoops!",
+      "target": "audio/voice/lines/H1_3.mp3",
+      "generation_id": "OSeDNTkH7JWKBfq6Iiob",
+      "prompt": "[reassuringly] Whoops!",
+      "sha256": "582af18ecb5decfa8a7e5d35cadabb68d3ae84337bef8903b4bd1febf50ddda5"
+    },
+    {
+      "id": "H7",
+      "text": "Your turn to count!",
+      "target": "audio/voice/lines/H7.mp3",
+      "generation_id": "dWqqTm8gNunGauY3xsXO",
+      "prompt": "[warmly] Your turn to count!",
+      "sha256": "191c1102e6832ce2e547114cf01c9a8fb62a52e7c2b45ed602431472d37fae4a"
+    },
+    {
+      "id": "R1",
+      "text": "A heart back!",
+      "target": "audio/voice/lines/R1.mp3",
+      "generation_id": "D2YxQ0WatBhy5AAtRQOL",
+      "prompt": "[warmly] A heart back!",
+      "sha256": "098129f9c23647b51cef714f90f3ea31a484e762b822e83c572d26f5ad8908de"
+    },
+    {
+      "id": "R1_2",
+      "text": "Feeling better?",
+      "target": "audio/voice/lines/R1_2.mp3",
+      "generation_id": "Okv2Q2Nu3SHEL1O6Bqea",
+      "prompt": "[warmly] Feeling better?",
+      "sha256": "706edd6e5ee47a5c6c7b2d06c3931bd787bf430c4e42ced1c3321fa6fc78c501"
+    },
+    {
+      "id": "R2",
+      "text": "One heart left!",
+      "target": "audio/voice/lines/R2.mp3",
+      "generation_id": "7sO3M9uc2Jqu1XdNZlZX",
+      "prompt": "[gently] One heart left!",
+      "sha256": "5617777aa6588eb6d87851cc607fdec1a2f132d892a4ff623261c4332e47da92"
+    },
+    {
+      "id": "R2_2",
+      "text": "Last heart. Take your time.",
+      "target": "audio/voice/lines/R2_2.mp3",
+      "generation_id": "xzmjw9aCGJbU33F2tih5",
+      "prompt": "[reassuring] Last heart. Take your time.",
+      "sha256": "0d87df685f792c534f4fd0984a5d27c1b1e71888b9cad9251e62696a75108379"
+    },
+    {
+      "id": "R3",
+      "text": "Let's start again!",
+      "target": "audio/voice/lines/R3.mp3",
+      "generation_id": "Xat6CzqXgGRZV5g4OqCv",
+      "prompt": "[reassuringly] Let's start again!",
+      "sha256": "fbc4f2403557959d73cd206710db550964169976f20981c63594e7a383cefd97"
+    },
+    {
+      "id": "R3_2",
+      "text": "Back to the start!",
+      "target": "audio/voice/lines/R3_2.mp3",
+      "generation_id": "ZfPdAuS9eHAiu1RS2Ufu",
+      "prompt": "[reassuringly] Back to the start!",
+      "sha256": "785cc7cb329489b8088eae5ebf2a3cc4427f420b1ec9a0688196fe782fba214d"
+    },
+    {
+      "id": "R3_3",
+      "text": "Ready to try again?",
+      "target": "audio/voice/lines/R3_3.mp3",
+      "generation_id": "dcNcZRomcNA2QNxpo8EF",
+      "prompt": "[reassuringly] Ready to try again?",
+      "sha256": "09a59c37ad36d4e7e818c9ec074087ae65744427001f6677dc9cb98c46b5bd03"
+    },
+    {
+      "id": "L1",
+      "text": "A new world!",
+      "target": "audio/voice/lines/L1.mp3",
+      "generation_id": "cjhOfZwStNA6ITs51foS",
+      "prompt": "[proudly] A new world!",
+      "sha256": "d3dd617e376f579c1aeb729daafe87a1422a8d1abc0baf82d3fbf908ea9a9cce"
+    },
+    {
+      "id": "L1_2",
+      "text": "Look where we can go now!",
+      "target": "audio/voice/lines/L1_2.mp3",
+      "generation_id": "Ut9oiwRvDiZbPJkKzDYY",
+      "prompt": "[proudly] Look where we can go now!",
+      "sha256": "33d64bac8c1f39e9567a8c2e61f0e122deee0c8c714e35f448263eff7c2e2643"
+    },
+    {
+      "id": "L2",
+      "text": "World complete!",
+      "target": "audio/voice/lines/L2.mp3",
+      "generation_id": "YJw3phdYdKIRWb0UMCbj",
+      "prompt": "[proudly] World complete!",
+      "sha256": "1268ee12697c769869d166fea0fdb6aa315ba86029e058a5c5c73a0651d26240"
+    },
+    {
+      "id": "L2_2",
+      "text": "You cleared this world!",
+      "target": "audio/voice/lines/L2_2.mp3",
+      "generation_id": "cBwYF3ZAERyJQ1ZRxTf1",
+      "prompt": "[proudly] You cleared this world!",
+      "sha256": "b570f8da6e6c8e133c38c288485bf8694484a7123045f73c5a86de123f65eaf8"
+    },
+    {
+      "id": "L3",
+      "text": "Yay! You did it!",
+      "target": "audio/voice/lines/L3.mp3",
+      "generation_id": "ZcKjs7pNkFWQmx3bTnCd",
+      "prompt": "[proudly] Yay! You did it!",
+      "sha256": "594363e7f72f0081144ff3172d7d519a5f3a088df500fa08d3a6716dbf506d0f"
+    },
+    {
+      "id": "L4",
+      "text": "Level one complete! Here comes Leo!",
+      "target": "audio/voice/lines/L4.mp3",
+      "generation_id": "M4KFMmPvoLaIOXNM1Xqa",
+      "prompt": "[triumphant] Level one complete! Here comes Leo!",
+      "sha256": "ce55e29d6bffd1970644108b5d4e14c87f4e93b99539c92466a66f07bb0246e0"
+    },
+    {
+      "id": "L4_2",
+      "text": "Ooh! Sir Tam is ready to play!",
+      "target": "audio/voice/lines/L4_2.mp3",
+      "generation_id": "aKaqaLdizJFXtJPUGvet",
+      "prompt": "[triumphant] Ooh! Sir Tam is ready to play!",
+      "sha256": "99f9263350ec41e188c23d0e86a87c4f02e4170acff8b0fd724f6879cfde1a39"
+    },
+    {
+      "id": "L4_3",
+      "text": "Wow! You found Blaze!",
+      "target": "audio/voice/lines/L4_3.mp3",
+      "generation_id": "BJcprkFZCVlS0mYIYpRA",
+      "prompt": "[triumphant] Wow! You found Blaze!",
+      "sha256": "401c5b40466fd4509e6f3f4ea8e3fdf6ef07fb8e972f6f7997a065ff769fa169"
+    },
+    {
+      "id": "L4_4",
+      "text": "Woohoo! Black Bolt is yours!",
+      "target": "audio/voice/lines/L4_4.mp3",
+      "generation_id": "3b8ofAdbQOmisIQLvvOf",
+      "prompt": "[triumphant] Woohoo! Black Bolt is yours!",
+      "sha256": "73bf75bf80ede2db597d87ba290b680519624ede3cce2d6310173ae080f11999"
+    },
+    {
+      "id": "L4_5",
+      "text": "Yay! You unlocked Plum Bolt!",
+      "target": "audio/voice/lines/L4_5.mp3",
+      "generation_id": "vEl9eOmxhonCCY3GsGcd",
+      "prompt": "[triumphant] Yay! You unlocked Plum Bolt!",
+      "sha256": "6e6ccbcb2255ca447a249258ce2bf96bcc53a48fca5391e721dd353d30d40c40"
+    },
+    {
+      "id": "L4_6",
+      "text": "You beat level six! Pink Bolt is ready!",
+      "target": "audio/voice/lines/L4_6.mp3",
+      "generation_id": "SUXgHrBTmvBPTjL0gZYW",
+      "prompt": "[triumphant] You beat level six! Pink Bolt is ready!",
+      "sha256": "7fb41ffa43bc6199b2959a903362fab976d702a8bccbdc248e9d9479f2eb60aa"
+    },
+    {
+      "id": "L4_7",
+      "text": "Level seven complete! You can multiply equal groups!",
+      "target": "audio/voice/lines/L4_7.mp3",
+      "generation_id": "5san4eEDqvpkWtJ8wnZp",
+      "prompt": "[triumphant] Level seven complete! You can multiply equal groups!",
+      "sha256": "99a6e3718fc70d743bc8e0eae23a5f7c4c7c94a63e42e6dc41b6f4a790168633"
+    },
+    {
+      "id": "L4_8",
+      "text": "Level eight complete! You found the missing factors!",
+      "target": "audio/voice/lines/L4_8.mp3",
+      "generation_id": "FqaXNBG7U7tpwaDz0bhs",
+      "prompt": "[triumphant] Level eight complete! You found the missing factors!",
+      "sha256": "5d3f2c1d36cf4e0eb687e49230da1a49f0be1dc38bc5deb9ab5bfb8a9159f209"
+    },
+    {
+      "id": "L4_9",
+      "text": "Level nine complete! You shared the dots equally!",
+      "target": "audio/voice/lines/L4_9.mp3",
+      "generation_id": "x3em1mJ31QFgO4cD6Z9j",
+      "prompt": "[triumphant] Level nine complete! You shared the dots equally!",
+      "sha256": "ab4ce854451d34e4ccd9b083289c7db6263beb13673a15b832e77b39e9b4f9bc"
+    },
+    {
+      "id": "L4_10",
+      "text": "You cleared level ten! All five worlds. What an adventure!",
+      "target": "audio/voice/lines/L4_10.mp3",
+      "generation_id": "6V6SlLTlsUVjvrBj56qN",
+      "prompt": "[triumphant] You cleared level ten! All five worlds. What an adventure!",
+      "sha256": "58117018eb53c5dc295f8dd3c0260e29bc1b56f2ae0f99289820115d5932601f"
+    },
+    {
+      "id": "L5",
+      "text": "You did it again!",
+      "target": "audio/voice/lines/L5.mp3",
+      "generation_id": "v2VpPE9ikzU46jP0f5Yb",
+      "prompt": "[proudly] You did it again!",
+      "sha256": "0254d8e4eae6f4a7d5a0f53d5d03ca2899b23def35948c2814bc7a6b673dc459"
+    },
+    {
+      "id": "L5_2",
+      "text": "Another win!",
+      "target": "audio/voice/lines/L5_2.mp3",
+      "generation_id": "k6T1Uie18URoTrMluuhx",
+      "prompt": "[proudly] Another win!",
+      "sha256": "506b0d48ec2b75dc3b00ff46e2ae4ead3661411e5e8036ca7306c6d57ba8e0cd"
+    },
+    {
+      "id": "S1",
+      "text": "It's yours!",
+      "target": "audio/voice/lines/S1.mp3",
+      "generation_id": "7kXGb1iAXUDopg7cxPRI",
+      "prompt": "[warmly] It's yours!",
+      "sha256": "adb042df7c069931f6bed922218b2c7e55e5fb3acb82b18879299742f7baefd5"
+    },
+    {
+      "id": "S1_2",
+      "text": "Great choice!",
+      "target": "audio/voice/lines/S1_2.mp3",
+      "generation_id": "2QSftRNJyTUNDkesZLZS",
+      "prompt": "[warmly] Great choice!",
+      "sha256": "d9ec7e18c6e5318b73e4aee03410283b5ca31afd5dd87f75300e0e17122b4972"
+    },
+    {
+      "id": "S1_3",
+      "text": "Ooh, I like it!",
+      "target": "audio/voice/lines/S1_3.mp3",
+      "generation_id": "lou1RCYcrpbNwbYQyMRt",
+      "prompt": "[warmly] Ooh, I like it!",
+      "sha256": "a5a53bd89d25d7bf25306a8130553a08b5530cad21e100ae8caba0c2a88ad5b4"
+    },
+    {
+      "id": "S2",
+      "text": "Not enough yet.",
+      "target": "audio/voice/lines/S2.mp3",
+      "generation_id": "IW5r72OkZTkDvZ5gFfJm",
+      "prompt": "[reassuringly] Not enough yet.",
+      "sha256": "63571108e62a607d49b70743c14792ec8d6e267e1f5d530d803f7fcee349baff"
+    },
+    {
+      "id": "S2_2",
+      "text": "Ooh, you need more for that one!",
+      "target": "audio/voice/lines/S2_2.mp3",
+      "generation_id": "D1m8169ZTocNBLnZL8Wc",
+      "prompt": "[reassuringly] Ooh, you need more for that one!",
+      "sha256": "26e63e4a105f316fa68d4f7348159575ac97f26b10eab115c22233a674eb95df"
+    },
+    {
+      "id": "S3",
+      "text": "All set!",
+      "target": "audio/voice/lines/S3.mp3",
+      "generation_id": "hvkg5rj0XU21HPVlIsFf",
+      "prompt": "[warmly] All set!",
+      "sha256": "67874751eb5677e2639d8aaee4e9791f6dd5db37a3e1906e108bbd1bafc4f478"
+    },
+    {
+      "id": "S3_2",
+      "text": "Looking good!",
+      "target": "audio/voice/lines/S3_2.mp3",
+      "generation_id": "mapzHmPVqR38WxQq1gW2",
+      "prompt": "[warmly] Looking good!",
+      "sha256": "4f81eb72a3ac7ce8d8323784eb35745b6c5637582d925f915fb0a0eeb1afe753"
+    },
+    {
+      "id": "A0",
+      "text": "Zero!",
+      "target": "audio/voice/lines/A0.mp3",
+      "generation_id": "LSgFH8DfxMniuO9Qymu6",
+      "prompt": "[brightly] Zero!",
+      "sha256": "cd43a5daba348ad44951e6389f39e9a171ccafdc25b31bf81a205a4332144be0"
+    },
+    {
+      "id": "A1",
+      "text": "One!",
+      "target": "audio/voice/lines/A1.mp3",
+      "generation_id": "n5cG4DefgbUQkl1HNQDH",
+      "prompt": "[brightly] One!",
+      "sha256": "957f6c888d989667cb70e6c154cab4ee003d11d3ca3733219eace2d99d096814"
+    },
+    {
+      "id": "A2",
+      "text": "Two!",
+      "target": "audio/voice/lines/A2.mp3",
+      "generation_id": "xfkb8I3T8FTKu3ZOBAoq",
+      "prompt": "[brightly] Two!",
+      "sha256": "af077c05ffe66200502f3dbbb34eb37a024db6033ea66998e7f8d57715b53b6d"
+    },
+    {
+      "id": "A3",
+      "text": "Three!",
+      "target": "audio/voice/lines/A3.mp3",
+      "generation_id": "VgbdBS0VDbP9PEOliPe1",
+      "prompt": "[brightly] Three!",
+      "sha256": "53a0561d1c6202c7d901c50a739989c58e3bfb7598627c3ca2df58e4a8ec212b"
+    },
+    {
+      "id": "A4",
+      "text": "Four!",
+      "target": "audio/voice/lines/A4.mp3",
+      "generation_id": "W1eRayHxzySl44Mo8KAb",
+      "prompt": "[brightly] Four!",
+      "sha256": "2917718f0d989ca2bc217b1ea0c3cade97c1fa753a7be6efc9a3bbb062d082ac"
+    },
+    {
+      "id": "A5",
+      "text": "Five!",
+      "target": "audio/voice/lines/A5.mp3",
+      "generation_id": "tPqaN0k1au84RkmAtm8V",
+      "prompt": "[brightly] Five!",
+      "sha256": "6035f70d3c45fe8c8f0c777a16b32e06b417a04f2f01c4f11017ffa4dd2f0b41"
+    },
+    {
+      "id": "A6",
+      "text": "Six!",
+      "target": "audio/voice/lines/A6.mp3",
+      "generation_id": "iv4kjdHSMAt0nuL16KJJ",
+      "prompt": "[brightly] Six!",
+      "sha256": "08c45b7e18009dbeceb58621c4d6efa86856e9d985b5c406e7989440f553e578"
+    },
+    {
+      "id": "A7",
+      "text": "Seven!",
+      "target": "audio/voice/lines/A7.mp3",
+      "generation_id": "MscG96489MCFTyngQpnj",
+      "prompt": "[brightly] Seven!",
+      "sha256": "fae3c3afd3ea12b8f3e250f3a87ce65d064374ce54f2bcf905a133153c842959"
+    },
+    {
+      "id": "A8",
+      "text": "Eight!",
+      "target": "audio/voice/lines/A8.mp3",
+      "generation_id": "nG23EPQtIZ8by0ybViyB",
+      "prompt": "[brightly] Eight!",
+      "sha256": "9fbf1ed4184222971ba1015d83b4f433161d2c4110292da062872154d62596f5"
+    },
+    {
+      "id": "A9",
+      "text": "Nine!",
+      "target": "audio/voice/lines/A9.mp3",
+      "generation_id": "63OleqkVlaVXLsgevd03",
+      "prompt": "[brightly] Nine!",
+      "sha256": "67d163ecf612a63d950bb9409ff1e3ddfbae94ce09af2c5bc9a49ba2547551e3"
+    },
+    {
+      "id": "A10",
+      "text": "Ten!",
+      "target": "audio/voice/lines/A10.mp3",
+      "generation_id": "lwA1xIQqJ7JxtxZwE1ws",
+      "prompt": "[brightly] Ten!",
+      "sha256": "5252ec7a58b4b73785f974afe34bcb6196b2f5384ccc749e2834eccd42d8750f"
+    },
+    {
+      "id": "A11",
+      "text": "Eleven!",
+      "target": "audio/voice/lines/A11.mp3",
+      "generation_id": "1ePIEMVfWpKh2JXxL322",
+      "prompt": "[brightly] Eleven!",
+      "sha256": "94fbce557714e73dbf7c7be065dc87ff7187afdf331a9ecb70ea50a241b36ddf"
+    },
+    {
+      "id": "A12",
+      "text": "Twelve!",
+      "target": "audio/voice/lines/A12.mp3",
+      "generation_id": "sNORTXHMccHPj7z8SMMR",
+      "prompt": "[brightly] Twelve!",
+      "sha256": "51beb9bbea21f705f1a9962eb625a932df610886994e75f69cae2257ef16f230"
+    },
+    {
+      "id": "A13",
+      "text": "Thirteen!",
+      "target": "audio/voice/lines/A13.mp3",
+      "generation_id": "LD4LPXcwLUQmFvgksATj",
+      "prompt": "[brightly] Thirteen!",
+      "sha256": "016ad10fc21b53f00ace8f7529c9ad911d71750664e286e0ce9440dc2fb41dd2"
+    },
+    {
+      "id": "A14",
+      "text": "Fourteen!",
+      "target": "audio/voice/lines/A14.mp3",
+      "generation_id": "jglInEflhytnLvDjjVEo",
+      "prompt": "[brightly] Fourteen!",
+      "sha256": "5dc4f8f37bd6abfba173a24d7ef8cfd45621ab116c1083e40c3c553d45b9ee03"
+    },
+    {
+      "id": "A15",
+      "text": "Fifteen!",
+      "target": "audio/voice/lines/A15.mp3",
+      "generation_id": "dWwx0ioJUwmDw1FBgFod",
+      "prompt": "[brightly] Fifteen!",
+      "sha256": "64e9f10a7674e1c93007409837dc631e153ab49e2f1f1f961d3a173feb222cfd"
+    },
+    {
+      "id": "A16",
+      "text": "Sixteen!",
+      "target": "audio/voice/lines/A16.mp3",
+      "generation_id": "3REuJ2l6REKqHFhnl6ko",
+      "prompt": "[brightly] Sixteen!",
+      "sha256": "326b2810fd39ff8fca896ab6a41931d19574944b4a251513e4f7cfdc6214f810"
+    },
+    {
+      "id": "A17",
+      "text": "Seventeen!",
+      "target": "audio/voice/lines/A17.mp3",
+      "generation_id": "5sLwTZjwnhqtIMolqRmk",
+      "prompt": "[brightly] Seventeen!",
+      "sha256": "3309b6d3d301533271d1b2ca83bbca4d12d49728a0caaa4515dc4615368a28e0"
+    },
+    {
+      "id": "A18",
+      "text": "Eighteen!",
+      "target": "audio/voice/lines/A18.mp3",
+      "generation_id": "S9C2005DOjQXTNmRVLEJ",
+      "prompt": "[brightly] Eighteen!",
+      "sha256": "f09250f561405245ff73fdd753a9f79e99d2c2ed8c0af938c9fa692036b6b7f4"
+    },
+    {
+      "id": "A19",
+      "text": "Nineteen!",
+      "target": "audio/voice/lines/A19.mp3",
+      "generation_id": "BUsG67OdPPCiDOD6zDgC",
+      "prompt": "[brightly] Nineteen!",
+      "sha256": "acbd67e3a4f2bea07bf561e31f8a524f50c06c47ce77e37e3d8e9d878bfaa112"
+    },
+    {
+      "id": "A20",
+      "text": "Twenty!",
+      "target": "audio/voice/lines/A20.mp3",
+      "generation_id": "bOEgpGultXwKSVzm0Bpa",
+      "prompt": "[brightly] Twenty!",
+      "sha256": "d808e1fc845d37fc3496085934a615cc57d4be980766aaab0bf4f21efc350950"
+    },
+    {
+      "id": "A21",
+      "text": "Twenty-one!",
+      "target": "audio/voice/lines/A21.mp3",
+      "generation_id": "grxO8q8Ir1yjwGjaAHWR",
+      "prompt": "[brightly] Twenty-one!",
+      "sha256": "b91ab5ce0fd38e2af5e16823fac11539bacb9a8b713fb7db319c9a64bdfe1167"
+    },
+    {
+      "id": "A22",
+      "text": "Twenty-two!",
+      "target": "audio/voice/lines/A22.mp3",
+      "generation_id": "2DfLebwehFntAYB6D1G7",
+      "prompt": "[brightly] Twenty-two!",
+      "sha256": "ad65cee037c145c39b39459b8af54b14d2e960053a2818e7df029437f492fa17"
+    },
+    {
+      "id": "A23",
+      "text": "Twenty-three!",
+      "target": "audio/voice/lines/A23.mp3",
+      "generation_id": "riLomyHUMyb9rbfqhszM",
+      "prompt": "[brightly] Twenty-three!",
+      "sha256": "701e7d47b6a53979b3d21fdb7be560a2c5b44eec3ad1a18e3537d9965b53477f"
+    },
+    {
+      "id": "A24",
+      "text": "Twenty-four!",
+      "target": "audio/voice/lines/A24.mp3",
+      "generation_id": "kFZ1HUd5tPiGwlqrjklD",
+      "prompt": "[brightly] Twenty-four!",
+      "sha256": "6802d692587691a480bfe19505ab678e0fa6ea80d14f4b4daadd9fd16e51c62c"
+    },
+    {
+      "id": "Q0",
+      "text": "Zero.",
+      "target": "audio/voice/lines/Q0.mp3",
+      "generation_id": "O3MsiUc9NwaOO7OGCc2p",
+      "prompt": "[evenly] Zero.",
+      "sha256": "0acd8b9d9a32b6b4c57231bc8270612dc73cc0939ec83550adee18fb35f88a80"
+    },
+    {
+      "id": "Q1",
+      "text": "One.",
+      "target": "audio/voice/lines/Q1.mp3",
+      "generation_id": "1dVvxROv8N593HClTFOG",
+      "prompt": "[evenly] One.",
+      "sha256": "19259288d2b8a871a0d3cfaa07f903f443cf75e1340f4e78edb187c144b74fbe"
+    },
+    {
+      "id": "Q2",
+      "text": "Two.",
+      "target": "audio/voice/lines/Q2.mp3",
+      "generation_id": "Au22bXQy2WxbvY0r0Hia",
+      "prompt": "[evenly] Two.",
+      "sha256": "a402e7ce850b17db397c0b418ff385935dc3c62e52def009f7541c1861db92f1"
+    },
+    {
+      "id": "Q3",
+      "text": "Three.",
+      "target": "audio/voice/lines/Q3.mp3",
+      "generation_id": "C7J6ueUGFRohrAq0t3cw",
+      "prompt": "[evenly] Three.",
+      "sha256": "172b82e7fc25f472d5ec3e7d57196cf60862d4a9672233fa80fcd4d5dae879d3"
+    },
+    {
+      "id": "Q4",
+      "text": "Four.",
+      "target": "audio/voice/lines/Q4.mp3",
+      "generation_id": "pHIESvUcDXVWE6SDEtb6",
+      "prompt": "[evenly] Four.",
+      "sha256": "2fceaa9be07be1f768ddabfdbc4850d78c7a7c4efdf7f8b161c40ef94a0692d3"
+    },
+    {
+      "id": "Q5",
+      "text": "Five.",
+      "target": "audio/voice/lines/Q5.mp3",
+      "generation_id": "w7MromFtKEgM8yY6lfQ4",
+      "prompt": "[evenly] Five.",
+      "sha256": "2480f2923a4ebad471995230397078cc0b489d6c9946d235434ffbf514185f2c"
+    },
+    {
+      "id": "Q6",
+      "text": "Six.",
+      "target": "audio/voice/lines/Q6.mp3",
+      "generation_id": "JceL5emX0HaIUkArfbeh",
+      "prompt": "[evenly] Six.",
+      "sha256": "e09aa7e1261c212bcb48f9ac2c66f2cb5e275854e9ad2f07c5d41c6fc7a99903"
+    },
+    {
+      "id": "Q7",
+      "text": "Seven.",
+      "target": "audio/voice/lines/Q7.mp3",
+      "generation_id": "CYxOCOFuTbRBgZDRZL1V",
+      "prompt": "[evenly] Seven.",
+      "sha256": "60fc029aab41a3be4c18a74773c2696cba7522e33535b8612f57080fa9373879"
+    },
+    {
+      "id": "Q8",
+      "text": "Eight.",
+      "target": "audio/voice/lines/Q8.mp3",
+      "generation_id": "0u7AYxiSwCbbIoneV9MM",
+      "prompt": "[evenly] Eight.",
+      "sha256": "c5909ea6671ef958999b544ffae05fd2156e493c61bbc45d811363de50697d4d"
+    },
+    {
+      "id": "Q9",
+      "text": "Nine.",
+      "target": "audio/voice/lines/Q9.mp3",
+      "generation_id": "CmRyRbOiMPc6BwXSQi7u",
+      "prompt": "[evenly] Nine.",
+      "sha256": "e883e9ebeed8afe4a93e53cab09b1e61d1f3c773b03bea47b702b804b10cb54e"
+    },
+    {
+      "id": "Q10",
+      "text": "Ten.",
+      "target": "audio/voice/lines/Q10.mp3",
+      "generation_id": "rJW8La9Ue3AumkHZzGJU",
+      "prompt": "[evenly] Ten.",
+      "sha256": "da84cfcae451cf2ce252fdde625219542614f96eb15c569a501e690cbaf3eb14"
+    },
+    {
+      "id": "Q11",
+      "text": "Eleven.",
+      "target": "audio/voice/lines/Q11.mp3",
+      "generation_id": "ZMJeTN7ouY1kPlbs5tOX",
+      "prompt": "[evenly] Eleven.",
+      "sha256": "9217f3f076b7bc57a3e850c2039f186869a9c90c3cc0310c98679c66ed15be43"
+    },
+    {
+      "id": "Q12",
+      "text": "Twelve.",
+      "target": "audio/voice/lines/Q12.mp3",
+      "generation_id": "ilnMht3UaEqDxBw8VqjM",
+      "prompt": "[evenly] Twelve.",
+      "sha256": "ab27de819573e5e259e2f9792c49ed1c677e6481e9b9b141270ee9f5b423034a"
+    },
+    {
+      "id": "Q13",
+      "text": "Thirteen.",
+      "target": "audio/voice/lines/Q13.mp3",
+      "generation_id": "Kouexp3bFxKM7izBfGHG",
+      "prompt": "[evenly] Thirteen.",
+      "sha256": "4bdcea9f87d23c004e32b8bd83583d694bbfd0624940c5692807a74057767f4a"
+    },
+    {
+      "id": "Q14",
+      "text": "Fourteen.",
+      "target": "audio/voice/lines/Q14.mp3",
+      "generation_id": "X6vBakDwN7SrVUowgJM7",
+      "prompt": "[evenly] Fourteen.",
+      "sha256": "4a8d5358ff410bedc9f5d9507102ac570aae4fd434217e2568a1291d24635ff7"
+    },
+    {
+      "id": "Q15",
+      "text": "Fifteen.",
+      "target": "audio/voice/lines/Q15.mp3",
+      "generation_id": "Xw6SUYNGZ3ocjD4ss4ry",
+      "prompt": "[evenly] Fifteen.",
+      "sha256": "edc8eb0d3dcc80474594c1236c2b1834af815cad0a74ca86687f414edee847e2"
+    },
+    {
+      "id": "Q16",
+      "text": "Sixteen.",
+      "target": "audio/voice/lines/Q16.mp3",
+      "generation_id": "5goJqklCIzIi4Z36gEmc",
+      "prompt": "[evenly] Sixteen.",
+      "sha256": "a228856564eba8c6e4543bd670a50d26b745a636b83ee462974d4cfa85f1c8db"
+    },
+    {
+      "id": "Q17",
+      "text": "Seventeen.",
+      "target": "audio/voice/lines/Q17.mp3",
+      "generation_id": "LyP1mSOel6wn9HQlMqkp",
+      "prompt": "[evenly] Seventeen.",
+      "sha256": "dd6bb111cc85deff8a6fbd8c71f08d4752285704c9f17a9e5c7da5166f970ef1"
+    },
+    {
+      "id": "Q18",
+      "text": "Eighteen.",
+      "target": "audio/voice/lines/Q18.mp3",
+      "generation_id": "unl8xPy3KkA4GmFauC6e",
+      "prompt": "[evenly] Eighteen.",
+      "sha256": "3af9f1dad51e925bdf2f97a1ff53ad799a5aff487cd4cbbbad97f4b7325f48fc"
+    },
+    {
+      "id": "Q19",
+      "text": "Nineteen.",
+      "target": "audio/voice/lines/Q19.mp3",
+      "generation_id": "cU2X9sF2QKbTL7Qb6q6O",
+      "prompt": "[evenly] Nineteen.",
+      "sha256": "82ba5e219a468b9ea8c27eea8218072a32cd96b7ffbf0e50b837caf6a34f143a"
+    },
+    {
+      "id": "Q20",
+      "text": "Twenty.",
+      "target": "audio/voice/lines/Q20.mp3",
+      "generation_id": "uKl7lG7CWJRtrY7gzjjg",
+      "prompt": "[evenly] Twenty.",
+      "sha256": "1dbdd3ef2942b563af88642ae038cf572534843edaf9a2174d17051eb9c4ae7d"
+    },
+    {
+      "id": "Q21",
+      "text": "Twenty-one.",
+      "target": "audio/voice/lines/Q21.mp3",
+      "generation_id": "7I24zqwcNAoiJKTTTcma",
+      "prompt": "[evenly] Twenty-one.",
+      "sha256": "0e77e0d098d23ae0c2340b55e220673c0de838b66c9738012d0c303919482f1d"
+    },
+    {
+      "id": "Q22",
+      "text": "Twenty-two.",
+      "target": "audio/voice/lines/Q22.mp3",
+      "generation_id": "L3Txw03aFKTYotP5M5Fz",
+      "prompt": "[evenly] Twenty-two.",
+      "sha256": "f984a8442746424aca0c3f5a169cd03df44241350d0bd4d51fd7dfce17b330ec"
+    },
+    {
+      "id": "Q23",
+      "text": "Twenty-three.",
+      "target": "audio/voice/lines/Q23.mp3",
+      "generation_id": "WnVaqhVv1wkXVTiiDCkV",
+      "prompt": "[evenly] Twenty-three.",
+      "sha256": "aa5548fe267ce5ffc8ce0741348fc2ad7401f5acdffe63bcaa1cd87b0220908e"
+    },
+    {
+      "id": "Q24",
+      "text": "Twenty-four.",
+      "target": "audio/voice/lines/Q24.mp3",
+      "generation_id": "jE8KAYJr8vhgcL7W55Z6",
+      "prompt": "[evenly] Twenty-four.",
+      "sha256": "5235ff778bec270854e53a2ff92e6b59ef9eb19bcc2945eff505bd02498f7148"
+    },
+    {
+      "id": "placeholder-yay",
+      "text": "Yay!",
+      "target": "audio/voice/ellwynn/placeholder-yay.mp3",
+      "generation_id": "OJcFK2GVGwNryEmeGUtr",
+      "prompt": "[happy] Yay!",
+      "sha256": "8063da45295bcf45d57190f0327754e778c740104b21ef3f91f74fcf8dcecba3"
+    },
+    {
+      "id": "placeholder-woohoo",
+      "text": "Woo-hoo!",
+      "target": "audio/voice/ellwynn/placeholder-woohoo.mp3",
+      "generation_id": "6q2MOct4OYhogIPJVT05",
+      "prompt": "[happy] Woo-hoo!",
+      "sha256": "37d1626c0238c56ce4d104832c5d4a37e55eba2af42abbe8865b080e928457a8"
+    },
+    {
+      "id": "placeholder-letsgo",
+      "text": "Let's go!",
+      "target": "audio/voice/ellwynn/placeholder-letsgo.mp3",
+      "generation_id": "zcCaXOeBNdSQX5o1kzHC",
+      "prompt": "[happy] Let's go!",
+      "sha256": "2af09cd72707979afaf7dde5323fa3df0b654c9b16da4d7fd314570f200f84e3"
+    },
+    {
+      "id": "D9",
+      "text": "Look who’s here! The Hedley Kow!",
+      "target": "audio/voice/lines/D9.mp3",
+      "generation_id": "sbt3T7vbJ9w9Q4SSh3oG",
+      "prompt": "[surprised] Look who’s here! The Hedley Kow!",
+      "sha256": "30efa8b6046a6bf8df3902107ca68a6082dc943a5fb3fc7759df2ff753e24896"
+    },
+    {
+      "id": "D10",
+      "text": "Here comes Ratatoskr!",
+      "target": "audio/voice/lines/D10.mp3",
+      "generation_id": "NmXHTWMrl9Z33rWzRfYn",
+      "prompt": "[playfully] Here comes Ratatoskr!",
+      "sha256": "1d8c65198dd0fed88617b0cfd47f9b6b861cd0fafc5fafd8b81c7dd9df3d6a5b"
+    }
+  ]
+}

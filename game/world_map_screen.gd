@@ -77,7 +77,7 @@ var _sneeze_at := -10.0
 var _last_pat := -10.0
 var _pats := 0
 ## What Ellwynn says first, after a boss (Ellwynn.after_boss_lines): [[cue, take]],
-## each after the one before is done, then "Pick a world!" (P1).
+## with "Pick a world!" (P1) available by tapping.
 var lines: Array = []
 var _picked := false
 
@@ -130,7 +130,7 @@ func _ready() -> void:
 			ell.prompt("P2")  # locked: beat the one before it first
 
 
-## After a boss, her lines in turn (L1 to L5), then the prompt (P1). Each
+## After a boss, her lines in turn (L1 to L5). Each
 ## waits for the one before (the menu's "Let's go!" too), and stops once a
 ## world is picked or the map is gone.
 func _speak() -> void:
@@ -138,14 +138,19 @@ func _speak() -> void:
 	if ell == null:
 		return
 	for l in lines:
-		await ell.wait_quiet(4.0)
+		await ell.wait_quiet()
 		if _picked or not is_inside_tree():
 			return
 		if int(l[1]) > 0:
 			ell.cue_take(String(l[0]), int(l[1]))
+		elif lines.size() > 1:
+			ell.event_line(String(l[0]))
 		else:
 			ell.cue_play(String(l[0]))
-	await ell.wait_quiet(4.0)
+	if not lines.is_empty():
+		ell.remember_prompt("P1")
+		return
+	await ell.wait_quiet()
 	if _picked or not is_inside_tree():
 		return
 	ell.prompt("P1")

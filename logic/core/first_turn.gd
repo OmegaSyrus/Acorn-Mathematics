@@ -110,6 +110,13 @@ static func world_number_cue(prefix: String, world_id: String) -> String:
 	return "%s%d" % [prefix, (i if i >= 0 else 0) + 1]
 
 
+## D4 and D5 are lessons, so their character introductions come first.
+static func miniboss_cues(world: String, lesson_applies: bool) -> Array:
+	var cue := world_number_cue("D", world)
+	var intro: String = {"D4": "D9", "D5": "D10"}.get(cue, cue)
+	return [intro, cue] if intro != cue and lesson_applies else [intro]
+
+
 ## True on the first roll of the level's own math after its warm-up.
 static func warmup_done(stage_before: Dictionary, stage_now: Dictionary) -> bool:
 	return bool(stage_before.get("warmup", false)) and not bool(stage_now.get("warmup", false))

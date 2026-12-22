@@ -800,6 +800,24 @@
    "bubble": ""
   },
   {
+   "id": "D9",
+   "when": "Mushroom Forest miniboss on every level. Plays before D4 when the dice support counting on.",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Look who’s here! The Hedley Kow!",
+   "bubble": ""
+  },
+  {
+   "id": "D10",
+   "when": "Space miniboss on every level. Plays before D5 when the dice can reveal dots.",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Here comes Ratatoskr!",
+   "bubble": ""
+  },
+  {
    "id": "D4",
    "when": "Mushroom Forest miniboss, Levels 3, 4 and 6. Start at a numeral and add the visible dots.",
    "need": "basic",

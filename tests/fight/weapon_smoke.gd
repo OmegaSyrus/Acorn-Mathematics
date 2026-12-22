@@ -11,6 +11,46 @@ var won := false
 var saw_release := false
 
 
+func _check_soundscape() -> bool:
+	# Duck only the two voice bands, even when a number interrupts a line.
+	Music.play_world("bog")
+	Ellwynn._duck()
+	await Music._duck_fade.finished
+	if not is_equal_approx(Music._duck_db, 2.0):
+		return false
+	Ellwynn._duck(Ellwynn.ANSWER_DUCK_DB)
+	await Music._duck_fade.finished
+	if not is_equal_approx(Music._duck_db, 3.0) or Music._presence_high.gain >= 1.0 or Music._body_high.gain >= 1.0:
+		return false
+	if Music.player.volume_db != Music.VOLUME_DB or Music.ambience.volume_db != Music.AMBIENCE_DB:
+		return false
+	Ellwynn._unduck()
+	await Music._duck_fade.finished
+	for effect in [Music._body_low, Music._body_high, Music._presence_low, Music._presence_high]:
+		if not is_equal_approx(effect.gain, 1.0):
+			return false
+	for world in Music.WORLDS:
+		Music.play_world(world)
+		var bed: AudioStream = Music.ambience.stream
+		if not Music.ambience.playing or not bed.loop or bed.resource_path.get_file() != world + ".ogg":
+			return false
+		if Music.ambience.bus != Music.player.bus or Music.player.bus == &"Master":
+			return false
+		Music.pause()
+		if not Music.ambience.stream_paused:
+			return false
+		Music.resume()
+		if Music.ambience.stream_paused or Music.ambience.stream != bed:
+			return false
+		Music.play_boss(world)
+		if Music.ambience.playing or Music.ambience.stream != null:
+			return false
+	Music.play_world("bog")
+	Music.play_menu()
+	Music.stop()
+	return not Music.ambience.playing
+
+
 func _preview(label: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -85,12 +125,17 @@ func _fight(save: Dictionary, foe: String, answers: Array, hearts: int, final_he
 func _ready() -> void:
 	preload("res://game/input_setup.gd").register()
 	position = ((get_viewport_rect().size - Vector2(960, 540)) / 2.0).round()
+	if not await _check_soundscape():
+		push_error("World ambience, pause, duck or boss transition failed")
+		get_tree().quit(1)
+		return
 	var save := SaveData.new_profile("weapon_test")
 	SaveData.add_gems(save, 25)
 	var shop := StoreScreen.new()
 	shop.persist = false
 	shop.setup(save)
 	add_child(shop)
+	_pick(shop, "card", "robodragon")
 	_pick(shop, "tab", "weapon")
 	await get_tree().process_frame
 	await _preview("shop")
@@ -171,6 +216,13 @@ func _ready() -> void:
 		push_error("Staff release visible: %s, final charge: %d" % [saw_release, save.staff_charge])
 		get_tree().quit(1)
 		return
+	for id in ["enemy_bog_miniboss", "enemy_blorp", "enemy_craggy", "hero_robodragon",
+			"weapon_acorn_shield", "weapon_bow_draw", "weapon_bow", "weapon_frost_wand",
+			"weapon_sword", "weapon_warhammer", "weapon_magic_staff", "weapon_boomerang", "buy", "equip"]:
+		if not Beeper._last_take.has(id):
+			push_error("Missing sound during shop and fights: " + id)
+			get_tree().quit(1)
+			return
 	Ellwynn.stop_voice()
 	Ellwynn.player.stream = null
 	for player in Beeper.get_children():

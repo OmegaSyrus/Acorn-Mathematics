@@ -110,9 +110,6 @@ const BAR := Rect2(140, 516, 680, 10)
 const DEBUG_CORNER := Rect2(120, 0, 90, 60)
 const FLICK_PX := 24.0
 const HOP_S := 0.34
-## The longest the crossing holds the dice for Ellwynn's count-on after a
-## wrong stone (a 6 + 6 count runs about 8 s from the pick).
-const COUNT_HOLD_S := 6.0
 const INK := Color(0.96, 0.94, 0.9)
 const DARK := Color(0.07, 0.04, 0.08)
 const PALE := Color(0.82, 0.9, 1.05)  # the worried dragon goes a little pale
@@ -694,6 +691,7 @@ func _fight() -> void:
 	if won and mid_duel:
 		_save_progress()
 		PlayLog.event("checkpoint", {"pos": run.pos, "attempt": run.attempt})
+		Beeper.play("checkpoint", -6.0)
 		tutor.event("R4")
 	if won and not debug_jump:
 		# its card in the monster book, at this Level (the level's "num")
@@ -707,8 +705,10 @@ func _fight() -> void:
 		await _fade_to(0.0)
 		# the second monster of the crossing: she stops counting the pips
 		# tapped (a line to say so only once one is recorded)
-		if str(run.grade.get("dice", "")) not in ["first", "number_dots"] and CountHelp.just_went_quiet(run.monsters_beaten()):
-			Ellwynn.say_own(CountHelp.COUNT_QUIET)
+		if run.grade.get("move", {}).get("draw", "") != "fact" \
+				and str(run.grade.get("dice", "")) not in ["first", "number_dots"] \
+				and CountHelp.just_went_quiet(run.monsters_beaten()):
+			tutor.event(CountHelp.COUNT_QUIET)
 		await _happy()
 		if out.has("walk"):
 			_save_progress()
@@ -724,9 +724,7 @@ func _cleared() -> void:
 	cleared_banner = true
 	_cheer("Yes!")
 	# the far shore, the star for no heart lost, then the door
-	tutor.event("C6")
-	if not run.hurt:
-		tutor.event("C7")
+	tutor.event("C6" if run.hurt else "C7")
 	await _wait(0.5)
 	_cheer("Yes!")
 	question = ""
@@ -1080,7 +1078,7 @@ func _count_step(st: Dictionary, gen: int) -> bool:
 ## the dice she lights stay on screen. Her count runs on timers, so this
 ## ends the same with the sound off.
 func _count_settle() -> void:
-	var until := Time.get_ticks_msec() + int(COUNT_HOLD_S * 1000.0)
+	var until := Time.get_ticks_msec() + int(Ellwynn.COUNT_HOLD_S * 1000.0)
 	while Ellwynn.is_counting() and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 
