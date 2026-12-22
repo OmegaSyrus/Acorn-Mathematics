@@ -9,8 +9,10 @@ enum Kind {
 	DIE_AND_TARGET, ## Sapling: a die and a target, the missing number.
 	MOVE_AND_SLIP,  ## Oak: a move die and a red slip die, the difference.
 	PLUS_MINUS,     ## Level 2 ramp sheet: green dice added, the last (red) die taken away.
+	FACT,           ## Multiplication, missing factor or exact division.
 }
 
+var fact := {}
 var grade: int
 var kind: int
 ## The dice the monster swings with. Oak: [move, slip]. PLUS_MINUS: the
@@ -31,7 +33,7 @@ func is_right(index: int) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"grade": grade,
 		"kind": kind,
 		"dice": dice.duplicate(),
@@ -40,3 +42,6 @@ func to_dict() -> Dictionary:
 		"choices": choices.duplicate(),
 		"answer_index": answer_index,
 	}
+	if not fact.is_empty():
+		out["fact"] = fact.duplicate(true)
+	return out

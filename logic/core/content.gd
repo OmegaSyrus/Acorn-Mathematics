@@ -57,13 +57,23 @@ const LEVELS_PATH := "res://content/levels.json"
 ## move.part_moves. Every level gets a 2-stage "ramp": 3 warm-up guesses at
 ## the step before's math, then its own (Phase 1 of the ship plan,
 ## 2026-11-16), and a "monster_fight" (the step before's fight).
-static func levels() -> Dictionary:
+static func levels(legacy_moves := false, prior_facts := false) -> Dictionary:
 	var out := {}
 	var data = JsonUtil.load_file(LEVELS_PATH)
 	if data == null:
 		return out
 	for l in data["levels"]:
 		out[int(l["id"])] = l
+	# Existing crossings have an immutable sequence of landing distances.
+	# Rebuild their original warm-ups and mix parts only for that attempt.
+	if legacy_moves or prior_facts:
+		var previous: Dictionary = JsonUtil.load_file("res://content/legacy_moves_v3.json")
+		for key in previous:
+			out[int(key)].move = previous[key]
+	if legacy_moves:
+		var old: Dictionary = JsonUtil.load_file("res://content/legacy_moves_v2.json")
+		for key in old:
+			out[int(key)]["move"] = old[key]
 	for id in out:
 		var mv: Dictionary = out[id]["move"]
 		if mv["draw"] == "mix" and not mv.has("part_moves"):
@@ -82,7 +92,7 @@ const WARM_UP_GUESSES := 3
 
 ## The level path: Level 1 in every world in map order (Lava, Crystal, Bog,
 ## Mushroom, Space), then Level 2 from Lava again, and so on. Each step is
-## one place on the 30-step ladder.
+## one place on the 50-step ladder.
 static func level_path(levels_by_id: Dictionary) -> Array:
 	var order := {}
 	var ws := worlds()
@@ -162,12 +172,12 @@ static func level_id(world_id: String, num: int) -> int:
 
 
 ## How many Levels the path has (each one pass of the five worlds).
-const LEVEL_COUNT := 6
+const LEVEL_COUNT := 10
 
 static var _ids_cache := {}
 
 
-## A world's level ids by number: [level 1 id, ..., level 6 id] (0 where the
+## A world's level ids by number: [level 1 id, ..., level 10 id] (0 where the
 ## world has no such level). Reads levels.json once and keeps the answer
 ## (the ids never change), for the marks and the Level path checks.
 static func level_ids(world_id: String, count := LEVEL_COUNT) -> Array:

@@ -218,9 +218,14 @@ func _pick_level() -> bool:
 
 ## Row k of the open Level list: under the Level box, as wide as it.
 func _row_rect(k: int) -> Rect2:
+	var cols := 2 if available.size() > 7 else 1
+	var rows := ceili(float(available.size()) / cols)
 	var top := DIFF_RECT.end.y + 4.0
-	top = minf(top, LIST_BOTTOM - ROW_H * available.size())
-	return Rect2(DIFF_RECT.position.x, top + ROW_H * k, DIFF_RECT.size.x, ROW_H)
+	if top + ROW_H * rows > LIST_BOTTOM:
+		# Cover the whole selector instead of clipping its number and arrow.
+		top = minf(DIFF_RECT.position.y, LIST_BOTTOM - ROW_H * rows)
+	var width := DIFF_RECT.size.x / cols
+	return Rect2(DIFF_RECT.position.x + (k % cols) * width, top + ROW_H * floori(float(k) / cols), width, ROW_H)
 
 
 ## The reset question. True once "Yes" has been held down long enough;
@@ -362,7 +367,8 @@ func _draw_arrow(c: Vector2, down: bool, ink: Color) -> void:
 ## Level now picked in gold.
 func _draw_level_list(font: Font) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
-	var all := Rect2(_row_rect(0).position, Vector2(DIFF_RECT.size.x, ROW_H * available.size()))
+	var all := _row_rect(0).merge(_row_rect(available.size() - 1))
+	all.size.x = DIFF_RECT.size.x
 	RoundBox.button(self, all.grow(4), Color(0.16, 0.11, 0.1), 16.0)
 	RoundBox.frame(self, all.grow(4), Color(1.0, 0.82, 0.35), 3.0, 16.0)
 	for k in available.size():
@@ -371,7 +377,7 @@ func _draw_level_list(font: Font) -> void:
 		var here := gid == grade_id
 		if here:
 			RoundBox.fill(self, r.grow(-3), Color(0.62, 0.46, 0.16), 12.0)
-		elif k > 0:
+		elif r.position.y > all.position.y:
 			draw_line(r.position + Vector2(14, 0), r.position + Vector2(r.size.x - 14, 0), Color(0.42, 0.36, 0.33), 2.0)
 		var gname: String = grades[gid]["name"] if grades.has(gid) else str(gid)
 		draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,

@@ -5,14 +5,7 @@
   "world": "mushroom_forest",
   "boss": "green_man",
   "name": "Mushroom Forest: the crossing",
-  "grades": [
-    41,
-    42,
-    43,
-    44,
-    45,
-    46
-  ],
+  "grades": [41, 42, 43, 44, 45, 46, 47, 48, 49, 50],
   "_note": "Terrence 2026-11-12: the Mushroom Forest is playable. Same run as the other crossings (9 guesses, stones = the answers added up); the stones are giant mushroom caps, a wrong one bends and drops into the leaf litter. Pixie, Hobgoblin, Boggart, then the Hedley Kow and the Green Man. 2026-11-16 (Phase 1): 8 guesses (was 9), so 85% right clears 55-70% of tries. 2026-12-08 (Terrence): the miniboss stands mid-crossing (a duel; a loss is \"Try again\" on the spot), and the door leads straight to the boss duel.",
   "guesses": 8,
   "chest_gems": {

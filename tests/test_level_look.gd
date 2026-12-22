@@ -77,6 +77,25 @@ func _boss(lv: Dictionary, boss: String) -> Duel:
 	return d
 
 
+func test_intro_follows_the_swing() -> bool:
+	for i in range(1, 11):
+		var mushroom := _mini(_lv(40 + i), "mushroom_miniboss")
+		var space := _mini(_lv(50 + i), "space_miniboss")
+		eq(mushroom.supports_intro("count_on"), i in [3,4,6], "D4 at Level %d" % i)
+		eq(space.supports_intro("numerals"), i in [3,4,6,7,8,9,10], "D5 at Level %d" % i)
+	for id in [41, 42, 45, 47, 48, 49, 50]:
+		var m := _mini(_lv(id), "mushroom_miniboss")
+		check(not m.supports_intro("count_on"), "no addition cue for dots, red dice or groups at %d" % id)
+		check(m.opener() != "Count on!", "no written addition cue at %d" % id)
+	var d := _mini(_lv(41), "mushroom_miniboss")
+	d.rule = "count_on"
+	check(d.supports_intro("count_on"), "count on from one numeral with dots")
+	d.dice_as_numbers = true
+	check(not d.supports_intro("count_on"), "no dots to count on")
+	check(not _mini(_lv(51), "space_miniboss").supports_intro("numerals"), "dots only")
+	return true
+
+
 func test_lava_1_counts_pips_to_4_then_6_then_two_dice() -> bool:
 	var lv := _lv(1)
 	var c := _crossing(lv)

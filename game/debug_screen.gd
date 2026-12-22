@@ -1,7 +1,7 @@
 ## The grown-up Debug screen (Terrence 2026-11-08), from the Debug button
 ## beside Reset on the main menu: test every world, level and boss without
 ## playing up to them.
-## - "Level" 1 to 6 picks the level the jump uses (kept as the menu's Difficulty).
+## - "Level" 1 to 10 picks the level the jump uses (kept as the menu's Difficulty).
 ## - Each built world has Walk (its crossing) and Boss (the boss duel; the
 ##   miniboss step is gone since 2026-12-08). Each starts fresh at the picked
 ##   level; what comes after it runs as usual (a won boss goes to the map).
@@ -19,8 +19,10 @@
 ##   the save). "Teach: fresh" when there is nothing left to clear.
 extends Node2D
 
+const Content := preload("res://logic/core/content.gd")
+
 signal back
-## A jump: the world's area id, the level number (1 to 6) and "" (the
+## A jump: the world's area id, the level number (1 to 10) and "" (the
 ## crossing) or "boss".
 signal jump(area_id: String, level: int, stage: String)
 ## "Teach again": main.gd clears this child's taught marks and saves.
@@ -37,9 +39,9 @@ const GOLD := Color(1.0, 0.82, 0.35)
 const BACK_RECT := Rect2(120, 20, 140, 60)
 const UNLOCK_RECT := Rect2(580, 20, 260, 60)
 const FIGHTS_RECT := Rect2(270, 20, 300, 60)
-const LEVEL_X := 300.0
+const LEVEL_X := 212.0
 const LEVEL_Y := 100.0
-const LEVEL_SIZE := Vector2(80, 64)
+const LEVEL_SIZE := Vector2(58, 64)
 ## Five rows, one per world (Mushroom Forest added 2026-11-12, room for Space).
 const ROW_Y := [176.0, 246.0, 316.0, 386.0, 456.0]
 const STAGES := [["Walk", ""], ["Boss", "boss"]]
@@ -61,7 +63,7 @@ func setup(profile: Dictionary, world_list: Array) -> void:
 	for w in world_list:
 		if w.has("area") and worlds.size() < ROW_Y.size():
 			worlds.append(w)
-	level = clampi(int(save.get("difficulty", 1)), 1, 6)
+	level = clampi(int(save.get("difficulty", 1)), 1, Content.LEVEL_COUNT)
 
 
 func _ready() -> void:
@@ -70,8 +72,8 @@ func _ready() -> void:
 	buttons.append({"rect": UNLOCK_RECT, "kind": "unlock"})
 	buttons.append({"rect": VOICE_RECT, "kind": "voice"})
 	buttons.append({"rect": TEACH_RECT, "kind": "teach"})
-	for n in range(1, 7):
-		buttons.append({"rect": Rect2(Vector2(LEVEL_X + (n - 1) * (LEVEL_SIZE.x + 10), LEVEL_Y), LEVEL_SIZE),
+	for n in range(1, Content.LEVEL_COUNT + 1):
+		buttons.append({"rect": Rect2(Vector2(LEVEL_X + (n - 1) * (LEVEL_SIZE.x + 5), LEVEL_Y), LEVEL_SIZE),
 				"kind": "level", "level": n})
 	for r in worlds.size():
 		for s in STAGES.size():

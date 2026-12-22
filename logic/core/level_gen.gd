@@ -5,6 +5,7 @@
 ## A pattern is a string of signs, one per die: "+" a plain die added, "-" a
 ## red die taken away; red dice sit at the right end ("++-").
 ## Draws (move config "draw"):
+##   fact      equal groups, missing factor or exact division
 ##   patterns  answer, then a pattern (constraints ten_pair, pairs, red_heavy,
 ##             across_ten), then the dice
 ##   hidden    one die face down; the stone to pick is its face (1 to 6) and
@@ -21,6 +22,7 @@
 ## takes it with no call.
 extends RefCounted
 
+const Facts := preload("res://logic/core/facts.gd")
 const Rng := preload("res://logic/core/rng.gd")
 
 
@@ -55,6 +57,8 @@ static func red_range(p: String, a: int, constraint := "none", dm := 6, rm := 6)
 
 
 static func can_make(p: String, a: int, constraint := "none", dm := 6, rm := 6) -> bool:
+	if constraint == "equal":
+		return a % p.length() == 0 and a >= p.length() and a <= p.length() * dm
 	return not red_range(p, a, constraint, dm, rm).is_empty()
 
 
@@ -114,6 +118,8 @@ static func answers(move: Dictionary, m := 999) -> Array:
 
 static func can_answer(move: Dictionary, a: int) -> bool:
 	match move["draw"]:
+		"fact":
+			return not Facts.pairs(move.fact, a).is_empty()
 		"patterns":
 			var c: String = move.get("constraint", "none")
 			for p in move["patterns"]:
@@ -157,6 +163,8 @@ static func generate_for(level: Dictionary, rng: Rng, answer: int, m: int) -> Di
 
 static func _draw(move: Dictionary, rng: Rng, answer: int) -> Dictionary:
 	match move["draw"]:
+		"fact":
+			return Facts.draw(move.fact, rng, answer)
 		"patterns":
 			return _draw_patterns(move, rng, answer)
 		"hidden":
@@ -183,6 +191,11 @@ static func _draw_patterns(move: Dictionary, rng: Rng, answer: int) -> Dictionar
 		push_error("LevelGen: no pattern makes %d" % answer)
 		return {}
 	var p: String = _pick(pats, rng)
+	if c == "equal":
+		var matched := []
+		matched.resize(p.length())
+		matched.fill(int(answer / p.length()))
+		return {"op": "add", "signs": p, "dice": matched, "matching": true}
 	var k := plain_count(p)
 	var j := red_count(p)
 	var red_total := 0

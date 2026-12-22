@@ -1,5 +1,7 @@
 # Difficulty ramp across all Levels
 
+> This is the original six-level proposal. The game now follows the [ten-level progression](arithmetic-operations.md), including count-on practice and two levels each of multiplication and division.
+
 Levels 1 and 2 are unchanged from the supplied plan. Level 3 keeps the four sheet entries. Levels 4–6 combine numeral addition and subtraction into one pass, leaving a full Level each for multiplication and division.
 
 Keep the same crossings, monsters, minibosses, bosses, warm-ups and answer choices. Dice show 1–6, with at most four dice in the tray. “To” includes the limit. “Below 4” means answers 1–3.

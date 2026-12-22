@@ -55,7 +55,7 @@ var _family_enabled := false
 var debug_on := false
 var _in_debug_jump := false
 var area_id := DEFAULT_AREA
-var play_grade := 1  # the main menu's difficulty (level 1 to 6), for the next area picked on the map
+var play_grade := 1  # the main menu's difficulty (level 1 to 10), for the next area picked on the map
 var levels: Dictionary
 var modes = ModesFlow.new(self)
 ## Seconds to the next look at the parent's limits on a menu screen.
@@ -280,7 +280,7 @@ func _reload_if_switched() -> void:
 	var next := SaveStore.read()
 	save.clear()
 	save.merge(next)
-	play_grade = clampi(int(save.get("difficulty", 1)), 1, 6)
+	play_grade = clampi(int(save.get("difficulty", 1)), 1, Content.LEVEL_COUNT)
 	PlayLog.set_profile(SaveStore.profile)
 
 
@@ -294,7 +294,7 @@ func _use_profile(id: String) -> void:
 	var next := SaveStore.read()
 	save.clear()
 	save.merge(next)
-	play_grade = clampi(int(save.get("difficulty", 1)), 1, 6)
+	play_grade = clampi(int(save.get("difficulty", 1)), 1, Content.LEVEL_COUNT)
 	PlayLog.set_profile(id)
 	PlayLog.event("profile_picked", {"guest": bool(ProfileStore.active().get("guest", false))})
 

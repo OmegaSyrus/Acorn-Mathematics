@@ -97,7 +97,7 @@ func test_game_documents_validate() -> bool:
 func test_manifest_sample_is_this_build() -> bool:
 	var sample: Dictionary = JsonUtil.load_file(C + "samples/manifest.json")
 	var m := Manifest.build()
-	for k in ["game", "title", "app", "code", "settings", "skills", "pictures", "picture_labels"]:
+	for k in ["game", "title", "app", "code", "cv", "levels", "settings", "skills", "pictures", "picture_labels"]:
 		eq(sample[k], m[k], "samples/manifest.json %s (run tools/contract/make_manifest.gd)" % k)
 	check(not m.has("levels_unlock") and not JSON.stringify(m["settings"]).contains("world"),
 			"no Level or world unlock for parents")
@@ -146,6 +146,15 @@ func test_every_question_has_a_known_skill() -> bool:
 
 
 func test_skill_examples() -> bool:
+	var single := PlayLog.stone_shown({"op": "add", "dice": [3]})
+	eq(single.op, "count", "one die")
+	eq(Skills.of("stone", single, 3), "count.to6", "one die on a crossing")
+	eq(Skills.of("stone", {"q": "3 = ?", "op": "add", "dice": [3]}, 3), "count.to6", "legacy roll")
+	var mixed := PlayLog.stone_shown({"dice": [5, 6, 5, 5], "signs": "+++-"})
+	eq(mixed.op, "sub", "take away after adding")
+	eq(Skills.of("stone", mixed, 11), "addsub3.within20", "do not add red to the subtotal")
+	eq(Skills.of("duel", {"q": "6 - 2 - 1 = ?", "dice": [6, 2, 1]}, 3), "sub.within6", "two take-aways")
+	eq(Skills.of("fight", {"q": "5 + 6 + 5 + 5 = ?"}, 21), "add.within40", "large addition")
 	eq(Skills.of("stone", {"q": "3 + 2 = ?", "dice": [3, 2]}, 5), "add.within6", "small sum")
 	eq(Skills.of("stone", {"q": "6 + 3 = ?", "dice": [6, 3]}, 9), "add.within10", "sum to 10")
 	eq(Skills.of("stone", {"q": "6 + 6 = ?", "dice": [6, 6]}, 12), "add.within20", "sum to 12")
@@ -154,4 +163,6 @@ func test_skill_examples() -> bool:
 	eq(Skills.of("stone", {"q": "3 + 4 - 2 = ?", "dice": [3, 4, 2]}, 5), "addsub3.within20", "three dice")
 	eq(Skills.of("fight", {"q": "count 4", "dice": [4]}, 4), "count.to6", "count")
 	eq(Skills.of("boss", {"rule": "match", "target": 4}, 4), "numeral.match.to6", "boss match")
+	eq(Skills.of("boss", {"rule": "sum", "target": 7, "q": "sum 7 ball 3"}, 4), "missing_addend.within10", "old boss log")
+	eq(Skills.of("boss", {"phase": "block", "rule": "total", "q": "4 + 5 = ?"}, 9), "add.within10", "boss duel")
 	return true

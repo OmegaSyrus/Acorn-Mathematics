@@ -1,5 +1,7 @@
 # Acorn Mathematics in the contract
 
+See the [content version 4 handoff](../../../arithmetic-operations.md#backend-handoff) for the ten levels, explicit level IDs, checkpoints and arithmetic skills.
+
 - Game id: `acorn-math` (permanent).
 - Save: `acorn.save` version 2, `save.v2.schema.json`. One file per profile,
   `user://profile_<profile id>.json`.

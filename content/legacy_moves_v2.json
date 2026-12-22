@@ -1,0 +1,12 @@
+{
+ "15": {"draw": "hidden", "options": [["++", "last"]], "min_answer": 1, "max_answer": 6},
+ "25": {"draw": "hidden", "options": [["++", "last"], ["+-", "last"]], "min_answer": 1, "max_answer": 6},
+ "35": {"draw": "hidden", "options": [["++", "last"], ["+-", "last"], ["+++", "last"]], "min_answer": 1, "max_answer": 6},
+ "45": {"draw": "hidden", "options": [["++", "last"], ["+-", "last"], ["+++", "any"]], "min_answer": 1, "max_answer": 6},
+ "55": {"draw": "hidden", "options": [["++", "last"], ["+-", "last"], ["+++", "any"], ["++++", "any"]], "min_answer": 1, "max_answer": 6},
+ "16": {"draw": "patterns", "patterns": ["++-"], "min_answer": 1, "max_answer": 9, "constraint": "across_ten"},
+ "26": {"draw": "patterns", "patterns": ["++-", "+++-"], "min_answer": 1, "max_answer": 9, "constraint": "across_ten"},
+ "36": {"draw": "patterns", "patterns": ["++-", "+++-", "++--"], "min_answer": 1, "max_answer": 9, "constraint": "across_ten"},
+ "46": {"draw": "mix", "parts": [54, 36], "min_answer": 1, "max_answer": 20},
+ "56": {"draw": "mix", "parts": [54, 55, 36], "min_answer": 1, "max_answer": 20}
+}

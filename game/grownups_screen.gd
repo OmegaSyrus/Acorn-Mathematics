@@ -1,6 +1,6 @@
 ## The Grown-ups panel, from the main menu's Grown-ups button (after the
 ## parent PIN). It shows where the child is: their Level, and each world
-## done or not at it. The Level buttons 1 to 6 pick the Level the child
+## done or not at it. The Level buttons 1 to 10 pick the Level the child
 ## plays (Terrence 2026-11-17: a parent changes the Level); picking one
 ## opens it (AreaFlow.pick_level). Worlds inside a Level still open by play;
 ## Debug stays for testing. The child it changes (the one playing now) is
@@ -32,14 +32,14 @@ const GREEN := Color(0.2, 0.55, 0.3)
 const BACK_RECT := Rect2(120, 20, 140, 60)
 const CHILDREN_RECT := Rect2(530, 20, 150, 60)
 const PIN_RECT := Rect2(690, 20, 150, 60)
-## Family, at the end of the Level row (the Level buttons end at 684).
-const FAMILY_RECT := Rect2(700, 86, 140, 64)
+## Family shares the bottom row with the navigation tip.
+const FAMILY_RECT := Rect2(711, 479, 128, 56)
 const ROW_Y := [160.0, 225.0, 290.0, 355.0, 420.0]
-## The Level buttons, 1 to 6, on the row under the title.
-const LEVEL_X := 240.0
+## The Level buttons, 1 to 10, on the row under the title.
+const LEVEL_X := 219.0
 const LEVEL_Y := 92.0
-const LEVEL_SIZE := Vector2(64, 52)
-const LEVEL_GAP := 12.0
+const LEVEL_SIZE := Vector2(57, 56)
+const LEVEL_GAP := 5.0
 const STATE_RECT := Rect2(560, 0, 200, 56)
 
 var save: Dictionary
@@ -133,8 +133,8 @@ func _draw() -> void:
 		var st := state_of(i)
 		RoundBox.fill(self, r, GREEN if st == "Done" else (GREEN.darkened(0.35) if st == "Next" else GREY), 14.0)
 		draw_string(font, r.position + Vector2(0, 37), st, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, INK)
-	draw_string(font, Vector2(120, 520), "Tap a Level to play it. Worlds open by beating the one before.",
-			HORIZONTAL_ALIGNMENT_LEFT, 720, 18, DIM)
+	draw_string(font, Vector2(120, 520), "Pick a level. Beat a world to open the next one.",
+			HORIZONTAL_ALIGNMENT_LEFT, 580, 18, DIM)
 
 
 ## The title between Back and Children: "Grown-ups", and under it the child

@@ -5,14 +5,7 @@
   "world": "space",
   "boss": "fenrir",
   "name": "Space: the star track",
-  "grades": [
-    51,
-    52,
-    53,
-    54,
-    55,
-    56
-  ],
+  "grades": [51, 52, 53, 54, 55, 56, 57, 58, 59, 60],
   "_note": "2026-11-12: Space is playable (world 5, the last). Same run as the other crossings (9 guesses); the stones are star stones numbered by their place on the track, a wrong one falls away into the dark. Star Squirrel, Moon Hobgoblin, Fenrir's Pup, then Ratatoskr and Fenrir. 2026-11-16 (Phase 1): 8 guesses (was 9), so 85% right clears 55-70% of tries. 2026-12-08 (Terrence): the miniboss stands mid-crossing (a duel; a loss is \"Try again\" on the spot), and the door leads straight to the boss duel.",
   "guesses": 8,
   "chest_gems": {

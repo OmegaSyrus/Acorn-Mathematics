@@ -160,7 +160,7 @@ The cue ids are in `content/ellwynn_lines.json`.
 **K2. "then" when counting back (cue `count_back_then`)** · one word · 1 version (optional)
 - When: the same, on a take-away (a red die): "six, **then** five, four", the red die's dots lighting as she counts back.
 - On screen: as K1, the red die's dots light one per number.
-- Length: as K1. Leave it empty to use the K1 word here too; record it only if a different word or tone works better for taking away.
+- Length: as K1. Leave it empty for a short pause. Counting back uses its own take.
 - Your line: ____
 
 **K3. She stops counting the dots (cue `count_quiet`)** · short · 1 to 2 versions (optional)

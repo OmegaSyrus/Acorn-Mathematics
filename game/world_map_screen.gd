@@ -17,6 +17,8 @@
 ## finished the Level) pops up first: "New hero!" with the hero, tap to go on.
 extends Node2D
 
+const Content := preload("res://logic/core/content.gd")
+
 signal open_world(world: Dictionary)
 
 const CozyScene := preload("res://game/ui/cozy_scene.gd")
@@ -38,7 +40,7 @@ const EllwynnRef := preload("res://game/ellwynn.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 ## The "Level N" title: a tap says the prompt again.
 const TITLE_RECT := Rect2(300, 56, 360, 72)
-const LEVELS := 6
+const LEVELS := Content.LEVEL_COUNT
 
 ## Island middles, low and high in turn. The islands are 130 to 168 wide,
 ## so the edge ones reach about 85..875 (a 5:3 tablet shows it all).
@@ -104,6 +106,10 @@ func _ready() -> void:
 	var here := _hero_at()
 	for pop in Store.reward_pops(Store.catalog(), new_heroes):
 		await _show_new_hero(pop[0], pop[1])
+	# Later levels earn the five world trophies without another shop item.
+	for line in lines:
+		if line[0] == "L4" and int(line[1]) > 6:
+			await _show_new_hero("", "", int(line[1]))
 	if fresh_unlock >= 0:
 		await get_tree().create_timer(0.5).timeout
 		Beeper.good()
@@ -189,12 +195,12 @@ func _island_mid(i: int) -> Vector2:
 ## "New hero!": the hero grows in on a panel with a chime and sparkles,
 ## wearing the Level's topper when one came with it; a tap anywhere
 ## (after the usual lockout) closes it.
-func _show_new_hero(id: String, topper := "") -> void:
+func _show_new_hero(id: String, topper := "", completed := 0) -> void:
 	var cat := Store.catalog()
 	_pop_hero = id if id != "" else Look.hero_id
 	_pop_topper = topper
 	var item := Store.item(cat, id if id != "" else topper)
-	_reward_level = Store.reward_level(item)
+	_reward_level = completed if completed else Store.reward_level(item)
 	_reward_name = str(Store.item(cat, id).get("name", "")) if id != "" else ""
 	_topper_name = str(Store.item(cat, topper).get("name", "")) if topper != "" else ""
 	_pop = 0.0
@@ -311,6 +317,8 @@ func _draw_new_hero(font: Font) -> void:
 	if _pop < 0.98:
 		return
 	var won := PackedStringArray()
+	if _reward_name == "" and _topper_name == "":
+		won.append("All five worlds cleared!")
 	if _reward_name != "":
 		won.append("New hero: " + _reward_name)
 	if _topper_name != "":
