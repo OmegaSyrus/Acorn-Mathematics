@@ -147,6 +147,13 @@ def build(hero, weapon, keyp, att, hit):
     for kind, pre in (("attack", att), ("hit", hit)):
         fr = [np.array(Image.open(f"{pre}-{i:02d}.png").convert("RGBA")) for i in range(8)]
         clips[kind] = [snap(f, smear if kind == "attack" else pal, kind == "attack") for f in fr]
+        # a frame the clean-up ate (PixelLab tinted the whole body for a
+        # flash) would make the hero vanish: hold the frame before instead
+        full = int((clips["attack"][0][..., 3] > 0).sum())
+        for i, c in enumerate(clips[kind]):
+            if int((c[..., 3] > 0).sum()) < full * 0.6:
+                clips[kind][i] = clips[kind][i - 1] if i > 0 else clips["attack"][0]
+                print(f"  {kind} {i:02d}: too little left after clean-up, held the frame before")
     allf = clips["attack"] + clips["hit"]
     h, w = allf[0].shape[:2]
     ys, xs = np.nonzero(np.any([f[..., 3] > 0 for f in allf], axis=0))
