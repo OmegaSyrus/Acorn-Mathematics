@@ -191,6 +191,10 @@ var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
 ## When the hero's full-body attack started (HeroSwing), -100 = none.
 var swing_at := -100.0
+## When the hero put an arrow on the string, -100 = before this fight.
+var load_at := -100.0
+## This answer's arrow is gone (shot, or knocked off the string).
+var arrow_gone := false
 ## When the blow last landed on the hero (HeroSwing hit clip), -100 = none.
 var hit_at := -100.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
@@ -367,11 +371,13 @@ func _loop() -> void:
 			elif out.phase == Fight.Phase.BLOCK:
 				await _parry()
 			else:
+				load_at = _t
 				_say("Ready!")
 				Beeper.good()
 				await _wait(0.35)
 		elif out["hero_hit"]:
 			if weapon == "bow":
+				arrow_gone = true
 				_say("Whiff!")
 				Beeper.tone(330.0, 0.12)
 				await _wait(0.25)
@@ -430,6 +436,9 @@ func _loop() -> void:
 			done.emit(false)
 			return
 		fight.next_exchange()
+		arrow_gone = false
+		if fight.phase != Fight.Phase.SHOOT:
+			load_at = -100.0
 		extra_bash = out.phase == Fight.Phase.BASH and fight.phase == Fight.Phase.BASH
 
 
@@ -563,8 +572,13 @@ func _hit_point() -> Vector2:
 ## Charge into melee or send the weapon's projectile across the room.
 func _bash() -> void:
 	swing_at = _t
+	arrow_gone = true
 	await _tween_prop("shield_up", 1.0, 0.12)
 	if _ranged():
+		# the bow is drawn and held first; the arrow leaves as the string goes
+		var hold := HeroSwing.release(Rig.rig_key(), weapon) - (_t - swing_at)
+		if hold > 0.0:
+			await get_tree().create_timer(hold).timeout
 		flight = 0.0
 		await _tween_prop("flight", 1.0, 0.27)
 	else:
@@ -1462,7 +1476,8 @@ func _draw_hero(base: Vector2) -> void:
 	var key := Rig.rig_key()
 	if HeroSwing.has(key, weapon) and hero_sink == 0.0:
 		# a full-body keyframed attack: the hero and weapon are one drawing
-		var at := HeroSwing.pick(key, weapon, _t - swing_at, _t - hit_at)
+		var loaded: bool = weapon == "bow" and not arrow_gone and (fight.phase == Fight.Phase.SHOOT or load_at >= 0.0)
+		var at := HeroSwing.pick(key, weapon, _t - swing_at, _t - hit_at, _t - load_at if loaded else -1.0)
 		HeroSwing.draw(self, key, weapon, at[0], at[1], rect, tint)
 		HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
 		return
@@ -1512,7 +1527,10 @@ func _boss_x() -> float:
 func _draw_weapon_fx() -> void:
 	if flight >= 0.0:
 		var p := 1.0 - absf(1.0 - flight)
-		var at := (HERO_POS + Vector2(42, -48)).lerp(_hit_point(), p)
+		var from := HERO_POS + Vector2(42, -48)
+		if HeroSwing.has(Rig.rig_key(), weapon):
+			from = HERO_POS + Vector2(0, 12) + HeroSwing.shot_from(Rig.rig_key(), weapon, hero_tex.get_width(), Vector2(42, -60))
+		var at := from.lerp(_hit_point(), p)
 		if weapon == "boomerang":
 			at.y -= sin(flight * PI) * 60.0
 		WeaponArt.projectile(self, weapon, at, flight * TAU * 2 if weapon == "boomerang" else 0.0)

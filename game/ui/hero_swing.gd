@@ -8,6 +8,15 @@
 ## the hit strip when a blow lands (with the fight's own knockback). Heroes
 ## and weapons without clips keep the held weapon and the code swing.
 ## content/hero_swings.json lists them by hero art name, then weapon.
+##
+## The bow's shot is longer (2026-12-22, Terrence: "the character draws the
+## bow then releases ... let the shot play longer than the other animations";
+## tools/art/bow_draw.py). Its attack clip also has
+##   order    which frame each step shows, so a pose can be held
+##   release  the step on which the string is let go and the arrow leaves
+##   load     the steps that put an arrow on the string; the last one stays
+##            while the child works out where to shoot
+##   shot     the arrow's middle on that step, in the frame's own pixels
 extends RefCounted
 
 const Look := preload("res://game/ui/look.gd")
@@ -68,36 +77,72 @@ static func weapon_colours(weapon: String) -> Dictionary:
 		var set := {}
 		var tex := WeaponArt.texture("shield" if weapon == "basic_shield" else weapon)
 		if tex != null:
-			var img := tex.get_image()
-			if img.is_compressed():
-				img.decompress()
-			img.convert(Image.FORMAT_RGBA8)
-			for y in img.get_height():
-				for x in img.get_width():
-					var c := img.get_pixel(x, y)
-					if c.a8 == 255:
-						set[c.to_rgba32()] = true
+			_add_colours(set, tex)
+		if weapon == "bow":
+			# the clip has an arrow and a string in it too
+			_add_colours(set, WeaponArt.ARROW_TEX)
+			set[WeaponArt.BOW_STRING.to_rgba32()] = true
 		_keep[weapon] = set
 	return _keep[weapon]
 
 
+static func _add_colours(set: Dictionary, tex: Texture2D) -> void:
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a8 == 255:
+				set[c.to_rgba32()] = true
+
+
+## How many steps a clip plays: its frames, or its order of frames.
+static func _steps(c: Dictionary) -> int:
+	return (c["order"] as Array).size() if c.has("order") else int(c.get("frames", 0))
+
+
 ## Which frame to draw: [kind, index]. The hit clip wins while it plays,
-## then the attack clip, else attack frame 0 (the ready stance).
-static func pick(hero: String, weapon: String, since_attack: float, since_hit: float) -> Array:
+## then the attack clip, else the ready stance: attack frame 0, or the
+## clip's "load" steps since the bow was loaded (below 0: it isn't).
+static func pick(hero: String, weapon: String, since_attack: float, since_hit: float, since_load := -1.0) -> Array:
 	for k in [["hit", since_hit], ["attack", since_attack]]:
 		var c := clip(hero, weapon, k[0])
 		if c.is_empty() or k[1] < 0.0:
 			continue
 		var i := int(k[1] * float(c.get("fps", 12)))
-		if i < int(c.get("frames", 0)):
-			return [k[0], i]
+		if i < _steps(c):
+			return [k[0], int(c["order"][i]) if c.has("order") else i]
+	var a := clip(hero, weapon, "attack")
+	if since_load >= 0.0 and a.has("load"):
+		var steps: Array = a["load"]
+		return ["attack", int(steps[mini(int(since_load * float(a["fps"])), steps.size() - 1)])]
 	return ["attack", 0]
 
 
 ## Seconds a clip takes, 0 when there is none.
 static func length(hero: String, weapon: String, kind: String) -> float:
 	var c := clip(hero, weapon, kind)
-	return 0.0 if c.is_empty() else float(c.get("frames", 0)) / float(c.get("fps", 12))
+	return 0.0 if c.is_empty() else float(_steps(c)) / float(c.get("fps", 12))
+
+
+## Seconds from the start of the attack until the shot leaves the hand; 0
+## for a clip that doesn't say.
+static func release(hero: String, weapon: String) -> float:
+	var c := clip(hero, weapon, "attack")
+	return float(c.get("release", 0)) / float(c.get("fps", 12))
+
+
+## Where the shot leaves from, measured from the middle of the plain hero
+## sprite's feet (art_w wide); `otherwise` for a clip that doesn't say.
+static func shot_from(hero: String, weapon: String, art_w: float, otherwise: Vector2) -> Vector2:
+	var e := entry(hero, weapon)
+	var c := clip(hero, weapon, "attack")
+	if not c.has("shot"):
+		return otherwise
+	return Vector2(float(c["shot"][0]) - float(e["anchor"][0]) + float(e["body_x"]) - art_w / 2.0,
+			float(c["shot"][1]) - float(e["anchor"][1]))
 
 
 ## Draw a frame so its anchor (feet, body middle) sits on the hero sprite's.

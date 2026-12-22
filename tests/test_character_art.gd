@@ -116,6 +116,23 @@ func test_monster_sprites_have_no_soft_pixels() -> bool:
 ## Full-body hero clips (game/ui/hero_swing.gd): every listed clip belongs to
 ## a shop hero and a weapon, has all its frames, hard-edged on the grid, and
 ## its ready frame stands about as tall as the hero sprite.
+## The bow is drawn before it is let go, and that takes longer than a swing.
+func test_the_bow_is_drawn_then_let_go() -> bool:
+	const HeroSwing := preload("res://game/ui/hero_swing.gd")
+	var f := FileAccess.open(HeroSwing.PATH, FileAccess.READ)
+	var swings: Dictionary = JSON.parse_string(f.get_as_text()).get("swings", {})
+	for hero in swings:
+		var c := HeroSwing.clip(hero, "bow", "attack")
+		var order: Array = c.get("order", [])
+		var release := int(c.get("release", -1))
+		check(release > 0 and release < order.size(), "%s lets go partway through the shot" % hero)
+		for n in order + c.get("load", []):
+			check(int(n) >= 0 and int(n) < int(c["frames"]), "%s bow step %d is a frame" % [hero, int(n)])
+		check(HeroSwing.length(hero, "bow", "attack") > HeroSwing.length(hero, "sword", "attack") * 1.5, "%s bow shot is longer than a sword swing" % hero)
+		check(HeroSwing.release(hero, "bow") >= 0.6, "%s holds the bow before the arrow goes" % hero)
+	return true
+
+
 func test_hero_clips_are_whole() -> bool:
 	const HeroSwing := preload("res://game/ui/hero_swing.gd")
 	var keys := {}

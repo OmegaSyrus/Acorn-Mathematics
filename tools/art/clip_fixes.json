@@ -1,0 +1,385 @@
+{
+ "gryphon/boomerang": {"steps": [
+  {"op": "leg", "frames": ["attack_00"], "poly": [[71, 127], [79, 124], [82, 120], [85, 122], [85, 134], [91, 139], [91, 145], [79, 145], [78, 138], [74, 134]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_01"], "poly": [[71, 127], [78, 124], [83, 119], [87, 119], [87, 134], [92, 140], [92, 145], [79, 145], [78, 138], [74, 134]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_02"], "poly": [[83, 109], [88, 111], [88, 126], [95, 133], [95, 140], [80, 140], [78, 126], [81, 118]], "keep": "gryphon"},
+  {"op": "leg", "frames": ["attack_03"], "poly": [[83, 109], [88, 110], [92, 117], [92, 124], [102, 127], [102, 136], [84, 136], [79, 122]], "keep": "gryphon"},
+  {"op": "leg", "frames": ["attack_04"], "poly": [[84, 110], [88, 111], [92, 118], [92, 125], [100, 129], [100, 137], [84, 138], [79, 124]], "keep": "gryphon"},
+  {"op": "leg", "frames": ["attack_05"], "poly": [[74, 127], [81, 124], [85, 115], [91, 115], [90, 128], [87, 134], [92, 140], [92, 145], [80, 145], [79, 139], [76, 134]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_06"], "poly": [[73, 127], [80, 124], [84, 115], [90, 115], [89, 128], [86, 134], [91, 140], [91, 145], [79, 145], [78, 139], [75, 134]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_07"], "poly": [[73, 127], [80, 124], [85, 117], [90, 117], [89, 128], [86, 134], [91, 140], [91, 145], [79, 145], [78, 139], [75, 134]], "keep": "gryphon-foot"},
+  {"op": "cut", "frames": ["attack_00", "attack_01", "attack_05", "attack_06", "attack_07"], "poly": [[76, 132], [85, 132], [85, 144], [82, 144], [81, 139], [76, 138]]},
+  {"op": "cut", "frames": ["attack_02"], "poly": [[87, 116], [93, 116], [93, 124], [87, 124]]}
+ ]},
+ "gryphon/acorn_shield": {"steps": [
+  {"op": "leg", "frames": ["attack_00", "attack_01"], "poly": [[83, 128], [99, 115], [100, 112], [101, 130], [103, 137], [108, 142], [115, 144], [115, 153], [83, 153]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_02"], "poly": [[81, 126], [100, 113], [101, 116], [101, 128], [106, 140], [106, 150], [81, 150]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_03"], "poly": [[81, 108], [100, 98], [102, 100], [104, 140], [82, 140]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_04"], "poly": [[83, 107], [101, 96], [103, 100], [103, 130], [83, 130]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_05"], "poly": [[82, 107], [100, 96], [102, 100], [102, 133], [84, 133]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_06"], "poly": [[82, 116], [100, 102], [102, 104], [106, 135], [106, 142], [84, 142]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_07"], "poly": [[82, 127], [99, 112], [101, 116], [101, 128], [104, 138], [111, 146], [111, 154], [83, 154]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_04"], "poly": [[75, 104], [84, 102], [84, 121], [76, 121]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_05"], "poly": [[75, 106], [84, 104], [84, 122], [76, 122]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_06"], "poly": [[77, 111], [84, 111], [84, 128], [78, 127]], "keep": "gryphon-foot"},
+  {"op": "leg", "frames": ["attack_03"], "poly": [[67, 24], [82, 24], [82, 31], [67, 32]], "keep": "gryphon-head"},
+  {"op": "leg", "frames": ["attack_03"], "poly": [[55, 41], [62, 41], [62, 53], [55, 53]], "keep": "gryphon-head"},
+  {"op": "leg", "frames": ["attack_04"], "poly": [[57, 0], [103, 0], [103, 36], [57, 38]], "keep": "gryphon-head"},
+  {"op": "leg", "frames": ["attack_05"], "poly": [[57, 0], [106, 0], [106, 38], [57, 38]], "keep": "gryphon-head"},
+  {"op": "leg", "frames": ["attack_06"], "poly": [[70, 20], [100, 20], [107, 38], [107, 43], [99, 41], [92, 33], [70, 33]], "keep": "gryphon-head"}
+ ], "moved": [2, 0]},
+ "turtle/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "turtle/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_07", "hit_03": "hit_07", "hit_04": "hit_07", "hit_05": "hit_07", "hit_06": "hit_07"}, "lean": {"hit_02": 2, "hit_03": 4, "hit_04": 4, "hit_05": 3, "hit_06": 1}},
+  {"op": "hold", "frames": {"attack_06": "attack_07"}}
+ ]},
+ "turtle/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "turtle/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_04"}}
+ ]},
+ "turtle/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "turtle/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_04"}}
+ ]},
+ "turtle/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_04"}},
+  {"op": "hold", "frames": {"attack_05": "attack_06"}}
+ ]},
+ "elf_mage/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "elf_mage/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_06", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}}
+ ]},
+ "elf_mage/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "elf_mage/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06"}}
+ ]},
+ "elf_mage/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_07", "hit_03": "hit_04"}}
+ ]},
+ "elf_mage/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00"}}
+ ]},
+ "elf_mage/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_06", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}}
+ ]},
+ "hedgehog/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}},
+  {"op": "hold", "frames": {"attack_04": "attack_03", "attack_05": "attack_03", "attack_06": "attack_07"}}
+ ]},
+ "hedgehog/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_04": 1, "hit_05": 1}}
+ ]},
+ "hedgehog/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 1, "hit_04": 2, "hit_05": 1}}
+ ]},
+ "hedgehog/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "hedgehog/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "hedgehog/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_04"}}
+ ]},
+ "bunny/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_03"}}
+ ]},
+ "bunny/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_04": "hit_03", "hit_05": "hit_06"}}
+ ]},
+ "bunny/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "bunny/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01"}}
+ ]},
+ "bunny/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_06": "hit_07"}}
+ ]},
+ "fox/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_03"}}
+ ]},
+ "fox/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "fox/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "fox/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "fox/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"attack_03": "attack_02"}}
+ ]},
+ "eagle/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_04"}}
+ ]},
+ "eagle/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "eagle/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "eagle/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_03"}}
+ ]},
+ "eagle/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "eagle/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "eagle/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}}
+ ], "moved": [0, 44]},
+ "eagle/boomerang": {"steps": [
+  {"op": "hold", "frames": {"attack_02": "attack_01", "attack_03": "attack_01"}}
+ ]},
+ "viking/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 3, "hit_05": 2}}
+ ]},
+ "viking/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_02", "hit_04": "hit_03", "hit_05": "hit_06"}}
+ ]},
+ "viking/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_06", "hit_02": "hit_03"}}
+ ]},
+ "viking/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}},
+  {"op": "hold", "frames": {"attack_07": "attack_00"}}
+ ]},
+ "viking/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "bear/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_06", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "bear/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "bear/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_04"}}
+ ]},
+ "bear/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "bear/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "mole/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "mole/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "mole/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_03"}}
+ ]},
+ "mole/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00"}}
+ ]},
+ "mole/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "mole/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_00"}}
+ ]},
+ "mole/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_04"}}
+ ]},
+ "owl/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_04", "hit_03": "hit_04", "hit_05": "hit_04", "hit_06": "hit_07"}, "lean": {"hit_05": 1}}
+ ]},
+ "owl/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "owl/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_02", "hit_04": "hit_02", "hit_05": "hit_07", "hit_06": "hit_07"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}}
+ ]},
+ "owl/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_03"}}
+ ]},
+ "owl/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_04", "hit_03": "hit_04", "hit_05": "hit_04", "hit_06": "hit_01", "hit_07": "hit_00"}}
+ ]},
+ "owl/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "owl/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"attack_01": "attack_00", "attack_02": "attack_00", "attack_07": "attack_00"}}
+ ]},
+ "frog/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}},
+  {"op": "hold", "frames": {"attack_03": "attack_05", "attack_04": "attack_05"}}
+ ]},
+ "frog/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "frog/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "frog/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "frog/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "frog/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_04": "hit_03", "hit_05": "hit_03"}}
+ ]},
+ "otter/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "otter/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_04", "hit_03": "hit_04", "hit_05": "hit_06"}}
+ ]},
+ "otter/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_06", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "otter/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "otter/warhammer": {"steps": [
+  {"op": "hold", "frames": {"attack_03": "attack_04"}}
+ ]},
+ "badger/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 3, "hit_05": 2}}
+ ]},
+ "badger/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "badger/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}},
+  {"op": "hold", "frames": {"attack_07": "attack_00"}}
+ ]},
+ "badger/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_03"}}
+ ]},
+ "badger/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "badger/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_03"}}
+ ]},
+ "badger/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_01", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ], "moved": [0, 55]},
+ "badger/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "mouse/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_02", "hit_04": "hit_02", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}}
+ ]},
+ "mouse/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_06", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}}
+ ]},
+ "mouse/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "mouse/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_06", "hit_02": "hit_03"}},
+  {"op": "hold", "frames": {"attack_06": "attack_00", "attack_07": "attack_00"}}
+ ]},
+ "mouse/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "mouse/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "mouse/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_03", "hit_04": "hit_03"}}
+ ], "moved": [0, 34]},
+ "frog/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_05": "hit_04"}}
+ ], "moved": [7, 0]},
+ "gryphon/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"attack_06": "attack_07"}},
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_03"}}
+ ], "moved": [0, 55]},
+ "robodragon/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05", "hit_07": "hit_00"}}
+ ]},
+ "robodragon/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}},
+  {"op": "hold", "frames": {"attack_03": "attack_02", "attack_04": "attack_05", "attack_06": "attack_02", "attack_07": "attack_01"}}
+ ]},
+ "robodragon/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_06", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}},
+  {"op": "hold", "frames": {"attack_02": "attack_01", "attack_03": "attack_04"}}
+ ]},
+ "robodragon/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "robodragon/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_06", "hit_03": "hit_06", "hit_04": "hit_06", "hit_05": "hit_06"}, "lean": {"hit_03": 2, "hit_04": 2, "hit_05": 1}},
+  {"op": "hold", "frames": {"attack_01": "attack_00", "attack_06": "attack_00", "attack_07": "attack_00"}}
+ ]},
+ "robodragon/magic_staff": {"steps": [
+  {"op": "cut", "frames": ["attack_05"], "poly": [[55, 0], [115, 0], [115, 82], [100, 79], [95, 74], [91, 69], [86, 63], [83, 59], [62, 59], [55, 50]]},
+  {"op": "cut", "frames": ["attack_06"], "poly": [[52, 0], [115, 0], [115, 78], [100, 74], [95, 70], [91, 65], [87, 61], [83, 58], [79, 61], [74, 60], [73, 57], [58, 55]]},
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}},
+  {"op": "hold", "frames": {"attack_03": "attack_05", "attack_04": "attack_05"}}
+ ]},
+ "robodragon/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "fawn/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "fawn/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "fawn/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_03"}}
+ ]},
+ "fawn/warhammer": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "fawn/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_04", "hit_03": "hit_04"}}
+ ]},
+ "fawn/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}},
+  {"op": "hold", "frames": {"attack_04": "attack_03"}}
+ ]},
+ "fawn/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "slime_knight/basic_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "slime_knight/acorn_shield": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "slime_knight/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_03"}}
+ ]},
+ "slime_knight/bow": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "slime_knight/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00"}}
+ ]},
+ "slime_knight/magic_staff": {"steps": [
+  {"op": "hold", "frames": {"hit_01": "hit_00", "hit_02": "hit_06", "hit_03": "hit_04"}}
+ ]},
+ "slime_knight/boomerang": {"steps": [
+  {"op": "hold", "frames": {"hit_02": "hit_05", "hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]},
+ "gryphon/sword": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_04"}}
+ ]},
+ "gryphon/frost_wand": {"steps": [
+  {"op": "hold", "frames": {"hit_03": "hit_05", "hit_04": "hit_05"}}
+ ]}
+}
