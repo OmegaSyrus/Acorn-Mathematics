@@ -42,7 +42,9 @@ input,select{width:100%;min-width:0;font-size:15px}
 .row{display:flex;align-items:center;gap:10px;width:100%;padding:9px;text-align:left;font-size:14px;background:none;border:1px solid transparent;font-weight:400}
 .row:hover:enabled{box-shadow:none;background:#f6f5ee}
 .row[aria-current=true]{background:#e0eee6;border-color:#95bbab}
-.row span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span:last-child{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.row strong{display:block;font-size:13px;color:var(--leaf);margin-bottom:2px}
+#detail{scroll-margin-top:16px}
 .dot{width:22px;height:22px;flex-shrink:0;border:1px solid #9fada6;border-radius:6px;display:grid;place-items:center}
 .approved,.primary{background:var(--leaf);border-color:var(--leaf);color:white}
 .rewritten{background:var(--blue);border-color:var(--blue);color:white}
@@ -51,9 +53,12 @@ input,select{width:100%;min-width:0;font-size:15px}
 article{padding:clamp(20px,3vw,38px);box-shadow:0 6px 20px #29453308}
 #cue{letter-spacing:.5px;background:#e8f1e9;padding:5px 10px;border-radius:8px;font-size:15px}
 #state{font-size:14px;border-radius:25px;padding:4px 12px;border:1px solid var(--fine)}
-#when{margin:17px 0 6px;font-size:17px}
+.context{margin:16px 0;padding:12px 15px;background:#f3f4ed;border-radius:12px}
+.context .eyebrow{color:var(--mid)}
+#when{margin:4px 0;font-size:16px}
+#spoken{color:var(--leaf)}
 #note{color:var(--rust);font-weight:600;font-size:14px}
-#script{font:normal clamp(1.55rem,2.6vw,2.1rem)/1.28 Georgia,serif;overflow-wrap:anywhere;margin:24px 0}
+#script{font:normal clamp(1.55rem,2.6vw,2.1rem)/1.28 Georgia,serif;overflow-wrap:anywhere;margin:6px 0 20px}
 #playback{padding:16px;background:#f3f4ed;border-radius:13px}
 audio{height:40px;width:min(100%,355px)}
 #transcript{margin-top:8px}
@@ -100,8 +105,12 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 <div id="empty" hidden>No matching lines. <button id="again">Show all lines</button></div>
 <div id="detail">
 <div class="between"><div class="bar"><strong id="cue"></strong><span class="eyebrow" id="section"></span></div><span id="state"></span></div>
+<div class="context">
+<div class="eyebrow">Reviewer notes · Never spoken</div>
 <p id="when"></p><p id="note"></p>
-<h2 id="script" aria-live="polite"></h2>
+</div>
+<div id="spoken" class="eyebrow">Ellwynn’s line</div>
+<h2 id="script" aria-live="polite" aria-describedby="spoken"></h2>
 <div id="playback"><div class="between"><strong id="source"></strong><audio controls preload="metadata" id="audio"></audio></div><p id="transcript" class="small"></p></div>
 <p class="small" id="target"></p>
 <div class="actions">
@@ -118,7 +127,7 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 </div>
 </article>
 <div class="help small">
-<p><strong>Review only.</strong> Decline to keep an existing clip. Approve the displayed script or confirm your rewrite to include it in the recording list. Approving an existing line requests a new take. Next leaves it undecided.</p>
+<p><strong>Review only.</strong> Decline to keep an existing clip. Only the words under “Ellwynn’s line” or your confirmed rewrite go into the recording list. Approving an existing line requests a new take. Next leaves it undecided.</p>
 <p>Save decisions downloads a JSON file with your progress and recording list. Import it to resume in another browser. Nothing is generated or sent to ElevenLabs.</p>
 </div>
 </section>
@@ -158,10 +167,12 @@ try{
 }catch{tell("Use Save decisions to keep your work.")}
 $("voice").textContent=voice+"  ·  "+voiceId;
 for(const name of new Set(rows.map(r=>r.group))) $("group").add(new Option(name,name));
+const topics={N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
+const heading=r=>topics[r.id]?r.id+" · "+topics[r.id]:r.id;
 function matches(r){
   const group=$("group").value, filter=$("filter").value, search=$("search").value.toLowerCase().trim();
   if(group && group!==r.group) return false;
-  if(search && ![r.id,r.text,r.current,r.when,r.group,result(r)].join(" ").toLowerCase().includes(search)) return false;
+  if(search && ![heading(r),r.text,r.current,r.when,r.group,result(r)].join(" ").toLowerCase().includes(search)) return false;
   if(filter==="open") return !done(status(r));
   if(filter==="recorded") return !!r.src;
   if(filter==="missing") return !r.src;
@@ -186,11 +197,18 @@ function list(){
     }
     const b=document.createElement("button"),mark=document.createElement("span"),label=document.createElement("span");
     mark.className="dot "+status(r);mark.textContent=icons[status(r)];
-    b.className="row";b.title=status(r)+" · "+r.id+" · "+result(r);
+    b.className="row";b.title=status(r)+" · "+heading(r)+" · "+result(r);
     b.setAttribute("aria-label",b.title);
     if(r===current){b.setAttribute("aria-current","true");selected=b;}
-    label.textContent=r.id+"   "+result(r);
-    b.append(mark,label);b.onclick=()=>show(r);box.append(b);
+    const title=document.createElement("strong");
+    title.textContent=heading(r);
+    label.append(title,result(r));
+    b.append(mark,label);
+    b.onclick=()=>{
+      show(r);
+      if($("detail").getBoundingClientRect().top<0) $("detail").scrollIntoView({block:"start"});
+    };
+    box.append(b);
   }
   if(selected){
     const rect=selected.getBoundingClientRect(),bounds=box.getBoundingClientRect();
@@ -209,7 +227,7 @@ function show(r){
   $("prev").disabled=i===0;$("next").disabled=i===visible.length-1;
   $("reset").disabled=s==="pending";
   $("unreviewed").disabled=!visible.some(t=>t!==r&&!done(status(t)));
-  $("cue").textContent=r.id;$("section").textContent=r.group;
+  $("cue").textContent=heading(r);$("section").textContent=r.group;
   $("state").textContent=states[s];$("state").className=s;
   $("when").textContent=r.when;$("note").textContent=r.note;
   $("script").textContent=s==="rewritten"?result(r):r.text;
@@ -273,7 +291,7 @@ $("clear").onclick=$("again").onclick=clearFilters;
 for(const id of ["search","group","filter"]) $(id).oninput=filter;
 function snapshot(){
   const items=rows.map(r=>({id:r.id,status:status(r),original:r.text,text:result(r),target:r.target,note:r.note}));
-  const recordingList=items.filter(t=>["approved","rewritten"].includes(t.status)).map(({id,text,target,note})=>({id,text,target,note}));
+  const recordingList=items.filter(t=>["approved","rewritten"].includes(t.status)).map(({id,text,target})=>({id,text,target}));
   return {format:storeKey,voice,voiceId,items,recordingList};
 }
 $("export").onclick=()=>{

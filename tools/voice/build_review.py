@@ -121,21 +121,26 @@ CONTEXT = {
     "N1": "2 + 3 = ? Only two visible addends. Never used for a red die or multiplication.",
     "N3": "6 − 2 = ? Count back two from six. The red die tells how many to take away.",
     "N4": "Three dice appear. The signs can vary.",
+    "N5": "In Space, the stepping stones are stars. The current recording says “stones”.",
+    "H7": "After two monsters, the child counts the dots independently. Levels 4 and 5 keep spoken counting throughout.",
+    "R3": "The child runs out of hearts before the miniboss checkpoint and returns to the start.",
+    "T3": "The first visible dot-counting roll without subtraction, a hidden die or a starting numeral.",
+    "P4": "Generic landing prompt. Each world uses its own word when that recording is available.",
     "N6": "The numbered guide along the crossing. Keep the wording independent of the spacing.",
     "N7": "Four dice appear. Some rolls include a red die.",
     "N12": "Levels 6 and 7 · Matching dice. Example roll of 4 + 4 + 4.",
     "N13": "Level 7 onward · 3 × 4 = ? Find the total in three equal groups.",
     "N14": "Level 8 and the Level 9 warm-up · 5 × ? = 15. Find how many are in each group.",
     "N15": "Levels 9 and 10 · 12 ÷ 3 = ? Share twelve dots among three groups.",
-    "N16": "Mixed signs · 5 + 6 + 5 − 5 = ? Add first, then subtract.",
-    "N17": "Level 4 · Start at 5. Tap two dots to hear six, seven.",
-    "N18": "Level 4 · Start at 5. Tap two red-die dots to hear four, three.",
+    "N16": "Mixed signs · 2 + 3 − 2 = ? Add the first two dice, then subtract the red die.",
+    "N17": "Level 4 · The child starts at 5. Tapping two dots plays “six” and “seven” as separate number clips.",
+    "N18": "Level 4 · The child starts at 5. Tapping two red dots plays “four” and “three” as separate number clips.",
     "N19": "Level 5 · Numbers and countable dots stay visible throughout, even after the flag.",
     "N20": "Level 4 · 5 + 3 − 2 = ? Start at five, count on three, then back two.",
     "H3": "After a miss, between the starting number and the next number while adding.",
     "H4": "After a miss, at the switch to subtraction. Six … five, four. Stops at zero.",
     "B4": "A big bucket of gems after beating a boss.",
-    "M1": "Menu introduction. The existing recording covers all seven parts in a single take.",
+    "M1": "The introduction plays on the first menu visit and when the child taps Ellwynn. It uses one recording.",
 }
 SUGGEST = {
     "T7": "Oh! That stone sank. You lost a heart. Keep going!",
@@ -187,6 +192,10 @@ def review():
         for i, words in enumerate(takes, 1):
             suffix = f"_{i}" if i > 1 else ""
             when = CONTEXT.get(key, cue["when"])
+            if key == "M3" and i == 1:
+                when += " · Dedicated Play line. The general “Let’s go!” cheer is a separate file."
+            if key == "C3" and i == 4:
+                when += " · Dedicated correct-answer cheer. The general “Woo-hoo!” cheer is a separate file."
             if key == "L4":
                 when = f"Level {i} complete · " + ("New hero and topper" if i <= 6 else "Five trophies and a celebration")
             elif len(takes) > 1:
@@ -205,7 +214,7 @@ def review():
         add(f"Q{n}", "Counting numbers", f"Short, level counting voice · Currently uses A{n}", word.capitalize() + ".")
     for key, words in [("yay", "Yay!"), ("woohoo", "Woo-hoo!"), ("letsgo", "Let's go!")]:
         name = "placeholder-" + key
-        add(name, "Stand-ins", "General cheer used when a line is missing", words,
+        add(name, "Stand-ins", "Fallback cheer when a dedicated line is missing. This recording can serve several game events.", words,
             target=VOICE / "ellwynn" / (name + ".mp3"))
     # The original P9 file ("Tap the door!") belongs to the removed
     # post-miniboss door. T12 is the current crossing door.
