@@ -154,6 +154,14 @@ def build(hero, weapon, keyp, att, hit):
             if int((c[..., 3] > 0).sum()) < full * 0.6:
                 clips[kind][i] = clips[kind][i - 1] if i > 0 else clips["attack"][0]
                 print(f"  {kind} {i:02d}: too little left after clean-up, held the frame before")
+    # no 1-4 pixel islands of dust (tools/battery/art_check.py "dust")
+    for fr in clips.values():
+        for f in fr:
+            lab, n = ndimage.label(f[..., 3] > 0)
+            if n:
+                sizes = ndimage.sum(f[..., 3] > 0, lab, range(1, n + 1))
+                small = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz <= 4])
+                f[small] = 0
     allf = clips["attack"] + clips["hit"]
     h, w = allf[0].shape[:2]
     ys, xs = np.nonzero(np.any([f[..., 3] > 0 for f in allf], axis=0))
