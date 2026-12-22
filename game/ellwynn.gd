@@ -79,7 +79,12 @@ const DARK := Color(0.07, 0.04, 0.08)
 const GOLD := Color(1.0, 0.82, 0.35)
 
 var mode := "off"          # "off", "menu", "pop", "answer", "boss"
-var bubble := ""
+var bubble := "":
+	set(value):
+		if bubble != value:
+			bubble = value
+			if _fig != null:
+				_fig.queue_redraw()
 var player: AudioStreamPlayer
 var lines: Dictionary = {}
 var mouth_tracks: Dictionary = {}
@@ -106,6 +111,7 @@ var _cheer_profile := ""
 var _last_pick: Dictionary = {}   # cue id -> file played last, to avoid repeats
 
 var _fig: Node2D
+var _portrait_in_combat := false
 var _queue: Array = []     # [{file, bubble}] still to play
 var _mouth := "closed"
 var _blink_in := 3.0
@@ -853,6 +859,7 @@ func _unduck() -> void:
 
 
 func _process(delta: float) -> void:
+	var previous_bob := _menu_bob() if mode == "menu" else 0.0
 	_t += delta
 	if _line_len > 0.0:
 		_line_t += delta
@@ -860,8 +867,13 @@ func _process(delta: float) -> void:
 		if _line_t >= _line_len and not player.playing:
 			_line_len = 0.0
 			_next_line()
-	var m := _mouth_now()
-	_mouth = m
+	# Keep timers running even when hidden. Only full-body poses animate
+	# the mouth, and the portrait is still once it slides into place.
+	var body := mode == "menu" or mode == "boss"
+	var previous_frame := _body_frame() if body else null
+	var previous_slide := _slide
+	if body:
+		_mouth = _mouth_now()
 	_blink_in -= delta
 	if _blink_in <= 0.0:
 		_blinking = 0.14
@@ -870,7 +882,12 @@ func _process(delta: float) -> void:
 	_hop = maxf(_hop - delta * 3.0, 0.0)
 	if mode == "pop" or mode == "boss" or mode == "answer":
 		_slide = minf(_slide + delta * 4.0, 1.0)
-	if mode != "off":
+	if mode == "pop" or mode == "answer":
+		var combat := get_tree().has_group("combat_screen")
+		if combat != _portrait_in_combat:
+			_portrait_in_combat = combat
+			_fig.queue_redraw()
+	if _slide != previous_slide or (body and _body_frame() != previous_frame) or (mode == "menu" and previous_bob != _menu_bob()):
 		_fig.queue_redraw()
 
 
@@ -892,11 +909,14 @@ func _body_frame() -> Texture2D:
 	return FRAMES["closed"]
 
 
+func _menu_bob() -> float:
+	return roundf(sin(_t * 2.0) * 2.0) - roundf(sin(_hop * PI) * 14.0)
+
+
 func _draw_fig() -> void:
 	match mode:
 		"menu":
-			var bob := roundf(sin(_t * 2.0) * 2.0) - roundf(sin(_hop * PI) * 14.0)
-			_draw_body(MENU_POS + Vector2(0, bob))
+			_draw_body(MENU_POS + Vector2(0, _menu_bob()))
 		"boss":
 			var x := lerpf(-200.0, MENU_POS.x, _ease(_slide))
 			_draw_body(Vector2(roundf(x), MENU_POS.y))

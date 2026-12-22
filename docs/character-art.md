@@ -131,6 +131,9 @@ and played by `game/fight/fighter_anim.gd`:
   plus its `anchor` (where the still's top-left sits in a frame, so frame 0
   lines up with the still pixel for pixel). Takes were picked by colour drift
   and by eye.
+- Read frames left to right, then top to bottom. A strip wider than 2,048
+  pixels wraps onto multiple rows without resizing the frames. Divide the
+  texture width by the frame width to get the number of columns.
 - Bosses are too big for the animator (256 px), so each has three single
   poses (`attack`, `hurt`, `low`) from `edit-images-v2`
   (`tools/art/pl_edit.py`, about 70-100 generations each), held for `hold`

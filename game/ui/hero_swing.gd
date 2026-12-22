@@ -28,6 +28,7 @@ const PATH := "res://content/hero_swings.json"
 const KINDS := ["attack", "hit"]
 
 static var _data := {}
+static var _loadout := ""
 static var _tex := {}
 static var _keep := {}
 
@@ -64,10 +65,16 @@ static func path(hero: String, weapon: String, kind: String, i: int) -> String:
 static func frame(hero: String, weapon: String, kind: String, i: int) -> Texture2D:
 	var c := clip(hero, weapon, kind)
 	i = clampi(i, 0, int(c.get("frames", 1)) - 1)
-	var it := Store.item(Store.catalog(), Look.hero_id)
-	var paint: Dictionary = it.get("paint", {}) if not it.is_empty() else {}
-	var key := "%s/%s/%s/%d/%s" % [hero, weapon, kind, i, Look.hero_id if not paint.is_empty() else ""]
+	# Keep the equipped clips warm between fights. Switching hero, paint or
+	# weapon drops the old set instead of accumulating every player's frames.
+	var loadout := hero + "/" + weapon + "/" + Look.hero_id
+	if _loadout != loadout:
+		_tex.clear()
+		_loadout = loadout
+	var key := kind + str(i)
 	if not _tex.has(key):
+		var it := Store.item(Store.catalog(), Look.hero_id)
+		var paint: Dictionary = it.get("paint", {}) if not it.is_empty() else {}
 		var tex: Texture2D = load(path(hero, weapon, kind, i))
 		if tex != null and not paint.is_empty():
 			tex = Look.painted(tex, paint, weapon_colours(weapon))

@@ -15,6 +15,7 @@ func test_every_fighter_has_clips() -> bool:
 	var ids: Array = Monsters.ROSTER.keys().filter(func(i): return i != "bog_miniboss")
 	ids.append_array(["wisp_king", "wisp_queen"])
 	for id in ids:
+		var fighter := FighterAnim.new(id)
 		var e := FighterAnim.entry(id)
 		check(not e.is_empty(), "%s has no entry" % id)
 		check(not FightFx.weapon(id).is_empty(), "%s weapon %s unknown" % [id, e.get("weapon", "")])
@@ -23,9 +24,11 @@ func test_every_fighter_has_clips() -> bool:
 			check(not c.is_empty(), "%s has no %s clip" % [id, kind])
 			if c.is_empty():
 				continue
-			var tex := FighterAnim.texture(str(c["strip"]))
+			var tex := fighter.texture(str(c["strip"]))
 			var n := int(c["frames"])
-			check(tex.get_width() == int(c["size"][0]) * n and tex.get_height() == int(c["size"][1]),
+			var size := Vector2i(c["size"][0], c["size"][1])
+			var columns := int(tex.get_width() / size.x)
+			check(columns > 0 and tex.get_width() == columns * size.x and tex.get_height() == ceili(float(n) / columns) * size.y,
 					"%s %s strip size" % [id, kind])
 	return true
 
@@ -57,6 +60,24 @@ func test_clip_timing() -> bool:
 	check(a.frame(20.0 + 100.0) >= 0, "a loop keeps going")
 	var none := FighterAnim.new("nobody", 1.0)
 	check(none.play("attack", 0.0) == 0.0 and none.frame(0.0) == -1, "no clip, nothing drawn")
+	return true
+
+
+func test_texture_cache_lifetime() -> bool:
+	const HeroSwing := preload("res://game/ui/hero_swing.gd")
+	var fighter := FighterAnim.new("blorp")
+	var path := str(FighterAnim.clip("blorp", "attack")["strip"])
+	var strip := fighter.texture(path)
+	check(strip == fighter.texture(path), "an exchange reuses the strip")
+	var other := FighterAnim.new("craggy")
+	check(other._tex.is_empty(), "a fresh opponent starts without prior textures")
+	HeroSwing.frame("fox", "sword", "attack", 0)
+	HeroSwing.frame("fox", "sword", "hit", 0)
+	eq(HeroSwing._tex.size(), 2, "the current hero reuses both poses")
+	HeroSwing.frame("fox", "bow", "attack", 0)
+	eq(HeroSwing._tex.size(), 1, "changing weapon drops the old clips")
+	HeroSwing.frame("turtle", "bow", "attack", 0)
+	eq(HeroSwing._tex.size(), 1, "changing hero drops the old clips")
 	return true
 
 

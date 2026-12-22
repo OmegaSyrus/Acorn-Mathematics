@@ -298,12 +298,13 @@ func _ready() -> void:
 		for f in fight.foes:
 			foe_anims.append(FighterAnim.new(str(f["id"]), SLOW))
 	var theme := WorldTheme.get_theme(world_id)
-	bg_tex = load(theme["fight_bg"])
 	if is_boss:
 		# the boss in its treasure room, the room the old boss board stood in
 		monster_tex = load(theme["boss_body"])
 		boss_label = str(theme.get("boss_label", Monsters.name_of(fight.monster_id)))
 		bg_tex = load(theme["treasure"])
+	else:
+		bg_tex = load(theme["fight_bg"])
 	bucket = GemBucket.new()
 	bucket.world_id = world_id
 	bucket.z_index = 2
@@ -1078,6 +1079,10 @@ func _break_tween(prop: String) -> Tween:
 	tw.tween_property(self, prop, 1.0, BREAK_TIME * SLOW * 0.5)
 	tw.tween_callback(func() -> void: set(prop, -1.0))
 	return tw
+
+
+func needs_fast_frames() -> bool:
+	return not choice.active
 
 
 func _process(delta: float) -> void:

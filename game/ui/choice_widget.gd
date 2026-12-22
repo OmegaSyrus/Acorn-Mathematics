@@ -75,7 +75,6 @@ func _process(_delta: float) -> void:
 			_select(highlight)
 		else:
 			_pick(highlight)
-	queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:

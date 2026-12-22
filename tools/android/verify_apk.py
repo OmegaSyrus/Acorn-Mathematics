@@ -46,6 +46,14 @@ def verify(apk, sdk, unsigned=False):
         require(f"{field}='{expected}'" in metadata.splitlines()[0], f"Expected {field} {expected}")
     require("application-debuggable" not in metadata, "Debuggable APK")
     require("name='android.permission.INTERNET'" in metadata, "Missing internet permission")
+    # Catch a template upgrade or renderer change that drops older tablets.
+    minimum = re.search(r"^sdkVersion:'(\d+)'", metadata, re.M)
+    require(minimum and int(minimum[1]) <= 24, "APK must support Android 7.0 (API 24)")
+    graphics = re.search(r"uses-gl-es:\s*'(0x[0-9a-fA-F]+)'", metadata)
+    require(graphics and int(graphics[1], 16) <= 0x30000, "APK must support OpenGL ES 3.0")
+    sizes = re.search(r"^supports-screens:(.*)$", metadata, re.M)
+    for size in ("small", "normal", "large", "xlarge"):
+        require(sizes and f"'{size}'" in sizes[1], f"Missing {size} screen support")
     for arch in ("arm64-v8a", "armeabi-v7a"):
         require(f"'{arch}'" in metadata, f"Missing {arch}")
     with zipfile.ZipFile(apk) as z:

@@ -25,6 +25,9 @@ const ART := "res://art/lava/"
 const HALF := 36.0  # a face on die is 96 px at this size (HALF * FOCAL / (FOCAL - 1) = 48)
 const FOCAL := 4.0
 const GRID := 4  # each face is cut into GRID x GRID quads so the art follows the perspective
+static var _uv := PackedVector2Array()
+static var _indices := PackedInt32Array()
+static var _landed := {}
 const TUMBLE_S := 0.95
 const SETTLE_S := 0.15
 const TURN_S := 0.35
@@ -100,11 +103,26 @@ var face_art := {}
 var _frames := {}  # face value -> [normal, tangent, bitangent] in die space
 var _cosmetic := RandomNumberGenerator.new()  # look only, never game logic
 var _theme := ""
+var _loaded_skin := ""
+var _loaded_pips := ""
+var _loaded_slip := false
 var _idle := ""  # the skin's always-on look (DiceEffects idle kinds)
 var _idle_t := 0.0
 var _see := false  # a see-through skin: no dark fill under its faces
 var _accent_t := 1.0
 var _accent: Tween
+
+
+## Share the grid across all dice. A tumbling face needs 25 projected
+## vertices and one indexed draw, with the same diagonal as draw_polygon.
+static func _static_init() -> void:
+	var side := GRID + 1
+	for y in side:
+		for x in side:
+			_uv.append(Vector2(x, y) / GRID)
+			if x < GRID and y < GRID:
+				var a := y * side + x
+				_indices.append_array([a + side, a, a + 1, a + 1, a + side + 1, a + side])
 
 
 func _ready() -> void:
@@ -120,8 +138,13 @@ func _ready() -> void:
 ## The equipped skin's faces (the classic skin is the wood and red art);
 ## the red die stays red in every skin.
 func _load_art() -> void:
-	face_art = {}
 	var id := skin if skin != "" else Look.dice_id
+	if not face_art.is_empty() and id == _loaded_skin and slip == _loaded_slip and pips == _loaded_pips:
+		return
+	_loaded_skin = id
+	_loaded_slip = slip
+	_loaded_pips = pips
+	face_art = {}
 	_theme = "" if slip or pips != "" else DiceEffects.THEMES.get(id, "")
 	_idle = "" if slip or pips != "" else DiceEffects.idle_kind(id)
 	var it := Store.item(Store.catalog(), id)
@@ -340,7 +363,7 @@ func _on_face(v: int, px: Vector2, lift := 1.001) -> Vector2:
 
 func _process(delta: float) -> void:
 	_idle_t += delta
-	if face_on and visible:
+	if face_on and cover_alpha == 0.0 and is_visible_in_tree():
 		queue_redraw()
 
 
@@ -352,15 +375,18 @@ func _draw() -> void:
 		draw_set_transform(offset)
 		DiceEffects.draw_idle_back(self, _idle, _idle_t)
 		draw_set_transform(Vector2.ZERO)
-	var front := []
-	for v in _frames:
-		var nz := (q * (_frames[v][0] as Vector3)).z
-		if nz > 1.0 / FOCAL + 0.001:
-			front.append([nz, v])
-	front.sort_custom(func(a, b): return a[0] < b[0])
-	for f in front:
-		var light: float = 0.55 + 0.45 * f[0]
-		_draw_art_face(f[1], Color(light, light, light))
+	if face_on:
+		_draw_art_face(value, Color.WHITE)
+	else:
+		var front := []
+		for v in _frames:
+			var nz := (q * (_frames[v][0] as Vector3)).z
+			if nz > 1.0 / FOCAL + 0.001:
+				front.append([nz, v])
+		front.sort_custom(func(a, b): return a[0] < b[0])
+		for f in front:
+			var light: float = 0.55 + 0.45 * f[0]
+			_draw_art_face(f[1], Color(light, light, light))
 	if face_on:
 		if _accent_t < 1.0 and cover_alpha == 0.0:
 			DiceEffects.draw(self, _theme, _accent_t)
@@ -414,24 +440,24 @@ func _draw_art_face(v: int, light: Color) -> void:
 	var n: Vector3 = fr[0]
 	var t: Vector3 = fr[1]
 	var b: Vector3 = fr[2]
-	var corners := PackedVector2Array([
-		_project(n - t + b), _project(n + t + b), _project(n + t - b), _project(n - t - b)])
+	# Reuse the six final poses for pips, idle skins and landing effects.
+	# Keeping the original grid at rest preserves subpixel edge sampling.
+	var points: PackedVector2Array
+	if face_on and _landed.has(v):
+		points = _landed[v]
+	else:
+		points.resize(_uv.size())
+		for i in _uv.size():
+			var c := _uv[i]
+			points[i] = _project(n + t * (c.x * 2.0 - 1.0) + b * (1.0 - c.y * 2.0))
+		if face_on:
+			_landed[v] = points
 	if not _see:
+		var corners := PackedVector2Array([points[0], points[GRID], points[-1], points[-1 - GRID]])
 		draw_colored_polygon(corners, ART_EDGE * light)
 	var tex: Texture2D = face_art[v]
-	var cols := PackedColorArray([light])
-	for i in GRID:
-		for j in GRID:
-			var u0 := float(i) / GRID
-			var u1 := float(i + 1) / GRID
-			var v0 := float(j) / GRID
-			var v1 := float(j + 1) / GRID
-			var pts := PackedVector2Array()
-			var uvs := PackedVector2Array()
-			for c in [Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)]:
-				pts.append(_project(n + t * (c.x * 2.0 - 1.0) + b * (1.0 - c.y * 2.0)))
-				uvs.append(c)
-			draw_polygon(pts, cols, uvs, tex)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _indices, points, PackedColorArray([light]),
+			_uv, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
 ## Face-on pip centers in local coordinates, for tap-to-count.

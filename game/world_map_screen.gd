@@ -256,6 +256,10 @@ func _hero_at() -> int:
 	return at
 
 
+func needs_fast_frames() -> bool:
+	return (fresh_unlock >= 0 and _unlock < 1.0) or (not _pop_hero.is_empty() and _t - _party_start < 2.0)
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	for k in _shake.keys():
