@@ -13,6 +13,9 @@ const TIMEOUT := 20.0
 func send(method: String, url: String, headers: PackedStringArray, body := PackedByteArray()) -> Dictionary:
 	var req := HTTPRequest.new()
 	req.timeout = TIMEOUT
+	if url.ends_with("/art-pack"):
+		req.max_redirects = 0
+		req.body_size_limit = 400000
 	req.use_threads = false
 	add_child(req)
 	var m := HTTPClient.METHOD_GET

@@ -5,6 +5,8 @@
 ## drawn 1 art pixel = 1 unit (Look.CHAR_PX); backdrops are 480x270 at 2x.
 extends RefCounted
 
+const ContentPack := preload("res://game/content_pack.gd")
+
 const DEFAULT := "lava_caves"
 
 ## Monster art by monster id, for the crossing, fights and duels.
@@ -162,4 +164,5 @@ static func face_left_sign(monster_id: String) -> float:
 
 
 static func monster_texture(monster_id: String) -> Texture2D:
-	return load(MONSTER_ART.get(monster_id, MONSTER_ART["blorp"]))
+	var original: Texture2D = load(MONSTER_ART.get(monster_id, MONSTER_ART["blorp"]))
+	return ContentPack.fitted("enemy", monster_id, original)

@@ -11,6 +11,18 @@ on the network until a grown-up pairs the tablet. Offline, unpaired or
 removed from the family, the game plays exactly as before; failures are
 quiet and only the PIN-guarded Family screen shows a line about them.
 
+## Optional private content
+
+Games that supply both `receive_content(response)` and `clear_content()` hooks
+can receive a pack for the currently linked non-guest profile. Call
+`player_changed()` after switching active profiles, including a switch to
+Guest. This invalidates late responses even if the first player returns.
+Normal sync fetches the selection using the installation credential after
+mapping. Content access is independent of upload consent. An unavailable
+optional endpoint clears the selection and allows save sync to proceed.
+The game validates and renders the pack. The add-on persists only the local
+`originals_only` preference. See [the Family guide](../../docs/family-sync.md).
+
 ## Files
 
 | File | What |

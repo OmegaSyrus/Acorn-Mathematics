@@ -20,6 +20,7 @@
 extends RefCounted
 
 const Look := preload("res://game/ui/look.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const Store := preload("res://logic/core/store.gd")
 const WeaponArt := preload("res://game/ui/weapon_art.gd")
 
@@ -32,6 +33,9 @@ static var _keep := {}
 
 
 static func entry(hero: String, weapon: String) -> Dictionary:
+	# the clips are drawings of the shipped hero with the shipped weapon
+	if ContentPack.has_image("character", Look.hero_id) or ContentPack.has_image("weapon", weapon):
+		return {}
 	if _data.is_empty():
 		var f := FileAccess.open(PATH, FileAccess.READ)
 		if f != null:

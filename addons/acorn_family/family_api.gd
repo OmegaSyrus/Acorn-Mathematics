@@ -48,6 +48,10 @@ static func get_settings(child: String, game: String) -> Dictionary:
 	return {"method": "GET", "path": "/children/%s/games/%s/settings" % [child, game]}
 
 
+static func get_content(child: String, game: String) -> Dictionary:
+	return {"method": "GET", "path": "/children/%s/games/%s/art-pack" % [child, game], "content": true}
+
+
 # --- answers -------------------------------------------------------------------
 
 ## What an answer means for a device call:

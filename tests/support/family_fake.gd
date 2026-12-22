@@ -28,6 +28,8 @@ var batches := {}
 var snapshots := {}
 ## child -> family.settings
 var settings := {}
+var content := {"active": null}
+var before_content_reply := Callable()
 var _event_schema: Dictionary
 var _snapshot_schema: Dictionary
 var _made := 0
@@ -94,6 +96,10 @@ func send(method: String, url: String, headers: PackedStringArray, body := Packe
 		var child := seg[1]
 		if not _has_child(child):
 			return _answer(404, {"error": "not_found"})
+		if seg[4] == "art-pack" and method == "GET":
+			if before_content_reply.is_valid():
+				before_content_reply.call()
+			return _answer(200, content)
 		if seg[4] == "snapshots" and method == "GET":
 			var list := []
 			for d in snapshots.get(child, {}):

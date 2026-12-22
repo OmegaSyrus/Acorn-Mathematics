@@ -11,6 +11,7 @@ signal go
 signal back
 
 const ArenaRun := preload("res://logic/modes/arena_run.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const WorldTheme := preload("res://game/ui/world_theme.gd")
@@ -44,11 +45,16 @@ func setup(arena: ArenaRun, gems_paid := 0) -> void:
 	paid = gems_paid
 
 
+func _refresh_content() -> void:
+	for id in run.monsters:
+		_tex[id] = WorldTheme.monster_texture(id)
+	queue_redraw()
+
+
 func _ready() -> void:
 	add_child(MenuScene.new())
-	for id in run.monsters:
-		if not _tex.has(id):
-			_tex[id] = WorldTheme.monster_texture(id)
+	ContentPack.updates.changed.connect(_refresh_content)
+	_refresh_content()
 	choice = ChoiceWidget.new()
 	add_child(choice)
 	choice.present([GO_RECT, BACK_RECT], 0)

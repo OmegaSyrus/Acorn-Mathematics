@@ -1,6 +1,8 @@
 ## Shared shop and battle art. Weapons rotate around their grips.
 extends RefCounted
 
+const ContentPack := preload("res://game/content_pack.gd")
+
 const SHIELD := preload("res://art/weapons/shield.png")
 const ACORN_SHIELD := preload("res://art/weapons/acorn_shield.png")
 ## PixelLab art, 1:1 like the heroes (docs/character-art.md). Each held
@@ -50,6 +52,11 @@ static func texture(id: String) -> Texture2D:
 
 ## Shop and tab icons: the art fitted to `height`.
 static func icon(ci: CanvasItem, id: String, center: Vector2, height: float, tint: Color) -> void:
+	var custom := ContentPack.weapon(id)
+	if custom != null:
+		var dims := custom.get_size() * (height / maxf(custom.get_width(), custom.get_height()))
+		ci.draw_texture_rect(custom, Rect2((center - dims / 2).round(), dims), false, tint)
+		return
 	var tex := texture(id)
 	var size := (tex.get_size() * height / tex.get_height()).round()
 	ci.draw_texture_rect(tex, Rect2((center - size / 2).round(), size), false, tint)
@@ -61,6 +68,10 @@ static func icon(ci: CanvasItem, id: String, center: Vector2, height: float, tin
 static func held(ci: CanvasItem, id: String, grip: Vector2, raised: float, tint: Color, loaded: bool,
 		time := 0.0) -> void:
 	if not TEX.has(id):
+		return
+	var custom := ContentPack.weapon(id)
+	if custom != null:
+		_held_custom(ci, id, custom, grip, raised, tint)
 		return
 	var pose: Array = POSES[id]
 	var e := ease(clampf(raised, 0.0, 1.0), 0.6)
@@ -101,7 +112,25 @@ static func held(ci: CanvasItem, id: String, grip: Vector2, raised: float, tint:
 	ci.draw_set_transform(Vector2.ZERO)
 
 
+## A family's own weapon art has no known grip: it is held near the bottom of
+## its handle, or by the middle for the bow and boomerang.
+static func _held_custom(ci: CanvasItem, id: String, tex: Texture2D, grip: Vector2, raised: float, tint: Color) -> void:
+	var dims := tex.get_size() * (56.0 / maxf(tex.get_width(), tex.get_height()))
+	var middle := id in ["bow", "boomerang"]
+	var anchor := dims / 2 if middle else Vector2(minf(dims.x / 2, 8), dims.y * 0.88)
+	ci.draw_set_transform(grip.round(), 0.0 if middle else raised)
+	ci.draw_texture_rect(tex, Rect2(-anchor, dims), false, tint)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
 static func projectile(ci: CanvasItem, id: String, at: Vector2, angle: float) -> void:
+	if id == "boomerang" and ContentPack.weapon(id) != null:
+		var tex := ContentPack.weapon(id)
+		var dims := tex.get_size() * (52.0 / maxf(tex.get_width(), tex.get_height()))
+		ci.draw_set_transform(at.round(), angle)
+		ci.draw_texture_rect(tex, Rect2(-dims / 2, dims), false)
+		ci.draw_set_transform(Vector2.ZERO)
+		return
 	if id == "bow":
 		ci.draw_set_transform(at.round(), -PI / 2, Vector2.ONE)
 		ci.draw_texture(ARROW_TEX, -ARROW_TEX.get_size() / 2)

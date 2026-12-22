@@ -9,6 +9,7 @@ signal finished
 signal rolled
 
 const AreaFlow := preload("res://logic/path/area_flow.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const InputGate := preload("res://logic/core/input_gate.gd")
@@ -263,7 +264,18 @@ func setup(scroll_run: ScrollRun, profile: Dictionary, show_debug: bool) -> void
 	debug_on = show_debug
 
 
+## The family's approved art (game/content_pack.gd), or the shipped art again.
+func _refresh_content() -> void:
+	_monster_cache.clear()
+	tex["hero"] = ContentPack.fitted("character", Look.hero_id, Look.hero_texture())  # the robot dragon or the store hero in use
+	tex["hero-half"] = ContentPack.fitted("character", Look.hero_id, Look.hero_texture_half())
+	if _gold_portrait != null and revealed >= 0:
+		_gold_portrait = GoldenMonster.portrait(_art(_monster_tex(str(run.space_at(revealed)["monster"]))))
+	queue_redraw()
+
+
 func _ready() -> void:
+	ContentPack.commit()
 	for f in ["strip", "marker-treasure", "marker-enemy", "tile-wall-basalt", "chest-closed", "chest-open", "gem"]:
 		tex[f] = load(ART + f + ".png")
 	world_id = str(run.area.get("world", WorldTheme.DEFAULT))
@@ -283,8 +295,8 @@ func _ready() -> void:
 		backdrop_tex = load(theme["backdrop"])
 	stone_word = WorldTheme.stone_word(str(run.area.get("world", WorldTheme.DEFAULT)))
 	Ellwynn.stone_word = stone_word
-	tex["hero"] = Look.hero_texture()  # the robot dragon or the store hero in use
-	tex["hero-half"] = Look.hero_texture_half()
+	ContentPack.updates.changed.connect(_refresh_content)
+	_refresh_content()
 	zoom = float(run.grade.get("zoom", 0.5 if run.is_level() else 1.0))
 	rails = bool(run.grade.get("rails", false))
 	if zoom < 1.0:
@@ -1373,7 +1385,7 @@ func _draw_world() -> void:
 		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
 		# its name underneath, on the world's plate
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)
-		_draw_name(Monsters.name_of(str(s["monster"])), Vector2(c.x + size.x, NAME_Y), reveal)
+		_draw_name(ContentPack.enemy_name(str(s["monster"]), Monsters.name_of(str(s["monster"]))), Vector2(c.x + size.x, NAME_Y), reveal)
 	# the chest on the rock just reached, in front of the dragon so it stays in view
 	if revealed >= 0 and run.space_at(revealed).get("type") == "chest":
 		var t: Texture2D = tex["chest-open" if lid_open else "chest-closed"]

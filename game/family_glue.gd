@@ -9,6 +9,7 @@ const SaveData := preload("res://logic/core/save_data.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const ProfileStore := preload("res://game/profile_store.gd")
 const PlayLog := preload("res://game/play_log.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 
 
 ## get_save: () -> the player's save; set_save: (save) replaces it and writes it.
@@ -17,6 +18,8 @@ static func hooks(dev: String, get_save: Callable, set_save: Callable) -> Dictio
 		"game": BuildInfo.GAME, "dev": dev, "app": BuildInfo.APP, "code": BuildInfo.CODE,
 		"roster": roster,
 		"active_profile": active_profile,
+		"receive_content": ContentPack.receive,
+		"clear_content": ContentPack.clear,
 		"read_save": read_save.bind(get_save),
 		"write_save": write_save.bind(set_save),
 		"snapshot": snapshot,
