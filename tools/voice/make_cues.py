@@ -111,6 +111,8 @@ rows = [
  ("D1", "basic", 1, Q, "", "", {'when': 'Lava miniboss: Surtling Chief'}),
  ("D2", "basic", 1, T, "The Lantern Lord! Look at his dice.", "", {'when': 'Crystal miniboss: Svartalf Lantern Lord'}),
  ("D3", "basic", 1, T, "Two foes! They take turns.", "", {'when': 'Bog miniboss: Wisp King and Queen'}),
+ ("D9", "basic", 1, T, "Look who’s here! The Hedley Kow!", "", {'when': 'Mushroom Forest miniboss on every level. Plays before D4 when the dice support counting on.'}),
+ ("D10", "basic", 1, T, "Here comes Ratatoskr!", "", {'when': 'Space miniboss on every level. Plays before D5 when the dice can reveal dots.'}),
  ("D4", "basic", 1, T, "Count on! Start from the number, then count the dots.", "", {'when': 'Mushroom Forest miniboss, Levels 3, 4 and 6. Start at a numeral and add the visible dots.'}),
  ("D5", "basic", 1, T, "Tap a numbered die to see its dots.", "", {'when': 'Space miniboss, Levels 3, 4 and 6–10. A tap on a numbered die reveals its dots.'}),
  ("D6", "basic", 2, P, "", "", {'when': 'Duel won, door to the boss'}),

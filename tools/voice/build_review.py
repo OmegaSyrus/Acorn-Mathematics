@@ -190,7 +190,7 @@ def review():
         note = ""
         if key in SUGGEST:
             note = "Proposed replacement · Listen to the original below"
-        elif key in ("R4", "R5") or (key.startswith("N") and int(key[1:]) >= 12):
+        elif key in ("D9", "D10", "R4", "R5") or (key.startswith("N") and int(key[1:]) >= 12):
             note = "New in the ten-level game · Awaiting recording"
         for i, words in enumerate(takes, 1):
             suffix = f"_{i}" if i > 1 else ""

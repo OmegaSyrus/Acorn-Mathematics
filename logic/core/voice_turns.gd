@@ -60,8 +60,10 @@ static func numbers_free(now_ms: int, talking: bool, counting: bool) -> bool:
 
 
 ## What a waiting line does now: "play", "wait" or "skip". kind is
-## "prompt", "event" or "teach"; waited_s how long it has waited.
+## "prompt", "event", "lesson" or "teach"; waited_s how long it has waited.
 static func decide(kind: String, waited_s: float, now_ms: int, talking: bool, counting: bool) -> String:
+	if kind == "lesson":
+		return "play" if numbers_free(now_ms, talking, counting) and not talking else "wait"
 	var cap := PROMPT_WAIT_S
 	if kind == "event":
 		cap = EVENT_WAIT_S

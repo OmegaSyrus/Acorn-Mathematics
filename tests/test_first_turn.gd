@@ -179,6 +179,9 @@ func test_prompt_never_cuts_the_answer() -> bool:
 	VoiceTurns.reset()
 	var t0 := 100000
 	VoiceTurns.numbers_said(t0, 1.0, 1.6)   # a wrong stone: say_answer
+	eq(VoiceTurns.decide("lesson", 5.0, t0 + 3000, true, false), "wait", "do not cut a long intro")
+	eq(VoiceTurns.decide("lesson", 5.1, t0 + 500, false, false), "wait", "number still due")
+	eq(VoiceTurns.decide("lesson", 5.2, t0 + 3000, false, false), "play", "lesson after intro")
 	eq(VoiceTurns.decide("prompt", 0.5, t0 + 500, false, false), "wait", "quiet before the answer: wait")
 	eq(VoiceTurns.decide("teach", 0.5, t0 + 1100, false, false), "wait", "the answer is due: even a taught line waits")
 	eq(VoiceTurns.decide("prompt", 1.4, t0 + 1400, true, false), "wait", "the answer playing: wait")

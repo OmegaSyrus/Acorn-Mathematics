@@ -22,7 +22,7 @@ func test_cue_list_matches_sheet() -> bool:
 		check(c["fallback"] != "tts" or String(c["say"]) != "", "%s tts needs words" % id)
 		if c["need"] == "basic":
 			basic += 1
-	for id in ["K1", "M1", "T1", "T15", "P1", "P13", "W5", "N11", "C3", "F7", "D8",
+	for id in ["K1", "M1", "T1", "T15", "P1", "P13", "W5", "N11", "C3", "F7", "D8", "D9", "D10",
 			"B1-lava", "B2-space", "B4", "H7", "R3", "L5", "S3"]:
 		check(e.cues.has(id), "sheet cue %s listed" % id)
 	check(basic > 60, "basic cues %d" % basic)

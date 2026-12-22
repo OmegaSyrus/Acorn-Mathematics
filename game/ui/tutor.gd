@@ -72,6 +72,11 @@ func event(id: String, valid := Callable()) -> void:
 	_add("event", id, valid)
 
 
+## The first question, rather than a fixed timer, limits a lesson after an intro.
+func opening_lesson(id: String, valid: Callable) -> void:
+	_add("lesson", id, valid)
+
+
 ## A once-per-child line (T, N cues) with no hint: said once when she is
 ## free (Ellwynn.teach marks it), or kept for next time if it never fits.
 func teach(id: String, valid := Callable()) -> void:
@@ -126,7 +131,7 @@ func _run_queue(delta: float) -> void:
 		match String(q["kind"]):
 			"prompt":
 				Ellwynn.prompt(id)
-			"event":
+			"event", "lesson":
 				Ellwynn.cue_play(id)
 			"teach":
 				if Ellwynn.teach(id, save):

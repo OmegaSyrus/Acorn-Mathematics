@@ -3,6 +3,7 @@ extends "res://tests/support/test_case.gd"
 ## every world counts pips; the crossing, the miniboss and the boss each
 ## have their own dice (logic/fight/level_look.gd, content/levels.json).
 
+const FirstTurn := preload("res://logic/core/first_turn.gd")
 const Content := preload("res://logic/core/content.gd")
 const LevelLook := preload("res://logic/fight/level_look.gd")
 const Fight := preload("res://logic/fight/fight.gd")
@@ -78,9 +79,16 @@ func _boss(lv: Dictionary, boss: String) -> Duel:
 
 
 func test_intro_follows_the_swing() -> bool:
+	for i in 3:
+		for applies in [true, false]:
+			eq(FirstTurn.miniboss_cues(FirstTurn.WORLD_ORDER[i], applies), ["D%d" % (i + 1)], "one intro")
 	for i in range(1, 11):
 		var mushroom := _mini(_lv(40 + i), "mushroom_miniboss")
 		var space := _mini(_lv(50 + i), "space_miniboss")
+		eq(FirstTurn.miniboss_cues("mushroom_forest", mushroom.supports_intro("count_on")),
+				["D9", "D4"] if i in [3,4,6] else ["D9"], "Hedley Kow before lesson")
+		eq(FirstTurn.miniboss_cues("space", space.supports_intro("numerals")),
+				["D10", "D5"] if i in [3,4,6,7,8,9,10] else ["D10"], "Ratatoskr before lesson")
 		eq(mushroom.supports_intro("count_on"), i in [3,4,6], "D4 at Level %d" % i)
 		eq(space.supports_intro("numerals"), i in [3,4,6,7,8,9,10], "D5 at Level %d" % i)
 	for id in [41, 42, 45, 47, 48, 49, 50]:

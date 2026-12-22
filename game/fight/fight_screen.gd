@@ -906,15 +906,19 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Ellwynn's prompts and the taught fight steps (Phase 3) -----------------
 
 ## The fight opens: a monster (F1), or the miniboss's intro for its world
-## (D1..D5). For a new child the first fight (T9) or duel (T13) is taught:
+## and any matching dice lesson. For a new child the first fight (T9) or duel (T13) is taught:
 ## the shields glow and the hand runs along them once they show.
 func _open_voice() -> void:
 	Ellwynn.clear_prompt()
 	if is_boss:
 		Ellwynn.cue_play(EllwynnRef.world_cue("B1", world_id))  # the boss appears
 	elif is_duel:
-		if fight.supports_intro(Duel.rule_of(fight.monster_id)):
-			tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
+		var world := WorldTheme.world_of_monster(fight.monster_id)
+		var lesson: bool = fight.supports_intro(Duel.rule_of(fight.monster_id))
+		var cues := FirstTurn.miniboss_cues(world, lesson)
+		tutor.event(cues[0])
+		if cues.size() > 1:
+			tutor.opening_lesson(cues[1], func() -> bool: return _swing <= 1 and fight.exchange_count == 0)
 	else:
 		tutor.event("F1")
 	var step: String = WEAPON_STEPS.get(weapon, "T13" if is_duel else "T9")

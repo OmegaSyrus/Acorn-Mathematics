@@ -172,7 +172,7 @@ try{
 }catch{tell("Use Save decisions to keep your work.")}
 $("voice").textContent=voice+"  ·  "+voiceId;
 for(const name of new Set(rows.map(r=>r.group))) $("group").add(new Option(name,name));
-const topics={D1:"Lava · Surtling Chief",D2:"Crystal · Svartalf Lantern Lord",D3:"Bog · Wisp King and Queen",D4:"Mushroom · The Hedley Kow",D5:"Space · Ratatoskr",K3:"Picture choices appear",K4:"Name screen opens",N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
+const topics={D1:"Lava · Surtling Chief",D2:"Crystal · Svartalf Lantern Lord",D3:"Bog · Wisp King and Queen",D9:"Mushroom · The Hedley Kow",D10:"Space · Ratatoskr",D4:"Mushroom · Count on",D5:"Space · Reveal dots",K3:"Picture choices appear",K4:"Name screen opens",N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
 const heading=r=>topics[r.id]?r.id+" · "+topics[r.id]:r.id;
 function matches(r){
   const group=$("group").value, filter=$("filter").value, search=$("search").value.toLowerCase().trim();
@@ -313,7 +313,7 @@ $("export").onclick=()=>{
 };
 $("load").onclick=()=>$("file").click();
 function imported(doc){
-  if(doc.format!==storeKey||doc.voiceId!==voiceId||doc.items.length!==rows.length)throw Error();
+  if(doc.format!==storeKey||doc.voiceId!==voiceId||!Array.isArray(doc.items))throw Error();
   const out={},seen=new Set();
   for(const t of doc.items){
     const r=all.get(t.id);
@@ -323,6 +323,9 @@ function imported(doc){
     seen.add(t.id);
     if(t.status!=="pending")out[t.id]={status:t.status,text:t.text,original:r.text};
   }
+  // Accept the previous checklist only when both new intros are absent.
+  const missing=rows.filter(r=>!seen.has(r.id));
+  if(missing.length && !(missing.length===2 && !seen.has("D9") && !seen.has("D10")))throw Error();
   return out;
 }
 $("file").onchange=async e=>{
