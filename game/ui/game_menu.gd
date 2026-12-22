@@ -12,6 +12,7 @@ extends Node2D
 signal home
 
 const Pointer := preload("res://game/ui/pointer.gd")
+const FramePicker := preload("res://game/ui/frame_rate_picker.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 
 const SIZE := 52.0
@@ -19,6 +20,8 @@ const MARGIN := 8.0
 ## Extra tap area round the button, so a small finger still hits it.
 const TAP_PAD := 14.0
 const PANEL := Rect2(300, 120, 360, 300)
+const RATE_PANEL := Rect2(300, 56, 360, 370)
+const RATE_RECT := Rect2(340, 120, 280, 62)
 const HOME_RECT := Rect2(340, 196, 280, 88)
 const PLAY_RECT := Rect2(340, 302, 280, 88)
 const YES_RECT := Rect2(330, 312, 140, 84)
@@ -27,6 +30,7 @@ const INK := Color(0.96, 0.94, 0.9)
 const DARK := Color(0.07, 0.04, 0.08)
 
 var is_open := false
+var frame_picker: FramePicker
 ## "Main Menu" asks "Leave the game?" first (a fight or crossing in progress).
 var ask_first := false
 ## The question is up instead of the menu.
@@ -63,6 +67,8 @@ func open() -> void:
 func close() -> void:
 	if not is_open:
 		return
+	if frame_picker != null:
+		frame_picker.close()
 	is_open = false
 	asking = false
 	get_tree().paused = false
@@ -88,14 +94,16 @@ func _input(event: InputEvent) -> void:
 			elif NO_RECT.has_point(pos) or not PANEL.has_point(pos):
 				close()
 			return
-		if HOME_RECT.has_point(pos):
+		if frame_picker != null and RATE_RECT.has_point(pos):
+			frame_picker.open()
+		elif HOME_RECT.has_point(pos):
 			if ask_first:
 				asking = true
 				queue_redraw()
 				return
 			close()
 			home.emit()
-		elif PLAY_RECT.has_point(pos) or not PANEL.has_point(pos):
+		elif PLAY_RECT.has_point(pos) or not _menu_panel().has_point(pos):
 			close()
 		return
 	if press and button_rect(get_viewport()).grow(TAP_PAD).has_point(Pointer.local_pos(self, event)):
@@ -115,6 +123,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _menu_panel() -> Rect2:
+	return RATE_PANEL if frame_picker != null and not asking else PANEL
+
+
 func _draw() -> void:
 	if not visible:
 		return
@@ -123,7 +135,8 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
-	RoundBox.fire(self, PANEL, _panel_time, 24.0)
+	var panel := _menu_panel()
+	RoundBox.fire(self, panel, _panel_time, 24.0)
 	if asking:
 		_label(font, Vector2(PANEL.position.x, PANEL.position.y + 60), PANEL.size.x, "Leave the game?", 36)
 		_label(font, Vector2(PANEL.position.x, PANEL.position.y + 116), PANEL.size.x, "Unsaved progress", 28)
@@ -133,7 +146,9 @@ func _draw() -> void:
 		RoundBox.button(self, NO_RECT, Color(0.2, 0.62, 0.3), 18.0)
 		_label(font, NO_RECT.position + Vector2(0, 56), NO_RECT.size.x, "No", 40)
 		return
-	_label(font, Vector2(PANEL.position.x, PANEL.position.y + 54), PANEL.size.x, "Menu", 40)
+	_label(font, Vector2(panel.position.x, panel.position.y + 50), panel.size.x, "Menu", 40)
+	if frame_picker != null:
+		frame_picker.draw_button(self, RATE_RECT)
 	RoundBox.button(self, HOME_RECT, Color(0.42, 0.36, 0.33), 18.0)
 	_label(font, HOME_RECT.position + Vector2(0, 58), HOME_RECT.size.x, "Main Menu", 40)
 	RoundBox.button(self, PLAY_RECT, Color(0.2, 0.62, 0.3), 18.0)

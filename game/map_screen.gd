@@ -28,6 +28,7 @@ signal _answered(yes: bool)
 
 const SaveData := preload("res://logic/core/save_data.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
+const FramePicker := preload("res://game/ui/frame_rate_picker.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
 const Trophy := preload("res://game/ui/trophy.gd")
@@ -74,6 +75,7 @@ const GATE_RECT := Rect2(416, 20, 152, 52)
 ## left; a tap opens the profile page (S3: Play, Swap, Edit). 72 tall
 ## (2026-11-17) so the picture shows 40% more and the fox's ears fit.
 const PLAYER_RECT := Rect2(120, 10, 270, 72)
+const RATE_RECT := Rect2(136, 166, 222, 72)
 ## The part of the profile picture shown on the player button, at 1:1.
 const FACE := Vector2(73, 62)
 const M3 := preload("res://game/ui/m3.gd")
@@ -92,6 +94,7 @@ var available: Array = []  # the grade ids that can be picked, in order
 var grade_id := 1          # the difficulty picked (kept in the save as "difficulty")
 var buttons: Array = []  # [{rect, label, grade, resume}]
 var choice: ChoiceWidget
+var frame_picker: FramePicker
 var asking := false      # the reset question is up
 var holding := false     # a finger is down on "Yes"
 var hold_t := 0.0
@@ -130,6 +133,9 @@ func _ready() -> void:
 	if not player.is_empty():
 		WhoScreen.picture(str(player.get("picture", "")))  # loaded before _draw
 		buttons.append({"rect": PLAYER_RECT, "label": "", "who": true, "resume": false})
+	if frame_picker != null:
+		frame_picker.pacing.changed.connect(queue_redraw)
+		buttons.append({"rect": RATE_RECT, "rate": true})
 	choice = ChoiceWidget.new()
 	add_child(choice)
 	var rects := []
@@ -142,6 +148,11 @@ func _ready() -> void:
 		var ell := EllwynnRef.here(self)
 		if ell != null:
 			ell.stop_voice()
+		if buttons[i].get("rate", false):
+			frame_picker.open()
+			await frame_picker.dismissed
+			first = i
+			continue
 		if buttons[i].get("reset", false):
 			if await _ask_reset():
 				reset_save.emit()
@@ -284,6 +295,9 @@ func _draw() -> void:
 	draw_string(font, Vector2(120, 140), "Acorn Math", HORIZONTAL_ALIGNMENT_CENTER, 720, 52, Color(1.0, 0.6, 0.25))
 	for b in buttons:
 		var r: Rect2 = b["rect"]
+		if b.get("rate", false):
+			frame_picker.draw_button(self, r)
+			continue
 		if b.get("difficulty", false):
 			_draw_difficulty(font, r)
 			continue

@@ -7,9 +7,24 @@ const Content := preload("res://logic/core/content.gd")
 const Scroll := preload("res://game/scroll_screen.gd")
 const Run := preload("res://logic/path/scroll_run.gd")
 const Finish := preload("res://tools/battery/finish.gd")
+const Pacing := preload("res://game/frame_pacing.gd")
 
 var failures := 0
 var redraws := 0
+
+
+class PowerService:
+	var enabled := false
+
+	func isPowerSaveMode() -> bool:
+		return enabled
+
+
+class GameService:
+	var mode := 0
+
+	func getGameMode() -> int:
+		return mode
 
 
 func _ready() -> void:
@@ -33,6 +48,7 @@ func _exercise(main: Node) -> void:
 	await get_tree().process_frame
 	await _wait(0.8)
 	_rate(30, "animated menu")
+	await _settings(main)
 	main._debug_jump("lava_scroll", 3, "")
 	await _wait(0.8)
 	var s := main.screen as Scroll
@@ -61,13 +77,21 @@ func _exercise(main: Node) -> void:
 	redraws = 0
 	await _wait(0.2)
 	_check(redraws == 0, "no empty overlay, menu button or unselected choice redraws")
-	main.menu.open()
+	await _tap(main.menu, main.menu.button_rect(get_viewport()).get_center())
 	await _wait(0.2)
 	_rate(30, "paused")
 	redraws = 0
 	await _wait(0.2)
 	_check(redraws == 0, "pause panel is still")
-	main.menu.close()
+	await _tap(main.menu, main.menu.RATE_RECT.get_center())
+	_check(main.frame_picker.visible and get_tree().paused, "pause menu opens frame picker")
+	await _choose(main, 90)
+	_check(get_tree().paused and main.menu.is_open and s.choice.active, "picking keeps the turn paused")
+	await _tap(main.menu, main.menu.PLAY_RECT.get_center())
+	_check(not get_tree().paused and s.choice.active, "resuming keeps the same question")
+	_rate(90, "chosen frame limit on resume")
+	main.pacing.select_rate(60)
+	await _wait(0.6)
 	main.pacing.life._notification(NOTIFICATION_APPLICATION_PAUSED)
 	await _wait(0.25)
 	_rate(10, "background")
@@ -100,6 +124,70 @@ func _exercise(main: Node) -> void:
 		_rate(60, "combat resumes")
 
 
+func _settings(main: Node) -> void:
+	var p: Pacing = main.pacing
+	_check(p.preference == Pacing.NATIVE and p.target(true) == 0, "fresh device defaults to native")
+	var power := PowerService.new()
+	var game := GameService.new()
+	p._power_manager = power
+	p._game_manager = game
+	var menu = main.screen
+	await _tap(menu, menu.RATE_RECT.get_center())
+	_check(main.frame_picker.visible, "main menu opens frame picker")
+	await _choose(main, 120)
+	_rate(120, "explicit active limit")
+	_check(Pacing.saved_rate() == 120, "setting persisted on device")
+	power.enabled = true
+	p._next_check = 0
+	await _wait(0.1)
+	_rate(30, "system power saving during action", false)
+	await _wait(0.6)
+	_rate(15, "system power saving while waiting")
+	await _tap(menu, menu.RATE_RECT.get_center())
+	await _choose(main, 45)
+	_rate(30, "system saver still applies to a new choice", false)
+	_check(Pacing.saved_rate() == 45, "temporary saver leaves preference intact")
+	power.enabled = false
+	game.mode = 3
+	p._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _wait(0.1)
+	_rate(30, "Android game battery mode also limits play", false)
+	game.mode = 0
+	p._notification(NOTIFICATION_APPLICATION_RESUMED)
+	await _wait(0.08)
+	_rate(45, "system saver off restores the latest choice")
+	await _wait(0.4)
+	await _tap(menu, menu.RATE_RECT.get_center())
+	await _choose(main, Pacing.SAVER)
+	_rate(30, "manual saver while active", false)
+	await _wait(0.6)
+	_rate(15, "manual saver while thinking")
+	await _tap(menu, menu.RATE_RECT.get_center())
+	await _tap(main.frame_picker, main.frame_picker.BACK.get_center())
+	_check(not main.frame_picker.visible and p.preference == Pacing.SAVER, "Back leaves the preference alone")
+	await _wait(0.4)
+	await _tap(menu, menu.RATE_RECT.get_center())
+	await _choose(main, Pacing.NATIVE)
+	_rate(0, "native removes the game limit", false)
+	p.select_rate(60)
+
+
+func _choose(main: Node, rate: int) -> void:
+	var picker = main.frame_picker
+	await _tap(picker, picker.option_rect(Pacing.OPTIONS.find(rate)).get_center())
+	_check(not picker.visible and main.pacing.preference == rate, "picked %d" % rate)
+
+
+func _tap(ci: CanvasItem, point: Vector2) -> void:
+	for pressed in [true, false]:
+		var e := InputEventScreenTouch.new()
+		e.pressed = pressed
+		e.position = get_viewport().get_screen_transform() * ci.get_global_transform_with_canvas() * point
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
 
@@ -108,8 +196,8 @@ func _redrawn() -> void:
 	redraws += 1
 
 
-func _rate(expected: int, label: String) -> void:
-	_check(Engine.max_fps == expected and OS.low_processor_usage_mode == (expected < 60),
+func _rate(expected: int, label: String, low := expected == 30 or expected == 15 or expected == 10) -> void:
+	_check(Engine.max_fps == expected and OS.low_processor_usage_mode == low,
 			"%s, target %d, got %d" % [label, expected, Engine.max_fps])
 
 

@@ -26,6 +26,7 @@ const GrownUpsScreen := preload("res://game/grownups_screen.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const AppLife := preload("res://game/app_life.gd")
 const FramePacing := preload("res://game/frame_pacing.gd")
+const FramePicker := preload("res://game/ui/frame_rate_picker.gd")
 const DeviceId := preload("res://game/device_id.gd")
 const ProfileStore := preload("res://game/profile_store.gd")
 const Profiles := preload("res://logic/core/profiles.gd")
@@ -52,6 +53,7 @@ var stage: Node2D
 var screen: Node2D
 var menu: GameMenu
 var pacing: FramePacing
+var frame_picker: FramePicker
 var save: Dictionary
 var grades: Dictionary
 var _family_enabled := false
@@ -92,11 +94,21 @@ func _ready() -> void:
 	life.pause_music = Music.pause
 	life.resume_music = Music.resume
 	add_child(life)
-	# Keep desktop tools, fixed-rate movies and accelerated tests independent.
-	if OS.has_feature("mobile") or "--mobile-pacing" in OS.get_cmdline_user_args():
+	# Desktop test harnesses embed Main in their own scene and control the clock.
+	var interactive := get_parent() == get_tree().root and DisplayServer.get_name() != "headless"
+	if interactive or OS.has_feature("mobile") or "--mobile-pacing" in OS.get_cmdline_user_args():
 		pacing = FramePacing.new()
 		pacing.life = life
 		add_child(pacing)
+		var layer := CanvasLayer.new()
+		layer.layer = 30  # also cover Ellwynn's portrait
+		add_child(layer)
+		frame_picker = FramePicker.new()
+		frame_picker.position = stage.position
+		frame_picker.pacing = pacing
+		layer.add_child(frame_picker)
+		menu.frame_picker = frame_picker
+		pacing.changed.connect(menu.queue_redraw)
 	# the family add-on: idle until a grown-up pairs the tablet (Grown-ups, Family)
 	_family_enabled = not FamilyConfig.base_url().is_empty()
 	var fam := _family()
@@ -402,6 +414,9 @@ func _layout() -> void:
 	var shown := get_viewport_rect().size
 	stage.position = ((shown - DESIGN) / 2.0).round()
 	Ellwynn.offset = stage.position
+	if frame_picker != null:
+		frame_picker.position = stage.position
+		frame_picker.queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -430,6 +445,7 @@ func _swap(next: Node2D) -> void:
 		screen.queue_free()
 	screen = next
 	if pacing != null:
+		frame_picker.close()
 		pacing.show_screen(next)
 	var fam := _family()
 	if fam != null:
@@ -475,6 +491,7 @@ func show_map() -> void:
 		shown[n] = {"id": n, "name": str(n), "available": true}
 	var m := MapScreen.new()
 	m.setup(save, shown, area_id)
+	m.frame_picker = frame_picker
 	m.can_reset = Profiles.has_pin(ProfileStore.roster)
 	m.start.connect(_on_play)
 	m.level_changed.connect(func(grade_id: int):
