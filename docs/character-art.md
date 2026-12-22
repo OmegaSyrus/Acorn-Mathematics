@@ -88,6 +88,28 @@ Every hero with every weapon has an attack and a hit clip, 8 frames each, in
   else appears", which gave far fewer bursts over the hero than "a heavy blow
   lands on the chest".
 
+### The bow shot (2026-12-22)
+
+Terrence: "fix the bow draw frames so the character draws the bow then
+releases ... let the shot play longer than the other animations." The bow's
+attack clip has 10 frames instead of 8: ready, half, nock, pull1, pull2, full,
+aim, loose, after, settle. It plays for 1.3 s (a sword swing takes 0.5 s) and
+the arrow leaves at 0.9 s.
+
+- `tools/art/bow_draw.py` draws it, with a pose list per hero in
+  `tools/art/bow_draw.json`. It cuts the poses from PixelLab's own eight frames
+  (`tools/art/bow_src/<hero>/`) and draws the string, the arrow and the bend of
+  the bow itself. `--sheet DIR` writes a contact sheet and leaves the game alone.
+- In `content/hero_swings.json` a clip can have an `order` (which frame each
+  step shows), `release` (the step where the arrow leaves), `load` (steps played
+  when the hero gets ready to shoot) and `shot` (where the arrow starts).
+- Run `bow_draw.py HERO` again after `hero_clips.py build` or `clip_fix.py`
+  touched a bow clip: they write the old eight attack frames. If the frames
+  themselves changed, copy them to `bow_src` first and check the pose list.
+- The griffin has no free hand, so he pulls the string with his beak.
+- space_cat, lion, templar and phoenix have no clips yet and keep the
+  code-drawn pull.
+
 ## Fight reaction clips (2026-12-21)
 
 Terrence: "animate the enemies on hits and getting hit. Add low health phase

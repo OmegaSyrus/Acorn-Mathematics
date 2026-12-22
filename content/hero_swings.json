@@ -53,8 +53,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/turtle/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      87,
+      92
+     ]
     },
     "hit": {
      "frames": 8,
@@ -183,8 +217,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/robodragon/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      93,
+      64
+     ]
     },
     "hit": {
      "frames": 8,
@@ -313,8 +381,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/slime_knight/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      58,
+      53
+     ]
     },
     "hit": {
      "frames": 8,
@@ -443,8 +545,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/elf_mage/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      80,
+      57
+     ]
     },
     "hit": {
      "frames": 8,
@@ -573,8 +709,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/hedgehog/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      79,
+      57
+     ]
     },
     "hit": {
      "frames": 8,
@@ -703,8 +873,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/bunny/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      68,
+      60
+     ]
     },
     "hit": {
      "frames": 8,
@@ -833,8 +1037,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/fox/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      101,
+      104
+     ]
     },
     "hit": {
      "frames": 8,
@@ -963,8 +1201,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/eagle/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      72,
+      57
+     ]
     },
     "hit": {
      "frames": 8,
@@ -1093,8 +1365,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/gryphon/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      109,
+      93
+     ]
     },
     "hit": {
      "frames": 8,
@@ -1223,8 +1529,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/viking/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      73,
+      51
+     ]
     },
     "hit": {
      "frames": 8,
@@ -1353,8 +1693,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/bear/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      82,
+      87
+     ]
     },
     "hit": {
      "frames": 8,
@@ -1483,8 +1857,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/mole/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      70,
+      56
+     ]
     },
     "hit": {
      "frames": 8,
@@ -1613,8 +2021,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/owl/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      75,
+      96
+     ]
     },
     "hit": {
      "frames": 8,
@@ -1743,8 +2185,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/frog/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      81,
+      62
+     ]
     },
     "hit": {
      "frames": 8,
@@ -1873,8 +2349,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/otter/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      78,
+      51
+     ]
     },
     "hit": {
      "frames": 8,
@@ -2003,8 +2513,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/badger/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      72,
+      61
+     ]
     },
     "hit": {
      "frames": 8,
@@ -2133,8 +2677,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/mouse/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      76,
+      103
+     ]
     },
     "hit": {
      "frames": 8,
@@ -2263,8 +2841,42 @@
    "bow": {
     "dir": "res://art/heroes/clips/fawn/bow/",
     "attack": {
-     "frames": 8,
-     "fps": 16
+     "frames": 10,
+     "fps": 16,
+     "order": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      8,
+      8,
+      8,
+      9,
+      9
+     ],
+     "release": 14,
+     "load": [
+      0,
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      73,
+      93
+     ]
     },
     "hit": {
      "frames": 8,

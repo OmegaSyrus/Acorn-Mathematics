@@ -67,6 +67,9 @@ func _clip(weapon: String, hero: String) -> void:
 	await _hold(18)  # ready, answers at rest
 	if real_fight:
 		# the fight's own moves: a right-answer attack, then a blow landing
+		if weapon == "bow":
+			f.fight.phase = Fight.Phase.SHOOT  # the arrow is on the string
+			await _hold(14)
 		f._bash()
 		await _hold(36)
 		f._hit()
