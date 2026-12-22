@@ -19,10 +19,10 @@ exploration and Mushroom Overgrowth during boss fights. The folder determines
 the role even when the title includes “Boss”.
 
 Crystal Mines has Crystal Cave Adventure, Cave of Curiosity, Cave of Curious
-Gems and two Square Cave takes. Space has three Asgard's Floating Isles takes
-and Space Boss Battle as its boss. Pixel Behemoth in `boss/` plays for the
-Lava Caves and Crystal Mines bosses. The Suno tracks use Ogg Vorbis quality 3
-to keep the APK small.
+Gems and two Square Cave takes for exploration. Gem Boss plays during Crystal
+Mines boss fights. Space has three Asgard's Floating Isles takes and Space Boss
+Battle as its boss. Lava Caves uses Pixel Behemoth from the shared `boss/` folder.
+The Suno tracks use Ogg Vorbis quality 3 to keep the APK small.
 
 - Any file name works; `.mp3`, `.ogg` or `.wav` (Suno's `.mp3` is fine as it is).
 - A world plays every song in its folder in a random order, never the same song

@@ -196,6 +196,17 @@ func test_real_music_folders() -> bool:
 	return true
 
 
+func test_crystal_mines_music_roles() -> bool:
+	var exploration := MusicScript.songs_for("crystal_mines")
+	var boss_list := MusicScript.boss_list_for(MusicScript.DIR, "crystal_mines")
+	var boss_track := MusicScript.DIR + "crystal_mines/boss/gem-boss.ogg"
+	eq(boss_list, "crystal_mines/boss", "Crystal Mines uses its dedicated boss playlist")
+	check(boss_track in MusicScript.songs_in(MusicScript.DIR, boss_list), "Gem Boss plays in boss fights")
+	check(boss_track not in exploration, "Gem Boss stays out of exploration")
+	check(MusicScript.DIR + "crystal_mines/cave-of-curious-gems.ogg" in exploration, "Cave of Curious Gems explores")
+	return true
+
+
 func test_forest_and_bog_music_roles() -> bool:
 	var forest := MusicScript.songs_for("mushroom_forest")
 	var boss_list := MusicScript.boss_list_for(MusicScript.DIR, "mushroom_forest")
