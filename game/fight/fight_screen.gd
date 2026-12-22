@@ -288,6 +288,7 @@ func _ready() -> void:
 		for f in fight.foes:
 			foe_tex.append(load(PAIR_ART.get(f["id"], WorldTheme.MONSTER_ART["bog_miniboss"])))
 	world_id = WorldTheme.world_of_monster(fight.monster_id)
+	choice.world_id = world_id  # Go wears the world's frame (Terrence 2026-12-22)
 	impact.setup(world_id)
 	impact.streak = mini(FightFx.streak_count, 5)
 	anim = FighterAnim.new(fight.monster_id, SLOW)

@@ -324,6 +324,7 @@ func _ready() -> void:
 	choice.show_highlight = false
 	# select a stone, then tap Go (Terrence 2026-11-05)
 	choice.confirm = true
+	choice.world_id = world_id  # Go wears the world's frame (Terrence 2026-12-22)
 	choice.selected.connect(_on_stone_selected)
 	add_child(choice)
 	hud = Node2D.new()
