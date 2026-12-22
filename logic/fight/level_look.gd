@@ -74,6 +74,8 @@ static func apply(fight, lv: Dictionary, boss := false) -> void:
 	if src.has("rule") and "rule" in fight:
 		fight.rule = str(src["rule"])
 	fight.dice_as_numbers = dice_as_numbers(src)
+	fight.first_number = str(src.get("dice", "")) == "first"
+	fight.number_dots = str(src.get("dice", "")) == "number_dots"
 	fight.count_all = boss and bool(src.get("count_all", false))
 	fight.dice_numbers = bool(src.get("dice_numbers", true))
 	match str(src.get("shields", "")):

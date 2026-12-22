@@ -73,15 +73,24 @@ static func near_miss_tiers(attack) -> Array:
 ## (dice of them, default one, each 1 to die_max) minus one red die (1 to
 ## red_max), the answer at least 1 ("positive up to 4, negative 1-3").
 static func generate(rng, grade: int, top := 0, dice := 0, die_max := 0, red_max := 0,
-		fact := {}, swing := 0):
-	if not fact.is_empty():
+		fact := {}, swing := 0, matching := false):
+	if matching or not fact.is_empty():
 		var attack = Attack.new()
 		attack.grade = grade
-		attack.kind = Attack.Kind.FACT
-		attack.fact = Facts.draw(fact, rng, 0, swing)
-		attack.answer = attack.fact.answer
-		attack.dice.assign(attack.fact.dice)
 		attack.top = top
+		if matching:
+			var face: int = rng.randi_range(1, 6)
+			attack.kind = Attack.Kind.TWO_DICE
+			attack.dice.resize(dice)
+			attack.dice.fill(face)
+			attack.answer = dice * face
+		else:
+			attack.kind = Attack.Kind.FACT
+			attack.fact = Facts.draw(fact, rng, 0, swing)
+			attack.answer = attack.fact.answer
+			attack.dice.assign(attack.fact.dice)
+			if attack.fact.op != "mul":
+				attack.top = 6
 		# Keep even the endpoints of a times table and Fenrir's related
 		# questions. Pick a feasible rank instead of rerolling the fact.
 		var low := _side(attack, true)

@@ -115,6 +115,17 @@ static func warmup_done(stage_before: Dictionary, stage_now: Dictionary) -> bool
 	return bool(stage_before.get("warmup", false)) and not bool(stage_now.get("warmup", false))
 
 
+## Keep unrecorded math prompts available for when their audio is installed.
+static func recording_only(id: String) -> bool:
+	return id.begins_with("N") and id.substr(1).to_int() >= 12
+
+
+static func fact_cue(p: Dictionary) -> String:
+	if p.get("equal", false):
+		return "N12"
+	return {"mul": "N13", "factor": "N14", "div": "N15"}.get(p.op, "")
+
+
 ## The first-time math lines a rolled problem shows, most specific first
 ## (the level's own "new" leads): the crossing teaches the first one this
 ## child hasn't had. problem is ScrollRun.roll()'s, stage its ramp stage,
@@ -125,7 +136,9 @@ static func new_math_cues(problem: Dictionary, stage: Dictionary, level: Diction
 	# The fact tray teaches equal groups. The two-dice recording tells
 	# children to add, which would give the wrong instruction here.
 	if problem.has("groups"):
-		return []
+		return [fact_cue(problem)]
+	if problem.get("matching", false):
+		return ["N12"]
 	var found := []
 	var dice: Array = problem.get("dice", [])
 	var n := dice.size()
@@ -134,6 +147,14 @@ static func new_math_cues(problem: Dictionary, stage: Dictionary, level: Diction
 		signs = "+" + ("-" if problem.get("op", "add") == "sub" else "+").repeat(n - 1)
 	var hidden := int(problem.get("hidden", -1))
 	var own := not bool(stage.get("warmup", false))
+	if hidden < 0 and str(level.get("dice", "")) == "first":
+		if "-" not in signs:
+			return ["N17"]
+		return ["N20"] if signs.count("+") > 1 else ["N18"]
+	if hidden < 0 and str(level.get("dice", "")) == "number_dots":
+		found.append("N19")
+	if hidden < 0 and "-" in signs and signs.count("+") > 1:
+		found.append("N16")
 	if hidden >= 0 and hidden != n - 1:
 		found.append("N9")   # the hidden die can be any of them
 	if hidden >= 0:
@@ -166,6 +187,12 @@ static func new_math_cues(problem: Dictionary, stage: Dictionary, level: Diction
 static func level_cue(level: Dictionary) -> String:
 	var new := String(level.get("new", ""))
 	match new:
+		"count_from":
+			return "N17"
+		"number_dots":
+			return "N19"
+		"equal":
+			return "N12"
 		"die":
 			match dice_count(level.get("move", {})):
 				2:

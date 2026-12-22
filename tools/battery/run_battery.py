@@ -160,7 +160,7 @@ def plan(suites, levels, modes):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", default="all")
-    ap.add_argument("--levels", default="1,2,3,4,5,6")
+    ap.add_argument("--levels", default="1,2,3,4,5,6,7,8,9,10")
     ap.add_argument("--modes", default="right,mixed,lose")
     ap.add_argument("--jobs", type=int, default=max(2, (os.cpu_count() or 2) * 2))
     ap.add_argument("--list", action="store_true")

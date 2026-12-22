@@ -6,11 +6,12 @@ changes, no lists to edit.
 ## Review the script before recording
 
 Run `python -I tools/voice/build_review.py` from the game root. Open
-`.godot/Ellwynn-voice-review.html` locally. The portable file embeds the
-current MP3s, so keep it out of the game package. The first section covers
-math prompts, including five proposals (N12–N16) without game triggers.
-M1 uses the current single introduction. Review the remaining takes by
-section, including the separate answers and counting numbers.
+`.godot/Ellwynn-ten-level-review.html` locally. This portable file embeds
+the active recordings. Keep it out of the game package. The checklist
+starts with the ten-level math and checkpoint prompts, then covers the
+other live cues, separate answers and counting numbers. D4 and D5 include
+the specific miniboss encounters that trigger them. The old post-duel door
+recording P9 is excluded. T12 remains the end-of-crossing door prompt.
 
 Approve a script for recording, edit and approve a rewrite, or decline
 to leave the existing audio alone. **Save decisions** exports a JSON
@@ -35,9 +36,8 @@ and never generates audio. Check the voice in ElevenLabs before recording.
 | --- | --- |
 | One take | `T2.mp3` |
 | More takes (she picks one at random, never the same twice running) | `P3.mp3`, `P3_2.mp3`, `P3_3.mp3` ... |
-| The intro's seven parts, played in order | `M1.mp3`, `M1_2.mp3` ... `M1_7.mp3` |
-| The two boss tips, one at a time (1 before the first pick, 2 before the first shot) | `T14.mp3`, `T14_2.mp3` |
-| A line per Level, after "Level complete" (L3) | `L4.mp3` (or `L4_1.mp3`) for Level 1, `L4_2.mp3` ... `L4_6.mp3` |
+| The current introduction in one take | `M1.mp3` |
+| A line per Level, after "Level complete" (L3) | `L4.mp3` (or `L4_1.mp3`) for Level 1, `L4_2.mp3` ... `L4_10.mp3` |
 | A line per world (boss appears, boss beaten) | `B1-lava.mp3`, `B1-crystal`, `B1-bog`, `B1-mushroom`, `B1-space`; the same for `B2-...` |
 | Cheerful numbers after a miss (already made; a file here replaces the old one) | `A0.mp3` ... `A24.mp3` |
 | Plain counting numbers ("four", not "Four!") | `Q0.mp3` ... `Q24.mp3` (until they exist, counting uses the A takes) |
@@ -47,7 +47,7 @@ and never generates audio. Check the voice in ElevenLabs before recording.
 (`t2.mp3` is T2).
 
 The current dialogue cues, takes and fallbacks are in `content/ellwynn_cues.json`.
-The older `tools/voice/make_cues.py` predates the weapon lines.
+Regenerate it with `python -I tools/voice/make_cues.py`. The catalog includes legacy cues for compatibility.
 
 ### What plays before a line is recorded
 
@@ -63,27 +63,20 @@ Each cue has a fallback:
 
 As soon as a file with the cue's id is in the folder, it plays instead.
 
-### Taught lines (T1 to T22, N1 to N11)
+### Teaching prompts
 
-Each plays once per child, the first time it happens, then never again for that
-child. Reset clears it, and so does **Debug > Teach again** (only the taught
-lines, for the child playing now; nothing else in the save changes). The game
-waits at each taught step until the child does it.
+The game remembers taught cues per child. **Debug > Teach again** clears
+those flags for the active child. N12–N20 are quiet until recordings exist
+and remain eligible for teaching when installed. The current roll determines
+the cue. Addition, subtraction, mixed signs, count-on, missing factors and
+sharing each have distinct prompts. Level 5 keeps number audio on for tapped
+dots throughout the crossing and in fights.
 
-The boss tip T14 is taught one take at a time (`Ellwynn.teach_take`): take 1
-("pick the number") the first time the boss's picks open, take 2 ("aim") the
-first time the child aims. They are marked separately (`T14` and `T14_2` in the
-save), so a child who first meets the boss at Acorn, where the ball takes the
-number by itself and there is no pick, still hears the pick tip at the first
-boss that has one. Without a recording the stand-in voice reads the matching
-half of the stand-in words.
+R4 introduces the checkpoint after a miniboss win. R5 plays when the child
+returns to the flag with three hearts. R3 still covers restarting at the
+beginning. The checkpoint lines are quiet until recorded.
 
 ### Where the menus, map, shop and boss speak
-
-Each screen says what to do when it opens, so a child who can't read hears it.
-A tap on the screen's title or talk text ("Who is playing?", "Pick", "Name",
-"Level N" on the map, "Pick" and "No more balls" on the boss board) says the
-prompt again. A tap on any main menu button cuts her off.
 
 | Screen | Cues |
 | --- | --- |
@@ -92,7 +85,7 @@ prompt again. A tap on any main menu button cuts her off.
 | Main menu | M1 first time, M2 later; M3 Play, M5 Shop, M7 Level; M6 back from the Shop (the welcome until M6 is recorded) |
 | World map | P1 opens; P2 a locked world tapped. After a boss: L2 first clear, L1 a world opens, L5 a replay; a finished Level: L3 then L4 for that Level |
 | Shop | P13 opens (after M5); S1 bought, S2 a grey Buy, S3 Use |
-| Boss | B1 the boss appears (not again on Try), T14 tips, P11 each pick, B4 new pegs / a combo / a big bucket, B2 won, B3 then P12 lost |
+| Boss | B1 on arrival, B2 on victory, B3 on defeat and B4 for a big bucket of gems |
 
 The grown-up screens (Grown-ups, PIN, Children, Edit, Reset, Debug) are silent:
 she stops when one opens.

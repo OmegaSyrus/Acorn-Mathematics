@@ -17,7 +17,7 @@ func _ready() -> void:
 	s["difficulty"] = 1
 	var m := MapScreen.new()
 	var shown := {}
-	for n in range(1, 4):
+	for n in range(1, 11):
 		shown[n] = {"id": n, "name": str(n), "available": true}
 	m.setup(s, shown, "lava_scroll")
 	add_child(m)
@@ -32,15 +32,15 @@ func _ready() -> void:
 	_check(m.list_open, "tapping the Level box opens the list")
 	_check(m._row_rect(0).size.y >= 56.0, "rows are at least 56 tall")
 	await _wait(0.4)
-	await _tap(m._row_rect(2).get_center())
+	await _tap(m._row_rect(9).get_center())
 	_check(not m.list_open, "picking a row closes the list")
-	_check(m.grade_id == 3 and int(s["difficulty"]) == 3, "Level 3 picked and saved")
+	_check(m.grade_id == 10 and int(s["difficulty"]) == 10, "Level 10 picked and saved")
 	await _wait(0.4)
 	await _tap(MapScreen.DIFF_RECT.get_center())
 	await _wait(0.4)
 	await _tap(Vector2(200, 300))
 	_check(not m.list_open, "a tap outside closes the list")
-	_check(m.grade_id == 3, "a tap outside keeps the Level")
+	_check(m.grade_id == 10, "a tap outside keeps the Level")
 	print("menu level check: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit(1 if fails else 0)
 

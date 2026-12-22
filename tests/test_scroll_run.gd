@@ -287,3 +287,56 @@ func test_lava_is_8_guesses() -> bool:
 				run.choose(run.problem["answer_index"])
 		check(run.rolls == 8 and run.phase == ScrollRun.CLEARED, "seed %d took %d rolls" % [300 + i, run.rolls])
 	return true
+
+
+func test_checkpoint_survives_resume_and_both_types_of_loss() -> bool:
+	var levels := Content.levels()
+	for w in Content.worlds():
+		var area := Content.area(w.area)
+		for id in Content.level_ids(w.id):
+			var run := ScrollRun.new(area, levels[id], 41 + id)
+			var before := 0
+			var back := 0
+			while run.checkpoint() == 0:
+				if run.phase == ScrollRun.AWAIT_FIGHT:
+					if run.current_monster().ends_with("miniboss"):
+						before = run.rolls
+						back = run.pos
+						eq(run.checkpoint(), 0, "pending duel")
+					run.resolve_fight(true)
+				elif run.phase == ScrollRun.AWAIT_ROLL:
+					var p := run.roll()
+					run.choose(p.answer_index)
+				else:
+					check(false, "missing checkpoint")
+					return false
+			eq(run.checkpoint(), back, "checkpoint set on win")
+			var layout := run.answers.duplicate()
+			var data: Dictionary = JsonUtil.normalize(JSON.parse_string(JSON.stringify(run.to_save())))
+			run = ScrollRun.new(area, levels[id], 0)
+			run.restore(data)
+			eq(run.checkpoint(), back, "checkpoint after resume")
+			while run.phase == ScrollRun.AWAIT_ROLL:
+				var p := run.roll()
+				run.choose(p.answer_index)
+			var coins := run.gems
+			var looted := run.looted.duplicate()
+			check(run.phase == ScrollRun.AWAIT_FIGHT, "a later monster")
+			run.resolve_fight(false)
+			for loss in 2:
+				eq([run.pos,run.target,run.rolls,run.hearts], [back,back,before,3], "restart at flag")
+				eq([run.answers,run.gems,run.looted], [layout,coins,looted], "same layout, gems banked")
+				check(run.hurt, "no perfect star")
+				if loss == 0:
+					for k in 3:
+						var p := run.roll()
+						run.choose((p.answer_index + 1) % p.choices.size())
+			while run.phase != ScrollRun.CLEARED:
+				if run.phase == ScrollRun.AWAIT_FIGHT:
+					check(not run.current_monster().ends_with("miniboss"), "duel stays beaten")
+					run.resolve_fight(true)
+				else:
+					var p := run.roll()
+					run.choose(p.answer_index)
+			eq(run.looted.size(), 2, "exactly two chests")
+	return true

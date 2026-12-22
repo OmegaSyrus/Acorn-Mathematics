@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Rng := preload("res://logic/core/rng.gd")
+const Monsters := preload("res://logic/fight/monsters.gd")
 const MoveGen := preload("res://logic/core/move_gen.gd")
 const Content := preload("res://logic/core/content.gd")
 const LevelGen := preload("res://logic/core/level_gen.gd")
@@ -39,6 +40,7 @@ var rolls := 0    # rolls this attempt (the area's "rolls" [min, max] bounds a c
 ## attempt's right answers up front, one per guess; the crossing is as long as
 ## their sum and its "steps" land on the spaces those answers reach.
 var answers := []
+var _layout_cv := 4
 var _legacy_level := {}
 var _length := 0
 var problem := {}
@@ -87,6 +89,7 @@ func is_guessed() -> bool:
 ## Draws a fresh set of answers (one rng draw each, 1..max_answer) and lays
 ## the crossing out from them: step n sits on the space the first n answers reach.
 func _new_answers() -> void:
+	_layout_cv = 4
 	_legacy_level = {}
 	answers = []
 	var top: int = grade["move"]["max_answer"]
@@ -240,8 +243,10 @@ func to_save() -> Dictionary:
 	}
 	if is_guessed():
 		d["answers"] = answers.duplicate()
-		if grade.move.get("draw", "") == "fact" and _legacy_level.is_empty():
-			d["fact_rolls"] = true
+		if is_level():
+			d["layout_cv"] = _layout_cv
+			if stage(999).move.draw == "fact":
+				d["fact_rolls"] = true
 	return d
 
 
@@ -265,8 +270,9 @@ func restore(data: Dictionary) -> void:
 	if is_guessed():
 		_legacy_level = {}
 		if data.has("answers"):
-			if grade.move.get("draw", "") == "fact" and not data.get("fact_rolls", false):
-				_legacy_level = Content.levels(true)[grade.id]
+			_layout_cv = int(data.get("layout_cv", 3 if data.get("fact_rolls", false) else 2))
+			if _layout_cv < 4 and grade.get("num", 0) in [4, 5, 6]:
+				_legacy_level = Content.levels(_layout_cv < 3, _layout_cv == 3)[grade.id]
 			answers = data["answers"].duplicate()
 			_lay_out()
 		else:
@@ -506,17 +512,30 @@ static func chest_mean(cfg) -> float:
 	return (float(cfg["common"]) * (n - 1.0) + float(cfg["rare"])) / n
 
 
+## A defeated miniboss can be inferred from the layout and position,
+## including saves written before checkpoints. A pending duel is not a win.
+func checkpoint() -> int:
+	if is_guessed():
+		for at in _spaces:
+			if at > pos or (at == pos and phase == AWAIT_FIGHT):
+				continue
+			if Monsters.is_miniboss(str(_spaces[at].get("monster", ""))):
+				return at
+	return 0
+
+
 func _fail() -> void:
+	var back := checkpoint()
 	hurt = true
 	attempt += 1
-	rolls = 0
-	pos = 0
-	target = 0
+	pos = back
+	target = back
+	rolls = _loot_key(back) if back else 0
 	hearts = HERO_HEARTS
-	hearts_taken = []
+	hearts_taken = hearts_taken.filter(func(step): return step <= rolls)
 	problem = {}
 	phase = AWAIT_ROLL
-	if is_guessed():
+	if is_guessed() and not back:
 		_new_answers()
 
 

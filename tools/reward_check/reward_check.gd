@@ -2,6 +2,7 @@
 ## godot --headless --path . res://tools/reward_check/reward_check.tscn
 extends Node2D
 
+const Finish := preload("res://tools/battery/finish.gd")
 const WorldMap := preload("res://game/world_map_screen.gd")
 const Menu := preload("res://game/map_screen.gd")
 const InputSetup := preload("res://game/input_setup.gd")
@@ -31,24 +32,32 @@ func _ready() -> void:
 	var crossing := Scroll.new()
 	crossing.free()
 	assert(Flair.rank_for(Look.hero_marks) == 0)
-	for level in range(1, 7):
+	for level in range(1, Content.LEVEL_COUNT + 1):
 		for w in Content.worlds():
 			SaveData.add_mark(profile, w.id, Content.level_id(w.id, level))
 			if level == 1:
 				assert(Flair.rank_for(Look.hero_marks) == (2 if w.id == "space" else 1))
 		var heroes := Store.grant_level_rewards(Store.catalog(), profile, Content.worlds())
-		assert(heroes.size() == 2)  # the Level's hero and its topper
-		assert(profile["topper"] == heroes[1])
-		assert(Flair.rank_for(Look.hero_marks) == [2, 2, 3, 3, 3, 4][level - 1])
+		if level <= 6:
+			assert(heroes.size() == 2)
+			assert(profile["topper"] == heroes[1])
+		else:
+			assert(heroes.is_empty())
+		assert(Flair.rank_for(Look.hero_marks) == [2, 2, 3, 3, 3, 4][mini(level, 6) - 1])
 		var before := profile.duplicate(true)
 		var screen := WorldMap.new()
-		screen.setup(profile, Content.worlds(), -1, mini(level + 1, 6), heroes)
+		screen.setup(profile, Content.worlds(), -1, mini(level + 1, Content.LEVEL_COUNT), heroes)
+		screen.lines = Ellwynn.after_boss_lines("pass", true, false, level)
 		add_child(screen)
 		await get_tree().create_timer(1.1).timeout
-		assert(screen._pop_hero == heroes[0] and screen._pop_topper == heroes[1] and screen._reward_level == level)
-		assert(Look.topper_id == heroes[1])
+		assert(screen._reward_level == level)
+		if level <= 6:
+			assert(screen._pop_hero == heroes[0] and screen._pop_topper == heroes[1])
+			assert(Look.topper_id == heroes[1])
+		else:
+			assert(screen._pop_hero == Look.hero_id and screen._reward_name == "")
 		assert(screen._pop >= 0.99 and screen.choice.active)
-		if "--snap" in OS.get_cmdline_user_args() and level == 6:
+		if "--snap" in OS.get_cmdline_user_args() and level == Content.LEVEL_COUNT:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("res://.godot/reward-preview.png")
 		screen.choice._pick(0)
@@ -62,18 +71,13 @@ func _ready() -> void:
 		screen.queue_free()
 		await get_tree().process_frame
 	var menu := Menu.new()
-	menu.setup(profile, {6: {"name": "6", "available": true}}, "lava_scroll")
+	menu.setup(profile, {10: {"name": "10", "available": true}}, "lava_scroll")
 	add_child(menu)
 	await get_tree().process_frame
-	assert(menu.grade_id == 6)
+	assert(menu.grade_id == 10)
 	menu.queue_free()
 	await get_tree().process_frame
 	Look.apply(SaveData.new_profile("other"))
 	assert(Flair.rank_for(Look.hero_marks) == 0)
-	for player in Beeper.get_children():
-		if player is AudioStreamPlayer:
-			player.stop()
-			player.stream = null
-	await get_tree().create_timer(0.6).timeout
-	print("PASS 6 Level reveals, 4 cosmetic ranks, golden enemies, hero secret and profile isolation")
-	get_tree().quit()
+	print("PASS 10 Level reveals, 4 cosmetic ranks, golden enemies, hero secret and profile isolation")
+	await Finish.quit(get_tree(), 0)

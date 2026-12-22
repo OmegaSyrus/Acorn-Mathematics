@@ -53,7 +53,7 @@
    "need": "basic",
    "versions": 7,
    "fallback": "tts",
-   "say": "Hi! I'm Ellwynn. Roll the dice and count the dots. Tap the stone with that number, then tap Go. Monsters swing dice: pick the number to block. Chests have gems for the Shop. You have three hearts. Lose them all and you start again. Tap Play! Tap me to hear this again.",
+   "say": "Hi, I'm Ellwynn! Tap Play to start an adventure, or Shop to spend your gems. Tap me to hear this again.",
    "bubble": "",
    "order": true,
    "alias": "intro"
@@ -99,7 +99,7 @@
   },
   {
    "id": "M7",
-   "when": "Level: N button tapped",
+   "when": "The child has picked a different level from the menu.",
    "need": "later",
    "versions": 1,
    "fallback": "quiet",
@@ -138,11 +138,11 @@
   },
   {
    "id": "T4",
-   "when": "Stones light up with numbers",
+   "when": "First landing choice",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
-   "say": "Find the stone with that number, and tap it.",
+   "say": "Find the right answer and tap it!",
    "bubble": "",
    "once": true
   },
@@ -168,11 +168,11 @@
   },
   {
    "id": "T7",
-   "when": "First wrong stone",
+   "when": "First missed landing before reaching a checkpoint.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
-   "say": "Oh! That stone sank, so you lost a heart. Lose them all and you start again.",
+   "say": "That stone sank! You lost a heart. Keep going!",
    "bubble": "",
    "once": true
   },
@@ -188,11 +188,11 @@
   },
   {
    "id": "T9",
-   "when": "First fight opens",
+   "when": "First shield fight. Pick the answer to block.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
-   "say": "A monster! It swings dice. Pick the shield with that number to block.",
+   "say": "A monster! Pick the shield with the right answer to block!",
    "bubble": "",
    "once": true
   },
@@ -218,7 +218,7 @@
   },
   {
    "id": "T12",
-   "when": "First GO! door at the far shore",
+   "when": "A door opens at the far shore and leads to the boss.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
@@ -228,7 +228,7 @@
   },
   {
    "id": "T13",
-   "when": "First miniboss duel",
+   "when": "First miniboss with the basic shield, partway across the world.",
    "need": "later",
    "versions": 1,
    "fallback": "tts",
@@ -338,7 +338,7 @@
   },
   {
    "id": "P2",
-   "when": "A locked world tapped",
+   "when": "A world is still locked on this level.",
    "need": "later",
    "versions": 1,
    "fallback": "tts",
@@ -410,7 +410,7 @@
   },
   {
    "id": "P10",
-   "when": "Miniboss lost, retry button",
+   "when": "A miniboss or boss rematch. The child can try the fight again.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
@@ -572,7 +572,7 @@
   },
   {
    "id": "N1",
-   "when": "First time two dice show (Crystal 1)",
+   "when": "Add two visible dice, with no red or missing die.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
@@ -592,7 +592,7 @@
   },
   {
    "id": "N3",
-   "when": "First take-away (Lava 2)",
+   "when": "The first roll with a red die.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
@@ -602,7 +602,7 @@
   },
   {
    "id": "N4",
-   "when": "First three dice (Crystal 2)",
+   "when": "Three dice appear",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
@@ -612,7 +612,7 @@
   },
   {
    "id": "N5",
-   "when": "Star track (Space 2)",
+   "when": "Stars mark positions on the track",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
@@ -622,7 +622,7 @@
   },
   {
    "id": "N6",
-   "when": "Rails: only 1, 5, 10, 15 numbered (Crystal 3)",
+   "when": "Numbered guide stones in Crystal Mines",
    "need": "later",
    "versions": 1,
    "fallback": "quiet",
@@ -632,7 +632,7 @@
   },
   {
    "id": "N7",
-   "when": "Four dice (Lava 4)",
+   "when": "Four dice appear",
    "need": "later",
    "versions": 1,
    "fallback": "quiet",
@@ -642,7 +642,7 @@
   },
   {
    "id": "N8",
-   "when": "Hidden die (Lava 5)",
+   "when": "Missing die, starting in Lava 6",
    "need": "later",
    "versions": 1,
    "fallback": "tts",
@@ -652,7 +652,7 @@
   },
   {
    "id": "N9",
-   "when": "Hidden die can be any (Mushroom 5)",
+   "when": "Missing die in a different position, Crystal 6",
    "need": "later",
    "versions": 1,
    "fallback": "quiet",
@@ -756,7 +756,7 @@
   },
   {
    "id": "F6",
-   "when": "Fight lost, back to the start",
+   "when": "The child lost an ordinary fight. They may already have a checkpoint.",
    "need": "basic",
    "versions": 2,
    "fallback": "quiet",
@@ -801,7 +801,7 @@
   },
   {
    "id": "D4",
-   "when": "Mushroom miniboss: the Hedley Kow",
+   "when": "Mushroom Forest miniboss, Levels 3, 4 and 6. Start at a numeral and add the visible dots.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
@@ -810,11 +810,11 @@
   },
   {
    "id": "D5",
-   "when": "Space miniboss: Ratatoskr",
+   "when": "Space miniboss, Levels 3, 4 and 6–10. A tap on a numbered die reveals its dots.",
    "need": "basic",
    "versions": 1,
    "fallback": "tts",
-   "say": "Read it! Tap a number to see the dots.",
+   "say": "Tap a numbered die to see its dots.",
    "bubble": ""
   },
   {
@@ -1065,7 +1065,7 @@
   },
   {
    "id": "L3",
-   "when": "Level complete: Space beaten, the next Level opens",
+   "when": "First completion of all five worlds in a level, including Level 10.",
    "need": "basic",
    "versions": 1,
    "fallback": "placeholder",
@@ -1074,9 +1074,9 @@
   },
   {
    "id": "L4",
-   "when": "Level complete, after L3: take n for Level n (L4, L4_2 .. L4_6)",
+   "when": "Level completion after L3, one take per level",
    "need": "later",
-   "versions": 6,
+   "versions": 10,
    "fallback": "quiet",
    "say": "",
    "bubble": "",
@@ -1093,7 +1093,7 @@
   },
   {
    "id": "S1",
-   "when": "Bought a hero or a dragon colour",
+   "when": "The child bought a shop item.",
    "need": "basic",
    "versions": 3,
    "fallback": "placeholder",
@@ -1111,11 +1111,119 @@
   },
   {
    "id": "S3",
-   "when": "Put on a hero or colour (Use)",
+   "when": "The child equipped a shop item.",
    "need": "later",
    "versions": 2,
    "fallback": "quiet",
    "say": "",
+   "bubble": ""
+  },
+  {
+   "id": "N12",
+   "when": "Matching dice in Level 6 or the introduction to multiplication",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Each die has the same number of dots. How many dots altogether?",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N13",
+   "when": "Multiplication with two factors",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Times means equal groups. How many dots are there altogether?",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N14",
+   "when": "Find the missing factor",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "The groups are equal. How many dots go in each one?",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N15",
+   "when": "Divide a total into equal groups",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Share the dots equally. How many go in each group?",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N16",
+   "when": "A mix of addition and subtraction. Some levels use plain dice, others green.",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Add the dice that aren’t red. Then take away the red dots.",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N17",
+   "when": "Count on from the first numeral",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Start at the number. Count on one for each dot.",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N18",
+   "when": "Start at a numeral and count backwards for the red dots.",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Start at the number. Count back one for each red dot.",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N19",
+   "when": "Level 5 numerals with visible dots",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Read the numbers. Tap the dots and I’ll count with you!",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "N20",
+   "when": "Count on and then back from a numeral",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Start at the number. Count on to add, then count back for the red die.",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "R4",
+   "when": "A flag appears on the progress bar after beating the miniboss. Hearts are unchanged.",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Checkpoint! If you run out of hearts, you’ll come back here.",
+   "bubble": ""
+  },
+  {
+   "id": "R5",
+   "when": "All hearts lost after the flag. The child resumes there with three hearts.",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "quiet",
+   "say": "Back at the flag with three hearts. Let’s go!",
    "bubble": ""
   }
  ]

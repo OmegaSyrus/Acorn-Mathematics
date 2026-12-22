@@ -57,6 +57,8 @@ static func red_range(p: String, a: int, constraint := "none", dm := 6, rm := 6)
 
 
 static func can_make(p: String, a: int, constraint := "none", dm := 6, rm := 6) -> bool:
+	if constraint == "equal":
+		return a % p.length() == 0 and a >= p.length() and a <= p.length() * dm
 	return not red_range(p, a, constraint, dm, rm).is_empty()
 
 
@@ -189,6 +191,11 @@ static func _draw_patterns(move: Dictionary, rng: Rng, answer: int) -> Dictionar
 		push_error("LevelGen: no pattern makes %d" % answer)
 		return {}
 	var p: String = _pick(pats, rng)
+	if c == "equal":
+		var matched := []
+		matched.resize(p.length())
+		matched.fill(int(answer / p.length()))
+		return {"op": "add", "signs": p, "dice": matched, "matching": true}
 	var k := plain_count(p)
 	var j := red_count(p)
 	var red_total := 0

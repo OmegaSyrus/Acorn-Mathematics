@@ -69,6 +69,9 @@ var die_max := 0
 ## red die (the Level 2 ramp sheet, AttackGen.generate).
 var red_max := 0
 var fact := {}
+var matching := false
+var first_number := false
+var number_dots := false
 ## Ellwynn counts every pip, from one, as the child taps them and after a
 ## wrong answer (the Lava dragon at Level 1, logic/fight/level_look.gd).
 var count_all := false
@@ -223,6 +226,7 @@ func set_top(t: int) -> void:
 ## A level's fight entry {grade, top, dice, die_max, red_max}: caps and dice for
 ## the swings, then draws the first swing again.
 func set_math(fg: Dictionary) -> void:
+	matching = fg.get("matching", false)
 	fact = fg.get("fact", {})
 	if not fact.is_empty():
 		choice_style = ChoiceStyle.NUMERALS
@@ -233,11 +237,11 @@ func set_math(fg: Dictionary) -> void:
 
 
 func _wind_up() -> void:
-	attack = AttackGen.generate(rng, grade, top, dice_count, die_max, red_max, fact, exchange_count)
+	attack = AttackGen.generate(rng, grade, top, dice_count, die_max, red_max, fact, exchange_count, matching)
 	state = State.WIND_UP
 
 
 ## How die i of the current swing is shown: "pips" or "numeral". The duel's
 ## rules add to this (logic/fight/duel.gd).
 func die_face(_i: int) -> String:
-	return "numeral" if dice_as_numbers else "pips"
+	return "numeral" if dice_as_numbers or (first_number and _i == 0) else "pips"

@@ -496,7 +496,12 @@ func _dress_dice(atk) -> void:
 	for i in atk.dice.size():
 		if fight.die_face(i) == Duel.NUMERAL:  # a duel's rule, or a Mushroom 1 fight
 			dice[i].countable = false
+			if fight.first_number:
+				dice[i].light_all()
 			dice[i].set_cover("numeral")
+		elif fight.number_dots:
+			dice[i].show_numeral()
+			dice[i].countable = true
 
 
 ## A pair foe out of hearts fades away; the other fights on.
@@ -766,7 +771,7 @@ func _on_pip_tapped(_count: int) -> void:
 		# Level 2: the black die after the "=" shows green less red (quiet,
 		# like every fight's taps)
 		result.show_value(DieView.lit_signed(dice))
-	if fight.count_all:
+	if fight.count_all or fight.first_number or fight.number_dots:
 		Ellwynn.say_count(DieView.lit_signed(dice))
 
 
@@ -935,7 +940,13 @@ func _swing_voice(prompt: String) -> void:
 	if tutor.steps.current != "":
 		return
 	var swing := _swing
-	tutor.prompt(prompt, func() -> bool: return swing == _swing and choice.active)
+	var still := func() -> bool: return swing == _swing and choice.active
+	if fight.attack.kind == Attack.Kind.FACT:
+		var id := FirstTurn.fact_cue(fight.attack.fact)
+		if not tutor.taught(id) and Ellwynn.has_line(id):
+			tutor.teach(id, still)
+			return
+	tutor.prompt(prompt, still)
 
 
 ## A shield picked in a taught step: the hand moves on to the green button.

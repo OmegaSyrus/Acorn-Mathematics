@@ -51,8 +51,8 @@ func test_world_cues_by_world_order() -> bool:
 ## Check the recorded first-time lines and the stages with visual help.
 func test_level_cues_follow_the_path() -> bool:
 	var levels := Content.levels()
-	var want := {1: "", 21: "N1", 31: "N4", 41: "N2", 51: "N7", 12: "N3", 22: "N2", 32: "N4", 42: "N2", 52: "N5", 23: "N6", 14: "N7",
-			15: "", 45: "", 16: "", 46: "", 56: ""}
+	var want := {1: "", 21: "N1", 31: "N4", 41: "N2", 51: "N7", 12: "N3", 22: "N2", 32: "N4", 42: "N2", 52: "N5", 23: "N6", 14: "N17",
+			15: "N19", 45: "N19", 16: "N8", 46: "N12", 56: "N12"}
 	for id in want:
 		eq(FirstTurn.level_cue(levels[id]), want[id], "level %d" % id)
 	var cues := _cues()
@@ -91,13 +91,15 @@ func test_new_math_from_the_roll() -> bool:
 	check(not FirstTurn.new_math_cues({"op": "add", "dice": [1, 2], "signs": "++"}, _stage(lv[52], true), lv[52]).has("N5"), "no track in its warm-up")
 	# Crystal 3: the rails
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [1, 2, 3], "signs": "+++"}, _stage(lv[23], false), lv[23])[0], "N6", "rails")
-	# Lava 4: four dice
-	eq(FirstTurn.new_math_cues({"op": "add", "dice": [1, 2, 3, 4], "signs": "++++"}, _stage(lv[14], false), lv[14])[0], "N7", "four dice")
+	for signs in ["++", "+-", "++-"]:
+		var cue: String = {"++": "N17", "+-": "N18", "++-": "N20"}[signs]
+		eq(FirstTurn.new_math_cues({"signs": signs}, {}, lv[14]), [cue], "count from the numeral")
+	eq(FirstTurn.new_math_cues({"dice": [1,2,3,4]}, {}, lv[15])[0], "N19", "tap the dots")
 	# An equal-groups roll has its own visual help. Never tell a child to
 	# add two factors, take away a die or count across ten.
-	for id in [15, 45, 16, 46]:
+	for id in [17, 48, 19, 50]:
 		var p := {"op": lv[id].move.fact.op, "dice": [3, 2], "groups": 3}
-		eq(FirstTurn.new_math_cues(p, _stage(lv[id], false), lv[id]), [], "fact cues")
+		eq(FirstTurn.new_math_cues(p, _stage(lv[id], false), lv[id]), [{"mul":"N13","factor":"N14","div":"N15"}[p.op]], "fact cues")
 	return true
 
 

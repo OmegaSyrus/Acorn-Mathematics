@@ -21,6 +21,12 @@ static func pairs(spec: Dictionary, answer := 0) -> Array:
 
 
 static func draw(spec: Dictionary, rng, answer := 0, swing := 0) -> Dictionary:
+	# Level 10 practises both directions. Finish a related sequence
+	# before alternating, including on the first exchange after a retry.
+	var start := RELATED.size() if spec.get("related", false) else 0
+	if spec.get("alternate", false) and swing >= start and (swing - start) % 2 == (0 if start else 1):
+		spec = spec.duplicate()
+		spec.op = "mul"
 	var pair: Array
 	if spec.get("related", false) and swing < RELATED.size():
 		pair = RELATED[swing]

@@ -15,16 +15,26 @@ const SchemaCheck := preload("res://tests/support/schema_check.gd")
 # Crossing, miniboss, boss. Each entry names the operation, low/high
 # group counts, maximum total, and whether matching dots start visible.
 const RAMP := {
-	15: [["mul",2,2,12,true], ["mul",3,3,18,true], ["mul",2,3,18,true]],
-	25: [["mul",2,2,12,true], ["mul",3,3,18,true], ["mul",2,3,18,false]],
-	35: [["mul",4,4,24,true], ["mul",4,4,24,false], ["mul",2,4,24,false]],
-	45: [["mul",5,5,20,false], ["mul",4,5,24,false], ["mul",2,5,24,false]],
-	55: [["mul",6,6,24,false], ["mul",2,6,24,false], ["factor",2,6,24,false]],
-	16: [["factor",2,2,12,false], ["div",2,2,12,true], ["div",2,2,12,false]],
-	26: [["factor",3,3,18,false], ["div",3,3,18,false], ["div",2,3,18,false]],
-	36: [["factor",4,4,24,false], ["div",4,4,24,false], ["div",2,4,24,false]],
-	46: [["div",5,5,20,false], ["div",4,5,24,false], ["div",2,5,24,false]],
-	56: [["div",6,6,24,false], ["div",2,6,24,false], ["div",2,6,24,false]],
+	17: [["mul",2,2,12,true], ["mul",3,3,18,true], ["mul",2,3,18,true]],
+	27: [["mul",2,2,12,true], ["mul",2,2,12,true], ["mul",2,2,12,true]],
+	37: [["mul",3,3,18,true], ["mul",3,3,18,true], ["mul",2,3,18,true]],
+	47: [["mul",3,3,18,true], ["mul",3,3,18,true], ["mul",2,3,18,false]],
+	57: [["mul",4,4,24,true], ["mul",4,4,24,true], ["mul",2,4,24,false]],
+	18: [["mul",4,4,24,false], ["mul",2,4,24,false], ["factor",2,4,24,false]],
+	28: [["mul",5,5,24,false], ["factor",2,5,24,false], ["mul",2,5,24,false]],
+	38: [["mul",6,6,24,false], ["mul",2,6,24,false], ["factor",2,6,24,false]],
+	48: [["factor",5,5,24,false], ["factor",2,5,24,false], ["factor",2,5,24,false]],
+	58: [["factor",6,6,24,false], ["factor",2,6,24,false], ["factor",2,6,24,false]],
+	19: [["div",2,2,24,true], ["div",2,2,24,true], ["div",2,2,24,true]],
+	29: [["div",3,3,24,true], ["div",3,3,24,true], ["div",2,3,24,false]],
+	39: [["div",4,4,24,true], ["div",4,4,24,true], ["div",2,4,24,false]],
+	49: [["div",5,5,24,true], ["div",5,5,24,false], ["div",2,5,24,false]],
+	59: [["div",6,6,24,true], ["div",6,6,24,false], ["div",2,6,24,false]],
+	20: [["div",2,3,24,false], ["div",2,3,24,false], ["div",2,3,24,false]],
+	30: [["div",2,4,24,false], ["div",2,4,24,false], ["div",2,4,24,false]],
+	40: [["div",2,5,24,false], ["div",2,5,24,false], ["div",2,5,24,false]],
+	50: [["div",2,6,24,false], ["div",2,6,24,false], ["div",2,6,24,false]],
+	60: [["div",2,6,24,false], ["div",2,6,24,false], ["div",2,6,24,false]],
 }
 const SKILLS := {"mul": "multiply.within24", "factor": "missing_factor.within24", "div": "divide.within24"}
 
@@ -46,16 +56,18 @@ func test_crossings_and_all_three_fights() -> bool:
 		var lv: Dictionary = levels[id]
 		var expected := []
 		var row: Array = RAMP[id][0]
-		for n in range(1, 7):
-			if n * row[1] <= row[3]:
-				expected.append(n * row[1] if row[0] == "mul" else n)
+		for g in range(row[1], row[2] + 1):
+			for n in range(1, 7):
+				var answer: int = n * g if row[0] == "mul" else n
+				if n * g <= row[3] and not expected.has(answer):
+					expected.append(answer)
 		eq(LevelGen.answers(lv.move), expected, "%s achievable distances" % lv.name)
 		for a in expected:
 			_check_fact(LevelGen.generate_for(lv, rng, a, lv.move.max_answer), row, false)
 		for stage in 3:
 			var fg: Dictionary = [lv.fight, lv.miniboss.fight, lv.boss.fight][stage]
-			var want: Array = RAMP[id][stage]
-			var swap: bool = id == 45 and stage == 2
+			var want: Array = RAMP[id][stage].duplicate()
+			var swap: bool = id == 28 and stage == 2
 			var seen := {}
 			var f := Fight.new(rng, fg.grade, "blorp", 500)
 			f.set_math(fg)
@@ -63,7 +75,10 @@ func test_crossings_and_all_three_fights() -> bool:
 			for k in 400:
 				var atk = f.attack
 				eq(atk.kind, Attack.Kind.FACT, "fact attack")
-				eq(atk.fact.equal, id == 15 or (id == 35 and stage == 0), "matching dice before factors")
+				eq(atk.fact.equal, id == 17 or (id in [37, 57] and stage == 0), "matching dice before factors")
+				if lv.num == 10:
+					var start := 5 if id == 60 and stage == 2 else 0
+					want[0] = "mul" if k >= start and k % 2 == 1 else "div"
 				_check_fact(atk.fact, want, swap)
 				seen[atk.fact.groups] = true
 				eq(atk.choices.size(), 4, "four shields")
@@ -76,13 +91,13 @@ func test_crossings_and_all_three_fights() -> bool:
 			for group in range(want[1], want[2] + 1):
 				check(seen.has(group), "%s stage %d includes %d" % [lv.name, stage, group])
 			if swap:
-				check(seen.has(1) and seen.has(6), "Mushroom boss reverses factors")
+				check(seen.has(1) and seen.has(6), "Crystal boss reverses factors")
 	return true
 
 
 func test_fenrir_compares_divisors_then_mixes() -> bool:
 	var duel := Duel.new(Rng.new(71), 2, "fenrir", 6)
-	duel.set_math(Content.levels()[56].boss.fight)
+	duel.set_math(Content.levels()[60].boss.fight)
 	for q in ["24 ÷ 4 = ?", "24 ÷ 6 = ?", "18 ÷ 3 = ?", "20 ÷ 5 = ?", "15 ÷ 3 = ?"]:
 		eq(PlayLog.fight_shown(duel.attack, "block").q, q, "related facts")
 		duel.choose(duel.attack.answer_index)
@@ -122,15 +137,21 @@ func test_facts_report_the_displayed_operation() -> bool:
 
 func test_old_and_new_saved_crossings_keep_their_distances() -> bool:
 	var levels := Content.levels()
-	var old := Content.levels(true)
-	for id in RAMP:
-		var area := Content.area(Content.worlds()[int(id / 10) - 1].area)
-		for source in [old, levels]:
+	var sources := [Content.levels(true), Content.levels(false, true), levels]
+	for id in levels:
+		var area := Content.area(Content.worlds().filter(func(w): return w.id == levels[id].world)[0].area)
+		for source in sources:
+			if levels[id].num > 6 and source != levels:
+				continue
 			var original := ScrollRun.new(area, source[id], 370 + id)
 			var run := ScrollRun.new(area, levels[id], 1)
 			for k in 8:
 				var data := original.to_save()
+				if source != levels:
+					data.erase("layout_cv")
 				run.restore(JsonUtil.normalize(JSON.parse_string(JSON.stringify(data))))
+				if k == 4:
+					run.restore(run.to_save())
 				eq(run.answers, original.answers, "saved layout")
 				eq(run.roll(), original.roll(), "same question after resume")
 				run.choose(run.problem.answer_index)
@@ -146,16 +167,16 @@ func test_old_and_new_saved_crossings_keep_their_distances() -> bool:
 func test_multiplication_to_division_and_replay() -> bool:
 	var save := SaveData.new_profile("p_0123456789ab")
 	var worlds := Content.worlds()
-	for level in range(1, 7):
+	for level in range(1, 11):
 		check(AreaFlow.level_open(save, worlds, level), "level opens in turn")
 		for w in worlds:
 			var id := Content.level_id(w.id, level)
 			AreaFlow.enter(save, Content.area(w.area), id, AreaFlow.MAP)
 			save = SaveData.from_text(SaveData.to_text(save), save.profile)
 			eq(AreaFlow.move_on_level(save, worlds, level, false),
-					level + 1 if w.id == "space" and level < 6 else 0, "advance on completion")
+					level + 1 if w.id == "space" and level < 10 else 0, "advance on completion")
 			eq(AreaFlow.move_on_level(save, worlds, level, true), 0, "replay stays put")
-	eq(AreaFlow.level_reached(save, worlds), 6, "division is the last pass")
+	eq(AreaFlow.level_reached(save, worlds), 10, "division is the last pass")
 	return true
 
 
@@ -163,11 +184,13 @@ func test_old_attempt_restarts_on_current_content() -> bool:
 	var area := Content.area("space_scroll")
 	var old := ScrollRun.new(area, Content.levels(true)[56], 73)
 	var run := ScrollRun.new(area, Content.levels()[56], 1)
-	run.restore(old.to_save())
+	var data := old.to_save()
+	data.erase("layout_cv")
+	run.restore(data)
 	eq(run.stage(3).move.draw, "mix", "finish the existing layout")
 	for i in ScrollRun.HERO_HEARTS:
 		var p := run.roll()
 		run.choose((p.answer_index + 1) % p.choices.size())
-	eq(run.stage(3).move.fact.op, "div", "fresh attempt uses division")
-	check(run.to_save().get("fact_rolls", false), "save the new layout marker")
+	eq(run.stage(3).move.constraint, "equal", "fresh attempt uses repeated addition")
+	eq(run.to_save().layout_cv, 4, "save the new layout marker")
 	return true

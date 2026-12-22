@@ -77,7 +77,7 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 <body>
 <header><div>
 <div class="bar"><svg class="logo" viewBox="0 0 48 50" aria-hidden="true"><g transform="rotate(22 24 25)" fill="#f6d690"><path d="M8 21h32q0 19-16 25Q8 40 8 21"/><rect x="5" y="11" width="38" height="9" rx="4"/><path d="M22 12Q20 1 33 1v4q-8 0-7 7"/></g></svg>
-<div><div class="eyebrow">Acorn Math · Arithmetic</div><h1>Ellwynn’s voice review</h1></div></div>
+<div><div class="eyebrow">Acorn Math · 10 levels</div><h1>Ellwynn’s voice review</h1></div></div>
 <div class="bar"><button id="load">Import decisions</button><input hidden type="file" id="file" accept=".json,application/json"><button id="export">Save decisions ↓</button></div>
 </div></header>
 <main>
@@ -118,7 +118,7 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 </div>
 </article>
 <div class="help small">
-<p><strong>Review only.</strong> Approve the displayed script or confirm your rewrite to include it in the recording list. Decline skips that take and keeps any existing audio. Next leaves it undecided.</p>
+<p><strong>Review only.</strong> Decline to keep an existing clip. Approve the displayed script or confirm your rewrite to include it in the recording list. Approving an existing line requests a new take. Next leaves it undecided.</p>
 <p>Save decisions downloads a JSON file with your progress and recording list. Import it to resume in another browser. Nothing is generated or sent to ElevenLabs.</p>
 </div>
 </section>
@@ -131,7 +131,7 @@ const data = /*REVIEW_DATA*/;
 const {rows,clips,voice,voiceId}=data;
 const $=id=>document.getElementById(id);
 const all=new Map(rows.map(r=>[r.id,r]));
-const storeKey="acorn-ellwynn-review-v1";
+const storeKey="acorn-ellwynn-review-v2";
 const states={pending:"Pending",approved:"Approved",rewritten:"Rewritten",declined:"Declined",draft:"Draft"};
 const icons={pending:"",approved:"✓",rewritten:"✎",declined:"×",draft:"…"};
 const done=s=>["approved","rewritten","declined"].includes(s);

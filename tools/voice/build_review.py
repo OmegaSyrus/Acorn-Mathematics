@@ -21,7 +21,7 @@ SCRIPT = {
     "M3": "Let's go!|Off we go!|Adventure time!",
     "M5": "Let's see what's in the shop!|Time to spend some gems!",
     "M6": "Ready to play?|Back to our adventure!",
-    "M7": "Pick a level!",
+    "M7": "Level picked!",
     "T1": "Let's get across!",
     "T2": "Tap Roll!",
     "T3": "Count the dots. Tap each dot to count it.",
@@ -72,7 +72,7 @@ SCRIPT = {
     "F3": "Blocked!|Great block!|Nice save!",
     "F4": "Ouch!|Oh, a heart!",
     "F5": "You beat it!|Hooray!|We did it!|What a win!",
-    "F6": "Let's start again!|We'll get it next time!",
+    "F6": "Let’s give it another go!|We’ll get it next time!",
     "F7": "Eeek! That chest has teeth!",
     "D1": "It's the Surtling Chief!",
     "D2": "The Lantern Lord! Look at his dice!",
@@ -107,35 +107,40 @@ SCRIPT = {
     "L1": "A new world!|Look where we can go now!",
     "L2": "World complete!|You cleared this world!",
     "L3": "Yay! You did it!",
-    "L4": "Level one complete! Here comes Leo!|Ooh! Sir Tam is ready to play!|Wow! You found Blaze!|Woohoo! Black Bolt is yours!|Yay! You unlocked Plum Bolt!|You beat level six! Pink Bolt is ready!",
+    "L4": "Level one complete! Here comes Leo!|Ooh! Sir Tam is ready to play!|Wow! You found Blaze!|Woohoo! Black Bolt is yours!|Yay! You unlocked Plum Bolt!|You beat level six! Pink Bolt is ready!|Level seven complete! You can multiply equal groups!|Level eight complete! You found the missing factors!|Level nine complete! You shared the dots equally!|You cleared level ten! All five worlds. What an adventure!",
     "L5": "You did it again!|Another win!",
     "S1": "It's yours!|Great choice!|Ooh, I like it!",
     "S2": "Not enough yet.|Ooh, you need more for that one!",
     "S3": "All set!|Looking good!",
 }
 
-# These are proposed lines for review only. The game doesn't call them yet.
-PROPOSALS = {
-    "N12": ("Equal groups", "3 matching dice, each showing 4 dots. The game then shows 3 × 4.", "Each die has the same number of dots. Let's count them all!"),
-    "N13": ("Multiplication", "3 × 4 = ? The first number tells how many groups there are.", "Times means equal groups. How many dots are there altogether?"),
-    "N14": ("Missing factor", "3 × ? = 12. Find the size of each group.", "The groups are equal. How many dots go in each one?"),
-    "N15": ("Division", "12 ÷ 3 = ? Share the total equally among three groups.", "Divide means share equally. How many dots are in each group?"),
-    "N16": ("Addition and subtraction", "5 + 6 + 5 − 5 = ? Add the green dice, then subtract the red.", "Add the green dice first. Then take away the red dots."),
-}
+# Retain engine IDs for old content and tests, but omit them from the
+# current recording list, including the old post-duel door recording.
+INACTIVE = {"T14", "P9", "P11", "P12", "D6", "N10", "N11", "H2", "H5", "H6", "F7"}
 CONTEXT = {
     "N1": "2 + 3 = ? Only two visible addends. Never used for a red die or multiplication.",
     "N3": "6 − 2 = ? Count back two from six. The red die tells how many to take away.",
     "N4": "Three dice appear. The signs can vary.",
     "N6": "The numbered guide along the crossing. Keep the wording independent of the spacing.",
     "N7": "Four dice appear. Some rolls include a red die.",
-    "D4": "Mushroom Forest miniboss. Only when adding dots to a visible starting number.",
-    "D5": "Space miniboss. Only when tapping a numeral can reveal its dots.",
+    "N12": "Levels 6 and 7 · Matching dice. Example roll of 4 + 4 + 4.",
+    "N13": "Level 7 onward · 3 × 4 = ? Find the total in three equal groups.",
+    "N14": "Level 8 and the Level 9 warm-up · 5 × ? = 15. Find how many are in each group.",
+    "N15": "Levels 9 and 10 · 12 ÷ 3 = ? Share twelve dots among three groups.",
+    "N16": "Mixed signs · 5 + 6 + 5 − 5 = ? Add first, then subtract.",
+    "N17": "Level 4 · Start at 5. Tap two dots to hear six, seven.",
+    "N18": "Level 4 · Start at 5. Tap two red-die dots to hear four, three.",
+    "N19": "Level 5 · Numbers and countable dots stay visible throughout, even after the flag.",
+    "N20": "Level 4 · 5 + 3 − 2 = ? Start at five, count on three, then back two.",
     "H3": "After a miss, between the starting number and the next number while adding.",
     "H4": "After a miss, at the switch to subtraction. Six … five, four. Stops at zero.",
     "B4": "A big bucket of gems after beating a boss.",
     "M1": "Menu introduction. The existing recording covers all seven parts in a single take.",
 }
 SUGGEST = {
+    "T7": "Oh! That stone sank. You lost a heart. Keep going!",
+    "D5": "Tap a numbered die to see its dots.",
+    "M1": "Hi, I'm Ellwynn! Tap Play to start an adventure, or Shop to spend your gems. Tap me to hear this again.",
     "T9": "A monster! Pick the shield with the right answer to block!",
     "T4": "Find the right answer and tap it!",
 }
@@ -144,9 +149,8 @@ SECTIONS = {
     "W": "Worlds", "N": "Math", "C": "Cheers", "F": "Fights", "D": "Minibosses",
     "B": "Bosses", "H": "Hints", "R": "Hearts", "L": "Level rewards", "S": "Shop",
 }
-PRIORITY = ["N3", "N1", "D4", "D5", "N16", "N12", "N13", "N14", "N15", "H3", "H4", "T3", "T4", "T9"]
-LEGACY = {"N8", "N9", "N10", "N11", "T14", "P11", "P12", "H5"}
-UNUSED = {"H2", "H6", "F7"}
+PRIORITY = ["N17", "N18", "N20", "N19", "D4", "D5", "N8", "N9", "N12", "N13",
+            "N14", "N15", "R4", "R5", "T7", "N3", "N1", "N16", "H3", "H4", "T3", "T4", "T9"]
 WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
          "fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two "
          "twenty-three twenty-four").split()
@@ -166,24 +170,25 @@ def review():
         rows.append(dict(id=key, group=group, when=when, text=text, current=current,
                          note=note, src=src, target=destination.relative_to(ROOT).as_posix()))
 
-    for key, (label, when, text) in PROPOSALS.items():
-        add(key, "Math first", f"{label} · {when}", text, note="Proposed cue · Needs a game trigger")
     catalog = json.loads((ROOT / "content/ellwynn_cues.json").read_text(encoding="utf-8"))
     for cue in catalog["cues"]:
         key = cue["id"]
+        if key in INACTIVE:
+            continue
         takes = SCRIPT.get(key, cue.get("say", "")).split("|")
         if not all(takes) or (key != "M1" and len(takes) != cue["versions"]):
             raise ValueError(f"Check draft coverage for {key}")
         group = "Math first" if key in PRIORITY else SECTIONS[key[0]]
         note = ""
-        if key in LEGACY | UNUSED:
-            group = "Older or unused"
-            note = "Legacy content" if key in LEGACY else "No active trigger found"
+        if key in SUGGEST:
+            note = "Proposed replacement · Listen to the original below"
+        elif key in ("R4", "R5") or (key.startswith("N") and int(key[1:]) >= 12):
+            note = "New in the ten-level game · Awaiting recording"
         for i, words in enumerate(takes, 1):
             suffix = f"_{i}" if i > 1 else ""
             when = CONTEXT.get(key, cue["when"])
             if key == "L4":
-                when = f"Reward after completing Level {i}"
+                when = f"Level {i} complete · " + ("New hero and topper" if i <= 6 else "Five trophies and a celebration")
             elif len(takes) > 1:
                 when += f" · Take {i} of {len(takes)}"
             add(key + suffix, group, when, SUGGEST.get(key, words), note=note,
@@ -202,16 +207,18 @@ def review():
         name = "placeholder-" + key
         add(name, "Stand-ins", "General cheer used when a line is missing", words,
             target=VOICE / "ellwynn" / (name + ".mp3"))
+    # The original P9 file ("Tap the door!") belongs to the removed
+    # post-miniboss door. T12 is the current crossing door.
     if len({r["id"] for r in rows}) != len(rows):
         raise ValueError("Duplicate take")
-    groups = ["Math first", *SECTIONS.values(), "Answer numbers", "Counting numbers", "Stand-ins", "Older or unused"]
+    groups = ["Math first", *SECTIONS.values(), "Answer numbers", "Counting numbers", "Stand-ins"]
     rows.sort(key=lambda r: (groups.index(r["group"]), PRIORITY.index(r["id"]) if r["id"] in PRIORITY else len(PRIORITY)))
     return dict(rows=rows, clips=clips, voice="Bubbles", voiceId="cl7Lq9M5lHPrBM5kbtI6")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("output", type=Path, nargs="?", default=ROOT / ".godot/Ellwynn-voice-review.html")
+    p.add_argument("output", type=Path, nargs="?", default=ROOT / ".godot/Ellwynn-ten-level-review.html")
     args = p.parse_args()
     data = review()
     template = (HERE / "review.template.html").read_text(encoding="utf-8")

@@ -11,7 +11,7 @@ _2, _3 ... for more takes, ending .mp3, .ogg or .wav. Number takes: A0..A24
 import json, os, re, sys
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-cues = json.load(open(os.path.join(root, "content", "ellwynn_cues.json")))["cues"]
+cues = json.load(open(os.path.join(root, "content", "ellwynn_cues.json"), encoding="utf-8"))["cues"]
 ids = {c["id"].lower(): c for c in cues}
 for n in range(25):
     ids["a%d" % n] = {"id": "A%d" % n, "need": "basic", "versions": 1, "fallback": "answer-%d.mp3" % n}

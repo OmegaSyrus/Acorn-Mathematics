@@ -87,7 +87,7 @@ func test_85_percent_bot_clear_chance() -> bool:
 			areas[a["world"]] = a
 	var rows := {}
 	var path := Content.level_path(levels)
-	eq(path.size(), 30, "the 30-step path")
+	eq(path.size(), 50, "the 50-step path")
 	for lv in path:
 		var area: Dictionary = areas[lv["world"]]
 		var hand := Rng.new(9000 + int(lv["id"]))

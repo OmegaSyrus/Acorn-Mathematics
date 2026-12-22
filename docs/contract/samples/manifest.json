@@ -5,7 +5,7 @@
  "title": "Acorn Mathematics",
  "app": "0.75.0",
  "code": 96,
- "cv": 3,
+ "cv": 4,
  "settings": [
   {
    "key": "daily_minutes",
@@ -86,6 +86,26 @@
    "num": 6
   },
   {
+   "id": 17,
+   "world": "lava_caves",
+   "num": 7
+  },
+  {
+   "id": 18,
+   "world": "lava_caves",
+   "num": 8
+  },
+  {
+   "id": 19,
+   "world": "lava_caves",
+   "num": 9
+  },
+  {
+   "id": 20,
+   "world": "lava_caves",
+   "num": 10
+  },
+  {
    "id": 21,
    "world": "crystal_mines",
    "num": 1
@@ -114,6 +134,26 @@
    "id": 26,
    "world": "crystal_mines",
    "num": 6
+  },
+  {
+   "id": 27,
+   "world": "crystal_mines",
+   "num": 7
+  },
+  {
+   "id": 28,
+   "world": "crystal_mines",
+   "num": 8
+  },
+  {
+   "id": 29,
+   "world": "crystal_mines",
+   "num": 9
+  },
+  {
+   "id": 30,
+   "world": "crystal_mines",
+   "num": 10
   },
   {
    "id": 31,
@@ -146,6 +186,26 @@
    "num": 6
   },
   {
+   "id": 37,
+   "world": "bog",
+   "num": 7
+  },
+  {
+   "id": 38,
+   "world": "bog",
+   "num": 8
+  },
+  {
+   "id": 39,
+   "world": "bog",
+   "num": 9
+  },
+  {
+   "id": 40,
+   "world": "bog",
+   "num": 10
+  },
+  {
    "id": 41,
    "world": "mushroom_forest",
    "num": 1
@@ -176,6 +236,26 @@
    "num": 6
   },
   {
+   "id": 47,
+   "world": "mushroom_forest",
+   "num": 7
+  },
+  {
+   "id": 48,
+   "world": "mushroom_forest",
+   "num": 8
+  },
+  {
+   "id": 49,
+   "world": "mushroom_forest",
+   "num": 9
+  },
+  {
+   "id": 50,
+   "world": "mushroom_forest",
+   "num": 10
+  },
+  {
    "id": 51,
    "world": "space",
    "num": 1
@@ -204,6 +284,26 @@
    "id": 56,
    "world": "space",
    "num": 6
+  },
+  {
+   "id": 57,
+   "world": "space",
+   "num": 7
+  },
+  {
+   "id": 58,
+   "world": "space",
+   "num": 8
+  },
+  {
+   "id": 59,
+   "world": "space",
+   "num": 9
+  },
+  {
+   "id": 60,
+   "world": "space",
+   "num": 10
   }
  ],
  "pictures": [

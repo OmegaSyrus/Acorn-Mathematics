@@ -99,16 +99,16 @@ func test_a_perfect_run_clears_every_level() -> bool:
 
 
 const WORLDS := ["lava_caves", "crystal_mines", "bog", "mushroom_forest", "space"]
-const KINDS := ["start", "die", "top", "take_away", "hidden", "place", "ten", "rails", "track", "mix", "multiply", "divide"]
+const KINDS := ["start", "die", "top", "take_away", "hidden", "place", "ten", "rails", "track", "mix", "multiply", "divide", "equal", "count_from", "number_dots"]
 
 
-## The level path (Phase 1 of the ship plan, 2026-11-16): 30 steps, Level 1
+## The level path (Phase 1 of the ship plan, 2026-11-16): 50 steps, Level 1
 ## in every world from Lava to Space, then Level 2 from Lava again. Level
 ## ids never change: Lava 1 is 1, the rest world x 10 + Level.
-func test_the_path_is_30_steps_level_by_level() -> bool:
+func test_the_path_is_50_steps_level_by_level() -> bool:
 	var levels := Content.levels()
 	var path := Content.level_path(levels)
-	eq(path.size(), 30, "30 steps")
+	eq(path.size(), 50, "50 steps")
 	for k in path.size():
 		var lv: Dictionary = path[k]
 		var n := k / 5 + 1
@@ -140,9 +140,13 @@ func test_each_step_adds_one_thing() -> bool:
 		var new := String(lv["new"])
 		var name := String(lv["name"])
 		match new:
+			"count_from", "number_dots":
+				eq(lv.dice, "first" if lv.num == 4 else "number_dots", name)
+			"equal":
+				eq(mv.constraint, "equal", name)
 			"multiply", "divide":
 				eq(mv.draw, "fact", "%s uses equal groups" % name)
-				eq(lv.fight.fact, mv.fact, "%s monsters match the crossing" % name)
+				eq(lv.fight.fact.groups, mv.fact.groups, "%s monsters practise the same groups" % name)
 				check(mv != pm or lv.boss != prev.get("boss"), "%s introduces a new fact or boss" % name)
 			"top":
 				check(_is_patterns(mv) and _is_patterns(pm), "%s: top steps are pattern draws" % name)
