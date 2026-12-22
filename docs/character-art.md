@@ -64,6 +64,41 @@ same pixel resolution and ... a consistent style."
 - Ghosts (wispling, Wisp King and Queen) keep their soft glow edges: cleaned
   without `--outline`.
 - Crossing monsters about 100 to 200 px tall, minibosses up to about 225.
+- Pixie and the Hedley Kow are drawn facing left too (Terrence 2026-12-21:
+  they faced away from the hero); both are in `FACES_LEFT` now.
+
+## Fight reaction clips (2026-12-21)
+
+Terrence: "animate the enemies on hits and getting hit. Add low health phase
+with similar animations." Every crossing monster, miniboss and Wisp has four
+clips in `art/anim/<id>-<clip>.png`, listed in `content/fighter_anims.json`
+and played by `game/fight/fighter_anim.gd`:
+
+- `attack` (9 frames, lands on its `hit` frame), `hurt` (7), `low` (the
+  tired loop in the low-health phase, 7 at 8 fps), `gloat` (7, after it hits
+  the hero or the hero falls).
+- Made from the still sprite with PixelLab `animate-with-text-v3`
+  (`tools/art/pl_anim.py sprite out "action" --frames 8 --loop`; about 6
+  generations each). The action names the way the art faces ("facing to the
+  left ... the attack goes to the left" for `FACES_LEFT`), asks for "the same
+  character design, colors and size, no glow or flash effects", and `--loop`
+  passes the still as the last frame so the clip ends where it began.
+- Two or three takes each; `tools/art/anim_strip.py` cleans the frames
+  (alpha 0/255, no specks), crops them to one shared box and writes the strip
+  plus its `anchor` (where the still's top-left sits in a frame, so frame 0
+  lines up with the still pixel for pixel). Takes were picked by colour drift
+  and by eye.
+- Bosses are too big for the animator (256 px), so each has three single
+  poses (`attack`, `hurt`, `low`) from `edit-images-v2`
+  (`tools/art/pl_edit.py`, about 70-100 generations each), held for `hold`
+  seconds. Their heads stay low, clear of the dice row.
+
+Weapons (`weapons` in the same file, drawn by `game/fight/fight_fx.gd`): a
+melee weapon lunges in on the clip's hit frame; a projectile (art in
+`art/fx/proj/`, PixelLab Pro 32x32, flying right, mirrored in flight) flies
+from the fighter's hand to the hero's shield (blocked: it glances off) or
+body. Each names an impact style drawn in code and its sounds (`audio/sfx`).
+Expressions are 32x32 PixelLab icons in `art/fx/emote/`.
 
 ## Shop weapons and answer art (2026-12-21)
 
