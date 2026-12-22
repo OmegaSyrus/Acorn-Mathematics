@@ -967,7 +967,7 @@ func _duck(db := DUCK_DB) -> void:
 		return
 	var m := get_node_or_null("/root/Music")
 	if m != null:
-		m.player.volume_db = m.VOLUME_DB - db
+		m.set_duck(db)
 
 
 func _unduck() -> void:
@@ -975,7 +975,7 @@ func _unduck() -> void:
 		return
 	var m := get_node_or_null("/root/Music")
 	if m != null:
-		m.player.volume_db = m.VOLUME_DB
+		m.set_duck(0.0)
 
 
 func _process(delta: float) -> void:

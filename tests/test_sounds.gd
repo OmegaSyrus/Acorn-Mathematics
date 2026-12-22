@@ -236,3 +236,33 @@ func test_worlds_match_content() -> bool:
 	for id in ids:
 		check(DirAccess.dir_exists_absolute(MusicScript.DIR + id), "audio/music/%s/ exists" % id)
 	return true
+
+
+func test_reviewed_sound_coverage() -> bool:
+	var sounds := BeeperScript.scan(BeeperScript.BUILTIN_DIR, BeeperScript.SFX_DIR)
+	var roster := preload("res://logic/fight/monsters.gd").ROSTER
+	var catalog := preload("res://logic/core/store.gd").catalog()
+	var ids := ["weapon_bow_draw", "buy", "heart", "equip", "trophy", "chest_open", "checkpoint"]
+	for foe in roster:
+		ids.append("enemy_" + foe)
+	for item in catalog.items:
+		var id := String(item.id)
+		if item.kind == "hero":
+			ids.append("hero_robodragon" if id.begins_with("bolt_") else "hero_" + id)
+		elif item.kind == "weapon":
+			ids.append("weapon_" + id)
+	for id in ids:
+		var path: String = BeeperScript.SFX_DIR + id + ".ogg"
+		eq(sounds.get(id, []), [path], "%s has its reviewed take" % id)
+		var stream := load(path) as AudioStreamOggVorbis
+		check(stream != null and not stream.loop and stream.get_length() > 0.02, "%s plays once" % id)
+		if id.begins_with("enemy_"):
+			check(stream.get_length() <= 0.84, "%s fits before the entrance voice" % id)
+	return true
+
+
+func test_world_ambience() -> bool:
+	for world in MusicScript.WORLDS:
+		var stream := load("res://audio/ambient/%s.ogg" % world) as AudioStreamOggVorbis
+		check(stream != null and stream.get_length() >= 10.0, "ambience for " + world)
+	return true

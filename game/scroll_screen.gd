@@ -656,6 +656,7 @@ func _fight() -> void:
 	if won and mid_duel:
 		_save_progress()
 		PlayLog.event("checkpoint", {"pos": run.pos, "attempt": run.attempt})
+		Beeper.play("checkpoint", -6.0)
 		tutor.event("R4")
 	if won and not debug_jump:
 		# its card in the monster book, at this Level (the level's "num")

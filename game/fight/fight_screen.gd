@@ -299,8 +299,23 @@ func _sync_hearts() -> void:
 
 func _loop() -> void:
 	_say(fight.opener() if is_duel else "Fight!")  # its name sits under it now
+	# Share the existing entrance beat with the creature. Later rolls stay quiet.
+	var call := Beeper.play("enemy_" + fight.monster_id, -5.0)
+	var entrance := get_tree().create_timer(0.8 * SLOW)
+	if call != null:
+		# Device buffering varies. Wait for actual playback, reserving the
+		# last 0.2 seconds for speech even if a replacement sound loops.
+		var clip := call.stream
+		while call.playing and call.stream == clip and entrance.time_left > 0.2:
+			await get_tree().process_frame
+		if call.stream == clip and call.playing:
+			call.stop()
+		# Leave room for the final audio buffer before the spoken intro.
+		if entrance.time_left > 0.08:
+			await get_tree().create_timer(0.08).timeout
 	_open_voice()
-	await _wait(0.8)
+	if entrance.time_left > 0.0:
+		await entrance.timeout
 	while true:
 		await _wind_up()
 		choice.present(_shield_rects())
@@ -356,7 +371,10 @@ func _loop() -> void:
 				await _parry()
 			else:
 				_say("Ready!")
-				Beeper.good()
+				if out.phase == Fight.Phase.DRAW:
+					Beeper.play("weapon_bow_draw", -3.0)
+				else:
+					Beeper.good()
 				await _wait(0.35)
 		elif out["hero_hit"]:
 			if weapon == "bow":
@@ -518,7 +536,7 @@ func _parry() -> void:
 	monster_state = "blocked"
 	clang = 1.0
 	impact.burst(_t, HERO_POS + Vector2(66, -42), false)
-	Beeper.tone(1200.0, 0.08)
+	Beeper.play("weapon_" + weapon, -3.0)
 	_say("Blocked!")
 	if randf() < BLOCKED_CHANCE:
 		# after her number, never over it; gone by the next swing
@@ -548,7 +566,7 @@ func _update_charge(out: Dictionary) -> void:
 			shown_charge = 0.0
 			shown_hero_hearts = fight.hero_hearts
 			if out.healed:
-				Beeper.play("heart")
+				Beeper.play("weapon_magic_staff", -5.0)
 				_say("+1 heart!"))
 
 
@@ -565,6 +583,9 @@ func _hit_point() -> Vector2:
 ## Charge into melee or send the weapon's projectile across the room.
 func _bash() -> void:
 	await _tween_prop("shield_up", 1.0, 0.12)
+	# The string and spinning blade sound on release, before the impact.
+	if weapon in ["bow", "boomerang"]:
+		Beeper.play("weapon_" + weapon, -4.0)
 	if _ranged():
 		flight = 0.0
 		await _tween_prop("flight", 1.0, 0.27)
@@ -572,10 +593,13 @@ func _bash() -> void:
 		await _tween_prop("hero_dx", 230.0, 0.16)
 	clang = 1.0
 	impact.burst(_t, _hit_point() if _ranged() else HERO_POS + Vector2(hero_dx + 66.0, -42), true)
-	var sound := "shield_bash" if Beeper.has_sound("shield_bash") else "block"
-	if fight.phase != Fight.Phase.BASH:
-		sound = "hit"
-	Beeper.play(sound, 0.0, 0.86 + impact.streak * 0.04)
+	if weapon in ["sword", "warhammer", "frost_wand"]:
+		Beeper.play("weapon_" + weapon, -4.0)
+	else:
+		var sound := "hit"
+		if fight.phase == Fight.Phase.BASH:
+			sound = "shield_bash" if Beeper.has_sound("shield_bash") else "block"
+		Beeper.play(sound, -3.0, 0.86 + impact.streak * 0.04)
 	create_tween().tween_property(self, "clang", 0.0, 0.4 * SLOW)
 	monster_state = "hurt"
 	Beeper.good()
@@ -662,7 +686,7 @@ func _boss_won() -> void:
 	for d in dice:
 		d.visible = false
 	_say("You won!")
-	Beeper.play("win")
+	Beeper.play("win" if bonus == "replay" else "trophy", -5.0)
 	Ellwynn.clear_prompt()
 	Ellwynn.boss_beaten(world_id)
 	var currency := Store.currency_of_world(Store.catalog(), world_id)

@@ -15,7 +15,31 @@ The game's sounds are played by id (`Beeper.play("gem")`, `game/beeper.gd`).
 
 Rebuild the APK after adding a file.
 
-## The ids
+## Reviewed sound effects
+
+The [take list](../../tools/sfx/reviewed.md) identifies the ElevenLabs recordings
+in this folder and in `audio/ambient/`. Keep these files separate from the
+generated built-ins.
+
+- `enemy_<monster>` plays once at fight entry, including the Arena. The game
+  waits for playback and a short gap before Ellwynn introduces the fight,
+  within the existing 1.28 second entrance. The Wisp pair shares one greeting.
+- In the monster book, tap a portrait to hear the call, tap again for the
+  original toy sound, and tap a third time for the world secret. Each tap
+  stops the preceding reaction.
+- `hero_<hero>` plays on equipping an owned hero or tapping the equipped
+  card. Bolt's colors share `hero_robodragon`. A 950 ms gap limits repeats.
+  Purchases keep the purchase chime and Ellwynn's line.
+- `weapon_<weapon>` plays on a block for shields, release for bow and
+  boomerang, healing for the staff and impact for the other weapons.
+  `weapon_bow_draw` marks a successful draw.
+- `buy`, `chest_open` and `heart` replace the matching built-ins. `equip`
+  marks non-hero equipment, `checkpoint` follows a miniboss and `trophy`
+  marks a new boss clear. Replays keep `win`.
+- `audio/ambient/<world>.ogg` loops under the world playlist. The bed pauses
+  with the game, ducks with Ellwynn and stops for boss themes and menus.
+
+## The built-in ids
 
 | id | takes | what it is | where it plays |
 | --- | --- | --- | --- |
@@ -32,14 +56,14 @@ Rebuild the APK after adding a file.
 | `bucket` | 1 | a wooden thunk with gems clattering | the boss bucket starts filling |
 | `heart` | 1 | a sparkling run up and a warm swell | a heart picked up |
 | `heart_land` | 1 | a soft pop and a warm ding | the heart lands in the row |
-| `block` | 2 | a round shield clang | a shield blocks, a shield bash |
-| `hit` | 2 | a friendly padded bonk | a hit (not wired yet) |
+| `block` | 2 | a round shield clang | legacy block and shield bash fallback |
+| `hit` | 2 | a friendly padded bonk | ranged and staff impacts |
 | `poof` | 1 | a puff of smoke and a sparkle | a monster beaten (not wired yet) |
-| `win` | 1 | a bright jingle up to a held chord | a level or boss won (not wired yet) |
+| `win` | 1 | a bright jingle up to a held chord | boss replay victory |
 | `good` | 1 | three quick rising notes | right answers (`Beeper.good()`) |
 | `wrong` | 1 | two soft notes stepping down, never a buzz | `Beeper.bad()`; can't buy yet |
 | `door` | 1 | a creak, a breath of air, a rising shimmer | the fight door (not wired yet) |
-| `buy` | 1 | coins clink, then a ta-da | bought something in the shop (not wired yet) |
+| `buy` | 1 | coins clink, then a ta-da | shop purchase fallback |
 | `select` | 1 | a bright little ding | an item picked in the shop |
 | `crack` | 1 | small brittle snaps over a thunk | a shield cracks; a heart breaks |
 | `miss` | 1 | a swish of air | a swing misses |
