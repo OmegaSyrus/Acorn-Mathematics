@@ -83,8 +83,10 @@ missing, so lines can be swapped in one at a time as they are written and
 generated. The explanation itself (M1) has no placeholder that makes sense, so
 until it is written, tapping her just plays a placeholder.
 
-A small queue makes sure she never talks over herself, and the music ducks
-about 10 dB while she speaks (`game/music.gd` already leaves room for this).
+A small queue keeps her lines from overlapping. During speech, the Music bus
+cuts about 2 dB near 2.8 kHz (3 dB for answers and counting) and about 1 dB
+around 500–700 Hz. These bands follow the bundled voice recordings. The EQ
+fades in over 120 ms and out over 550 ms. The song's volume stays constant.
 
 
 ## 4. Talking: mouth frames
