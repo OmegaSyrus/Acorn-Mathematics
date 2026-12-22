@@ -33,11 +33,15 @@ func _ready() -> void:
 	for i in 60:
 		await get_tree().create_timer(0.1).timeout
 		_note_count(said, s.dice)
-		if Ellwynn._cur_file.contains("answer") and not seen:
+		var clip := Ellwynn._cur_file.get_file().get_basename().to_lower()
+		var number := clip.left(1) in ["a", "q"] and clip.substr(1).is_valid_int()
+		if (number or clip.begins_with("answer-")) and not seen:
 			seen = true
 			print("answer line started at %.2f s: %s playing=%s mode=%s" % [(Time.get_ticks_msec() - t0) / 1000.0, Ellwynn._cur_file, Ellwynn.player.playing, Ellwynn.mode])
 		if seen:
 			print("  %.1f playing=%s pos=%.2f vol=%.1f bus_mute=%s" % [(Time.get_ticks_msec() - t0) / 1000.0, Ellwynn.player.playing, Ellwynn.player.get_playback_position(), Ellwynn.player.volume_db, AudioServer.is_bus_mute(AudioServer.get_bus_index("Voice"))])
+	if not seen or said.is_empty() or not said.back().begins_with(str(p["answer"]) + "["):
+		push_error("Crossing count did not reach its answer")
 	print("crossing seen=", seen, " last file=", Ellwynn._cur_file)
 	print("crossing count (dice %s %s): %s" % [p["dice"], p["op"], " ".join(said)])
 	s.queue_free()
@@ -55,12 +59,22 @@ func _ready() -> void:
 		f.choice.picked.emit((atk.answer_index + 1) % atk.choices.size())
 		var got := ""
 		var fsaid := []
-		for i in 80:
+		var reached := false
+		var deadline := t1 + int((Ellwynn.ANSWER_DELAY + Ellwynn.COUNT_HOLD_S) * 1000)
+		while Time.get_ticks_msec() < deadline:
 			await get_tree().create_timer(0.05).timeout
 			if is_instance_valid(f):
 				_note_count(fsaid, f.dice)
-			if Ellwynn.player.playing and got == "":
-				got = "%s at %.2f s" % [Ellwynn._cur_file, (Time.get_ticks_msec() - t1) / 1000.0]
+			var file := Ellwynn._cur_file
+			if Ellwynn.player.playing and Ellwynn.bubble.is_valid_int():
+				if got == "":
+					got = "%s at %.2f s" % [file, (Time.get_ticks_msec() - t1) / 1000.0]
+				if file in [Ellwynn.answer_file(atk.answer), Ellwynn._number_file(atk.answer)]:
+					reached = true
+			if reached and not Ellwynn.is_counting():
+				break
+		if not reached or Ellwynn.is_counting():
+			push_error("Fight grade %s did not finish saying %s" % [grade, atk.answer])
 		print("fight grade ", grade, " answer=", atk.answer, " -> ", got if got != "" else "NOTHING PLAYED")
 		print("  count (dice %s): %s" % [atk.dice, " ".join(fsaid)])
 		f.queue_free()

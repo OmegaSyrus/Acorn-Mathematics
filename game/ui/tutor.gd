@@ -126,13 +126,13 @@ func _run_queue(delta: float) -> void:
 		var id := String(q["id"])
 		if what == "skip":
 			if q["kind"] == "prompt":
-				Ellwynn.last_prompt = Ellwynn.resolve(id)
+				Ellwynn.remember_prompt(id)
 			continue
 		match String(q["kind"]):
 			"prompt":
-				Ellwynn.prompt(id)
+				Ellwynn.routine_prompt(id)
 			"event", "lesson":
-				Ellwynn.cue_play(id)
+				Ellwynn.event_line(id)
 			"teach":
 				if Ellwynn.teach(id, save):
 					steps.line_said(id)

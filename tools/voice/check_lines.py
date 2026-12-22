@@ -1,14 +1,16 @@
 """Lists which of Ellwynn's cues have a recording in audio/voice/lines/.
 
   python3 -I tools/voice/check_lines.py          # Basic cues missing, unknown files
-  python3 -I tools/voice/check_lines.py --all    # every cue, with its takes
+  python3 -I tools/voice/check_lines.py --all    # every cue, including legacy cues
+  python3 -I tools/voice/check_lines.py --production  # verify the selected recordings
 
 A file counts for a cue when its name (any case) is the cue id, or the id with
 _2, _3 ... for more takes, ending .mp3, .ogg or .wav. Number takes: A0..A24
 (cheerful answers, override audio/voice/ellwynn/answer-N.mp3) and Q0..Q24
 (plain counting takes). Exit code 1 if a file matches no cue.
 """
-import json, os, re, sys
+import hashlib, json, os, re, sys
+from pathlib import Path
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 cues = json.load(open(os.path.join(root, "content", "ellwynn_cues.json"), encoding="utf-8"))["cues"]
@@ -34,6 +36,25 @@ for f in sorted(os.listdir(folder)):
         unknown.append(f)
     else:
         takes.setdefault(cid, []).append(f)
+if "--production" in sys.argv:
+    manifest = json.loads(Path(__file__).with_name("production.json").read_text(encoding="utf-8"))
+    targets, generations = set(), set()
+    errors = []
+    for row in manifest["recordings"]:
+        path = Path(root, row["target"])
+        if path.stem != row["id"] or path in targets or row["generation_id"] in generations:
+            errors.append(f"Incorrect ID or duplicate take for {path.name}")
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
+            errors.append(f"Missing or changed recording for {path.name}")
+        targets.add(path)
+        generations.add(row["generation_id"])
+    for error in errors:
+        print(error)
+    for name in unknown:
+        print("Unknown file", name)
+    print(f"{len(targets)} selected recordings, {len(errors)} errors, {len(unknown)} unknown files")
+    sys.exit(1 if errors or unknown or not targets else 0)
+
 show_all = "--all" in sys.argv
 missing = 0
 for key, c in ids.items():

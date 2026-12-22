@@ -27,6 +27,27 @@ const DUE_PAD_S := 0.25
 ## last number has a tail after the count is done).
 const COUNT_TAIL_S := 1.5
 
+## A shared budget for optional reactions and routine instructions across
+## screen changes. The caller supplies the clock and variation for tests.
+const BARK_GAP_MS := 8000
+const SAME_BARK_MS := 26000
+const BREATH_MS := 1600
+var _next_bark := 0
+var _repeat_after := {}
+
+
+func heard(now_ms: int) -> void:
+	_next_bark = maxi(_next_bark, now_ms + BREATH_MS)
+
+
+func admit_bark(id: String, now_ms: int, variation_ms: int) -> bool:
+	if now_ms < _next_bark or now_ms < int(_repeat_after.get(id, 0)):
+		return false
+	_next_bark = now_ms + BARK_GAP_MS + variation_ms
+	_repeat_after[id] = now_ms + SAME_BARK_MS + variation_ms
+	return true
+
+
 ## Before this (msec) a number is due: nothing may start.
 static var due_ms := 0
 ## Until this (msec) she may be saying a number: nothing may cut her.

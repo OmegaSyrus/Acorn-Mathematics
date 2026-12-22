@@ -172,6 +172,18 @@ func test_t3_moves_on() -> bool:
 	return true
 
 
+func test_optional_voice_spacing() -> bool:
+	var spacing := VoiceTurns.new()
+	check(spacing.admit_bark("P4", 0, 2000), "first question")
+	check(not spacing.admit_bark("C3", 9999, 0), "no stacked cheer")
+	check(spacing.admit_bark("C3", 10000, 0), "new cue when ready")
+	check(not spacing.admit_bark("P4", 27000, 0), "same phrase still resting")
+	spacing.heard(27999)
+	check(not spacing.admit_bark("P4", 28000, 0), "breath after a number")
+	check(spacing.admit_bark("P4", 30000, 0), "can speak again")
+	return true
+
+
 ## The right number, the answer and the count come first: a prompt never
 ## starts while one is due (say_answer waits ANSWER_DELAY quietly: any line
 ## then would drop it) or being said, and never cuts one.

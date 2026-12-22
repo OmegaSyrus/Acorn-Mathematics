@@ -37,6 +37,7 @@ header button{color:white;background:transparent;border-color:#749584}
 aside,article{background:#fffefa;border:1px solid var(--fine);border-radius:18px;overflow:hidden}
 .filters{padding:16px;display:grid;gap:8px}
 input,select{width:100%;min-width:0;font-size:15px}
+#continueAudio{width:auto;vertical-align:middle;accent-color:var(--ink)}
 #list{overflow:auto;height:clamp(200px,calc(100vh - 420px),540px);padding:0 10px 12px;scrollbar-width:thin}
 #list h3{font-size:13px;margin:12px 8px 4px;color:var(--mid)}
 .row{display:flex;align-items:center;gap:10px;width:100%;padding:9px;text-align:left;font-size:14px;background:none;border:1px solid transparent;font-weight:400}
@@ -83,11 +84,12 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 <body>
 <header><div>
 <div class="bar"><svg class="logo" viewBox="0 0 48 50" aria-hidden="true"><g transform="rotate(22 24 25)" fill="#f6d690"><path d="M8 21h32q0 19-16 25Q8 40 8 21"/><rect x="5" y="11" width="38" height="9" rx="4"/><path d="M22 12Q20 1 33 1v4q-8 0-7 7"/></g></svg>
-<div><div class="eyebrow">Acorn Math · 10 levels</div><h1>Ellwynn’s voice review</h1></div></div>
+<div><div class="eyebrow">Acorn Math · 10 levels</div><h1>Ellwynn’s recordings</h1></div></div>
 <div class="bar"><button id="load">Import decisions</button><input hidden type="file" id="file" accept=".json,application/json"><button id="export">Save decisions ↓</button></div>
 </div></header>
 <main>
 <div class="summary">
+<p class="small">The approved script is recorded. Listen here or use the checklist for an optional performance review. Decisions on this page do not change the original approvals.</p>
 <div class="between"><strong id="progress"></strong><div class="bar small" id="totals"></div></div>
 <div class="track"><div id="approvedBar"></div><div id="rewriteBar"></div><div id="declineBar"></div></div>
 </div>
@@ -113,6 +115,7 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 <div id="spoken" class="eyebrow">Ellwynn’s line</div>
 <h2 id="script" aria-live="polite" aria-describedby="spoken"></h2>
 <div id="playback"><div class="between"><strong id="source"></strong><audio controls preload="metadata" id="audio"></audio></div><p id="transcript" class="small"></p></div>
+<label class="small"><input type="checkbox" id="continueAudio"> Play the next matching clip automatically</label>
 <p class="small" id="target"></p>
 <label for="direction"><strong>Director’s notes</strong> <span class="small">Optional · Never spoken</span></label>
 <textarea id="direction" rows="2" placeholder="Warm and curious. A little slower, with a smile on the last word."></textarea>
@@ -143,11 +146,13 @@ const data = /*REVIEW_DATA*/;
 const {rows,clips,voice,voiceId}=data;
 const $=id=>document.getElementById(id);
 const all=new Map(rows.map(r=>[r.id,r]));
-const storeKey="acorn-ellwynn-review-v2";
+const storeKey="acorn-ellwynn-recorded-v1";
 const states={pending:"Pending",approved:"Approved",rewritten:"Rewritten",declined:"Declined",draft:"Draft"};
 const icons={pending:"",approved:"✓",rewritten:"✎",declined:"×",draft:"…"};
 const done=s=>["approved","rewritten","declined"].includes(s);
-let directions={},decisions={},current=rows[0],visible=[],prior=null;
+const originalDirections=Object.fromEntries(rows.filter(r=>r.direction).map(r=>[r.id,r.direction]));
+let directions={...originalDirections};
+let decisions={},current=rows[0],visible=[],prior=null;
 const status=r=>decisions[r.id]?.status||"pending";
 const result=r=>decisions[r.id]?.text??r.text;
 const tell=t=>$("saved").textContent=t;
@@ -162,7 +167,7 @@ try{
   if(restore?.decisions){
     for(const r of rows){
       const direction=restore.directions?.[r.id];
-      if(typeof direction==="string" && direction.trim()) directions[r.id]=direction;
+      if(typeof direction==="string") directions[r.id]=direction;
       const d=restore.decisions[r.id];
       if(d?.original===r.text && Object.hasOwn(states,d.status) && typeof d.text==="string") decisions[r.id]=d;
     }
@@ -273,8 +278,7 @@ function edit(focus=true){
 }
 $("direction").oninput=()=>{
   const note=$("direction").value;
-  if(note.trim()) directions[current.id]=note;
-  else delete directions[current.id];
+  directions[current.id]=note.trim()?note:"";
   save();
 };
 $("words").oninput=()=>{
@@ -293,6 +297,13 @@ $("confirm").onclick=()=>{
 };
 $("reset").onclick=()=>{delete decisions[current.id];filter();save()};
 $("cancel").onclick=()=>{if(prior)decisions[current.id]=prior;else delete decisions[current.id];filter();save()};
+$("audio").onended=()=>{
+  if(!$("continueAudio").checked || !$("editor").hidden) return;
+  const next=visible.slice(visible.indexOf(current)+1).find(r=>r.src);
+  if(!next) return;
+  show(next);
+  $("audio").play().catch(()=>tell("Press Play to continue listening."));
+};
 $("prev").onclick=()=>show(visible[visible.indexOf(current)-1]);
 $("next").onclick=()=>show(visible[visible.indexOf(current)+1]);
 $("unreviewed").onclick=()=>{
@@ -323,9 +334,7 @@ function imported(doc){
     seen.add(t.id);
     if(t.status!=="pending")out[t.id]={status:t.status,text:t.text,original:r.text};
   }
-  // Accept the previous checklist only when both new intros are absent.
-  const missing=rows.filter(r=>!seen.has(r.id));
-  if(missing.length && !(missing.length===2 && !seen.has("D9") && !seen.has("D10")))throw Error();
+  if(seen.size!==rows.length)throw Error();
   return out;
 }
 $("file").onchange=async e=>{
@@ -333,8 +342,8 @@ $("file").onchange=async e=>{
   if(!file)return;
   try{
     const doc=JSON.parse(await file.text()),out=imported(doc);
-    if((Object.keys(decisions).length||Object.keys(directions).length)&&!confirm("Replace the current review with the saved copy?")) return;
-    directions=Object.fromEntries(doc.items.filter(t=>t.direction?.trim()).map(t=>[t.id,t.direction]));
+    if((Object.keys(decisions).length||JSON.stringify(directions)!==JSON.stringify(originalDirections))&&!confirm("Replace the current review with the saved copy?")) return;
+    directions=Object.fromEntries(doc.items.filter(t=>typeof t.direction==="string").map(t=>[t.id,t.direction]));
     decisions=out;current=rows.find(r=>!done(status(r)))||rows[0];clearFilters();save();
   }catch{alert("This file does not match this review. Your decisions are unchanged.")}
 };

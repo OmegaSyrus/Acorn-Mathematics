@@ -79,9 +79,6 @@ const BOSS_FEET_Y := 422.0
 const BOSS_X := 748.0
 const BOSS_RIGHT := 928.0
 const BOSS_NAME_RIGHT := 930.0
-## The longest the next swing waits for Ellwynn's count-on after a wrong
-## answer, so the dice she lights stay up (scroll_screen.gd has the same).
-const COUNT_HOLD_S := 6.0
 ## The Wisp King and Queen stand side by side, the king on the left.
 const PAIR_DX := [-70.0, 50.0]
 const PAIR_ART := {"wisp_king": "res://art/bog/wisp-king.png", "wisp_queen": "res://art/bog/wisp-queen.png"}
@@ -687,8 +684,11 @@ func _big_bucket_moment() -> void:
 	if not Ellwynn.has_line("B4"):
 		return
 	await Ellwynn.wait_quiet(3.0)
+	if not is_inside_tree() or Ellwynn.is_talking():
+		return
+	await _wait(Ellwynn.VoiceTurns.BREATH_MS * 0.001 + 0.05)
 	if is_inside_tree():
-		Ellwynn.cue_play("B4")
+		Ellwynn.event_line("B4")
 
 
 ## How long the hero cheers after beating a miniboss, so the win is clear
@@ -830,7 +830,7 @@ func _count_step(st: Dictionary, gen: int) -> bool:
 
 
 func _count_settle() -> void:
-	var until := Time.get_ticks_msec() + int(COUNT_HOLD_S * 1000.0)
+	var until := Time.get_ticks_msec() + int(Ellwynn.COUNT_HOLD_S * 1000.0)
 	while Ellwynn.is_counting() and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 
@@ -919,10 +919,10 @@ func _open_voice() -> void:
 		tutor.event(cues[0])
 		if cues.size() > 1:
 			tutor.opening_lesson(cues[1], func() -> bool: return _swing <= 1 and fight.exchange_count == 0)
-	else:
-		tutor.event("F1")
 	var step: String = WEAPON_STEPS.get(weapon, "T13" if is_duel else "T9")
-	tutor.begin(step, _shields_rect, "sweep_down")
+	# The first shield lesson already introduces the monster.
+	if not tutor.begin(step, _shields_rect, "sweep_down") and not is_duel and not is_boss:
+		tutor.event("F1")
 
 
 func _roll_prompt() -> String:
