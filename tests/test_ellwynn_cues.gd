@@ -9,7 +9,6 @@ const SaveData := preload("res://logic/core/save_data.gd")
 func _ellwynn() -> Node:
 	var e: Node = EllwynnScript.new()
 	e._ready()  # not in a tree: the runner has none yet
-	e.stand_in_voice = false
 	return e
 
 
@@ -18,8 +17,7 @@ func test_cue_list_matches_sheet() -> bool:
 	var basic := 0
 	for id in e.cues:
 		var c: Dictionary = e.cues[id]
-		check(String(c["fallback"]) in ["placeholder", "tts", "quiet"], "%s fallback" % id)
-		check(c["fallback"] != "tts" or String(c["say"]) != "", "%s tts needs words" % id)
+		check(String(c["fallback"]) in ["placeholder", "quiet"], "%s recorded or quiet" % id)
 		if c["need"] == "basic":
 			basic += 1
 	for id in ["K1", "M1", "T1", "T15", "P1", "P13", "W5", "N11", "C3", "F7", "D8",
@@ -73,8 +71,14 @@ func test_fallbacks() -> bool:
 	var e := _ellwynn()
 	e.drop_files = {}
 	check(e.cue_play("M2"), "welcome falls back to a placeholder")
+	e.stop_voice()
 	check(not e.cue_play("H3"), "count_then stays quiet")
-	check(not e.cue_play("P3"), "a tts prompt is quiet with the stand-in voice off (and headless)")
+	check(not e.cue_play("P3"), "an unrecorded prompt stays quiet")
+	check(not e.prompt("T9"), "the first monster tutorial waits for an Ellwynn recording")
+	check(not e.replay_prompt(), "replaying the tutorial is quiet too")
+	e.drop_files["t9"] = e.answer_file(1)
+	check(e.replay_prompt(), "the tutorial plays once a recording exists")
+	eq(e._cur_file, e.answer_file(1), "the assigned recording plays")
 	e.stop_voice()
 	e.free()
 	return true

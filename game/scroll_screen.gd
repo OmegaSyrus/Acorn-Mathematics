@@ -157,7 +157,9 @@ const HEART_EMPTY_TEX := preload("res://art/ui/heart-empty.png")
 
 var run: ScrollRun
 var save: Dictionary
-var debug_on := false
+var debug_on := false:
+	set(value):
+		debug_on = OS.is_debug_build() and value
 var debug_jump := false  # true when launched from Debug screen; does not add cards to the scrapbook
 
 ## The world's backdrop, behind the stones: always drawn at its own 2x art
@@ -1199,7 +1201,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not tray_waiting:
 				_say(question)
 			tutor.replay()
-		elif DEBUG_CORNER.has_point(pos):
+		elif OS.is_debug_build() and DEBUG_CORNER.has_point(pos):
 			_corner_down_ms = Time.get_ticks_msec()
 	else:
 		if _tray_down and tray_waiting:
@@ -1381,8 +1383,9 @@ func _draw_world() -> void:
 		var c := Vector2(_space_x(revealed) + 84, FEET_Y + 6)
 		# most art faces right; a negative width mirrors it to face the dragon
 		# (WorldTheme.FACES_LEFT are drawn as they are, in the same place)
-		var flip := WorldTheme.face_left_sign(str(s["monster"]))
-		var portrait := _gold_portrait if _gold_portrait != null else _art(t)
+		var sprite := _art(t)
+		var flip := WorldTheme.face_left_sign(str(s["monster"]), sprite != t)
+		var portrait := _gold_portrait if _gold_portrait != null else sprite
 		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
 		# its name underneath, on the world's plate
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)

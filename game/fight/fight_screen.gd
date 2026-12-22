@@ -143,7 +143,9 @@ var win_gems := 10
 ## false: stills and tests leave the profile file alone
 var persist := true
 var bucket: GemBucket
-var debug_on := false
+var debug_on := false:
+	set(value):
+		debug_on = OS.is_debug_build() and value
 
 var dice: Array = []
 var fact_tray: FactTray
@@ -1479,8 +1481,8 @@ func _draw_breaking_heart(slot: Vector2, p: float) -> void:
 	draw_texture_rect_region(HEART_TEX, Rect2(c + Vector2(spread, -half + drop * 1.15), size), src_r, Color(1, 1, 1, a))
 
 
-## The Wisp King and Queen side by side (art faces right, mirrored to face
-## the hero). The one whose turn it is moves, blinks and sinks; the other
+## The Wisp King and Queen have different sprite directions.
+## The one whose turn it is moves, blinks and sinks; the other
 ## stands back a little dimmer. A beaten foe fades away.
 func _draw_pair() -> void:
 	for k in foe_tex.size():

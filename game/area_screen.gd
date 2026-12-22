@@ -40,7 +40,9 @@ const INK := Color(0.96, 0.94, 0.9)
 
 var run: AreaRun
 var save: Dictionary
-var debug_on := false
+var debug_on := false:
+	set(value):
+		debug_on = OS.is_debug_build() and value
 
 var dice: Array = []
 var choice: ChoiceWidget
@@ -409,7 +411,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_tray_down_at = pos
 		elif ELF.has_point(pos):
 			_repeat_question()
-		elif DEBUG_CORNER.has_point(pos):
+		elif OS.is_debug_build() and DEBUG_CORNER.has_point(pos):
 			_corner_down_ms = Time.get_ticks_msec()
 	else:
 		if _tray_down and ROLL_ON_TAP and tray_waiting:
