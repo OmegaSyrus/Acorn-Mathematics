@@ -84,6 +84,9 @@ var snap_first := -1.0
 var _paused := false
 var _play_unsaved := 0.0
 var _map_gen := 0
+var _content_gen := 0
+var _content_profile := ""
+var _content_child := ""
 
 
 func _ready() -> void:
@@ -107,6 +110,7 @@ func configure(hooks: Dictionary, files_dir := "user://") -> void:
 		transport = h
 	_load()
 	configured = true
+	_clear_content()
 	FamilyState.note_guests(state, _roster())
 	_keep_log()
 	next_sync_at = clock + 2.0
@@ -154,6 +158,8 @@ func set_child(profile: String, child: Variant) -> void:
 	FamilyState.set_child(state, profile, child)
 	# linked to a child who may have played on other tablets: restore after the PUT
 	var now_child = child_of(profile)
+	if now_child != before:
+		_clear_content()
 	if FamilyApi.is_child_id(now_child) and now_child != before and not state["restore"].has(profile):
 		state["restore"].append(profile)
 	_map_gen += 1
@@ -166,6 +172,7 @@ func set_child(profile: String, child: Variant) -> void:
 ## of players is sent again at the next sync.
 func profiles_changed() -> void:
 	if is_paired():
+		_clear_content()
 		state["map_dirty"] = true
 		_map_gen += 1
 		sync_soon()
@@ -334,6 +341,7 @@ func _notification(what: int) -> void:
 
 ## Back from the background: profiles and settings again, and a sync now.
 func on_resume() -> void:
+	_content_gen += 1
 	want_profiles = true
 	settings_at = -INF
 	sync_now()
@@ -350,6 +358,7 @@ func sync_once() -> bool:
 	if busy or not is_paired():
 		return false
 	busy = true
+	var generation := _content_gen
 	var ok: bool = await _sync()
 	busy = false
 	if not is_paired():
@@ -358,8 +367,11 @@ func sync_once() -> bool:
 		failures = 0
 		next_sync_at = clock + SYNC_EVERY
 	else:
+		_clear_content()
 		failures += 1
 		next_sync_at = clock + retry_delay(failures)
+	if ok and generation != _content_gen and is_paired():
+		sync_soon()
 	_save_state()
 	changed.emit()
 	return ok
@@ -374,6 +386,8 @@ func _sync() -> bool:
 	if want_profiles:
 		if not await _get_profiles():
 			return false
+	if is_paired() and _hook("receive_content").is_valid():
+		await _fetch_content()
 	for profile in state["restore"].duplicate():
 		if not is_paired():
 			return true
@@ -392,6 +406,66 @@ func _sync() -> bool:
 
 
 # --- the steps -----------------------------------------------------------------------
+
+## A device-local fallback. It neither changes the owner's approved selection
+## nor enables or disables the separate play-record consent.
+func originals_only() -> bool:
+	return state.get("originals_only", false)
+
+
+func set_originals_only(on: bool) -> void:
+	state["originals_only"] = on
+	_clear_content()
+	_save_state()
+	if not on:
+		sync_now()
+	changed.emit()
+
+
+func _clear_content() -> void:
+	_content_gen += 1
+	_content_profile = ""
+	_content_child = ""
+	if _hook("clear_content").is_valid():
+		_hook("clear_content").call()
+
+
+func player_changed() -> void:
+	_clear_content()
+	if is_paired():
+		sync_soon()
+
+
+func _content_link() -> Array:
+	if not is_paired() or originals_only() or state["map_dirty"] or not _hook("active_profile").is_valid():
+		return []
+	var profile := str(_hook("active_profile").call())
+	var child = child_of(profile)
+	if not FamilyApi.is_child_id(child) or state["guests"].has(profile):
+		return []
+	for p in _roster():
+		if p.get("id") == profile and not p.get("guest", false):
+			return [profile, child]
+	return []
+
+
+func _fetch_content() -> void:
+	var link := _content_link()
+	if link.is_empty():
+		if _content_profile != "":
+			_clear_content()
+		return
+	if _content_profile != link[0] or _content_child != link[1]:
+		if _content_profile != "":
+			_clear_content()
+		_content_profile = link[0]
+		_content_child = link[1]
+	var scope := [_content_gen, token, dev, game, state["family"]]
+	var r: Dictionary = await _request(FamilyApi.get_content(link[1], game))
+	if scope != [_content_gen, token, dev, game, state["family"]] or link != _content_link():
+		return
+	# An optional endpoint outage must not interrupt backups or limits.
+	_hook("receive_content").call(r.data if r.status == 200 else {})
 
 func _put_profiles() -> bool:
 	var gen := _map_gen
@@ -611,6 +685,7 @@ func adopt_pairing(data: Dictionary) -> void:
 		pairing.state = FamilyPairing.State.OFFLINE
 		return
 	live.clear()
+	_clear_content()
 	token = str(data["device_token"])
 	_write(FamilyConfig.TOKEN_FILE, FamilyState.token_text(token, dev, base_url, int(now_local()["unix"])))
 	FamilyState.adopt_approved(state, data)
@@ -642,8 +717,13 @@ func _request(req: Dictionary, raw := PackedByteArray(), extra := [], authed := 
 	var r: Dictionary = await transport.send(str(req["method"]), base_url + str(req["path"]), headers, body)
 	var status := int(r.get("status", 0))
 	var b = r.get("body", PackedByteArray())
+	if req.get("content", false) and b is PackedByteArray and b.size() > 400000:
+		b = PackedByteArray()
 	var data := FamilyApi.parse_body(b if b is PackedByteArray else PackedByteArray())
 	var kind := FamilyApi.classify(status)
+	# An installation may lose access to one child while still being paired.
+	if req.get("content", false) and status == 403:
+		kind = "forbidden"
 	if kind == "gone" and authed and sent_with != "" and sent_with == token:
 		_forget()
 		message = "This tablet was removed from the family. It plays on as before." if status == 410 \
@@ -654,6 +734,7 @@ func _request(req: Dictionary, raw := PackedByteArray(), extra := [], authed := 
 
 func _forget() -> void:
 	live.clear()
+	_clear_content()
 	token = ""
 	var p := dir.path_join(FamilyConfig.TOKEN_FILE)
 	if FileAccess.file_exists(p):

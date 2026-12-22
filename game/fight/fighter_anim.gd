@@ -15,6 +15,8 @@
 ## no clip (or a missing file) is simply drawn still, as before.
 extends RefCounted
 
+const ContentPack := preload("res://game/content_pack.gd")
+
 const PATH := "res://content/fighter_anims.json"
 ## Base frame rate; the fight's SLOW stretches it like every other move.
 const FPS := 14.0
@@ -45,6 +47,8 @@ static func entry(fighter: String) -> Dictionary:
 
 ## The clip, or {} when the fighter has none or its strip is missing.
 static func clip(fighter: String, which: String) -> Dictionary:
+	if ContentPack.has_image("enemy", fighter):
+		return {}
 	var c: Dictionary = entry(fighter).get(which, {})
 	if c.is_empty() or not ResourceLoader.exists(str(c.get("strip", ""))):
 		return {}

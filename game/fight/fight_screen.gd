@@ -11,6 +11,7 @@ extends Node2D
 signal done(won: bool)
 
 const Fight := preload("res://logic/fight/fight.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const WeaponArt := preload("res://game/ui/weapon_art.gd")
 const AnswerArt := preload("res://game/ui/answer_art.gd")
 const HeroSwing := preload("res://game/ui/hero_swing.gd")
@@ -249,6 +250,8 @@ func set_bonus(kind: String) -> void:
 
 
 func _ready() -> void:
+	ContentPack.commit()
+	ContentPack.updates.changed.connect(_refresh_content)
 	add_to_group("combat_screen")
 	z_index = 5
 	for i in MAX_DICE:
@@ -280,10 +283,7 @@ func _ready() -> void:
 	tutor.save = save
 	tutor.z_index = 1
 	add_child(tutor)
-	if WorldTheme.MONSTER_ART.has(fight.monster_id):
-		monster_tex = WorldTheme.monster_texture(fight.monster_id)
-		if golden:
-			monster_tex = GoldenMonster.portrait(monster_tex)
+	_refresh_content()
 	if is_duel and not fight.foes.is_empty():
 		for f in fight.foes:
 			foe_tex.append(load(PAIR_ART.get(f["id"], WorldTheme.MONSTER_ART["bog_miniboss"])))
@@ -306,7 +306,24 @@ func _ready() -> void:
 	bucket.z_index = 2
 	add_child(bucket)
 	_sync_hearts()
+	_enemy_sound("appear")
 	_loop()
+
+
+## The family's approved art, or the shipped art again the moment a grown-up
+## takes it back (a new pack waits for the next screen). A boss keeps its own.
+func _refresh_content() -> void:
+	hero_tex = ContentPack.fitted("character", Look.hero_id, Look.hero_texture())
+	if not is_boss and WorldTheme.MONSTER_ART.has(fight.monster_id):
+		monster_tex = WorldTheme.monster_texture(fight.monster_id)
+		if golden:
+			monster_tex = GoldenMonster.portrait(monster_tex)
+	queue_redraw()
+
+
+## The family's own sound for this enemy, if it has one.
+func _enemy_sound(cue: String) -> bool:
+	return ContentPack.play(self, fight.monster_id, cue)
 
 
 func _sync_hearts() -> void:
@@ -614,14 +631,16 @@ func _bash() -> void:
 	var sound := "shield_bash" if Beeper.has_sound("shield_bash") else "block"
 	if fight.phase != Fight.Phase.BASH:
 		sound = "hit"
-	Beeper.play(sound, 0.0, 0.86 + impact.streak * 0.04)
+	var own_hit := _enemy_sound("hit")
+	if not own_hit:
+		Beeper.play(sound, 0.0, 0.86 + impact.streak * 0.04)
 	create_tween().tween_property(self, "clang", 0.0, 0.4 * SLOW)
 	monster_state = "hurt"
 	Beeper.good()
 	_blink("monster_flash")
 	_active_anim().play("hurt", _t)
 	fx.emote("foe", "dizzy", _t, 1.1)
-	if Beeper.has_sound("monster_ouch"):
+	if not own_hit and Beeper.has_sound("monster_ouch"):
 		Beeper.play("monster_ouch", -6.0)
 	if FightFx.streak_count >= 3:
 		# a streak hits harder: a golden ring and sparkles on top
@@ -702,6 +721,7 @@ func _hit() -> void:
 ## hero, after the weapon's impact.
 func _strike(blocked: bool) -> void:
 	monster_state = "strike"
+	_enemy_sound("attack")
 	var who := _active_anim()
 	var w := FightFx.weapon(who.id)
 	var clip_s := who.play("attack", _t)
@@ -810,7 +830,8 @@ func _monster_collapse() -> void:
 	var dx := float(PAIR_DX[fight.foe]) if _is_pair() else 0.0
 	impact.burst(_t, MONSTER_POS + Vector2(dx, -62), true, true)
 	var cue := "finish_" + impact.world
-	Beeper.play(cue if Beeper.has_sound(cue) else "launch", -4.0)
+	if not _enemy_sound("defeat"):
+		Beeper.play(cue if Beeper.has_sound(cue) else "launch", -4.0)
 	await _tween_prop("monster_sink", 1.0, 0.8)
 	_say("Yes!")
 	Beeper.play("poof")
@@ -1204,7 +1225,7 @@ func _draw() -> void:
 	fx.draw(self, _t)
 	draw_set_transform(Vector2.ZERO)
 	# the enemy's name on the world's plate, under it (the door to the boss says Boss)
-	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
+	var name := ContentPack.enemy_name(fight.monster_id, Monsters.name_of(fight.monster_id)) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
 		name = str(fight.active_foe()["name"])
 	var fs := 22

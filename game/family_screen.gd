@@ -8,7 +8,7 @@
 ## to the parent app" (off until a grown-up turns it on), and a card per
 ## child profile on this tablet: tap it to pick which of the family's
 ## children it is, "New child" (the parent app makes one) or "Not linked".
-## Guest is never listed: it never syncs. "Restore from parent app" merges
+## Guest is never listed: it never syncs. "Restore progress" merges
 ## in the saves from the family's other tablets; "Unlink this tablet"
 ## forgets the pairing here.
 extends Node2D
@@ -27,8 +27,9 @@ const CARD := Vector2(340, 56)
 const CARDS_Y := 232.0
 const CARD_GAP := 8.0
 const BOTTOM_Y := 464.0
-const RESTORE_RECT := Rect2(LEFT, BOTTOM_Y, 336, 60)
-const UNLINK_RECT := Rect2(LEFT + 352, BOTTOM_Y, 336, 60)
+const RESTORE_RECT := Rect2(LEFT, BOTTOM_Y, 224, 60)
+const CONTENT_RECT := Rect2(LEFT + 232, BOTTOM_Y, 224, 60)
+const UNLINK_RECT := Rect2(LEFT + 464, BOTTOM_Y, 224, 60)
 const MAIN_BUTTON := Rect2(280, 400, 400, 64)
 ## The pick view: three columns of buttons.
 const PICK := Vector2(216, 56)
@@ -154,6 +155,7 @@ func _targets() -> Array:
 			for i in profiles.size():
 				out.append({"rect": card_rect(i), "act": "pick", "arg": str(profiles[i]["id"])})
 			out.append({"rect": RESTORE_RECT, "act": "restore"})
+			out.append({"rect": CONTENT_RECT, "act": "content"})
 			out.append({"rect": UNLINK_RECT, "act": "unlink"})
 	return out
 
@@ -197,6 +199,8 @@ func _on_pick(k: int) -> void:
 			view = "main"
 		"restore":
 			family.restore_all()
+		"content":
+			family.set_originals_only(not family.originals_only())
 		"unlink":
 			view = "unlink"
 		"unlink_yes":
@@ -287,9 +291,12 @@ func _draw_linked() -> void:
 	var note: String = family.message if family.message != "" else family.status_line()
 	M3.text_center(self, Rect2(LEFT, 426, WIDE, 28), note, M3.SMALL, M3.SECONDARY)
 	RoundBox.fill(self, RESTORE_RECT, M3.SECONDARY_CONTAINER, RESTORE_RECT.size.y / 2.0)
-	M3.text_center(self, RESTORE_RECT, "Restore from parent app", M3.BODY, M3.ON_SECONDARY_CONTAINER)
+	M3.text_center(self, RESTORE_RECT, "Restore progress", M3.SMALL, M3.ON_SECONDARY_CONTAINER)
+	RoundBox.fill(self, CONTENT_RECT, M3.SECONDARY_CONTAINER, CONTENT_RECT.size.y / 2.0)
+	M3.text_center(self, CONTENT_RECT, "Allow custom content" if family.originals_only() else "Use originals",
+			M3.SMALL, M3.ON_SECONDARY_CONTAINER)
 	RoundBox.frame(self, UNLINK_RECT.grow(-1), M3.ERROR, 2.0, UNLINK_RECT.size.y / 2.0 - 1)
-	M3.text_center(self, UNLINK_RECT, "Unlink this tablet", M3.BODY, M3.ERROR)
+	M3.text_center(self, UNLINK_RECT, "Unlink this tablet", M3.SMALL, M3.ERROR)
 
 
 func _draw_pick() -> void:

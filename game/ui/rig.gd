@@ -17,6 +17,7 @@
 extends RefCounted
 
 const Look := preload("res://game/ui/look.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const Store := preload("res://logic/core/store.gd")
 
 const RIGS_PATH := "res://content/rigs.json"
@@ -113,5 +114,6 @@ static func draw_weapon(ci: CanvasItem, sprite_rect: Rect2, art_size: Vector2, r
 	var tex := weapon_texture(id)
 	if tex == null:
 		return
+	tex = ContentPack.fitted("weapon", "basic_shield" if id in ["", "shield"] else id, tex)
 	var at := weapon_pos(sprite_rect, art_size, raise, hero_id, id)
 	ci.draw_texture_rect(tex, Rect2(at, tex.get_size() * Look.CHAR_PX), false, tint)

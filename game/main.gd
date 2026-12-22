@@ -3,6 +3,7 @@
 extends Node2D
 
 const InputSetup := preload("res://game/input_setup.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const Content := preload("res://logic/core/content.gd")
 const AreaRun := preload("res://logic/path/area_run.gd")
 const SaveStore := preload("res://game/save_store.gd")
@@ -277,6 +278,8 @@ func show_profile() -> void:
 func _reload_if_switched() -> void:
 	if str(save.get("profile", "")) == SaveStore.profile:
 		return
+	if _family() != null:
+		_family().player_changed()
 	var next := SaveStore.read()
 	save.clear()
 	save.merge(next)
@@ -291,6 +294,8 @@ func _use_profile(id: String) -> void:
 		return
 	SaveStore.write(save)
 	ProfileStore.use(id)
+	if _family() != null:
+		_family().player_changed()
 	var next := SaveStore.read()
 	save.clear()
 	save.merge(next)
@@ -405,6 +410,8 @@ func _process(delta: float) -> void:
 
 
 func _swap(next: Node2D) -> void:
+	# a new screen is the safe moment to bring in newly approved art
+	ContentPack.commit()
 	# a new screen says its own prompt; a tap on the old one's talk text
 	# must not bring the old one back
 	Ellwynn.clear_prompt()

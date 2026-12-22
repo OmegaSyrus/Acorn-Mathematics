@@ -12,6 +12,7 @@ extends Node2D
 signal back
 
 const CozyScene := preload("res://game/ui/cozy_scene.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const Book := preload("res://logic/core/book.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const Content := preload("res://logic/core/content.gd")
@@ -84,7 +85,15 @@ func setup(profile: Dictionary) -> void:
 				page = i
 
 
+func _refresh_content() -> void:
+	for ids in pages.values():
+		for id in ids:
+			_tex[id] = WorldTheme.monster_texture(id)
+	queue_redraw()
+
+
 func _ready() -> void:
+	ContentPack.updates.changed.connect(_refresh_content)
 	add_child(CozyScene.make(0.42))  # the cozy oak den behind the screen
 	set_process(false)
 	choice = ChoiceWidget.new()
@@ -213,7 +222,7 @@ func _draw_card(font: Font, id: String, r: Rect2) -> void:
 	if seen:
 		var tex: Texture2D = _tex[id]
 		_draw_fit(id, tex, win, true)
-		_draw_name(font, Monsters.name_of(id), Rect2(r.position.x + 2, win.end.y + 2, r.size.x - 4, r.end.y - win.end.y - 4))
+		_draw_name(font, ContentPack.enemy_name(id, Monsters.name_of(id)), Rect2(r.position.x + 2, win.end.y + 2, r.size.x - 4, r.end.y - win.end.y - 4))
 	else:
 		var at := Vector2(r.position.x, win.get_center().y + 22)
 		draw_string_outline(font, at, "?", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 64, 10, DARK)

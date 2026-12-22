@@ -100,6 +100,10 @@ func test_family_screen_flow_and_targets() -> bool:
 	check(f.consent(), "the switch turns sending on")
 	_act(s, "consent")
 	check(not f.consent(), "and off")
+	_act(s, "content")
+	check(f.originals_only(), "grown-up can force originals offline")
+	_act(s, "content")
+	check(not f.originals_only() and not f.consent(), "allowing content leaves uploads off")
 	# pick who the first player is
 	var first := str(roster[0]["id"])
 	eq(s.pick_label(first), "Not linked", "not linked yet")

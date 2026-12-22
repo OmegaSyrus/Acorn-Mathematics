@@ -3,7 +3,9 @@
 ## effect on, and the swing or shot. Frames go to --out as
 ## <weapon>-<hero>-NNN.png at 15 a second; tools/stills/weapon_clips.sh
 ## makes GIFs of them.
-##   xvfb-run -a godot --path . --rendering-driver opengl3 --fixed-fps 30 res://tools/stills/weapon_stills.tscn -- --out=/tmp/weapons [--heroes=fox,turtle] [--weapons=sword,bow] [--fight]
+##   xvfb-run -a godot --path . --rendering-driver opengl3 --fixed-fps 30 res://tools/stills/weapon_stills.tscn -- --out=/tmp/weapons [--heroes=fox,turtle] [--weapons=sword,bow] [--fight] [--pack=FILE]
+## --pack plays with a family's custom content (game/content_pack.gd), such
+## as Acorn-Backend's tools/agent/grumpy-giant-mushroom.json.
 extends Node2D
 
 const SeededRng := preload("res://logic/core/rng.gd")
@@ -11,6 +13,7 @@ const FightScreen := preload("res://game/fight/fight_screen.gd")
 const Fight := preload("res://logic/fight/fight.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 const Look := preload("res://game/ui/look.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 
 const WEAPONS := ["acorn_shield", "sword", "bow", "warhammer", "frost_wand", "magic_staff", "boomerang"]
 
@@ -37,6 +40,11 @@ func _ready() -> void:
 			weapons = Array(arg.substr(10).split(","))
 		if arg == "--fight":
 			real_fight = true
+		if arg.begins_with("--pack="):
+			var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arg.substr(7)))
+			pack["v"] = int(pack["v"])
+			ContentPack.receive({"active": {"id": "stills", "pack": pack}})
+			ContentPack.commit()
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	AudioServer.set_bus_mute(0, true)
 	stage = Node2D.new()
@@ -55,7 +63,7 @@ func _clip(weapon: String, hero: String) -> void:
 	f.save = {"gems": 0, "currencies": {}, "owned": [weapon], "weapon": weapon, "taught": {}}
 	f.setup(SeededRng.new(11), 1, "blorp")
 	stage.add_child(f)
-	f.hero_tex = Look.hero_texture(hero)
+	f._refresh_content()
 	f.tutor.visible = false  # no teaching hand in the clips
 	# wait for the answers to show
 	for i in 600:
