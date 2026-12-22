@@ -213,6 +213,17 @@ func test_walking_over_triggers() -> bool:
 	return true
 
 
+func test_staff_healing_does_not_erase_damage_for_the_star() -> bool:
+	var run := ScrollRun.new(FIXED, Content.grades()[1], 6)
+	run.pos = 7
+	run.target = 7
+	run.choose(_force_move(run, 4))
+	check(not run.hurt and run.phase == ScrollRun.AWAIT_FIGHT, "clean crossing into the fight")
+	run.resolve_fight(true, run.hearts, true)
+	check(run.hurt, "took damage even though the staff restored the lost heart")
+	return true
+
+
 func test_lost_fight_on_the_way_restarts() -> bool:
 	var run := ScrollRun.new(FIXED, Content.grades()[1], 6)
 	run.pos = 7

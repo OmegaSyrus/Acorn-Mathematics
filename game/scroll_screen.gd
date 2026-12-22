@@ -20,7 +20,10 @@ const RoundBox := preload("res://game/ui/round_box.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const Look := preload("res://game/ui/look.gd")
+const ContentPack := preload("res://game/content_pack.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
+const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const GameMenu := preload("res://game/ui/game_menu.gd")
 const WorldTheme := preload("res://game/ui/world_theme.gd")
@@ -142,6 +145,7 @@ const HEART_EMPTY_TEX := preload("res://art/ui/heart-empty.png")
 var run: ScrollRun
 var save: Dictionary
 var debug_on := false
+var debug_jump := false  # true when launched from Debug screen; does not add cards to the scrapbook
 
 var world: Node2D
 var hud: Node2D
@@ -181,6 +185,7 @@ var _shown_problem := {}
 var hero_x := SPACE0_X
 var hero_lift := 0.0
 var hero_frame := "idle-0"
+var _big_roll_at := -10.0
 var hero_sink := 0.0
 var worried := 0.0     # 0..1 the worried face while sinking
 var stone_from := -1   # the space the rock numbers count from, -1 hides them
@@ -189,6 +194,7 @@ var rock_sink := 0.0
 var beaten := {}       # monster spaces beaten this attempt
 var revealed := -1     # the event space the dragon is on, its contents shown
 var reveal := 0.0      # 0..1 pop-in of the revealed chest or monster
+var _gold_portrait: Texture2D
 var lid_open := false
 var opening := -1      # chest space whose gems are flying
 var currency := "gems"  # what this world's chests give (Store.currency_of_world)
@@ -231,7 +237,19 @@ func setup(scroll_run: ScrollRun, profile: Dictionary, show_debug: bool) -> void
 	debug_on = show_debug
 
 
+func _refresh_content() -> void:
+	_monster_cache.clear()
+	_gold_portrait = null
+	tex["hero"] = ContentPack.fitted("character", Look.hero_id, Look.hero_texture())
+	tex["hero-half"] = ContentPack.fitted("character", Look.hero_id, Look.hero_texture_half())
+	if revealed >= 0 and _event_at(revealed) == "monster" and GoldenMonster.appears(run.run_seed, run.attempt, revealed):
+		_gold_portrait = GoldenMonster.portrait(_art(_monster_tex(str(run.space_at(revealed)["monster"]))))
+	queue_redraw()
+
+
 func _ready() -> void:
+	ContentPack.commit()
+	ContentPack.updates.changed.connect(_refresh_content)
 	for f in ["strip", "marker-treasure", "marker-enemy", "tile-wall-basalt", "chest-closed", "chest-open", "gem"]:
 		tex[f] = load(ART + f + ".png")
 	theme = WorldTheme.get_theme(str(run.area.get("world", WorldTheme.DEFAULT)))
@@ -248,8 +266,7 @@ func _ready() -> void:
 		ceiling_tex.append(load(p))
 	if theme["backdrop"] != "strip":
 		backdrop_tex = load(theme["backdrop"])
-	tex["hero"] = Look.hero_texture()  # the robot dragon or the store hero in use
-	tex["hero-half"] = Look.hero_texture_half()
+	_refresh_content()
 	zoom = float(run.grade.get("zoom", 0.5 if run.is_level() else 1.0))
 	rails = bool(run.grade.get("rails", false))
 	if zoom < 1.0:
@@ -331,6 +348,8 @@ func _loop() -> void:
 		_say("")
 		var p := run.roll()
 		await _roll_dice(p)
+		if int(p["answer"]) >= 15:
+			_big_roll_at = _t
 		_ask("Which stone\nis safe?")
 		stone_rects_world = []
 		for d in p["choices"]:
@@ -368,8 +387,7 @@ func _loop() -> void:
 		answer_shown = int(p["choices"][pick])
 		answer_right = out["right"]
 		if out["right"]:
-			# she says the right number as the dragon moves on, then
-			# "Woo-hoo!" (Terrence 2026-11-17)
+			# The number always comes first, with an occasional cheer.
 			Ellwynn.say_right(int(p["answer"]))
 			tutor.numbers(0.0, 2.2)
 			tutor.teach("T6")
@@ -545,6 +563,7 @@ func _fight() -> void:
 	_hide_dice()
 	_ask("")
 	var f := FightScreen.new()
+	f.golden = GoldenMonster.appears(run.run_seed, run.attempt, run.pos)
 	f.save = save
 	var fg: Dictionary = run.fight_now()
 	f.setup(run.rng, int(fg["grade"]), run.current_monster(), false, false, debug_on, run.hearts)
@@ -558,8 +577,8 @@ func _fight() -> void:
 	f.queue_free()
 	var at := run.pos
 	var foe := run.current_monster()
-	var out := run.resolve_fight(won, f.fight.hero_hearts)
-	if won:
+	var out := run.resolve_fight(won, f.fight.hero_hearts, f.fight.took_damage)
+	if won and not debug_jump:
 		# its card in the monster book, at this Level (the level's "num")
 		Book.record(save, foe, int(run.grade.get("num", 1)))
 		SaveStore.write(save)
@@ -772,6 +791,10 @@ func _reveal(space: int) -> void:
 	lid_open = false
 	Beeper.tone(330.0, 0.08)
 	Beeper.tone(495.0, 0.12)
+	_gold_portrait = null
+	if _event_at(space) == "monster" and GoldenMonster.appears(run.run_seed, run.attempt, space):
+		_gold_portrait = GoldenMonster.portrait(_art(_monster_tex(str(run.space_at(space)["monster"]))))
+		Beeper.play("golden_monster" if Beeper.has_sound("golden_monster") else "coin")
 	await _tween_prop("reveal", 1.0, 0.35)
 	await _wait(0.25)
 
@@ -1239,10 +1262,12 @@ func _draw_world() -> void:
 		var breathe := sin(_t * 2.0) * 2.0
 		var c := Vector2(_space_x(revealed) + 84, FEET_Y + 6)
 		# the art faces right; a negative width mirrors it to face the dragon
-		world.draw_texture_rect(_art(t), Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(-size.x, size.y + breathe)), false)
+		var portrait := _gold_portrait if _gold_portrait != null else _art(t)
+		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(-size.x, size.y + breathe)), false)
 		# its name underneath, in a fiery box
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)
-		_draw_name(Monsters.name_of(str(s["monster"])), Vector2(c.x + size.x, NAME_Y), reveal)
+		var target := str(s["monster"])
+		_draw_name(ContentPack.enemy_name(target, Monsters.name_of(target)), Vector2(c.x + size.x, NAME_Y), reveal)
 	# the chest on the rock just reached, in front of the dragon so it stays in view
 	if revealed >= 0 and run.space_at(revealed).get("type") == "chest":
 		var t: Texture2D = tex["chest-open" if lid_open else "chest-closed"]
@@ -1339,6 +1364,8 @@ func _draw_name(text: String, center: Vector2, alpha: float) -> void:
 	var font := ThemeDB.fallback_font
 	var k := 1.0 / zoom  # the same size on screen at half size
 	var fs := int(22 * k)
+	while fs > int(10 * k) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 300 * k:
+		fs -= 1
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 32.0 * k
 	var box := Rect2(center.x - w / 2.0, center.y, w, 36 * k)
 	RoundBox.fire(world, box, _t, 12.0 * k)
@@ -1369,6 +1396,8 @@ func _draw_hero() -> void:
 	var t: Texture2D = tex["hero"]
 	var falls: bool = theme["stone_top"]  # no water: the dragon drops with the stalagmite
 	var feet := Vector2(hero_x, FEET_Y - hero_lift + hero_sink * (theme["sink_depth"] if falls else 120.0))
+	if _t - _big_roll_at < 0.45 and hero_lift == 0.0 and hero_sink == 0.0:
+		feet.y -= 20.0 * sin(PI * (_t - _big_roll_at) / 0.45)
 	var pos := feet - Vector2(t.get_width() / 2.0, t.get_height())
 	var line := 600.0 if falls else WATER_Y - 4.0
 	if hero_sink > 0.0:
@@ -1381,6 +1410,7 @@ func _draw_hero() -> void:
 					Color(theme.get("bubble", Color(1.0, 0.85, 0.4)), (1.0 - ph) * minf(1.0, hero_sink * 3.0)))
 	else:
 		world.draw_circle(Vector2(hero_x, FEET_Y + 2), 30.0 - hero_lift * 0.25, Color(0, 0, 0, 0.25))
+		HeroFlair.draw(world, feet, t.get_size(), _t)
 		# squash, stretch and tilt about the feet
 		var pose: Array = HERO_POSE.get(hero_frame, HERO_POSE["idle-0"])
 		world.draw_set_transform(feet, pose[2], Vector2(pose[0], pose[1]))
@@ -1501,8 +1531,6 @@ func _draw_hud() -> void:
 	# dice tray
 	RoundBox.fire(hud, TRAY, _t, 18.0)
 	if tray_waiting:
-		var a := 0.5 + 0.5 * sin(_t * 5.0)
-		RoundBox.frame(hud, TRAY.grow(3), Color(1.0, 0.92, 0.3, a), 4.0, 20.0)
 		hud.draw_string_outline(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, 8, DARK)
 		hud.draw_string(font, TRAY.position + Vector2(0, 90), "Roll", HORIZONTAL_ALIGNMENT_CENTER, TRAY.size.x, 40, INK)
 	if hidden_place >= 0 and not dice[hidden_place].visible and signs.length() > hidden_place:

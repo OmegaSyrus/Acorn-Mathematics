@@ -1,4 +1,4 @@
-## The store's rules (2026-11-05, Terrence): heroes and dice skins bought
+## The store's rules: heroes, dice skins and weapons bought
 ## with currencies earned in play. Pure logic over the catalog
 ## (content/store.json) and the save; the game draws and plays sounds.
 ##
@@ -18,7 +18,7 @@ const SaveData := preload("res://logic/core/save_data.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 
 const PATH := "res://content/store.json"
-const KINDS := ["hero", "dice"]
+const KINDS := ["hero", "dice", "weapon"]
 
 ## What an item's card shows.
 const EQUIPPED := "equipped"  # owned and in use: a check mark
@@ -203,7 +203,7 @@ static func buy(cat: Dictionary, save: Dictionary, id: String) -> bool:
 	return true
 
 
-## Puts an owned item in use (save "hero" or "dice"). False when not owned.
+## Puts an owned item in its own slot. False when not owned.
 static func equip(cat: Dictionary, save: Dictionary, id: String) -> bool:
 	if not owns(cat, save, id):
 		return false

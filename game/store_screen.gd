@@ -1,13 +1,13 @@
-## The store (2026-11-05, Terrence): spend gems on heroes and dice skins.
-## Two tabs (heroes, dice) of big cards, seven by two, all inside what a 4:3
-## tablet shows (x 120..840). Each card: the picture, the price with its
+## The store: heroes and dice use a seven by two grid. Weapons have wide
+## cards to explain the rules. All fit a 4:3 tablet (x 120..840).
+## Each card: the picture, the price with its
 ## currency's icon, and what a tap does:
 ##   a green "Buy" (enough gems): the first tap picks it and a big Buy
 ##     button pops up, the second tap buys (with a chime) and puts it on;
 ##   a grey "Buy" (not enough yet): the card shakes;
 ##   a lock (a currency the game can't give yet): the card shakes;
 ##   a blue "Use" (owned): puts it on; a check mark: in use.
-## A third tab, a gold cup (Phase 6, 2026-11-28), holds the Level heroes:
+## The gold cup tab holds the Level heroes:
 ## not bought, each won by the first full pass of its Level. Until then its
 ## card shows a lock and "Level N" where a price would be, and shakes.
 ## All rules live in logic/core/store.gd; the catalog is content/store.json.
@@ -20,18 +20,18 @@ const SaveStore := preload("res://game/save_store.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
+const DiceEffects := preload("res://game/ui/dice_effects.gd")
 const Look := preload("res://game/ui/look.gd")
+const WeaponArt := preload("res://game/ui/weapon_art.gd")
 const GEM_TEX := preload("res://art/lava/gem.png")
 const CurrencyIcon := preload("res://game/ui/currency_icon.gd")
 const Trophy := preload("res://game/ui/trophy.gd")
 const EllwynnRef := preload("res://game/ellwynn.gd")
 
-## Narrower Back and tabs (Phase 0, 2026-11-16) leave room for every open
-## currency's balance at the top right, three over two. Phase 6: narrower
-## again for the third tab (the Level heroes, a gold cup).
+## Leave room for the five balances at the top right.
 const BACK_RECT := Rect2(128, 10, 112, 80)
-const TAB_RECTS := {"hero": Rect2(246, 10, 100, 80), "dice": Rect2(352, 10, 100, 80),
-		"level": Rect2(458, 10, 100, 80)}
+const TAB_RECTS := {"hero": Rect2(246, 10, 74, 80), "dice": Rect2(326, 10, 74, 80),
+		"weapon": Rect2(406, 10, 74, 80), "level": Rect2(486, 10, 74, 80)}
 const GEMS_BOX := Rect2(564, 8, 272, 88)
 const GEMS_STEP := 86.0
 const COLS := 7   # 14 cards a tab (2026-11-06: Red and Green Bolt joined the heroes)
@@ -131,6 +131,8 @@ func _tap_card(id: String) -> void:
 				_buy(id)
 			else:
 				selected = id
+				if DiceEffects.THEMES.has(id):
+					_pop[id] = 0.6
 				Beeper.tone(523.0, 0.07)
 				get_tree().create_timer(0.08).timeout.connect(Beeper.tone.bind(784.0, 0.09))
 		Store.OWNED:
@@ -192,6 +194,8 @@ func _tab_items() -> Array:
 
 
 func _card_rect(i: int) -> Rect2:
+	if tab == "weapon":
+		return Rect2(GRID_X + 179 * (i % 4), GRID_YS[i / 4], 171, CARD.y)
 	var col := i % COLS
 	var row := i / COLS
 	return Rect2(GRID_X + col * (CARD.x + GAP), GRID_YS[mini(row, 1)], CARD.x, CARD.y)
@@ -200,6 +204,8 @@ func _card_rect(i: int) -> Rect2:
 ## The big Buy button over a picked card's lower half.
 func _buy_rect(i: int) -> Rect2:
 	var r := _card_rect(i)
+	if tab == "weapon":
+		return Rect2(r.end.x - 99, r.end.y - 50, 92, 46)
 	return Rect2(r.position.x - 6, r.position.y + 156, r.size.x + 12, 52)
 
 
@@ -270,36 +276,43 @@ func _draw() -> void:
 func _draw_back(font: Font) -> void:
 	var r := BACK_RECT
 	RoundBox.fill(self, r, Color(0.42, 0.36, 0.33), 18.0)
-	var c := r.position + Vector2(34, r.size.y / 2.0)
-	var arrow := PackedVector2Array([c + Vector2(-18, 0), c + Vector2(4, -20), c + Vector2(4, -9), c + Vector2(20, -9),
-			c + Vector2(20, 9), c + Vector2(4, 9), c + Vector2(4, 20)])
+	var c := r.position + Vector2(24, r.size.y / 2.0)
+	var arrow := PackedVector2Array([c + Vector2(-14, 0), c + Vector2(2, -15), c + Vector2(2, -7), c + Vector2(15, -7),
+			c + Vector2(15, 7), c + Vector2(2, 7), c + Vector2(2, 15)])
 	draw_colored_polygon(arrow, GOLD)
 	draw_polyline(arrow + PackedVector2Array([arrow[0]]), DARK, 2.0)
-	draw_string(font, r.position + Vector2(56, r.size.y / 2.0 + 10), "Back", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, INK)
+	var text_x := 42.0
+	var avail_w := r.size.x - text_x - 8.0
+	var size := 22
+	while size > 14 and font.get_string_size("Back", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > avail_w:
+		size -= 1
+	draw_string(font, r.position + Vector2(text_x, r.size.y / 2.0 + size * 0.36), "Back",
+			HORIZONTAL_ALIGNMENT_CENTER, avail_w, size, INK)
 
 
-## The tabs are pictures: the hero in use, and a pair of dice in the skin in
-## use (one red, the take-away die).
+## Show a sword over a shield so the weapons tab is always recognizable.
 func _draw_tabs() -> void:
 	for k in TAB_RECTS:
 		var r: Rect2 = TAB_RECTS[k]
 		var on: bool = k == tab
 		RoundBox.fill(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18), 18.0)
-		if on:
-			RoundBox.frame(self, r, GOLD, 4.0, 18.0)
 		if k == "level":
 			var ts := Trophy.size(4)
 			Trophy.draw(self, r.get_center() - ts / 2.0, true, 4, 1.0 if on else 0.7)
+		elif k == "weapon":
+			var tint := Color.WHITE if on else Color(0.8, 0.8, 0.8)
+			WeaponArt.icon(self, "acorn_shield", r.get_center() + Vector2(-8, -3), 52.0, tint)
+			WeaponArt.icon(self, "sword", r.get_center() + Vector2(8, 4), 64.0, tint)
 		elif k == "hero":
 			var tex := Look.hero_texture()
-			var s := 66.0 / tex.get_height()
+			var s := minf(66.0 / tex.get_height(), 68.0 / tex.get_width())
 			var size := tex.get_size() * s
 			draw_texture_rect(tex, Rect2(r.get_center() - size / 2.0 + Vector2(0, 2), size), false,
 					Color.WHITE if on else Color(0.7, 0.7, 0.7))
 		else:
 			var m := Color.WHITE if on else Color(0.7, 0.7, 0.7)
-			draw_texture_rect(DiceSkins.face(Look.dice_id, 5), Rect2(r.get_center() + Vector2(-50, -26), Vector2(52, 52)), false, m)
-			draw_texture_rect(DiceSkins.face(Look.dice_id, 2, true), Rect2(r.get_center() + Vector2(2, -20), Vector2(46, 46)), false, m)
+			draw_texture_rect(DiceSkins.face(Look.dice_id, 5), Rect2(r.get_center() + Vector2(-33, -30), Vector2(42, 42)), false, m)
+			draw_texture_rect(DiceSkins.face(Look.dice_id, 2, true), Rect2(r.get_center() + Vector2(-4, -7), Vector2(37, 37)), false, m)
 
 
 ## Every open currency's balance: gems, crystals and brooches on top,
@@ -338,8 +351,6 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	RoundBox.fill(self, r, bg, 16.0)
 	if st == Store.EQUIPPED:
 		RoundBox.frame(self, r, Color(0.55, 0.95, 0.5), 3.0, 16.0)
-	elif selected == id:
-		RoundBox.frame(self, r, GOLD, 4.0, 16.0)
 	# the picture, standing on the card's middle line
 	var pic := Rect2(r.position + Vector2(4, 6), Vector2(r.size.x - 8, 126))
 	var tint := Color.WHITE
@@ -348,7 +359,10 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 		tint = Color(0.55, 0.53, 0.62) if it["kind"] == "hero" else Color(0.78, 0.76, 0.84)
 	elif st == Store.SHORT:
 		tint = Color(0.85, 0.85, 0.85)
-	if it["kind"] == "hero":
+	if it["kind"] == "weapon":
+		_draw_weapon(font, it, r, pop, tint, st, i)
+		return
+	elif it["kind"] == "hero":
 		var tex := Look.hero_texture(id)
 		# on the one character grid, never shrunk to fit (Look.CHAR_PX)
 		var s := Look.CHAR_PX * (1.0 + pop)
@@ -364,7 +378,16 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	else:
 		var big := 74.0 * (1.0 + pop)
 		var c := pic.get_center() + Vector2(-8, -6)
-		draw_texture_rect(DiceSkins.face(id, 5), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
+		var theme: String = DiceEffects.THEMES.get(id, "")
+		draw_texture_rect(DiceSkins.face(id, 5, false, floori(_t)), Rect2(c - Vector2(big, big) / 2.0, Vector2(big, big)), false, tint)
+		# Stagger the previews. A tap replays the selected effect immediately.
+		var preview := fposmod(_t + i * 0.47, 3.8) / DiceEffects.DURATION
+		if _pop.has(id) or _shake.has(id):
+			preview = 1.0 - maxf(_pop.get(id, 0.0), _shake.get(id, 0.0)) / DiceEffects.DURATION
+		if not theme.is_empty() and preview < 1.0:
+			draw_set_transform(c, 0.0, Vector2.ONE * big / DiceSkins.SIZE)
+			DiceEffects.draw(self, theme, preview)
+			draw_set_transform(Vector2.ZERO)
 		var small := 44.0 * (1.0 + pop)
 		var c2 := c + Vector2(34, 40)
 		draw_texture_rect(DiceSkins.face(id, 2, true), Rect2(c2 - Vector2(small, small) / 2.0, Vector2(small, small)), false, tint)
@@ -395,6 +418,39 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 				_pill(font, pr, BUY_GREEN, "Buy", INK)
 
 
+func _draw_weapon(font: Font, it: Dictionary, r: Rect2, pop: float, tint: Color, st: String, i: int) -> void:
+	draw_string(font, r.position + Vector2(0, 25), it["name"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, INK)
+	var h := 73.0
+	match it.id:
+		"basic_shield", "acorn_shield", "boomerang":
+			h = 60.0
+		"warhammer":
+			h = 58.0
+		"bow":
+			h = 64.0
+	WeaponArt.icon(self, it["id"], r.get_center() - Vector2(0, 41), h * (1.0 + pop * 0.5), tint)
+	for j in it["rules"].size():
+		var at := r.position + Vector2(0, 109 + 19 * j)
+		draw_string(font, at, it["rules"][j], HORIZONTAL_ALIGNMENT_CENTER, r.size.x,
+				16 if j == 0 else 14, GOLD if j == 0 else INK)
+	match st:
+		Store.EQUIPPED:
+			_check(r.get_center() + Vector2(0, 75), 19.0)
+		Store.OWNED:
+			_pill(font, Rect2(r.position + Vector2(18, 156), Vector2(135, 42)), USE_BLUE, "Use", INK)
+		_:
+			_draw_price(font, it.price, r.position + Vector2(37, 186), st == Store.LOCKED)
+			var buy := _buy_rect(i)
+			if st == Store.LOCKED:
+				_lock(buy.get_center(), 30.0)
+			elif st == Store.SHORT:
+				_pill(font, buy.grow(-3), Color("534445"), "Buy", Color("cebec1"))
+			elif selected == it.id:
+				_draw_buy_button(font, buy)
+			else:
+				_pill(font, buy.grow(-3), BUY_GREEN, "Buy", INK)
+
+
 ## The price: the currency's icon and the amount.
 func _draw_price(font: Font, price: Dictionary, c: Vector2, dim: bool) -> void:
 	var n := str(price["amount"])
@@ -414,7 +470,7 @@ func _pill(font: Font, r: Rect2, col: Color, text: String, ink: Color) -> void:
 func _draw_buy_button(font: Font, r: Rect2) -> void:
 	var s := 1.0 + 0.05 * sin(_t * 5.0)
 	r = Rect2(r.get_center() - r.size * s / 2.0, r.size * s)
-	RoundBox.fill(self, r.grow(5), GOLD, 22.0)
+	RoundBox.fill(self, r.grow(2), DARK, 20.0)
 	RoundBox.fill(self, r, BUY_GREEN, 18.0)
 	var at := Vector2(r.position.x, r.get_center().y + 13)
 	draw_string_outline(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, 7, DARK)

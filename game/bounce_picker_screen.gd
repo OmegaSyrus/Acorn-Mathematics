@@ -84,7 +84,6 @@ func _draw_card(font: Font, i: int) -> void:
 	var r := card_rect(i)
 	var wid := String(bosses[i]["world"])
 	RoundBox.fill(self, r, Color(0.16, 0.11, 0.1, 0.92), 14.0)
-	RoundBox.frame(self, r, GOLD, 3.0, 14.0)
 	var tex: Texture2D = _tex.get(wid)
 	if tex != null:
 		var at: Vector2 = FACE_AT.get(wid, Vector2(tex.get_width(), tex.get_height()) / 2.0)

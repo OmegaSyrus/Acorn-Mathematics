@@ -166,3 +166,19 @@ func test_last_child_and_guest() -> bool:
 	check(s.refused, "an unknown id is refused")
 	s.free()
 	return true
+
+
+func test_avatar_mode_changes_picture_only() -> bool:
+	var r := _roster(2)
+	var kid: Dictionary = Profiles.children(r)[0]
+	var s := Screen.new()
+	var saves := []
+	s.saved.connect(func(id, n, p): saves.append([id, n, p]))
+	s.setup(r, Screen.Mode.AVATAR, kid["id"])
+	_check_targets(s, "avatar")
+	check(not _names(s).has("remove") and not _names(s).has("field"), "no remove or name field in avatar mode")
+	s.tap("tile_5")
+	s.tap("save")
+	eq(saves, [[kid["id"], kid["nickname"], Profiles.PICTURES[5]]], "Save emits saved with same nickname and new picture")
+	s.free()
+	return true

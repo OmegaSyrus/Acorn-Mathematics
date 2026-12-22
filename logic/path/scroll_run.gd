@@ -368,7 +368,7 @@ func choose(index: int) -> Dictionary:
 ## won fight met on the way finishes the walk: its outcome is under "walk".
 ## hearts_left: the hero's hearts when the fight ended (-1 = unchanged); they
 ## carry on along the crossing.
-func resolve_fight(won: bool, hearts_left := -1) -> Dictionary:
+func resolve_fight(won: bool, hearts_left := -1, took_damage := false) -> Dictionary:
 	assert(phase == AWAIT_FIGHT)
 	var out := {"result": "fight_won" if won else "fight_lost", "restarted": false}
 	_log(out)
@@ -377,7 +377,7 @@ func resolve_fight(won: bool, hearts_left := -1) -> Dictionary:
 		out["restarted"] = true
 		return out
 	if hearts_left > 0:
-		if hearts_left < hearts:
+		if took_damage or hearts_left < hearts:
 			hurt = true
 		hearts = mini(hearts_left, MAX_HEARTS)
 	phase = AWAIT_ROLL

@@ -3,7 +3,7 @@ extends "res://logic/fight/fight.gd"
 ## rolled dice and the child picks a big plain NUMERAL for the answer (the
 ## total at Sprout, the difference at Oak; see AttackGen for every grade).
 ## The hero gets 3 fresh hearts; the miniboss has 5 (Terrence, 2026-11-07).
-## The same block / shield bash phases as a monster fight.
+## The same weapon rules as a monster fight.
 ## Losing restarts the duel and nothing else.
 ## Winning leads straight into the boss, which the game handles.
 ##
@@ -65,9 +65,10 @@ var foes: Array = []
 var foe := 0
 
 
-func _init(p_rng, p_grade: int, p_miniboss_id: String, p_hearts := MINIBOSS_HEARTS) -> void:
+func _init(p_rng, p_grade: int, p_miniboss_id: String, p_hearts := MINIBOSS_HEARTS,
+		p_weapon := "basic_shield") -> void:
 	rule = rule_of(p_miniboss_id)
-	super(p_rng, p_grade, p_miniboss_id, p_hearts)
+	super(p_rng, p_grade, p_miniboss_id, p_hearts, false, p_weapon)
 	choice_style = ChoiceStyle.NUMERALS
 	on_loss = OnLoss.RESTART_DUEL
 	_reset_foes()
@@ -107,15 +108,18 @@ func active_foe() -> Dictionary:
 func choose(index: int) -> Dictionary:
 	var hit_foe := foe
 	var out := super(index)
-	if not foes.is_empty() and out["phase"] == Phase.BASH and out["right"]:
-		foes[hit_foe]["hearts"] -= 1
+	if not foes.is_empty() and out["monster_hit"]:
+		# A heavy hit can finish the active foe and reach its partner.
+		var first := mini(out["damage"], foes[hit_foe]["hearts"])
+		foes[hit_foe]["hearts"] -= first
+		foes[1 - hit_foe]["hearts"] -= out["damage"] - first
 	out["foe"] = hit_foe
 	return out
 
 
-## After a bash the other foe takes its turn, if it still stands.
+## A successful draw sets up the shot against the same foe.
 func next_exchange() -> void:
-	if not foes.is_empty() and phase == Phase.BASH:
+	if not foes.is_empty() and phase != Phase.BLOCK and _next_phase != Phase.SHOOT:
 		var other := 1 - foe
 		if int(foes[other]["hearts"]) > 0 or int(foes[foe]["hearts"]) <= 0:
 			foe = other
@@ -127,7 +131,7 @@ func next_exchange() -> void:
 func restart() -> void:
 	hero_hearts = HERO_HEARTS
 	hero_max_hearts = HERO_HEARTS
-	phase = Phase.BLOCK
+	_reset_weapon()
 	monster_hearts = monster_max_hearts
 	exchange_count = 0
 	right_count = 0

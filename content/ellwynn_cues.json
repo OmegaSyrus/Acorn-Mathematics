@@ -258,6 +258,76 @@
    "once": true
   },
   {
+   "id": "T16",
+   "when": "First sword fight",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Pick the right answer to hit the monster. Get it wrong and you lose a heart!",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "T17",
+   "when": "Acorn Shield",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Block once to bash twice!",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "T18",
+   "when": "Bow",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Get two right in a row to shoot. Miss either one and you lose a heart.",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "T19",
+   "when": "Warhammer",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Hit once, then get the next one right for a double hit!",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "T20",
+   "when": "Frost Wand",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Hit twice in a row to freeze the monster. Then your next mistake is safe.",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "T21",
+   "when": "Magic Staff",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Every three hits heal a heart. You keep your lights between fights.",
+   "bubble": "",
+   "once": true
+  },
+  {
+   "id": "T22",
+   "when": "Boomerang",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Hit the monster on the way out and try for a free hit on the way back!",
+   "bubble": "",
+   "once": true
+  },
+  {
    "id": "P1",
    "when": "World map opens",
    "need": "basic",
@@ -372,6 +442,78 @@
    "versions": 1,
    "fallback": "tts",
    "say": "Tap a picture, then tap Buy.",
+   "bubble": ""
+  },
+  {
+   "id": "P14",
+   "when": "Sword roll",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Strike!",
+   "bubble": ""
+  },
+  {
+   "id": "P15",
+   "when": "Bow draw",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Draw!",
+   "bubble": ""
+  },
+  {
+   "id": "P16",
+   "when": "Bow shot",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Shoot!",
+   "bubble": ""
+  },
+  {
+   "id": "P17",
+   "when": "Boomerang return",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Bonus hit!",
+   "bubble": ""
+  },
+  {
+   "id": "P18",
+   "when": "Frost protection",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Frozen!",
+   "bubble": ""
+  },
+  {
+   "id": "P19",
+   "when": "Charged hammer",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Double hit!",
+   "bubble": ""
+  },
+  {
+   "id": "P20",
+   "when": "Boomerang throw",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Throw!",
+   "bubble": ""
+  },
+  {
+   "id": "P21",
+   "when": "Acorn extra bash",
+   "need": "basic",
+   "versions": 1,
+   "fallback": "tts",
+   "say": "Bash again!",
    "bubble": ""
   },
   {
@@ -540,7 +682,7 @@
   },
   {
    "id": "C3",
-   "when": "Right stone picked: a cheer after the number (falls back to Woo-hoo)",
+   "when": "Optional cheer after a correct stone or combat answer. From 1 in 7 for mixed results to 1 in 4 after a streak of hits or misses.",
    "need": "basic",
    "versions": 4,
    "fallback": "quiet",

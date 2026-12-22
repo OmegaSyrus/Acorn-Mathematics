@@ -11,6 +11,21 @@ extends Node2D
 signal done(won: bool)
 
 const Fight := preload("res://logic/fight/fight.gd")
+const Store := preload("res://logic/core/store.gd")
+const WeaponArt := preload("res://game/ui/weapon_art.gd")
+const SaveStore := preload("res://game/save_store.gd")
+const WEAPON_STEPS := {
+	"sword": "T16", "acorn_shield": "T17", "bow": "T18", "warhammer": "T19",
+	"frost_wand": "T20", "magic_staff": "T21", "boomerang": "T22",
+}
+const PHASE_CUES := {
+	Fight.Phase.BLOCK: "P7",
+	Fight.Phase.BASH: "P8",
+	Fight.Phase.STRIKE: "P14",
+	Fight.Phase.DRAW: "P15",
+	Fight.Phase.SHOOT: "P16",
+	Fight.Phase.BONUS: "P17",
+}
 const Duel := preload("res://logic/fight/duel.gd")
 const Attack := preload("res://logic/fight/attack.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
@@ -20,6 +35,10 @@ const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Look := preload("res://game/ui/look.gd")
+const ContentPack := preload("res://game/content_pack.gd")
+const HeroFlair := preload("res://game/ui/hero_flair.gd")
+const GoldenMonster := preload("res://game/ui/golden_monster.gd")
+const ShieldImpact := preload("res://game/fight/shield_impact.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const CountHelp := preload("res://logic/core/count_help.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
@@ -33,6 +52,8 @@ const HERO_POS := Vector2(250, 350)
 const MONSTER_POS := Vector2(728, 350)
 const MONSTER_SIZE := Vector2(150, 170)
 const DICE_Y := 128.0
+## Leave the upper left clear for Ellwynn's portrait and number bubble.
+const MISSING_DIE_X := 396.0
 const SHIELD_Y := 472.0
 const SHIELD_SIZE := Vector2(136, 118)
 const SHIELD_GAP := 160.0
@@ -59,7 +80,7 @@ const WorldTheme := preload("res://game/ui/world_theme.gd")
 ## The hero: the robot dragon, facing the monster on the right.
 const HEART_TEX := preload("res://art/ui/heart.png")
 const HEART_EMPTY_TEX := preload("res://art/ui/heart-empty.png")
-const SHIELD_TEX := preload("res://art/ui/shield.png")
+const SHIELD_TEX := WeaponArt.SHIELD
 const SHIELD_ART_SCALE := 1.0  # 114x131, drawn 1:1 (art grid plan P3)
 const NAME_GAP := 14.0      # from the monster's feet down to its name box
 const NAME_RIGHT := 842.0   # the name box never runs past the safe area
@@ -82,6 +103,7 @@ const MONSTER_COLORS := {
 
 ## The robot dragon, or the store hero in use (game/ui/look.gd).
 var hero_tex: Texture2D = Look.hero_texture()
+var weapon: String
 var fight
 var is_duel := false
 var debug_on := false
@@ -100,13 +122,15 @@ var hero_dx := 0.0
 var hero_flash := 0.0
 var hero_sink := 0.0
 var clang := 0.0
+var impact := ShieldImpact.new()
 var bubble := ""
 var monster_tex: Texture2D
+var golden := false
 ## The pair duel (the Bog): each foe's art and how far it has faded out
 ## once beaten (0 standing, 1 gone).
 var foe_tex: Array = []
 var foe_gone: Array = [0.0, 0.0]
-var monster_break_row := Vector2.ZERO
+var broken_slots: Array[Vector2] = []
 var shown_foe_hearts: Array = []
 ## Ellwynn's count-on lights these dice until the next swing re-rolls them.
 var _count_gen := 0
@@ -125,10 +149,12 @@ var shown_monster_hearts := 0
 var hero_break := -1.0
 var hero_break_i := 0
 var monster_break := -1.0
-var monster_break_i := 0
-## The child's save, for the taught lines (the crossing passes it; {} uses
-## Ellwynn's, set by Ellwynn.use_save). Prompts, event lines and the taught
-## fight steps go through the tutor (game/ui/tutor.gd).
+var flight := -1.0
+var shown_charge := 0.0
+var release := -1.0
+var extra_bash := false
+## Set before setup() for the weapon and taught lines. Standalone previews
+## use the starter weapon and Ellwynn's own save for hints.
 var save: Dictionary = {}
 var tutor: Tutor
 
@@ -140,15 +166,20 @@ func setup(rng, grade: int, monster_id: String, first_strike := false, duel := f
 		hero_hearts := -1) -> void:
 	is_duel = duel
 	debug_on = show_debug
+	weapon = Store.equipped(Store.catalog(), save, "weapon")
 	if duel:
-		fight = Duel.new(rng, grade, monster_id, Monsters.hearts_of(monster_id))
+		fight = Duel.new(rng, grade, monster_id, Monsters.hearts_of(monster_id), weapon)
 	else:
-		fight = Fight.new(rng, grade, monster_id, Monsters.hearts_of(monster_id), first_strike)
+		fight = Fight.new(rng, grade, monster_id, Monsters.hearts_of(monster_id), first_strike, weapon)
 		if hero_hearts > 0:
 			fight.set_hero_hearts(hero_hearts)
+	if weapon == "magic_staff":
+		fight.charge = int(save.get("staff_charge", 0))
 
 
 func _ready() -> void:
+	ContentPack.commit()
+	ContentPack.updates.changed.connect(_refresh_content)
 	z_index = 5
 	for i in 2:
 		var d := DieView.new()
@@ -169,17 +200,33 @@ func _ready() -> void:
 	tutor.save = save
 	tutor.z_index = 1
 	add_child(tutor)
-	if WorldTheme.MONSTER_ART.has(fight.monster_id):
-		monster_tex = WorldTheme.monster_texture(fight.monster_id)
+	_refresh_content()
 	if is_duel and not fight.foes.is_empty():
 		for f in fight.foes:
 			foe_tex.append(load(PAIR_ART.get(f["id"], WorldTheme.MONSTER_ART["bog_miniboss"])))
-	bg_tex = load(WorldTheme.get_theme(WorldTheme.world_of_monster(fight.monster_id))["fight_bg"])
+	impact.setup(WorldTheme.world_of_monster(fight.monster_id))
+	bg_tex = load(WorldTheme.get_theme(impact.world)["fight_bg"])
 	_sync_hearts()
+	_enemy_sound("appear")
 	_loop()
 
 
+func _refresh_content() -> void:
+	hero_tex = ContentPack.fitted("character", Look.hero_id, Look.hero_texture())
+	if WorldTheme.MONSTER_ART.has(fight.monster_id):
+		monster_tex = WorldTheme.monster_texture(fight.monster_id)
+		if golden:
+			monster_tex = GoldenMonster.portrait(monster_tex)
+	queue_redraw()
+
+
+func _enemy_sound(cue: String) -> bool:
+	return ContentPack.play(self, fight.monster_id, cue)
+
+
 func _sync_hearts() -> void:
+	shown_charge = fight.charge
+	extra_bash = false
 	shown_hero_hearts = fight.hero_hearts
 	shown_monster_hearts = fight.monster_hearts
 	shown_foe_hearts = []
@@ -200,56 +247,75 @@ func _loop() -> void:
 		await _wind_up()
 		choice.present(_shield_rects())
 		var asked_ms := Time.get_ticks_msec()
-		var shown := PlayLog.fight_shown(fight.attack, "bash" if fight.phase == Fight.Phase.BASH else "block")
+		var shown := PlayLog.fight_shown(fight.attack, Fight.Phase.find_key(fight.phase).to_lower())
 		shown["monster"] = fight.monster_id
 		if is_duel:
 			shown["rule"] = fight.rule
 		var pick: int = await choice.picked
-		for id in ["T9", "T10", "T13"]:
-			tutor.finish(id)
+		if tutor.steps.current != "":
+			tutor.finish(tutor.steps.current)
 		picked = pick
 		var out: Dictionary = fight.choose(pick)
+		if weapon == "magic_staff" and out.right:
+			save.staff_charge = fight.charge
+			if save.has("profile"):
+				SaveStore.write(save)
+		impact.answer(out["right"])
 		var where := "duel" if is_duel else "fight"
 		PlayLog.answer(where, shown, int(out["answer"]), int(fight.attack.choices[pick]),
 				(Time.get_ticks_msec() - asked_ms) / 1000.0)
-		if not out["right"] and out["phase"] == Fight.Phase.BLOCK:
+		if out["hero_hit"]:
 			PlayLog.event("heart_lost", {"where": where, "hearts_left": fight.hero_hearts})
-		var bashing: bool = out["phase"] == Fight.Phase.BASH
 		revealed = true
 		for d in dice:
 			if d.visible:
 				d.lift_cover()
 				d.show_numeral()
 		_say(str(out["answer"]))
-		# she says the right number every time (Terrence 2026-11-17): after a
-		# right guess straight away and then "Woo-hoo!"; after a wrong one
-		# from her portrait, counting on from the first die (Phase 2)
+		# One response per answer, including blocks, draws and multi-heart hits.
 		if out["right"]:
 			Ellwynn.say_right(int(out["answer"]))
 			tutor.numbers(0.0, 2.2)
 		else:
 			_say_wrong(int(out["answer"]))
-			if not bashing:
+			if out["hero_hit"]:
 				# the blow is coming: her "ow" line fits before the number, or isn't said
 				Ellwynn.say_before_number("F4")
 		# a beat to see the right shield light up before anyone moves
 		await _wait(0.5)
-		if bashing and out["right"]:
+		_update_charge(out)
+		if out["right"]:
 			await _happy()
-			await _bash()
-		elif bashing:
-			await _miss()
-		elif out["right"]:
-			await _happy()
-			await _parry()
-		else:
+			if out["monster_hit"]:
+				await _bash()
+			elif out.phase == Fight.Phase.BLOCK:
+				await _parry()
+			else:
+				_say("Ready!")
+				Beeper.good()
+				await _wait(0.35)
+		elif out["hero_hit"]:
+			if weapon == "bow":
+				_say("Whiff!")
+				Beeper.play("whiff")
+				await _wait(0.25)
 			await _hit()
 			if fight.hero_hearts == 1 and out["state"] == Fight.State.RESOLVING:
 				tutor.event("R2", func() -> bool: return fight.hero_hearts == 1)
+		elif out.absorbed:
+			_say("Safe!")
+			Beeper.play("block")
+			await _wait(0.65)
+		elif out.phase == Fight.Phase.BONUS:
+			_say("Miss!")
+			Beeper.play("whiff")
+			await _wait(0.5)
+		else:
+			await _miss()
 		if out["state"] != Fight.State.RESOLVING:
 			PlayLog.event(("%s_won" if out["state"] == Fight.State.WON else "%s_lost") % where,
 					{"monster": fight.monster_id})
-		if is_duel and not fight.foes.is_empty() and bashing and out["right"] \
+		if is_duel and not fight.foes.is_empty() and out["monster_hit"] \
 				and int(fight.foes[int(out["foe"])]["hearts"]) <= 0 and out["state"] != Fight.State.WON:
 			await _foe_fades(int(out["foe"]))
 		if out["state"] == Fight.State.WON:
@@ -281,23 +347,22 @@ func _loop() -> void:
 			done.emit(false)
 			return
 		fight.next_exchange()
+		extra_bash = out.phase == Fight.Phase.BASH and fight.phase == Fight.Phase.BASH
 
 
-## The question's dice tumble in. In the block phase the monster winds up
-## to attack first; in the bash phase the hero gets ready to shield bash.
-## Either way it holds, with no timer, until the child picks.
+## The attacker winds up while the dice tumble in. Wait for the child.
 func _wind_up() -> void:
 	await _count_settle()
 	_count_gen += 1
 	shields_shown = false
 	picked = -1
 	revealed = false
-	var bashing: bool = fight.phase == Fight.Phase.BASH
-	if bashing:
-		_say("Shield bash!")
+	var attacking: bool = fight.phase != Fight.Phase.BLOCK
+	var prompt := _roll_prompt()
+	_say(Ellwynn.cues[prompt]["say"])
+	if attacking:
 		await _tween_prop("hero_dx", -18.0, 0.25)
 	else:
-		_say("Block!")
 		monster_state = "wind_up"
 		await _tween_prop("monster_dx", -18.0, 0.25)
 	var atk = fight.attack
@@ -324,11 +389,10 @@ func _wind_up() -> void:
 	if is_duel:
 		_dress_dice(atk)
 	monster_state = "idle"
-	if bashing:
+	if attacking:
 		hero_dx = 0.0
 	shields_shown = true
-	_say("Shield bash!" if bashing else "Block!")
-	_swing_voice(bashing)
+	_swing_voice(prompt)
 
 
 ## The miniboss's rule on the landed dice (logic/fight/duel.gd): a die
@@ -368,11 +432,13 @@ func _foe_fades(i: int) -> void:
 ## Right block: the monster swings, the shield clangs and it bounces off.
 ## Nobody loses a heart; the hero's shield bash comes next.
 func _parry() -> void:
+	_enemy_sound("attack")
 	monster_state = "strike"
 	create_tween().tween_property(self, "shield_up", 1.0, 0.12 * SLOW)
 	await _tween_prop("monster_dx", -120.0, 0.18)
 	monster_state = "blocked"
 	clang = 1.0
+	impact.burst(_t, HERO_POS + Vector2(66, -42), false)
 	Beeper.tone(1200.0, 0.08)
 	_say("Blocked!")
 	if randf() < BLOCKED_CHANCE:
@@ -387,19 +453,64 @@ func _parry() -> void:
 	monster_state = "idle"
 
 
-## Right bash: the hero charges in, the shield clangs on the monster and it
-## loses a heart.
+## Animate the third staff light before spending all three, even on a
+## finishing hit. The HUD heart appears when the lights reach it.
+func _update_charge(out: Dictionary) -> void:
+	var spend: bool = weapon == "magic_staff" and out.right and fight.charge == 0
+	if not spend and is_equal_approx(shown_charge, fight.charge):
+		return
+	var tw := create_tween()
+	tw.tween_property(self, "shown_charge", 3.0 if spend else float(fight.charge), 0.38)
+	if spend:
+		tw.tween_interval(0.22)
+		tw.tween_property(self, "release", 1.0, 0.65).from(0.0)
+		tw.tween_callback(func():
+			release = -1.0
+			shown_charge = 0.0
+			shown_hero_hearts = fight.hero_hearts
+			if out.healed:
+				Beeper.play("heart")
+				_say("+1 heart!"))
+
+
+func _ranged() -> bool:
+	return weapon in ["bow", "boomerang", "magic_staff", "frost_wand"]
+
+
+func _hit_point() -> Vector2:
+	return MONSTER_POS + Vector2(PAIR_DX[fight.foe] if _is_pair() else 0.0, -60)
+
+
+## Charge into melee or send the weapon's projectile across the room.
 func _bash() -> void:
 	await _tween_prop("shield_up", 1.0, 0.12)
-	await _tween_prop("hero_dx", 230.0, 0.16)
+	if _ranged():
+		flight = 0.0
+		await _tween_prop("flight", 1.0, 0.27)
+	else:
+		await _tween_prop("hero_dx", 230.0, 0.16)
 	clang = 1.0
-	Beeper.tone(1200.0, 0.08)
+	impact.burst(_t, _hit_point() if _ranged() else HERO_POS + Vector2(hero_dx + 66.0, -42), true)
+	var sound := "shield_bash" if Beeper.has_sound("shield_bash") else "block"
+	if fight.phase != Fight.Phase.BASH:
+		sound = "hit"
+	if not _enemy_sound("hit"):
+		Beeper.play(sound, 0.0, 0.86 + impact.streak * 0.04)
 	create_tween().tween_property(self, "clang", 0.0, 0.4 * SLOW)
 	monster_state = "hurt"
 	Beeper.good()
 	_blink("monster_flash")
 	var breaking := _break_monster_heart()
-	await _tween_prop("hero_dx", 0.0, 0.25)
+	# Hold just the charge for a beat, within the existing heart-break time.
+	var retreat := create_tween()
+	retreat.tween_interval(ShieldImpact.HOLD)
+	if weapon == "boomerang":
+		retreat.tween_property(self, "flight", 2.0, 0.25 * SLOW)
+	else:
+		flight = -1.0
+		retreat.tween_property(self, "hero_dx", 0.0, 0.25 * SLOW - ShieldImpact.HOLD)
+	await retreat.finished
+	flight = -1.0
 	create_tween().tween_property(self, "shield_up", 0.0, 0.2 * SLOW)
 	await breaking
 	await _wait(0.35)
@@ -432,6 +543,7 @@ func _happy() -> void:
 
 ## Wrong answer: the swing lands and the hero loses a heart.
 func _hit() -> void:
+	_enemy_sound("attack")
 	monster_state = "strike"
 	await _tween_prop("monster_dx", -260.0, 0.18)
 	Beeper.play("hit")
@@ -448,6 +560,11 @@ func _hit() -> void:
 func _monster_collapse() -> void:
 	shields_shown = false
 	monster_state = "collapse"
+	var dx := float(PAIR_DX[fight.foe]) if _is_pair() else 0.0
+	impact.burst(_t, MONSTER_POS + Vector2(dx, -62), true, true)
+	var cue := "finish_" + impact.world
+	if not _enemy_sound("defeat"):
+		Beeper.play(cue if Beeper.has_sound(cue) else "launch", -4.0)
 	await _tween_prop("monster_sink", 1.0, 0.8)
 	_say("Yes!")
 	Beeper.play("poof")
@@ -580,15 +697,17 @@ func _break_hero_heart() -> Signal:
 
 
 func _break_monster_heart() -> Signal:
-	monster_break_i = fight.monster_hearts
+	broken_slots.clear()
+	if _is_pair():
+		for k in fight.foes.size():
+			var left := int(fight.foes[k].hearts)
+			for i in range(left, shown_foe_hearts[k]):
+				broken_slots.append(_foe_row(k) + Vector2(36 * i, 0))
+			shown_foe_hearts[k] = left
+	else:
+		for i in range(fight.monster_hearts, shown_monster_hearts):
+			broken_slots.append(_monster_row() + Vector2(36 * i, 0))
 	shown_monster_hearts = fight.monster_hearts
-	monster_break_row = _monster_row()
-	if is_duel and not fight.foes.is_empty():
-		# the foe who swung (the turn passes only after the bash)
-		var k: int = fight.foe
-		monster_break_i = int(fight.foes[k]["hearts"])
-		shown_foe_hearts[k] = monster_break_i
-		monster_break_row = _foe_row(k)
 	monster_break = 0.0
 	return _break_tween("monster_break")
 
@@ -629,27 +748,38 @@ func _open_voice() -> void:
 	Ellwynn.clear_prompt()
 	if is_duel:
 		tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
-		tutor.begin("T13", _shields_rect, "sweep_down")
 	else:
 		tutor.event("F1")
-		tutor.begin("T9", _shields_rect, "sweep_down")
+	var step: String = WEAPON_STEPS.get(weapon, "T13" if is_duel else "T9")
+	tutor.begin(step, _shields_rect, "sweep_down")
 
 
-## The shields wait: "Block!" or "Shield bash!", or the first bash taught
-## (T10). A taught step that is on says it all.
-func _swing_voice(bashing: bool) -> void:
-	if bashing and tutor.begin("T10", _shields_rect, "sweep_down"):
+func _roll_prompt() -> String:
+	if extra_bash:
+		return "P21"
+	if weapon == "frost_wand" and fight.charge == 2:
+		return "P18"
+	if weapon == "warhammer" and fight.charge == 1:
+		return "P19"
+	if weapon == "boomerang" and fight.phase != Fight.Phase.BONUS:
+		return "P20"
+	return PHASE_CUES[fight.phase]
+
+
+## A taught step that is on says it all.
+func _swing_voice(prompt: String) -> void:
+	if fight.phase == Fight.Phase.BASH and tutor.begin("T10", _shields_rect, "sweep_down"):
 		return
-	if tutor.is_on("T9") or tutor.is_on("T13") or tutor.is_on("T10"):
+	if tutor.steps.current != "":
 		return
 	var swing := _swing
-	tutor.prompt("P8" if bashing else "P7", func() -> bool: return swing == _swing and choice.active)
+	tutor.prompt(prompt, func() -> bool: return swing == _swing and choice.active)
 
 
 ## A shield picked in a taught step: the hand moves on to the green button.
 func _on_shield_selected(_i: int) -> void:
-	for id in ["T9", "T10", "T13"]:
-		tutor.retarget(id, func() -> Rect2: return choice.go_rect() if choice.active else Rect2(), "left")
+	if tutor.steps.current != "":
+		tutor.retarget(tutor.steps.current, func() -> Rect2: return choice.go_rect() if choice.active else Rect2(), "left")
 
 
 ## The four shields together, while they wait for a pick.
@@ -673,7 +803,7 @@ func _shield_rects() -> Array:
 ## Where the attack dice sit. Sapling leaves room for "+ ? =" and the target.
 func _dice_xs(atk) -> Array:
 	if atk.kind == Attack.Kind.DIE_AND_TARGET:
-		return [200.0]
+		return [MISSING_DIE_X]
 	if atk.dice.size() == 2:
 		return [400.0, 560.0]
 	return [480.0]
@@ -684,9 +814,12 @@ func _dice_xs(atk) -> Array:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.05, 0.03, 0.06))
+	var shake := impact.shake(_t)
+	draw_set_transform(shake)
 	# the lava cave arena, 320x180 pixel art drawn at 3x
 	draw_texture_rect(bg_tex, Rect2(0, 0, 960, 540), false)
 	Ambient.room(self, bg_tex.resource_path, _t)  # embers, glints, mist: behind everything
+	draw_set_transform(Vector2.ZERO)
 	var hero_row := Vector2(140, 30)
 	_draw_hearts(hero_row, shown_hero_hearts, fight.hero_max_hearts)
 	if door_alpha < 0.0 and _is_pair():
@@ -698,26 +831,36 @@ func _draw() -> void:
 	_draw_target(font)
 	if door_alpha >= 0.0:
 		_draw_door(door_alpha)
-	_draw_hero(HERO_POS + Vector2(hero_dx, hero_sink * 90.0 - hero_lift))
+	_draw_hero(HERO_POS + Vector2(hero_dx, hero_sink * 90.0 - hero_lift) + shake)
+	draw_set_transform(shake)
 	if door_alpha < 0.0:
 		_draw_monster(font)
+		draw_set_transform(Vector2.ZERO)
+		_draw_weapon_fx()
+		draw_set_transform(shake)
+	impact.draw(self, _t)
+	draw_set_transform(Vector2.ZERO)
 	# the enemy's name in a fiery box, under it (the door to the boss says Boss)
-	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
+	var name := ContentPack.enemy_name(fight.monster_id, Monsters.name_of(fight.monster_id)) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
 		name = str(fight.active_foe()["name"])
-	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 32.0
+	var label_size := 22
+	while label_size > 10 and font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x > 300:
+		label_size -= 1
+	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x + 32.0
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
 	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
 	RoundBox.fire(self, box, _t, 12.0)
-	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, 22)
+	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, label_size)
 	if shields_shown or revealed:
 		_draw_shields(font)
 	# a breaking heart draws over everything
 	if hero_break >= 0.0:
 		_draw_breaking_heart(hero_row + Vector2(36 * hero_break_i, 0), hero_break)
 	if monster_break >= 0.0:
-		_draw_breaking_heart(monster_break_row + Vector2(36 * monster_break_i, 0), monster_break)
+		for slot in broken_slots:
+			_draw_breaking_heart(slot, monster_break)
 	if bubble != "":
 		var b := Rect2(360, 12, 240, 44)
 		RoundBox.fire(self, b, _t, 16.0)
@@ -758,18 +901,19 @@ func _draw_target(font: Font) -> void:
 		DiceDraw.draw_op(self, Vector2(480, DICE_Y), op, 40.0, _t)
 	if atk.kind != Attack.Kind.DIE_AND_TARGET:
 		return
-	DiceDraw.draw_op(self, Vector2(282, DICE_Y), "+", 32.0, _t)
-	var q := Rect2(312, DICE_Y - 34, 68, 68)
+	DiceDraw.draw_op(self, Vector2(MISSING_DIE_X + 82, DICE_Y), "+", 32.0, _t)
+	var q := Rect2(MISSING_DIE_X + 112, DICE_Y - 34, 68, 68)
 	RoundBox.fill(self, q, Color(0.25, 0.2, 0.18))
 	RoundBox.frame(self, q, INK, 2.0)
 	draw_string(font, q.position + Vector2(0, 50), "?", HORIZONTAL_ALIGNMENT_CENTER, q.size.x, 44, INK)
-	draw_string(font, Vector2(388, DICE_Y + 16), "=", HORIZONTAL_ALIGNMENT_CENTER, 40, 40, INK)
+	draw_string(font, Vector2(MISSING_DIE_X + 188, DICE_Y + 16), "=", HORIZONTAL_ALIGNMENT_CENTER, 40, 40, INK)
+	var target := Vector2(MISSING_DIE_X + 292, DICE_Y)
 	if is_duel and fight.target_as_numeral():
 		# Ratatoskr writes the target too: "4 + ? = 7"
-		draw_string_outline(font, Vector2(432, DICE_Y + 26), str(atk.target), HORIZONTAL_ALIGNMENT_CENTER, 120, 72, 7, Color(0.08, 0.04, 0.06))
-		draw_string(font, Vector2(432, DICE_Y + 26), str(atk.target), HORIZONTAL_ALIGNMENT_CENTER, 120, 72, INK)
+		draw_string_outline(font, target + Vector2(-60, 26), str(atk.target), HORIZONTAL_ALIGNMENT_CENTER, 120, 72, 7, Color(0.08, 0.04, 0.06))
+		draw_string(font, target + Vector2(-60, 26), str(atk.target), HORIZONTAL_ALIGNMENT_CENTER, 120, 72, INK)
 		return
-	DiceDraw.draw_value(self, Vector2(492, DICE_Y), 56.0, atk.target)
+	DiceDraw.draw_value(self, target, 56.0, atk.target)
 
 
 func _draw_shields(font: Font) -> void:
@@ -786,9 +930,15 @@ func _draw_shields(font: Font) -> void:
 		if clang > 0.0 and i == picked:
 			tint = tint.lerp(Color(2.0, 2.0, 2.0), clang)
 		var art := Rect2(r.get_center() - size / 2.0, size)
-		draw_texture_rect(SHIELD_TEX, art, false, tint)
-		# the numeral or dots sit on the wooden face, a little above center
 		var c := art.get_center() + Vector2(0, -10)
+		if not weapon.ends_with("shield"):
+			# Round targets keep the same answer positions and tap areas.
+			draw_circle(c, 56, Color("211827"))
+			draw_circle(c, 52, Color("8ca6bc") * tint)
+			draw_circle(c, 46, Color("36273a"))
+			draw_circle(c, 42, Color("f5d899") * tint)
+		else:
+			draw_texture_rect(SHIELD_TEX, art, false, tint)
 		var v: int = atk.choices[i]
 		if fight.choice_style == Fight.ChoiceStyle.NUMERALS:
 			draw_string_outline(font, c + Vector2(-60, 22), str(v), HORIZONTAL_ALIGNMENT_CENTER, 120, 60, 6, Color(1, 0.95, 0.85))
@@ -880,6 +1030,7 @@ func _draw_pair() -> void:
 		var sink := monster_sink
 		if active:
 			c.x += monster_dx
+			c += impact.recoil(_t)
 		c.y += sink * 60.0 - breathe
 		var ts := t.get_size() * Look.CHAR_PX * Vector2(1.0 + sink * 0.3, 1.0 - sink * 0.7)
 		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(-ts.x, ts.y))
@@ -899,16 +1050,53 @@ func _draw_hero(base: Vector2) -> void:
 	var breathe := sin(_t * 2.4) * 0.02
 	var size := hero_tex.get_size() * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, (1.0 + breathe) * (1.0 - hero_sink * 0.5))
 	var feet := base + Vector2(0, 12)
+	HeroFlair.draw(self, feet, hero_tex.get_size(), _t)
 	draw_texture_rect(hero_tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
-	# his shield (Terrence 2026-11-12): held low at his side, raised out in
-	# front to block a swing and to shield bash; it flashes on the clang
+	var stint := tint.lerp(Color(2.0, 2.0, 2.0, alpha), clang * shield_up)
+	if not weapon.ends_with("shield"):
+		var grip := base + Vector2(28, -25).lerp(Vector2(36, -44), shield_up)
+		if weapon != "boomerang" or flight < 0.0:
+			WeaponArt.held(self, weapon, grip, shield_up, stint, fight.phase == Fight.Phase.SHOOT and flight < 0.0)
+		return
 	var low := Vector2(24, -22)
 	var high := Vector2(44, -42)
 	var sc := lerpf(0.3, 0.4, shield_up)
-	var ssize := (SHIELD_TEX.get_size() * sc).round()
 	var c := (base + low.lerp(high, shield_up)).round()
-	var stint := tint.lerp(Color(2.0, 2.0, 2.0, alpha), clang * shield_up)
-	draw_texture_rect(SHIELD_TEX, Rect2(c - ssize / 2.0, ssize), false, stint)
+	WeaponArt.icon(self, weapon, c, SHIELD_TEX.get_height() * sc, stint)
+
+
+func _draw_weapon_fx() -> void:
+	if flight >= 0.0:
+		var p := 1.0 - absf(1.0 - flight)
+		var at := (HERO_POS + Vector2(42, -48)).lerp(_hit_point(), p)
+		if weapon == "boomerang":
+			at.y -= sin(flight * PI) * 60.0
+		WeaponArt.projectile(self, weapon, at, flight * TAU * 2 if weapon == "boomerang" else 0.0)
+	if weapon == "frost_wand" and shown_charge > 1.0:
+		var ice := Color(0.45, 0.95, 1.0, 0.85 * (shown_charge - 1.0))
+		var c := _hit_point() + Vector2(monster_dx, 0)
+		draw_circle(c, 74, Color(ice, ice.a * 0.25))
+		draw_arc(c, 74, 0, TAU, 12, ice, 4.0)
+		for k in 6:
+			var flake := c + Vector2.from_angle(k * TAU / 6 + _t * 0.4) * 74
+			for j in 3:
+				var d := Vector2.from_angle(j * PI / 3) * 9
+				draw_line(flake - d, flake + d, ice, 3.0)
+	var count := 0
+	var light := Color("ffbf44")
+	match weapon:
+		"magic_staff":
+			count = 3
+			light = Color("f591ff")
+		"frost_wand":
+			count = 2
+			light = Color("53edff")
+		"warhammer", "acorn_shield":
+			count = 1
+	if count > 0 and hero_sink <= 0 and monster_sink <= 0:
+		var center := HERO_POS + Vector2(hero_dx, -hero_tex.get_height() - 14 - hero_lift)
+		WeaponArt.lights(self, center, count, shown_charge, light, release,
+				Vector2(140 + 36 * (fight.hero_hearts - 1), 30), _t)
 
 
 func _draw_monster(font: Font) -> void:
@@ -920,7 +1108,7 @@ func _draw_monster(font: Font) -> void:
 	col.a = 1.0 - monster_sink * 0.8
 	var breathe := sin(_t * 2.2) * 4.0 if monster_state == "idle" else 0.0
 	var size := MONSTER_SIZE * Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
-	var c := MONSTER_POS + Vector2(monster_dx, monster_sink * 60.0 - breathe)
+	var c := MONSTER_POS + Vector2(monster_dx, monster_sink * 60.0 - breathe) + impact.recoil(_t)
 	var r := Rect2(c - Vector2(size.x / 2.0, size.y), size)
 	if monster_tex != null:
 		# the art faces right; a negative width mirrors it to face the hero

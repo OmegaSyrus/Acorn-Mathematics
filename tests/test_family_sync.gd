@@ -12,6 +12,7 @@ const Fake := preload("res://tests/support/family_fake.gd")
 const SchemaCheck := preload("res://tests/support/schema_check.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const PlayLog := preload("res://game/play_log.gd")
+const Pack := preload("res://game/content_pack.gd")
 
 const DEV := "d_7f3a9c1e04b25d68"
 const OTHER_DEV := "d_00c0ffee00c0ffee"
@@ -30,6 +31,7 @@ class World:
 	var keep := -2
 	var seq := 0
 	var writes := []
+	var player := P1
 	var roster := [{"id": P1, "nickname": "Bear", "picture": "fox", "guest": false},
 			{"id": P2, "nickname": "Wren", "picture": "bunny", "guest": false},
 			{"id": GUEST, "nickname": "Guest", "picture": "slime_knight", "guest": true}]
@@ -45,7 +47,7 @@ class World:
 		return roster
 
 	func active() -> String:
-		return P1
+		return player
 
 	func read_save(p: String) -> Dictionary:
 		return saves.get(p, SaveData.new_profile(p)).duplicate(true)
@@ -114,6 +116,84 @@ func _pair(w: World) -> void:
 func _sync(w: World) -> bool:
 	var f = w.fam
 	return f.call("sync_once")
+
+
+func _content_world() -> World:
+	var w := _world(true)
+	w.fam.adapter["receive_content"] = Pack.receive
+	w.fam.adapter["clear_content"] = Pack.clear
+	var mushroom := {"kind": "enemy", "target": "blorp", "display_name": "grumpy giant mushroom"}
+	w.server.content = {"active": {"id": "pack-1", "pack": {"game": "acorn-math", "v": 2,
+			"name": "Test", "sprites": [mushroom]}}}
+	w.fam.set_child(P1, CHILD)
+	return w
+
+
+func test_content_device_scope_restore_and_originals_override() -> bool:
+	var w := _content_world()
+	check(_sync(w), "content sync without upload consent")
+	var calls: Array = w.server.calls_to("/art-pack")
+	eq(calls.size(), 1, "only one linked player fetched")
+	eq(calls[0].path, "/children/" + CHILD + "/games/acorn-math/art-pack", "scoped content path")
+	check(calls[0].headers.has("Authorization: Device " + w.server.token), "device token only")
+	eq(Pack.enemy_name("blorp", "old"), "old", "not during encounter")
+	Pack.commit()
+	eq(Pack.enemy_name("blorp", "old"), "grumpy giant mushroom", "next encounter")
+	check(not JSON.stringify(w.fam.state).contains("mushroom"), "never persisted to family state")
+	w.server.content.active = null
+	w.fam.on_resume()
+	_sync(w)
+	eq(Pack.enemy_name("blorp", "old"), "old", "parent restored")
+	w.fam.set_originals_only(true)
+	_sync(w)
+	eq(w.server.calls_to("/art-pack").size(), 2, "local override stops content requests")
+	var saved := FileAccess.get_file_as_string(w.dir.path_join(FamilyConfig.STATE_FILE))
+	check(Family.FamilyState.from_text(saved).originals_only, "override persists")
+	w.fam.set_originals_only(false)
+	for p in [P2, GUEST]:
+		w.player = p
+		w.fam.player_changed()
+		_sync(w)
+	eq(w.server.calls_to("/art-pack").size(), 2, "no guest or unlinked requests")
+	w.cleanup()
+	return true
+
+
+func test_content_revocation_offline_stale_and_repair() -> bool:
+	var w := _content_world()
+	for status in [0, 403, 404, 500]:
+		w.server.fail_with = -1
+		_sync(w)
+		Pack.commit()
+		eq(Pack.enemy_name("blorp", "old"), "grumpy giant mushroom", "reconnected")
+		w.server.fail_path = "/art-pack"
+		w.server.fail_with = status
+		check(_sync(w) and w.fam.is_paired(), "content denied without breaking pairing")
+		eq(Pack.enemy_name("blorp", "old"), "old", "network loss or denial")
+	w.server.fail_with = -1
+	w.server.before_content_reply = func():
+		w.player = P2
+		w.fam.player_changed()
+		w.player = P1
+		w.fam.player_changed()
+	_sync(w)
+	Pack.commit()
+	eq(Pack.enemy_name("blorp", "old"), "old", "late response after switching away and back")
+	w.server.before_content_reply = Callable()
+	_sync(w)
+	w.fam.set_child(P1, null)
+	Pack.commit()
+	eq(Pack.enemy_name("blorp", "old"), "old", "unlink cancels staged download")
+	w.fam.set_child(P1, CHILD)
+	_sync(w)
+	Pack.commit()
+	w.fam.unlink()
+	_pair(w)
+	Pack.commit()
+	eq(Pack.enemy_name("blorp", "old"), "old", "new pairing starts with originals")
+	w.server.before_content_reply = Callable()
+	w.cleanup()
+	return true
 
 
 func test_unpaired_does_nothing() -> bool:

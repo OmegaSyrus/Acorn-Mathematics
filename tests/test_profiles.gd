@@ -219,7 +219,7 @@ func test_stats() -> bool:
 	Store.add(save, "crystals", 4)
 	save["difficulty"] = 2
 	s = Profiles.stats(save, _worlds())
-	eq(s["level_top"], 2, "Level 2 opened by the full pass")
+	eq(s["level_top"], 3, "Level 3 opened after beating 2 zones at Level 2")
 	eq(s["level"], 2, "plays Level 2")
 	eq(s["worlds_done"], 2, "two worlds done at Level 2")
 	eq(s["stars"], 3, "three stars")
@@ -232,5 +232,5 @@ func test_stats() -> bool:
 	save["difficulty"] = 1
 	eq(Profiles.stats(save, _worlds())["worlds_done"], 5, "all five at Level 1")
 	save["difficulty"] = 5
-	eq(Profiles.stats(save, _worlds())["level"], 2, "never past the Level open")
+	eq(Profiles.stats(save, _worlds())["level"], 3, "never past the Level open")
 	return true

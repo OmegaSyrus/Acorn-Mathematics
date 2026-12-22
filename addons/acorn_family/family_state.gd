@@ -22,6 +22,7 @@ static func fresh() -> Dictionary:
 		"family": "", "name": "",
 		# a grown-up turned on "Send play records to the parent app"
 		"consent": false,
+		"originals_only": false,
 		# the upload position (family_events.gd) and the batch on its way
 		"sent": 0, "inflight": {}, "skipped": 0, "last_upload": 0,
 		# the family's children [{child, nickname, picture}]

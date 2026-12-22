@@ -6,6 +6,7 @@
 extends RefCounted
 
 const DEFAULT := "lava_caves"
+const ContentPack := preload("res://game/content_pack.gd")
 
 ## Monster art by monster id, for the crossing, fights and duels.
 const MONSTER_ART := {
@@ -141,4 +142,5 @@ static func world_of_monster(monster_id: String) -> String:
 
 
 static func monster_texture(monster_id: String) -> Texture2D:
-	return load(MONSTER_ART.get(monster_id, MONSTER_ART["blorp"]))
+	var original: Texture2D = load(MONSTER_ART.get(monster_id, MONSTER_ART["blorp"]))
+	return ContentPack.fitted("enemy", monster_id, original)

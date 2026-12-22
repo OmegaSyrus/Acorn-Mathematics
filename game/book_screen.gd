@@ -6,7 +6,7 @@
 ## six trophies, one per Level, gold once the boss is beaten at that Level
 ## (Book.trophy_at). Characters are never scaled (Look.CHAR_PX): a fighter
 ## bigger than its card shows its top part (the head), cut to the card.
-## Back returns to the main menu.
+## Earned fighters and bosses respond to taps. Back returns to the main menu.
 extends Node2D
 
 signal back
@@ -18,6 +18,7 @@ const WorldTheme := preload("res://game/ui/world_theme.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Trophy := preload("res://game/ui/trophy.gd")
+const BookReaction := preload("res://game/ui/book_reaction.gd")
 
 ## The top bar, like the store's: Back, then a tab per world.
 const BACK_RECT := Rect2(128, 10, 124, 80)
@@ -55,6 +56,8 @@ var page := 0            # the world shown
 var choice: ChoiceWidget
 var _tops := {}          # texture -> the top row of its art (first row with a pixel)
 var _tex := {}           # monster id or world id (its boss) -> texture, loaded before the first draw
+var reaction := BookReaction.new()
+const ContentPack := preload("res://game/content_pack.gd")
 
 
 func setup(profile: Dictionary) -> void:
@@ -68,8 +71,6 @@ func setup(profile: Dictionary) -> void:
 		if not ids.is_empty():
 			worlds.append(w)
 			pages[wid] = ids
-			for id in ids:
-				_tex[id] = WorldTheme.monster_texture(id)
 			# a texture first loaded inside _draw can come out white
 			var head: String = WorldTheme.get_theme(wid).get("boss_head", "")
 			if head != "" and ResourceLoader.exists(head):
@@ -81,14 +82,26 @@ func setup(profile: Dictionary) -> void:
 				page = i
 
 
+func _refresh_content() -> void:
+	_tops.clear()
+	for ids in pages.values():
+		for id in ids:
+			_tex[id] = WorldTheme.monster_texture(id)
+	queue_redraw()
+
+
 func _ready() -> void:
+	ContentPack.updates.changed.connect(_refresh_content)
+	_refresh_content()
+	set_process(false)
 	choice = ChoiceWidget.new()
 	add_child(choice)
-	var rects := [BACK_RECT]
-	for i in worlds.size():
-		rects.append(tab_rect(i))
 	var at := page + 1
 	while true:
+		var rects := [BACK_RECT]
+		for i in worlds.size():
+			rects.append(tab_rect(i))
+		var targets := _add_portraits(rects)
 		choice.present(rects, at)
 		var i: int = await choice.picked
 		if i == 0:
@@ -96,10 +109,44 @@ func _ready() -> void:
 			back.emit()
 			return
 		at = i
-		if i - 1 != page:
+		if i > worlds.size():
+			var wid := String(worlds[page]["id"])
+			var id: String = targets[i - worlds.size() - 1]
+			reaction.start(id, wid, FACE_WIN if id == wid else PIC)
+			set_process(true)
+		elif i - 1 != page:
 			page = i - 1
+			reaction.reset()
+			set_process(false)
 			Beeper.tone(523.0, 0.07)
 		queue_redraw()
+
+
+func _add_portraits(rects: Array) -> Array:
+	var targets := []
+	if worlds.is_empty():
+		return targets
+	var wid := String(worlds[page]["id"])
+	var ids: Array = pages[wid]
+	for k in ids.size():
+		if Book.has_card(save, ids[k]):
+			rects.append(card_rect(k, ids.size()))
+			targets.append(ids[k])
+	if Book.bosses_beaten(save).has(wid) and _tex.has(wid):
+		rects.append(_face_rect())
+		targets.append(wid)
+	return targets
+
+
+func _face_rect() -> Rect2:
+	return Rect2(STRIP.position + Vector2(10, (STRIP.size.y - FACE_WIN.y) / 2.0), FACE_WIN)
+
+
+func _process(delta: float) -> void:
+	reaction.advance(delta)
+	if not reaction.active():
+		set_process(false)
+	queue_redraw()
 
 
 func tab_rect(i: int) -> Rect2:
@@ -150,8 +197,6 @@ func _draw_tab(i: int) -> void:
 	var on := i == page
 	var col := _world_color(w)
 	RoundBox.fill(self, r, col.darkened(0.15) if on else col.darkened(0.6), 16.0)
-	if on:
-		RoundBox.frame(self, r, GOLD, 4.0, 16.0)
 	var ids: Array = pages[String(w["id"])]
 	var dot := 12.0
 	var gap := 6.0
@@ -170,16 +215,13 @@ func _draw_tab(i: int) -> void:
 ## gold frame.
 func _draw_card(font: Font, id: String, r: Rect2) -> void:
 	var seen := Book.has_card(save, id)
-	var boss := str(Monsters.ROSTER[id]["role"]) == "miniboss"
 	RoundBox.fill(self, r, Color(0.3, 0.24, 0.24) if seen else Color(0.18, 0.15, 0.17), 14.0)
-	if boss:
-		RoundBox.frame(self, r, GOLD if seen else Color(0.45, 0.4, 0.3), 3.0, 14.0)
 	var win := Rect2(r.position + Vector2((r.size.x - PIC.x) / 2.0, 4), PIC)
 	draw_rect(win, Color(0.1, 0.08, 0.1) if seen else Color(0.13, 0.11, 0.13))
-	var tex: Texture2D = _tex[id]
-	_draw_fit(tex, win, Color.WHITE if seen else SHADOW)
 	if seen:
-		_draw_name(font, Monsters.name_of(id), Rect2(r.position.x + 2, win.end.y + 2, r.size.x - 4, r.end.y - win.end.y - 4))
+		var tex: Texture2D = _tex[id]
+		_draw_fit(id, tex, win, seen)
+		_draw_name(font, ContentPack.enemy_name(id, Monsters.name_of(id)), Rect2(r.position.x + 2, win.end.y + 2, r.size.x - 4, r.end.y - win.end.y - 4))
 	else:
 		var at := Vector2(r.position.x, win.get_center().y + 22)
 		draw_string_outline(font, at, "?", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 64, 10, DARK)
@@ -188,7 +230,7 @@ func _draw_card(font: Font, id: String, r: Rect2) -> void:
 
 ## Draws a character at 1:1 inside a window: one that fits stands on the
 ## window's floor, one too big shows its middle across and its top down.
-func _draw_fit(tex: Texture2D, win: Rect2, tint: Color) -> void:
+func _draw_fit(id: String, tex: Texture2D, win: Rect2, seen: bool) -> void:
 	var size := tex.get_size()
 	var top := _top_row(tex)
 	var src := Rect2(Vector2.ZERO, size)
@@ -208,7 +250,13 @@ func _draw_fit(tex: Texture2D, win: Rect2, tint: Color) -> void:
 	dst.size = src.size
 	dst.position.x = roundf(win.get_center().x - src.size.x / 2.0)
 	dst.position = dst.position.round()
-	draw_texture_rect_region(tex, dst, src, tint)
+	_draw_portrait(id, tex, win, dst, src, seen)
+
+
+func _draw_portrait(id: String, tex: Texture2D, win: Rect2, dst: Rect2, src: Rect2, seen: bool) -> void:
+	if not seen:
+		return
+	reaction.draw(self, id, tex, win, dst, src)
 
 
 ## The first row of the art with a pixel in it, so a cut shows the head
@@ -257,7 +305,7 @@ func _draw_boss_strip(font: Font, w: Dictionary) -> void:
 	var wid := String(w["id"])
 	RoundBox.fill(self, STRIP, Color(0.2, 0.15, 0.16), 16.0)
 	RoundBox.frame(self, STRIP, _world_color(w).darkened(0.3), 3.0, 16.0)
-	var win := Rect2(STRIP.position + Vector2(10, (STRIP.size.y - FACE_WIN.y) / 2.0), FACE_WIN)
+	var win := _face_rect()
 	draw_rect(win, Color(0.1, 0.08, 0.1))
 	var beaten := Book.bosses_beaten(save).has(wid)
 	if _tex.has(wid):
@@ -265,7 +313,7 @@ func _draw_boss_strip(font: Font, w: Dictionary) -> void:
 		var at: Vector2 = FACE_AT.get(wid, tex.get_size() / 2.0)
 		var src := Rect2((at - FACE_WIN / 2.0).round(), FACE_WIN)
 		src.position = src.position.clamp(Vector2.ZERO, tex.get_size() - FACE_WIN)
-		draw_texture_rect_region(tex, win, src, Color.WHITE if beaten else SHADOW)
+		_draw_portrait(wid, tex, win, win, src, beaten)
 	if not beaten:
 		var q := Vector2(win.position.x, win.get_center().y + 22)
 		draw_string_outline(font, q, "?", HORIZONTAL_ALIGNMENT_CENTER, win.size.x, 64, 10, DARK)

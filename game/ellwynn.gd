@@ -47,15 +47,16 @@ const MENU_POS := Vector2(130, 284)
 const BODY_SIZE := Vector2(160, 256)
 ## The part of the image she covers (bounding box of the art), for taps.
 const BODY_TAP := Rect2(9, 6, 135, 250)
-## The pop-in portrait: bottom left of the 4:3 band, in a gold frame.
-const POP_POS := Vector2(132, 420)
+## Both portraits slide in below the hearts. The whole animation stays
+## above the answer row, even if a new fight begins during a victory line.
 const POP_PAD := 4.0
-## The answer pop-in after a wrong guess: top left, just below the hearts
-## (Terrence 2026-11-12), clear of the fight's shields and the crossing's
-## stones, sliding in from the left.
 const ANSWER_POS := Vector2(132, 62)
 ## How often an enemy win brings the pop-in (Terrence 2026-11-07: 1 in 3).
 const POP_CHANCE := 1.0 / 3.0
+## Optional C3 cheer, after a correct answer on the crossing or in combat.
+const CHEER_WINDOW := 6
+const CHEER_LOW := 1.0 / 7.0
+const CHEER_HIGH := 1.0 / 4.0
 ## Chests: a voice line on most, not all, so it stays special.
 const CHEST_CHANCE := 2.0 / 3.0
 ## Music dips by this much while she talks.
@@ -106,6 +107,8 @@ var last_prompt := ""
 var _last_take := 0               # the take of last_prompt (prompt_take), 0 all
 ## The active child's save (taught first turn flags), set by use_save().
 var _save_ref: Dictionary = {}
+var _recent_answers: Array[int] = []
+var _cheer_profile := ""
 var _last_pick: Dictionary = {}   # cue id -> file played last, to avoid repeats
 var _tts_voice := ""
 var _tts_until := 0.0             # Time (s) her stand-in voice should be done by
@@ -356,6 +359,7 @@ func say_answer(n: int) -> void:
 ## runs the same with the sound off; nothing waits on it unless it asks
 ## is_counting().
 func say_counting(steps: Array, answer: int, on_step: Callable) -> void:
+	_record_answer(false)
 	if steps.is_empty() or not _has_numbers(steps):
 		say_answer(answer)
 		return
@@ -435,16 +439,36 @@ func say_count(n: int) -> void:
 	_duck(ANSWER_DUCK_DB)
 
 
-## A right guess (Terrence 2026-11-17): she says the right number straight
-## away, while the hero moves on, and then celebrates with "Woo-hoo!", so
-## the number always comes before the celebration.
+## The two ends of the same curve celebrate a streak or a recovery.
+## Unplayed slots are neutral. Score before adding this answer so the
+## first success after a string of misses gets the full encouragement.
+func cheer_chance() -> float:
+	var balance := 0
+	for score in _recent_answers:
+		balance += score
+	var extreme := absf(float(balance)) / CHEER_WINDOW
+	return lerpf(CHEER_LOW, CHEER_HIGH, smoothstep(0.0, 1.0, extreme))
+
+
+func _record_answer(right: bool) -> void:
+	if _recent_answers.size() == CHEER_WINDOW:
+		_recent_answers.pop_front()
+	_recent_answers.append(1 if right else -1)
+
+
+## Always say the number first. Only the optional C3 cheer is randomized.
 func say_right(n: int) -> void:
-	# the cheer after the number: a recorded C3 take, else "Woo-hoo!"
-	var cheer := lines_for("C3")
-	var line := [{"file": WOOHOO if cheer.is_empty() else String(cheer[rng.randi() % cheer.size()]["file"]), "bubble": ""}]
+	var chance := cheer_chance()
+	_record_answer(true)
+	var line: Array = []
 	var file := answer_file(n)
 	if file != "":
-		line.push_front({"file": file, "bubble": ""})
+		line.append({"file": file, "bubble": ""})
+	if rng.randf() < chance:
+		var cheer := lines_for("C3")
+		line.append({"file": WOOHOO if cheer.is_empty() else String(cheer[rng.randi() % cheer.size()]["file"]), "bubble": ""})
+	if line.is_empty():
+		return
 	stop_voice()
 	_queue = line
 	_next_line()
@@ -555,6 +579,11 @@ func prompt_take(cue: String, n: int) -> bool:
 
 ## The active child's save: the taught first turn marks it (save["taught"]).
 func use_save(save: Dictionary) -> void:
+	# main.gd reuses the same Dictionary when switching children.
+	var profile := str(save.get("profile", ""))
+	if profile != _cheer_profile:
+		_recent_answers.clear()
+		_cheer_profile = profile
 	_save_ref = save
 
 
@@ -883,8 +912,10 @@ func _next_line() -> void:
 	player.stream = stream
 	_line_t = 0.0
 	_line_len = stream.get_length()
-	player.play()
-	_duck()
+	# A detached cue preview can resolve a take but cannot play or duck audio.
+	if player.is_inside_tree():
+		player.play()
+		_duck()
 
 
 ## Music is looked up, not named, so this script also loads where the Music
@@ -958,10 +989,7 @@ func _draw_fig() -> void:
 		"boss":
 			var x := lerpf(-200.0, MENU_POS.x, _ease(_slide))
 			_draw_body(Vector2(roundf(x), MENU_POS.y))
-		"pop":
-			var y := lerpf(560.0, POP_POS.y, _ease(_slide))
-			_draw_portrait(Vector2(POP_POS.x, roundf(y)))
-		"answer":
+		"pop", "answer":
 			var x := lerpf(-240.0, ANSWER_POS.x, _ease(_slide))
 			_draw_portrait(Vector2(roundf(x), ANSWER_POS.y))
 

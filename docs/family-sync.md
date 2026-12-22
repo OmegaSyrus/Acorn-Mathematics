@@ -20,6 +20,27 @@ time and a bedtime. Everything about the link sits behind the parent PIN.
    off until you turn it on; while it is off nothing about play leaves the
    tablet (only who is who, so the parent app can show the players).
 
+## Custom content for one player
+
+In **Acorn Grown-ups**, open the child's **Controls**, then **Custom content**
+for the linked Acorn Math installation. Check its device name and suffix.
+Review the creator's images, names and sounds, confirm the review and choose
+**Approve for download**. Choose **Restore original content** there to remove
+the pack for that child on that installation.
+
+The game checks for the playing child's pack after linking, when switching
+players, on resume and during normal sync. Return to the game and enter a new
+screen or fight to see an approved change. The game keeps only the current
+selection and any incoming replacement in memory. Guest, unlinked players,
+denied requests and failed connections use the original content. A failed
+connection can only be detected when a request is made.
+
+For an immediate offline override, choose **Grown-ups → Family → Use originals**
+on the tablet. This affects every player on this installation. **Allow custom
+content** enables fresh downloads again. The local override leaves the approved
+pack in the parent app. Custom content works with record sending switched off.
+It does not change difficulty, purchases, rewards or saved progress.
+
 ## What is sent, once sending is on
 
 - Play records: each question answered, right or wrong, and run events
@@ -36,7 +57,7 @@ time and a bedtime. Everything about the link sits behind the parent PIN.
 When a player is linked to a child who already plays on another tablet, the
 game merges that child's backups into this tablet's save: nothing earned on
 either tablet is lost (marks, stars, stickers and items are combined, gems
-are counted per tablet). **Restore from parent app** does it again on
+are counted per tablet). **Restore progress** does it again on
 demand. The save from just before a restore is kept on the tablet.
 
 ## Daily time and bedtime

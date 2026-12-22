@@ -53,6 +53,7 @@ POST   /v1/family/weekly-email/test                             parent: send it 
 GET    /v1/children/{child}/games/{game}/snapshots              device or parent of the family
 PUT    /v1/children/{child}/games/{game}/snapshots/{dev}        the device itself
 GET    /v1/children/{child}/games/{game}/settings               device or parent
+GET    /v1/children/{child}/games/{game}/art-pack               linked installation only
 PATCH  /v1/children/{child}/games/{game}/settings               device, owner or caregiver
 PUT    /v1/games/{game}/manifests/{code}                        publisher
 GET    /v1/games/{game}/manifests/{code|latest}                 anyone
@@ -186,6 +187,24 @@ from the game's latest manifest (`int` with min and max, `bool`, `time` as
 value is `422`. The server sets one new `rev` for the change, `at` and `by`
 (`parent` or `device:<dev>`), and answers with the whole document. Latest
 change wins per field.
+
+## Approved content download
+
+Use the current device token. The response is `{"active":null}` for originals
+or `{"active":{"id":"<opaque id>","pack":{...}}}` for a reviewed selection.
+This is a complete replacement. Discard on a scope change or failed check.
+The ID belongs only to this pairing, installation, child and game.
+
+Arithmetic accepts `v` 1 or 2, `game` equal to `acorn-math`, a short pack
+`name` and `sprites` naming one to eight distinct allowed slots. Each has
+`kind` and `target`. Image changes use `palette` (1–15 RGB hex colours) and
+`rows` (square, 8–64 lowercase hex indices, zero transparent). In v2 an
+enemy can independently change its image, `display_name` or `sounds`.
+Allowed cues are `appear`, `attack`, `hit` and `defeat`. Each uses canonical
+base64 of 16 kHz signed mono PCM16LE without a header, 50–2,000 ms each,
+eight seconds total. Playback uses quarter amplitude. The
+[decoder](../../game/content_pack.gd) contains the exact slot list and limits.
+The slot ID remains unchanged in game logic, saves and events.
 
 ## Manifests
 

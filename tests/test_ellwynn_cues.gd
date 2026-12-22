@@ -104,3 +104,47 @@ func test_taught_merges() -> bool:
 	var out := SaveData.merge([{"saved_at": 1, "save": one}, {"saved_at": 2, "save": two}], "p")
 	eq(out.get("taught", {}), {"T1": true, "T2": true}, "taught is a union")
 	return true
+
+
+func test_cheer_curve_is_symmetric_and_tracks_six_answers() -> bool:
+	var e := _ellwynn()
+	var save := {"profile": "a"}
+	e.use_save(save)
+	check(is_equal_approx(e.cheer_chance(), 1.0 / 7.0), "neutral start")
+	for i in 6:
+		e._record_answer(false)
+	check(is_equal_approx(e.cheer_chance(), 0.25), "encourage the first recovery")
+	var rates := [e.cheer_chance()]
+	for i in 6:
+		e._record_answer(true)
+		rates.append(e.cheer_chance())
+	check(is_equal_approx(rates[3], 1.0 / 7.0), "mixed window")
+	for i in 3:
+		check(rates[i] > rates[i + 1] and is_equal_approx(rates[i], rates[6 - i]), "smooth symmetric curve")
+	e.use_save(save)
+	check(is_equal_approx(e.cheer_chance(), 0.25), "keep the streak between screens")
+	save.profile = "b"
+	e.use_save(save)
+	check(is_equal_approx(e.cheer_chance(), 1.0 / 7.0), "new player starts neutral")
+	e.free()
+	return true
+
+
+func test_cheer_on_recovery_and_success_always_follows_the_number() -> bool:
+	var e := _ellwynn()
+	e.drop_files = {}
+	e.rng.seed = 725
+	for correct in [0, 3, 6]:
+		var cheers := 0
+		for trial in 2000:
+			for i in 6:
+				e._record_answer(i < correct)
+			e.say_right(3)
+			check(e.player.stream.resource_path == e.answer_file(3), "number first")
+			if not e._queue.is_empty():
+				cheers += 1
+			e.stop_voice()
+		var expected := 1.0 / 7.0 if correct == 3 else 0.25
+		check(absf(cheers / 2000.0 - expected) < 0.03, "%d correct before this answer: %d cheers" % [correct, cheers])
+	e.free()
+	return true

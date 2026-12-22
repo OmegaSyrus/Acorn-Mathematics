@@ -145,8 +145,6 @@ func _draw() -> void:
 			"level":
 				var picked := int(b["level"]) == level
 				_button(font, r, str(b["level"]), Color(0.62, 0.45, 0.12) if picked else Color(0.3, 0.27, 0.26), 34)
-				if picked:
-					RoundBox.frame(self, r, GOLD, 4.0, 14.0)
 			"stage":
 				var col := Color(0.2, 0.62, 0.3)
 				if b["stage"] == "duel":

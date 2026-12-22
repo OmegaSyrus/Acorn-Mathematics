@@ -22,7 +22,8 @@ const T3_MOVE_ON_S := 2.5
 const FIRST_TURN := ["T1", "T2", "T3", "T4", "T5", "T6"]
 ## Steps that wait for the child (a hint shows until they are done); the
 ## other T lines are said once at their moment.
-const HINTED := ["T2", "T3", "T4", "T5", "T9", "T10", "T12", "T13"]
+const HINTED := ["T2", "T3", "T4", "T5", "T9", "T10", "T12", "T13", "T16",
+		"T17", "T18", "T19", "T20", "T21", "T22"]
 
 ## World order (content/worlds.json): W1..W5 world arrival, D1..D5 the
 ## miniboss intro.
