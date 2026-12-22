@@ -54,12 +54,12 @@ const CHEER_LOW := 1.0 / 7.0
 const CHEER_HIGH := 1.0 / 4.0
 ## Chests: a voice line on most, not all, so it stays special.
 const CHEST_CHANCE := 2.0 / 3.0
-## Music dips by this much while she talks.
-const DUCK_DB := 10.0
+## Peak cut in the music around her voice, leaving the overall volume alone.
+const DUCK_DB := 2.0
 ## The right answer after a wrong guess: said this long after the guess, with
-## the music dipped this much (it must be heard over the game).
+## a little more space for the spoken number.
 const ANSWER_DELAY := 1.0
-const ANSWER_DUCK_DB := 18.0
+const ANSWER_DUCK_DB := 3.0
 ## Counting on after a wrong guess (Phase 2, logic/core/count_help.gd): one
 ## number this often, each cutting off the one before; the number takes
 ## start this far in, past their quiet lead-in. A "then" with no recording
@@ -847,15 +847,11 @@ func _duck(db := DUCK_DB) -> void:
 		return
 	var m := get_node_or_null("/root/Music")
 	if m != null:
-		m.player.volume_db = m.VOLUME_DB - db
+		m.set_voice_duck(db)
 
 
 func _unduck() -> void:
-	if not is_inside_tree():
-		return
-	var m := get_node_or_null("/root/Music")
-	if m != null:
-		m.player.volume_db = m.VOLUME_DB
+	_duck(0.0)
 
 
 func _process(delta: float) -> void:
