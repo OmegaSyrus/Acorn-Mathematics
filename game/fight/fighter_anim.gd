@@ -134,6 +134,17 @@ func playing(now: float) -> bool:
 	return frame(now) >= 0
 
 
+## Two casting poses change direction within the strip. Keep the green
+## slash and lantern beam aimed left, including the contact frame.
+func mirror_frame(f: int, mirror_idle: bool) -> bool:
+	if kind == "attack":
+		if id == "wispling" and f >= 4 and f <= 7:
+			return false
+		if id == "crystal_miniboss" and f >= 3 and f <= 5:
+			return true
+	return mirror_idle
+
+
 ## Draws the frame on show over the still sprite's rect (top-left `tl`,
 ## art size `art`), mirrored when the art is drawn flipped to face the
 ## hero. Returns false (drawing nothing) when no clip is playing.
@@ -149,6 +160,7 @@ func draw(ci: CanvasItem, now: float, tl: Vector2, art: Vector2, mirror: bool, t
 	var fh := float(c["size"][1])
 	var ax := float(c["anchor"][0])
 	var ay := float(c["anchor"][1])
+	mirror = mirror_frame(f, mirror)
 	var x := tl.x - ax
 	if mirror:
 		x = tl.x + art.x + ax - fw

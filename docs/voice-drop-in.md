@@ -51,15 +51,10 @@ Regenerate it with `python -I tools/voice/make_cues.py`. The catalog includes le
 
 ### What plays before a line is recorded
 
-Each cue has a fallback:
-
-- **placeholder**: one of the three stand-ins ("Yay!", "Woo-hoo!", "Let's go!"),
-  as before. Used for cheers: welcome, Play, Shop, chest, monster beaten, boss beaten.
-- **stand-in voice**: the tablet's own text-to-speech reads a few plain words, mostly
-  the words on screen ("Roll!", "Which stone is safe?"). This is only so a child can
-  play and be taught before the real lines exist; the words are not Ellwynn's lines.
-  **Debug > Voice** turns it off (then these cues are quiet).
-- **quiet**: nothing.
+Only recorded Ellwynn audio plays. Cues marked **quiet** stay silent when
+their recording is missing. Visual prompts and tutorial gestures still appear.
+Cues marked **placeholder** can use one of Ellwynn's recorded cheers
+("Yay!", "Woo-hoo!", "Let's go!").
 
 As soon as a file with the cue's id is in the folder, it plays instead.
 

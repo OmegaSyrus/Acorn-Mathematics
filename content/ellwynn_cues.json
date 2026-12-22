@@ -7,7 +7,7 @@
    "when": "Who is playing? screen opens",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Who is playing?",
    "bubble": ""
   },
@@ -25,7 +25,7 @@
    "when": "New tapped: pick a picture",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Pick a picture!",
    "bubble": ""
   },
@@ -34,7 +34,7 @@
    "when": "The name box shows",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Ask a grown-up to type your name.",
    "bubble": ""
   },
@@ -52,7 +52,7 @@
    "when": "First time the menu opens, and each time she is tapped",
    "need": "basic",
    "versions": 7,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Hi, I'm Ellwynn! Tap Play to start an adventure, or Shop to spend your gems. Tap me to hear this again.",
    "bubble": "",
    "order": true,
@@ -111,7 +111,7 @@
    "when": "First crossing opens, hero on the shore",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Let's get across!",
    "bubble": "",
    "once": true
@@ -121,7 +121,7 @@
    "when": "The dice tray waits",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Tap Roll!",
    "bubble": "Roll",
    "once": true
@@ -131,7 +131,7 @@
    "when": "The die lands",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Count the dots. Tap each dot to count it.",
    "bubble": "",
    "once": true
@@ -141,7 +141,7 @@
    "when": "First landing choice",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Find the right answer and tap it!",
    "bubble": "",
    "once": true
@@ -151,7 +151,7 @@
    "when": "A stone is picked",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Now tap Go!",
    "bubble": "Go!",
    "once": true
@@ -171,7 +171,7 @@
    "when": "First missed landing before reaching a checkpoint.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "That stone sank! You lost a heart. Keep going!",
    "bubble": "",
    "once": true
@@ -181,7 +181,7 @@
    "when": "First chest walked onto",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Gems! Spend them in the Shop.",
    "bubble": "",
    "once": true
@@ -191,7 +191,7 @@
    "when": "First shield fight. Pick the answer to block.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "A monster! Pick the shield with the right answer to block!",
    "bubble": "",
    "once": true
@@ -201,7 +201,7 @@
    "when": "First Shield bash turn",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Your turn! Hit back!",
    "bubble": "",
    "once": true
@@ -211,7 +211,7 @@
    "when": "First heart stone reached",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "A heart stone gives a heart back.",
    "bubble": "",
    "once": true
@@ -221,7 +221,7 @@
    "when": "A door opens at the far shore and leads to the boss.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Tap the door!",
    "bubble": "",
    "once": true
@@ -231,7 +231,7 @@
    "when": "First miniboss with the basic shield, partway across the world.",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "A big monster! Block it, just like before.",
    "bubble": "",
    "once": true
@@ -241,7 +241,7 @@
    "when": "First boss fight, one take at a time (1: before the first pick, 2: before the first shot; taught as T14 and T14_2)",
    "need": "basic",
    "versions": 2,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Pick the number on the ball.|Drag to aim, then let go!",
    "bubble": "",
    "order": true,
@@ -252,7 +252,7 @@
    "when": "First pip tap on a die",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Let's count!",
    "bubble": "",
    "once": true
@@ -262,7 +262,7 @@
    "when": "First sword fight",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Pick the right answer to hit the monster. Get it wrong and you lose a heart!",
    "bubble": "",
    "once": true
@@ -272,7 +272,7 @@
    "when": "Acorn Shield",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Block once to bash twice!",
    "bubble": "",
    "once": true
@@ -282,7 +282,7 @@
    "when": "Bow",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Get two right in a row to shoot. Miss either one and you lose a heart.",
    "bubble": "",
    "once": true
@@ -292,7 +292,7 @@
    "when": "Warhammer",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Hit once, then get the next one right for a double hit!",
    "bubble": "",
    "once": true
@@ -302,7 +302,7 @@
    "when": "Frost Wand",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Hit twice in a row to freeze the monster. Then your next mistake is safe.",
    "bubble": "",
    "once": true
@@ -312,7 +312,7 @@
    "when": "Magic Staff",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Every three hits heal a heart. You keep your lights between fights.",
    "bubble": "",
    "once": true
@@ -322,7 +322,7 @@
    "when": "Boomerang",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Hit the monster on the way out and try for a free hit on the way back!",
    "bubble": "",
    "once": true
@@ -332,7 +332,7 @@
    "when": "World map opens",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Pick a world!",
    "bubble": ""
   },
@@ -341,7 +341,7 @@
    "when": "A world is still locked on this level.",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Locked! Beat the one before it first.",
    "bubble": ""
   },
@@ -350,7 +350,7 @@
    "when": "Dice tray waits on a crossing",
    "need": "basic",
    "versions": 2,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Roll!",
    "bubble": ""
   },
@@ -359,7 +359,7 @@
    "when": "Dice landed, stones offered",
    "need": "basic",
    "versions": 2,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Which {stone} is safe?",
    "bubble": ""
   },
@@ -368,7 +368,7 @@
    "when": "Roll the same guess again after a miss",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Roll again!",
    "bubble": ""
   },
@@ -377,7 +377,7 @@
    "when": "Far shore reached, golden arrow",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Go!",
    "bubble": ""
   },
@@ -386,7 +386,7 @@
    "when": "Fight: the monster swings",
    "need": "basic",
    "versions": 2,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Block!",
    "bubble": ""
   },
@@ -395,7 +395,7 @@
    "when": "Fight: the hero's turn",
    "need": "basic",
    "versions": 2,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Shield bash!",
    "bubble": ""
   },
@@ -404,7 +404,7 @@
    "when": "Fight won, door to go on",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Tap the door!",
    "bubble": ""
   },
@@ -413,7 +413,7 @@
    "when": "A miniboss or boss rematch. The child can try the fight again.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Try again!",
    "bubble": ""
   },
@@ -422,7 +422,7 @@
    "when": "Boss: pick the ball's number",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Pick the number!",
    "bubble": ""
   },
@@ -431,7 +431,7 @@
    "when": "Boss: out of balls (Try or Map)",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "No more balls. Tap Try, or Map.",
    "bubble": ""
   },
@@ -440,7 +440,7 @@
    "when": "Shop opens",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Tap a picture, then tap Buy.",
    "bubble": ""
   },
@@ -449,7 +449,7 @@
    "when": "Sword roll",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Strike!",
    "bubble": ""
   },
@@ -458,7 +458,7 @@
    "when": "Bow draw",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Draw!",
    "bubble": ""
   },
@@ -467,7 +467,7 @@
    "when": "Bow shot",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Shoot!",
    "bubble": ""
   },
@@ -476,7 +476,7 @@
    "when": "Boomerang return",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Bonus hit!",
    "bubble": ""
   },
@@ -485,7 +485,7 @@
    "when": "Frost protection",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Frozen!",
    "bubble": ""
   },
@@ -494,7 +494,7 @@
    "when": "Charged hammer",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Double hit!",
    "bubble": ""
   },
@@ -503,7 +503,7 @@
    "when": "Boomerang throw",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Throw!",
    "bubble": ""
   },
@@ -512,7 +512,7 @@
    "when": "Acorn extra bash",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Bash again!",
    "bubble": ""
   },
@@ -575,7 +575,7 @@
    "when": "Add two visible dice, with no red or missing die.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Two dice! Add them up.",
    "bubble": "",
    "once": true
@@ -595,7 +595,7 @@
    "when": "The first roll with a red die.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "The red die takes away!",
    "bubble": "",
    "once": true
@@ -605,7 +605,7 @@
    "when": "Three dice appear",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Three dice!",
    "bubble": "",
    "once": true
@@ -615,7 +615,7 @@
    "when": "Stars mark positions on the track",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "The stones show their place.",
    "bubble": "",
    "once": true
@@ -645,7 +645,7 @@
    "when": "Missing die, starting in Lava 6",
    "need": "later",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "One die is hidden. Find the missing number!",
    "bubble": "",
    "once": true
@@ -786,7 +786,7 @@
    "when": "Crystal miniboss: Svartalf Lantern Lord",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "The Lantern Lord! Look at his dice.",
    "bubble": ""
   },
@@ -795,7 +795,7 @@
    "when": "Bog miniboss: Wisp King and Queen",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Two foes! They take turns.",
    "bubble": ""
   },
@@ -804,7 +804,7 @@
    "when": "Mushroom Forest miniboss, Levels 3, 4 and 6. Start at a numeral and add the visible dots.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Count on! Start from the number, then count the dots.",
    "bubble": ""
   },
@@ -813,7 +813,7 @@
    "when": "Space miniboss, Levels 3, 4 and 6–10. A tap on a numbered die reveals its dots.",
    "need": "basic",
    "versions": 1,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Tap a numbered die to see its dots.",
    "bubble": ""
   },
@@ -1105,7 +1105,7 @@
    "when": "Tapped a grey Buy: not enough yet",
    "need": "basic",
    "versions": 2,
-   "fallback": "tts",
+   "fallback": "quiet",
    "say": "Not enough yet.",
    "bubble": ""
   },

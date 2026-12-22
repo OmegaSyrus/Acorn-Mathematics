@@ -15,7 +15,6 @@ const CUE_METHODS := ["cue_play", "prompt", "teach", "say", "say_own", "cue_take
 func _ellwynn() -> Node:
 	var e: Node = EllwynnScript.new()
 	e._ready()
-	e.stand_in_voice = false
 	return e
 
 
@@ -141,7 +140,7 @@ func test_cue_take() -> bool:
 	eq(e._cur_file, f2, "L4_3")
 	check(not e.cue_take("L4", 5), "no line for Level 5: quiet")
 	e.drop_files = {}
-	check(not e.cue_take("T14", 2), "tts take is quiet with the stand-in off")
+	check(not e.cue_take("T14", 2), "a missing boss tip stays quiet")
 	e.stop_voice()
 	e.free()
 	return true
