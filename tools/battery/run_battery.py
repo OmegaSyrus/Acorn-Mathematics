@@ -58,12 +58,13 @@ CHECK_SCENES = [
 # scenes that make their own first-run state (no seeded child)
 FRESH_SCENES = {"tools/profile_touch/profile_touch.tscn", "tools/first_turn_check/first_turn_check.tscn"}
 
-# printed by the engine in a cloud container with no sound card or GPU, or at
-# exit by every Godot run; not bugs in the game
+# printed by the engine in a cloud container with no sound card, GPU or speech
+# voice ("synth"), or at exit by every Godot run; not bugs in the game
 NOISE = (
     "ALSA", "PulseAudio", "audio driver", "AudioDriver", "XOpenIM", "Xlib",
     "resources still in use at exit", "ObjectDB instances were leaked",
     "Your video card drivers", "GLES3", "OpenGL", "Vulkan", "at: ",
+    'Parameter "synth" is null',
 )
 
 ROSTER = {
