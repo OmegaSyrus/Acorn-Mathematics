@@ -111,3 +111,37 @@ func test_monster_sprites_have_no_soft_pixels() -> bool:
 		if img != null:
 			eq(_semi(img), 0, id + " has no half-see-through pixels")
 	return true
+
+
+## Full-body hero clips (game/ui/hero_swing.gd): every listed clip belongs to
+## a shop hero and a weapon, has all its frames, hard-edged on the grid, and
+## its ready frame stands about as tall as the hero sprite.
+func test_hero_clips_are_whole() -> bool:
+	const HeroSwing := preload("res://game/ui/hero_swing.gd")
+	var keys := {}
+	for art in _hero_arts():
+		keys[str(art).get_file().get_basename()] = art
+	var weapons := ["basic_shield", "acorn_shield", "sword", "bow", "warhammer", "frost_wand", "magic_staff", "boomerang"]
+	var f := FileAccess.open(HeroSwing.PATH, FileAccess.READ)
+	check(f != null, "content/hero_swings.json opens")
+	var swings: Dictionary = JSON.parse_string(f.get_as_text()).get("swings", {})
+	for hero in swings:
+		check(keys.has(hero), "%s is a shop hero's art" % hero)
+		for weapon in swings[hero]:
+			check(weapon in weapons, "%s/%s is a weapon" % [hero, weapon])
+			for kind in HeroSwing.KINDS:
+				var c := HeroSwing.clip(hero, weapon, kind)
+				check(int(c.get("frames", 0)) >= 4 and float(c.get("fps", 0)) > 0.0, "%s/%s has a %s clip" % [hero, weapon, kind])
+				for i in int(c.get("frames", 0)):
+					var img := _img(HeroSwing.path(hero, weapon, kind, i))
+					check(img != null, "%s/%s %s frame %d loads" % [hero, weapon, kind, i])
+					if img != null:
+						eq(_semi(img), 0, "%s/%s %s_%02d has no half-see-through pixels" % [hero, weapon, kind, i])
+			if keys.has(hero):
+				var ready := _img(HeroSwing.path(hero, weapon, "attack", 0))
+				var body := _img(keys[hero])
+				if ready != null and body != null:
+					var h := float(ready.get_used_rect().size.y)
+					var b := float(body.get_used_rect().size.y)
+					check(h > b * 0.8 and h < b * 1.7, "%s/%s ready pose is %d tall vs hero %d" % [hero, weapon, h, b])
+	return true

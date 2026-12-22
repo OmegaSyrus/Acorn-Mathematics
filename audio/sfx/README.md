@@ -55,3 +55,16 @@ the pitch named above (A4 = 440 Hz, C6 = 1046 Hz): the game plays it higher for
 each number or gem.
 
 "Not wired yet" means the sound is ready but no screen plays it yet.
+
+## Fight reactions (2026-12-21, ElevenLabs sound generation)
+
+Played by `game/fight/fight_screen.gd` through `content/fighter_anims.json`
+(each weapon's `sound_cast` / `sound_hit`) and the streak and low-health code.
+
+| id | what it is |
+|---|---|
+| `throw_whoosh`, `fireball_cast`, `magic_zap`, `light_beam`, `mist_puff` | a shot leaves the monster |
+| `fire_impact`, `rock_impact`, `crystal_impact`, `wisp_impact`, `splash_impact`, `sparkle_impact`, `mud_splat`, `star_impact` | a shot lands |
+| `bite_chomp`, `claw_swipe`, `club_bonk`, `pickaxe_clang`, `punch_whump`, `horn_charge` | a melee weapon lands |
+| `monster_ouch`, `monster_laugh`, `monster_pant`, `low_heart` | the monster is hit, gloats, tires; its low-health phase begins |
+| `streak_1`, `streak_2`, `streak_3`, `streak_max`, `streak_lost` | the answer streak grows (2, 3, 4+ and every 5th) or puffs out |

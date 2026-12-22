@@ -1047,19 +1047,6 @@
   "scale": 2,
   "size": "1280x160"
  },
- "art/dice/fx/rainbow.png": {
-  "colours": 27,
-  "dust": 0,
-  "hard": [
-   "saved 2x upscaled (one art pixel = 2 file pixels)"
-  ],
-  "kind": "sprite",
-  "near": 6,
-  "opaque_bg": false,
-  "partial": 10128,
-  "scale": 2,
-  "size": "1280x160"
- },
  "art/ellwynn/bust-96.png": {
   "colours": 38,
   "dust": 0,

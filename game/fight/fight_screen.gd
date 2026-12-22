@@ -13,6 +13,7 @@ signal done(won: bool)
 const Fight := preload("res://logic/fight/fight.gd")
 const WeaponArt := preload("res://game/ui/weapon_art.gd")
 const AnswerArt := preload("res://game/ui/answer_art.gd")
+const HeroSwing := preload("res://game/ui/hero_swing.gd")
 const WEAPON_STEPS := {
 	"sword": "T16", "acorn_shield": "T17", "bow": "T18", "warhammer": "T19",
 	"frost_wand": "T20", "magic_staff": "T21", "boomerang": "T22",
@@ -33,11 +34,14 @@ const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
+const WorldFrame := preload("res://game/ui/world_frame.gd")
 const Look := preload("res://game/ui/look.gd")
 const HeroFlair := preload("res://game/ui/hero_flair.gd")
 const HeadTopper := preload("res://game/ui/head_topper.gd")
 const GoldenMonster := preload("res://game/ui/golden_monster.gd")
 const ShieldImpact := preload("res://game/fight/shield_impact.gd")
+const FighterAnim := preload("res://game/fight/fighter_anim.gd")
+const FightFx := preload("res://game/fight/fight_fx.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const CountHelp := preload("res://logic/core/count_help.gd")
 const ResultDice := preload("res://game/ui/result_dice.gd")
@@ -164,6 +168,13 @@ var hero_flash := 0.0
 var hero_sink := 0.0
 var clang := 0.0
 var impact := ShieldImpact.new()
+## The fighter's reaction clips (attack, hurt, low, gloat) and the pair's,
+## one each; the weapons, emotes and streak (2026-12-21).
+var anim: FighterAnim
+var foe_anims: Array = []
+var fx := FightFx.new(SLOW)
+## The low-health phase has begun (its heart cracked, the tired loop plays).
+var low_on := false
 var bubble := ""
 var monster_tex: Texture2D
 var golden := false
@@ -178,6 +189,10 @@ var _count_gen := 0
 var _swing := 0  # counts swings, so a late prompt can't land on the next one
 var bg_tex: Texture2D = preload("res://art/lava/fight-bg.png")
 var hero_lift := 0.0
+## When the hero's full-body attack started (HeroSwing), -100 = none.
+var swing_at := -100.0
+## When the blow last landed on the hero (HeroSwing hit clip), -100 = none.
+var hit_at := -100.0
 ## The dragon's own shield (Terrence 2026-11-12: he blocks and shield-bashes
 ## with it): 0 held at his side, 1 raised in front.
 var shield_up := 0.0
@@ -260,6 +275,11 @@ func _ready() -> void:
 			foe_tex.append(load(PAIR_ART.get(f["id"], WorldTheme.MONSTER_ART["bog_miniboss"])))
 	world_id = WorldTheme.world_of_monster(fight.monster_id)
 	impact.setup(world_id)
+	impact.streak = mini(FightFx.streak_count, 5)
+	anim = FighterAnim.new(fight.monster_id, SLOW)
+	if is_duel and not fight.foes.is_empty():
+		for f in fight.foes:
+			foe_anims.append(FighterAnim.new(str(f["id"]), SLOW))
 	var theme := WorldTheme.get_theme(world_id)
 	bg_tex = load(theme["fight_bg"])
 	if is_boss:
@@ -268,6 +288,7 @@ func _ready() -> void:
 		boss_label = str(theme.get("boss_label", Monsters.name_of(fight.monster_id)))
 		bg_tex = load(theme["treasure"])
 	bucket = GemBucket.new()
+	bucket.world_id = world_id
 	bucket.z_index = 2
 	add_child(bucket)
 	_sync_hearts()
@@ -312,6 +333,7 @@ func _loop() -> void:
 			if persist and save.has("profile"):
 				SaveStore.write(save)
 		impact.answer(out["right"])
+		_streak_step(bool(out["right"]))
 		var where := "duel" if is_duel else "fight"
 		PlayLog.answer(where, shown, int(out["answer"]), int(fight.attack.choices[pick]),
 				(Time.get_ticks_msec() - asked_ms) / 1000.0)
@@ -425,6 +447,7 @@ func _wind_up() -> void:
 		await _tween_prop("hero_dx", -18.0, 0.25)
 	else:
 		monster_state = "wind_up"
+		fx.emote("foe", "sweat" if _is_low() else "anger", _t, 0.0 if _is_low() else 1.4)
 		await _tween_prop("monster_dx", -18.0, 0.25)
 	var atk = fight.attack
 	signed = atk.kind == Attack.Kind.PLUS_MINUS
@@ -488,9 +511,8 @@ func _foe_fades(i: int) -> void:
 ## Right block: the monster swings, the shield clangs and it bounces off.
 ## Nobody loses a heart; the hero's shield bash comes next.
 func _parry() -> void:
-	monster_state = "strike"
 	create_tween().tween_property(self, "shield_up", 1.0, 0.12 * SLOW)
-	await _tween_prop("monster_dx", -120.0, 0.18)
+	await _strike(true)
 	monster_state = "blocked"
 	clang = 1.0
 	impact.burst(_t, HERO_POS + Vector2(66, -42), false)
@@ -540,6 +562,7 @@ func _hit_point() -> Vector2:
 
 ## Charge into melee or send the weapon's projectile across the room.
 func _bash() -> void:
+	swing_at = _t
 	await _tween_prop("shield_up", 1.0, 0.12)
 	if _ranged():
 		flight = 0.0
@@ -556,6 +579,13 @@ func _bash() -> void:
 	monster_state = "hurt"
 	Beeper.good()
 	_blink("monster_flash")
+	_active_anim().play("hurt", _t)
+	fx.emote("foe", "dizzy", _t, 1.1)
+	if Beeper.has_sound("monster_ouch"):
+		Beeper.play("monster_ouch", -6.0)
+	if FightFx.streak_count >= 3:
+		# a streak hits harder: a golden ring and sparkles on top
+		fx.burst({"impact": "sparkle", "color": "#ffd25a"}, _t, HERO_POS + Vector2(hero_dx + 80.0, -60), false)
 	var breaking := _break_monster_heart()
 	# Hold just the charge for a beat, within the existing heart-break time.
 	var retreat := create_tween()
@@ -571,12 +601,14 @@ func _bash() -> void:
 	await breaking
 	await _wait(0.35)
 	monster_state = "idle"
+	_check_low()
 
 
 ## Wrong bash: the hero charges, the monster hops back out of the way. No
 ## heart is lost; the monster attacks next.
 func _miss() -> void:
 	# the hop back is quicker than the charge, so it is done when that lands
+	swing_at = _t
 	await _tween_prop("shield_up", 1.0, 0.12)
 	create_tween().tween_property(self, "monster_dx", 70.0, 0.14 * SLOW)
 	await _tween_prop("hero_dx", 200.0, 0.16)
@@ -599,22 +631,140 @@ func _happy() -> void:
 
 ## Wrong answer: the swing lands and the hero loses a heart.
 func _hit() -> void:
-	monster_state = "strike"
-	await _tween_prop("monster_dx", -260.0, 0.18)
+	await _strike(false)
 	Beeper.play("hit")
+	hit_at = _t
 	_blink("hero_flash")
+	fx.emote("hero", "dizzy", _t, 1.2)
 	var breaking := _break_hero_heart()
 	await _tween_prop("hero_dx", -40.0, 0.1)
 	await _tween_prop("monster_dx", 0.0, 0.25)
+	# the monster is pleased with itself
+	monster_state = "gloat"
+	_active_anim().play("gloat", _t)
+	fx.emote("foe", "laugh", _t, 1.0)
+	if Beeper.has_sound("monster_laugh"):
+		Beeper.play("monster_laugh", -9.0)
 	await _tween_prop("hero_dx", 0.0, 0.2)
 	await breaking
 	await _wait(0.35)
 	monster_state = "idle"
+	if _is_low():
+		fx.emote("foe", "sweat", _t, 0.0)
+
+
+## The monster's attack, by its weapon (content/fighter_anims.json): it
+## plays its attack clip, and either lunges in (a melee weapon), timed so it
+## arrives on the clip's contact frame, or lets a shot fly at the hero (a
+## projectile). Returns when the blow lands on the shield (blocked) or the
+## hero, after the weapon's impact.
+func _strike(blocked: bool) -> void:
+	monster_state = "strike"
+	var who := _active_anim()
+	var w := FightFx.weapon(who.id)
+	var clip_s := who.play("attack", _t)
+	var contact := who.contact_time("attack")
+	var target := HERO_POS + (Vector2(hero_dx + 70.0, -42.0) if blocked else Vector2(hero_dx, -62.0))
+	if FightFx.is_projectile(who.id):
+		if clip_s > 0.0:
+			await _secs(contact)
+		else:
+			await _tween_prop("monster_dx", -30.0, 0.12)
+		if Beeper.has_sound(str(w.get("sound_cast", ""))):
+			Beeper.play(str(w["sound_cast"]), -5.0)
+		var fly := fx.shoot(w, _t, _hand_pos(), target, blocked)
+		create_tween().tween_property(self, "monster_dx", 0.0, 0.2 * SLOW)
+		await _secs(fly)
+	else:
+		if clip_s > 0.0:
+			await _secs(maxf(0.0, contact - 0.18 * SLOW))
+		await _tween_prop("monster_dx", -120.0 if blocked else -260.0, 0.18)
+	fx.burst(w, _t, target, blocked)
+	var snd := str(w.get("sound_hit", ""))
+	if snd != "" and Beeper.has_sound(snd):
+		Beeper.play(snd, -4.0)
+
+
+func _secs(s: float) -> void:
+	if s > 0.0:
+		await get_tree().create_timer(s).timeout
+
+
+## The clips of whoever is swinging: the monster, or the pair's active foe.
+func _active_anim() -> FighterAnim:
+	if _is_pair() and fight.foe < foe_anims.size():
+		return foe_anims[fight.foe]
+	return anim
+
+
+## Where a shot leaves the fighter: its front hand, about chest high.
+func _hand_pos() -> Vector2:
+	if is_boss and monster_tex != null:
+		var bs := monster_tex.get_size() * Look.CHAR_PX
+		return Vector2(_boss_x() - bs.x * 0.42 + monster_dx, BOSS_FEET_Y - bs.y * 0.55)
+	var t: Texture2D = monster_tex
+	var dx := 0.0
+	if _is_pair():
+		t = foe_tex[fight.foe]
+		dx = PAIR_DX[fight.foe]
+	var ts := t.get_size() * Look.CHAR_PX if t != null else MONSTER_SIZE
+	return MONSTER_POS + Vector2(dx + monster_dx - ts.x * 0.38, 12.0 - ts.y * 0.55)
+
+
+## The low-health phase: a monster on its last heart, a duel foe or boss
+## with a third of its hearts or fewer.
+func _is_low() -> bool:
+	if door_alpha >= 0.0 or monster_sink > 0.0:
+		return false
+	var have := shown_monster_hearts
+	var most: int = fight.monster_max_hearts
+	if _is_pair():
+		have = shown_foe_hearts[fight.foe]
+		most = int(fight.foes[fight.foe]["max"])
+	if most <= 1 or have <= 0:
+		return false
+	return have <= maxi(1, most / 3)
+
+
+## Entering the low-health phase: a cracked-heart worry, a heartbeat, and
+## from now on the tired loop and the sweat drop.
+func _check_low() -> void:
+	if not _is_low():
+		low_on = false
+		return
+	if low_on:
+		return
+	low_on = true
+	fx.emote("foe", "heart", _t, 1.2)
+	if Beeper.has_sound("low_heart"):
+		Beeper.play("low_heart", -4.0)
+	await _wait(0.6)
+	if _is_low() and fx.emote_of("foe") != "laugh":
+		fx.emote("foe", "sweat", _t, 0.0)
+
+
+## A right or wrong answer moves the streak (FightFx): a chime that climbs,
+## and a word at 3, 5, 8 and 10 in a row; a wrong answer puffs it out.
+func _streak_step(right: bool) -> void:
+	var had := FightFx.streak_count
+	var word := fx.answer(right, _t)
+	impact.streak = mini(FightFx.streak_count, 5)
+	if right and FightFx.streak_count >= 2:
+		var snd := FightFx.streak_sound()
+		if snd != "" and Beeper.has_sound(snd):
+			Beeper.play(snd, -6.0)
+	elif not right and had >= 2 and Beeper.has_sound("streak_lost"):
+		Beeper.play("streak_lost", -6.0)
+	if word != "":
+		fx.pop(word, HERO_POS + Vector2(0, -150), _t)
+		fx.emote("hero", "star", _t, 1.2)
 
 
 func _monster_collapse() -> void:
 	shields_shown = false
 	monster_state = "collapse"
+	fx.emote("foe", "dizzy", _t, 1.0)
+	_active_anim().play("hurt", _t)
 	var dx := float(PAIR_DX[fight.foe]) if _is_pair() else 0.0
 	impact.burst(_t, MONSTER_POS + Vector2(dx, -62), true, true)
 	var cue := "finish_" + impact.world
@@ -714,6 +864,8 @@ func door_rect() -> Rect2:
 func _hero_collapse() -> void:
 	shields_shown = false
 	monster_state = "gloat"
+	_active_anim().play("gloat", _t, true)
+	fx.emote("foe", "laugh", _t, 0.0)
 	_say("Oops!")
 	if not is_duel:
 		tutor.event("F6")
@@ -725,6 +877,12 @@ func _reset_looks() -> void:
 	monster_sink = 0.0
 	hero_sink = 0.0
 	monster_state = "idle"
+	low_on = false
+	anim.stop()
+	for a in foe_anims:
+		a.stop()
+	fx.clear_emote("foe")
+	fx.clear_emote("hero")
 
 
 func _say(text: String) -> void:
@@ -856,6 +1014,12 @@ func _break_tween(prop: String) -> Signal:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# between clips: the tired loop in the low-health phase
+	var a := _active_anim() if anim != null else null
+	if a != null and monster_state == "idle" and not a.playing(_t) and _is_low() and a.has("low"):
+		a.play("low", _t, true)
+	elif a != null and a.kind == "low" and not _is_low():
+		a.stop()
 	if Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
 	if Input.is_action_just_pressed("repeat"):
@@ -967,11 +1131,14 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var hero_row := Vector2(140, 30)
 	_draw_hearts(hero_row, shown_hero_hearts, fight.hero_max_hearts)
+	fx.draw_streak_counter(self, hero_row + Vector2(36 * fight.hero_max_hearts + 14, 0), _t)
 	if door_alpha < 0.0 and _is_pair():
 		# a row each, the king's over the queen's, dimmed once that foe is out
 		for k in fight.foes.size():
 			_draw_hearts(_foe_row(k), shown_foe_hearts[k], int(fight.foes[k]["max"]))
 	elif door_alpha < 0.0:
+		if _is_low():
+			_draw_heart_beat(_monster_row(), shown_monster_hearts)
 		_draw_hearts(_monster_row(), shown_monster_hearts, fight.monster_max_hearts)
 	_draw_target(font)
 	if door_alpha >= 0.0:
@@ -983,6 +1150,7 @@ func _draw() -> void:
 	if door_alpha < 0.0:
 		_draw_weapon_fx()
 	impact.draw(self, _t)
+	fx.draw(self, _t)
 	draw_set_transform(Vector2.ZERO)
 	# the enemy's name in a fiery box, under it (the door to the boss says Boss)
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
@@ -992,17 +1160,18 @@ func _draw() -> void:
 	if is_boss and door_alpha < 0.0:
 		name = boss_label
 		fs = 20
-	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
+	var w := maxf(font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0, WorldFrame.min_width(world_id))
+	var bh := maxf(34.0, WorldFrame.min_height(world_id))
 	var name_x: float = MONSTER_POS.x + (PAIR_DX[fight.foe] if door_alpha < 0.0 and _is_pair() else 0.0)
 	if is_boss:
 		name_x = _boss_x()
 	var nx := minf(name_x - w / 2.0, NAME_RIGHT - w)
-	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, 34)
+	var box := Rect2(nx, MONSTER_POS.y + NAME_GAP, w, bh)
 	if is_boss and door_alpha < 0.0:
 		# on the floor right of the last shield: the boss fills the space above
-		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - 17.0, w, 34)
-	RoundBox.fire(self, box, _t, 12.0)
-	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, fs)
+		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - bh / 2.0, w, bh)
+	_panel(box, 12.0)
+	_outlined(font, Vector2(box.position.x, _baseline(box, fs)), name, box.size.x, fs)
 	if shields_shown or revealed:
 		_draw_shields(font)
 	# a breaking heart draws over everything
@@ -1012,9 +1181,10 @@ func _draw() -> void:
 		for slot in broken_slots:
 			_draw_breaking_heart(slot, monster_break)
 	if bubble != "":
-		var b := Rect2(360, 12, 240, 44)
-		RoundBox.fire(self, b, _t, 16.0)
-		_outlined(font, b.position + Vector2(0, 32), bubble, b.size.x, 28)
+		var bw := maxf(240.0, font.get_string_size(bubble, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 40.0)
+		var b := Rect2(480.0 - bw / 2.0, 12, bw, maxf(44.0, WorldFrame.min_height(world_id)))
+		_panel(b, 16.0)
+		_outlined(font, Vector2(b.position.x, _baseline(b, 28)), bubble, b.size.x, 28)
 	if retry_shown:
 		RoundBox.fill(self, RETRY_RECT, Color(0.2, 0.62, 0.3), 18.0)
 		RoundBox.frame(self, RETRY_RECT, Color(0.07, 0.04, 0.08), 4.0, 18.0)
@@ -1175,9 +1345,28 @@ func _draw_door(a: float) -> void:
 
 
 ## Light text with a dark outline, for the fiery boxes.
+## The talk box and the name box: the world's pixel-art frame
+## (game/ui/world_frame.gd), or the old fire box for a world without one.
+func _panel(r: Rect2, radius: float) -> void:
+	if not WorldFrame.draw(self, r, world_id):
+		RoundBox.fire(self, r, _t, radius)
+
+
+## The text's baseline so a line of `fs` sits in the middle of `r`.
+func _baseline(r: Rect2, fs: int) -> float:
+	return r.position.y + r.size.y / 2.0 + fs * 0.36
+
+
 func _outlined(font: Font, pos: Vector2, text: String, width: float, size: int) -> void:
 	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, size, 7, Color(0.08, 0.03, 0.03))
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, size, INK)
+
+
+## The low-health phase: a red glow beats behind the last hearts.
+func _draw_heart_beat(row: Vector2, have: int) -> void:
+	var beat := pow(maxf(0.0, sin(_t * 5.0)), 6.0)
+	for i in have:
+		draw_circle(row + Vector2(36 * i, 0), 18.0 + beat * 6.0, Color(1.0, 0.15, 0.1, 0.25 + 0.35 * beat))
 
 
 ## Pixel hearts at 32 px, full then empty.
@@ -1237,8 +1426,18 @@ func _draw_pair() -> void:
 		var tint := Color.WHITE if active else Color(0.78, 0.78, 0.86)
 		if active:
 			tint = tint.lerp(HIT_RED, monster_flash)
+			if _is_low():
+				tint = tint.lerp(HIT_RED, 0.12 * (0.5 + 0.5 * sin(_t * 5.0)))
+				tr.position.x += roundf(sin(_t * 37.0) * 0.7)
 		tint.a = a
-		draw_texture_rect(t, tr, false, tint)
+		var fa: FighterAnim = foe_anims[k] if k < foe_anims.size() else null
+		var drawn := false
+		if fa != null and sink == 0.0:
+			drawn = fa.draw(self, _t, Vector2(c.x - ts.x / 2.0, c.y - ts.y + 12.0), ts, tr.size.x < 0.0, tint)
+		if not drawn:
+			draw_texture_rect(t, tr, false, tint)
+		if active:
+			fx.draw_emote(self, "foe", Vector2(c.x, c.y - ts.y + 12.0), _t)
 
 
 ## The hero: it bobs a whole pixel while idle, blinks red when hit and
@@ -1253,12 +1452,20 @@ func _draw_hero(base: Vector2) -> void:
 	var art := hero_tex.get_size()
 	var size := art * Look.CHAR_PX * Vector2(1.0 + hero_sink * 0.3, 1.0 - hero_sink * 0.5)
 	var feet := base + Vector2(0, 12)
+	fx.draw_streak_aura(self, feet, art, _t)
 	HeroFlair.draw(self, feet, art, _t)
 	var rect := Rect2((feet - Vector2(size.x / 2.0, size.y + bob)).round(), size)
 	# his shield (Terrence 2026-11-12): held in his hand, pushed out in front
 	# to block a swing and to shield bash; it flashes on the clang
 	var stint := tint.lerp(Color(2.0, 2.0, 2.0, alpha), clang * shield_up)
 	var slot := "shield" if weapon == "basic_shield" else weapon
+	var key := Rig.rig_key()
+	if HeroSwing.has(key, weapon) and hero_sink == 0.0:
+		# a full-body keyframed attack: the hero and weapon are one drawing
+		var at := HeroSwing.pick(key, weapon, _t - swing_at, _t - hit_at)
+		HeroSwing.draw(self, key, weapon, at[0], at[1], rect, tint)
+		HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
+		return
 	if weapon.ends_with("shield") and Rig.behind(slot):
 		Rig.draw_weapon(self, rect, art, shield_up, stint, "", slot)
 	draw_texture_rect(hero_tex, rect, false, tint)
@@ -1270,6 +1477,7 @@ func _draw_hero(base: Vector2) -> void:
 		WeaponArt.held(self, weapon, grip.round(), shield_up, stint, fight.phase == Fight.Phase.SHOOT and flight < 0.0, _t)
 	# the Level topper over the head (2026-12-21)
 	HeadTopper.draw(self, Vector2(rect.get_center().x, rect.position.y).round(), _t, "", alpha)
+	fx.draw_emote(self, "hero", Vector2(rect.get_center().x + 10.0, rect.position.y - 6.0), _t)
 
 
 ## The boss: its art 1:1, facing the hero as drawn (no mirror). It lunges,
@@ -1284,7 +1492,14 @@ func _draw_boss() -> void:
 	var squash := Vector2(1.0 + monster_sink * 0.3, 1.0 - monster_sink * 0.7)
 	var size := ts * squash
 	var feet := Vector2(_boss_x() + monster_dx, BOSS_FEET_Y + monster_sink * 60.0 - breathe)
-	draw_texture_rect(monster_tex, Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size), false, tint)
+	if _is_low():
+		tint = tint.lerp(HIT_RED, 0.12 * (0.5 + 0.5 * sin(_t * 5.0)))
+		feet.x += roundf(sin(_t * 37.0) * 0.7)
+	var tl := (feet - Vector2(size.x / 2.0, size.y)).round()
+	if monster_sink > 0.0 or not anim.draw(self, _t, tl, ts, false, tint):
+		draw_texture_rect(monster_tex, Rect2(tl, size), false, tint)
+	# the emote sits over the boss's back, clear of the dice row
+	fx.draw_emote(self, "foe", Vector2(feet.x + size.x * 0.1, feet.y - size.y + 10.0), _t)
 
 
 ## The middle of the boss's body: BOSS_X, or further right for a wide body.
@@ -1346,8 +1561,17 @@ func _draw_monster(font: Font) -> void:
 		# a mirrored rect spans position .. position + |size|, so this centers it on c
 		var tr := Rect2(c + Vector2(-ts.x / 2.0, -ts.y + 12.0), Vector2(ts.x * WorldTheme.face_left_sign(fight.monster_id), ts.y))
 		var tint := Color.WHITE.lerp(HIT_RED, monster_flash)
+		if _is_low():
+			# the low-health phase: a faint red pulse and a tremble
+			tint = tint.lerp(HIT_RED, 0.12 * (0.5 + 0.5 * sin(_t * 5.0)))
+			tr.position.x += roundf(sin(_t * 37.0) * 0.7)
 		tint.a = col.a
-		draw_texture_rect(monster_tex, tr, false, tint)
+		var drawn := false
+		if monster_sink == 0.0:
+			drawn = anim.draw(self, _t, tr.position, ts, tr.size.x < 0.0, tint)
+		if not drawn:
+			draw_texture_rect(monster_tex, tr, false, tint)
+		fx.draw_emote(self, "foe", Vector2(c.x, c.y - ts.y + 12.0), _t)
 		if debug_on:
 			draw_string(font, Vector2(c.x - 100, c.y - ts.y + 44), monster_state, HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color(INK, col.a))
 		return

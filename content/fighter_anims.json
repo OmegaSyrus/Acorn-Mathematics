@@ -1,0 +1,1817 @@
+{
+ "_notes": "Fighter reaction clips and weapons (2026-12-21, game/fight/fighter_anim.gd + fight_fx.gd). fighters.<id>.<clip>: strip = frames left to right at 1:1, size = one frame, anchor = where the still sprite's top-left sits in a frame, hit = the attack frame where the blow lands, fps (default 14). Made with tools/art/pl_anim.py (PixelLab animate-with-text-v3) + tools/art/anim_strip.py; boss clips are single poses (frames 1, hold seconds) from tools/art/pl_edit.py. weapons.<id>: kind melee|projectile, art (projectile frames, flying right), impact style (fire smash slash bite shatter splash puff sparkle zap), color, sound_cast/sound_hit (audio/sfx ids), arc/wobble px, spin quarter-turns, flight x time.",
+ "weapons": {
+  "fire_fist": {
+   "kind": "melee",
+   "impact": "fire",
+   "color": "#ff8031",
+   "sound_hit": "punch_whump"
+  },
+  "boulder": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/boulder-0.png"
+   ],
+   "impact": "smash",
+   "color": "#9a7a66",
+   "sound_cast": "throw_whoosh",
+   "sound_hit": "rock_impact",
+   "arc": 70,
+   "spin": 3,
+   "flight": 1.2
+  },
+  "fireball": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/fireball-0.png",
+    "res://art/fx/proj/fireball-1.png",
+    "res://art/fx/proj/fireball-2.png"
+   ],
+   "impact": "fire",
+   "color": "#ff8031",
+   "sound_cast": "fireball_cast",
+   "sound_hit": "fire_impact"
+  },
+  "bite": {
+   "kind": "melee",
+   "impact": "bite",
+   "color": "#ffffff",
+   "sound_hit": "bite_chomp"
+  },
+  "fire_sword": {
+   "kind": "melee",
+   "impact": "slash",
+   "color": "#ff9a31",
+   "sound_hit": "claw_swipe"
+  },
+  "sword": {
+   "kind": "melee",
+   "impact": "slash",
+   "color": "#c8f0b0",
+   "sound_hit": "claw_swipe"
+  },
+  "pickaxe": {
+   "kind": "melee",
+   "impact": "smash",
+   "color": "#bc91ff",
+   "sound_hit": "pickaxe_clang"
+  },
+  "shard": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/shard-0.png",
+    "res://art/fx/proj/shard-1.png",
+    "res://art/fx/proj/shard-2.png"
+   ],
+   "impact": "shatter",
+   "color": "#bc91ff",
+   "sound_cast": "throw_whoosh",
+   "sound_hit": "crystal_impact"
+  },
+  "darkbolt": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/darkbolt-0.png",
+    "res://art/fx/proj/darkbolt-1.png",
+    "res://art/fx/proj/darkbolt-2.png"
+   ],
+   "impact": "zap",
+   "color": "#9a5cff",
+   "sound_cast": "magic_zap",
+   "sound_hit": "magic_zap"
+  },
+  "lightorb": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/lightorb-0.png",
+    "res://art/fx/proj/lightorb-1.png",
+    "res://art/fx/proj/lightorb-2.png"
+   ],
+   "impact": "sparkle",
+   "color": "#ffd56a",
+   "sound_cast": "light_beam",
+   "sound_hit": "light_beam"
+  },
+  "wispgreen": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/wispgreen-0.png",
+    "res://art/fx/proj/wispgreen-1.png",
+    "res://art/fx/proj/wispgreen-2.png"
+   ],
+   "impact": "puff",
+   "color": "#75eecc",
+   "sound_cast": "mist_puff",
+   "sound_hit": "wisp_impact",
+   "wobble": 12,
+   "flight": 1.25
+  },
+  "tealwisp": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/tealwisp-0.png",
+    "res://art/fx/proj/tealwisp-1.png",
+    "res://art/fx/proj/tealwisp-2.png"
+   ],
+   "impact": "puff",
+   "color": "#5fd6e0",
+   "sound_cast": "mist_puff",
+   "sound_hit": "wisp_impact",
+   "wobble": 12,
+   "flight": 1.25
+  },
+  "waterball": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/waterball-0.png",
+    "res://art/fx/proj/waterball-1.png",
+    "res://art/fx/proj/waterball-2.png"
+   ],
+   "impact": "splash",
+   "color": "#4aa3d8",
+   "sound_cast": "throw_whoosh",
+   "sound_hit": "splash_impact",
+   "arc": 40
+  },
+  "claw": {
+   "kind": "melee",
+   "impact": "slash",
+   "color": "#d8e8c8",
+   "sound_hit": "claw_swipe"
+  },
+  "mist": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/mist-0.png",
+    "res://art/fx/proj/mist-1.png",
+    "res://art/fx/proj/mist-2.png"
+   ],
+   "impact": "puff",
+   "color": "#a9c2a0",
+   "sound_cast": "mist_puff",
+   "sound_hit": "mist_puff",
+   "flight": 1.4,
+   "wobble": 6
+  },
+  "sparkle": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/sparkle-0.png",
+    "res://art/fx/proj/sparkle-1.png",
+    "res://art/fx/proj/sparkle-2.png"
+   ],
+   "impact": "sparkle",
+   "color": "#ff9bad",
+   "sound_cast": "magic_zap",
+   "sound_hit": "sparkle_impact",
+   "spin": 2
+  },
+  "club": {
+   "kind": "melee",
+   "impact": "smash",
+   "color": "#c89a5a",
+   "sound_hit": "club_bonk"
+  },
+  "mudball": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/mudball-0.png",
+    "res://art/fx/proj/mudball-1.png"
+   ],
+   "impact": "splash",
+   "color": "#7a5530",
+   "sound_cast": "throw_whoosh",
+   "sound_hit": "mud_splat",
+   "arc": 80,
+   "flight": 1.15
+  },
+  "horns": {
+   "kind": "melee",
+   "impact": "smash",
+   "color": "#ff9bad",
+   "sound_hit": "horn_charge"
+  },
+  "star": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/star-0.png"
+   ],
+   "impact": "sparkle",
+   "color": "#ffe066",
+   "sound_cast": "throw_whoosh",
+   "sound_hit": "star_impact",
+   "spin": 2
+  },
+  "moonrock": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/moonrock-0.png"
+   ],
+   "impact": "smash",
+   "color": "#b8b8c8",
+   "sound_cast": "throw_whoosh",
+   "sound_hit": "rock_impact",
+   "arc": 60,
+   "spin": 2
+  },
+  "comet": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/comet-0.png",
+    "res://art/fx/proj/comet-1.png",
+    "res://art/fx/proj/comet-2.png"
+   ],
+   "impact": "fire",
+   "color": "#87cdff",
+   "sound_cast": "fireball_cast",
+   "sound_hit": "star_impact"
+  },
+  "bonefire": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/bonefire-0.png",
+    "res://art/fx/proj/bonefire-1.png",
+    "res://art/fx/proj/bonefire-2.png"
+   ],
+   "impact": "fire",
+   "color": "#a8ff9a",
+   "sound_cast": "fireball_cast",
+   "sound_hit": "fire_impact"
+  },
+  "hammer": {
+   "kind": "melee",
+   "impact": "smash",
+   "color": "#c9a0ff",
+   "sound_hit": "rock_impact"
+  },
+  "leaf": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/leaf-0.png"
+   ],
+   "impact": "slash",
+   "color": "#7ac943",
+   "sound_cast": "throw_whoosh",
+   "sound_hit": "claw_swipe",
+   "spin": 3,
+   "wobble": 8
+  },
+  "icebolt": {
+   "kind": "projectile",
+   "art": [
+    "res://art/fx/proj/icebolt-0.png",
+    "res://art/fx/proj/icebolt-1.png"
+   ],
+   "impact": "shatter",
+   "color": "#87cdff",
+   "sound_cast": "magic_zap",
+   "sound_hit": "crystal_impact"
+  }
+ },
+ "fighters": {
+  "blorp": {
+   "weapon": "fire_fist",
+   "attack": {
+    "strip": "res://art/anim/blorp-attack.png",
+    "frames": 9,
+    "size": [
+     178,
+     202
+    ],
+    "anchor": [
+     5,
+     40
+    ],
+    "reach": 8,
+    "hit": 6
+   },
+   "hurt": {
+    "strip": "res://art/anim/blorp-hurt.png",
+    "frames": 7,
+    "size": [
+     170,
+     195
+    ],
+    "anchor": [
+     4,
+     33
+    ],
+    "reach": 1
+   },
+   "low": {
+    "strip": "res://art/anim/blorp-low.png",
+    "frames": 7,
+    "size": [
+     169,
+     196
+    ],
+    "anchor": [
+     3,
+     34
+    ],
+    "reach": 1,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/blorp-gloat.png",
+    "frames": 7,
+    "size": [
+     164,
+     200
+    ],
+    "anchor": [
+     1,
+     38
+    ],
+    "reach": 1,
+    "fps": 10
+   }
+  },
+  "craggy": {
+   "weapon": "boulder",
+   "attack": {
+    "strip": "res://art/anim/craggy-attack.png",
+    "frames": 9,
+    "size": [
+     203,
+     218
+    ],
+    "anchor": [
+     -1,
+     44
+    ],
+    "reach": 6,
+    "hit": 6
+   },
+   "hurt": {
+    "strip": "res://art/anim/craggy-hurt.png",
+    "frames": 7,
+    "size": [
+     187,
+     218
+    ],
+    "anchor": [
+     2,
+     44
+    ],
+    "reach": 4
+   },
+   "low": {
+    "strip": "res://art/anim/craggy-low.png",
+    "frames": 7,
+    "size": [
+     188,
+     215
+    ],
+    "anchor": [
+     3,
+     41
+    ],
+    "reach": 4,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/craggy-gloat.png",
+    "frames": 7,
+    "size": [
+     177,
+     184
+    ],
+    "anchor": [
+     0,
+     10
+    ],
+    "reach": 4,
+    "fps": 10
+   }
+  },
+  "surtling": {
+   "weapon": "fireball",
+   "attack": {
+    "strip": "res://art/anim/surtling-attack.png",
+    "frames": 9,
+    "size": [
+     103,
+     154
+    ],
+    "anchor": [
+     8,
+     35
+    ],
+    "reach": 4,
+    "hit": 4
+   },
+   "hurt": {
+    "strip": "res://art/anim/surtling-hurt.png",
+    "frames": 7,
+    "size": [
+     110,
+     157
+    ],
+    "anchor": [
+     20,
+     38
+    ],
+    "reach": 1
+   },
+   "low": {
+    "strip": "res://art/anim/surtling-low.png",
+    "frames": 7,
+    "size": [
+     91,
+     155
+    ],
+    "anchor": [
+     3,
+     36
+    ],
+    "reach": 4,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/surtling-gloat.png",
+    "frames": 7,
+    "size": [
+     83,
+     157
+    ],
+    "anchor": [
+     -1,
+     38
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "mimic": {
+   "weapon": "bite",
+   "attack": {
+    "strip": "res://art/anim/mimic-attack.png",
+    "frames": 9,
+    "size": [
+     116,
+     150
+    ],
+    "anchor": [
+     -1,
+     38
+    ],
+    "reach": 0,
+    "hit": 4
+   },
+   "hurt": {
+    "strip": "res://art/anim/mimic-hurt.png",
+    "frames": 7,
+    "size": [
+     116,
+     155
+    ],
+    "anchor": [
+     -1,
+     43
+    ],
+    "reach": 0
+   },
+   "low": {
+    "strip": "res://art/anim/mimic-low.png",
+    "frames": 7,
+    "size": [
+     118,
+     158
+    ],
+    "anchor": [
+     1,
+     46
+    ],
+    "reach": 0,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/mimic-gloat.png",
+    "frames": 7,
+    "size": [
+     116,
+     158
+    ],
+    "anchor": [
+     -1,
+     46
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "lava_miniboss": {
+   "weapon": "fire_sword",
+   "attack": {
+    "strip": "res://art/anim/lava_miniboss-attack.png",
+    "frames": 9,
+    "size": [
+     184,
+     204
+    ],
+    "anchor": [
+     6,
+     35
+    ],
+    "reach": 5,
+    "hit": 4
+   },
+   "hurt": {
+    "strip": "res://art/anim/lava_miniboss-hurt.png",
+    "frames": 7,
+    "size": [
+     174,
+     206
+    ],
+    "anchor": [
+     5,
+     37
+    ],
+    "reach": 1
+   },
+   "low": {
+    "strip": "res://art/anim/lava_miniboss-low.png",
+    "frames": 7,
+    "size": [
+     171,
+     207
+    ],
+    "anchor": [
+     2,
+     38
+    ],
+    "reach": 3,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/lava_miniboss-gloat.png",
+    "frames": 7,
+    "size": [
+     170,
+     173
+    ],
+    "anchor": [
+     1,
+     4
+    ],
+    "reach": 3,
+    "fps": 10
+   }
+  },
+  "knocker": {
+   "weapon": "pickaxe",
+   "attack": {
+    "strip": "res://art/anim/knocker-attack.png",
+    "frames": 9,
+    "size": [
+     134,
+     152
+    ],
+    "anchor": [
+     14,
+     35
+    ],
+    "reach": 4,
+    "hit": 6
+   },
+   "hurt": {
+    "strip": "res://art/anim/knocker-hurt.png",
+    "frames": 7,
+    "size": [
+     174,
+     165
+    ],
+    "anchor": [
+     35,
+     48
+    ],
+    "reach": 4
+   },
+   "low": {
+    "strip": "res://art/anim/knocker-low.png",
+    "frames": 7,
+    "size": [
+     103,
+     156
+    ],
+    "anchor": [
+     0,
+     39
+    ],
+    "reach": 4,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/knocker-gloat.png",
+    "frames": 7,
+    "size": [
+     109,
+     121
+    ],
+    "anchor": [
+     1,
+     4
+    ],
+    "reach": 3,
+    "fps": 10
+   }
+  },
+  "gem_dwarf": {
+   "weapon": "shard",
+   "attack": {
+    "strip": "res://art/anim/gem_dwarf-attack.png",
+    "frames": 9,
+    "size": [
+     159,
+     189
+    ],
+    "anchor": [
+     6,
+     37
+    ],
+    "reach": 6,
+    "hit": 6
+   },
+   "hurt": {
+    "strip": "res://art/anim/gem_dwarf-hurt.png",
+    "frames": 7,
+    "size": [
+     157,
+     186
+    ],
+    "anchor": [
+     5,
+     34
+    ],
+    "reach": 3
+   },
+   "low": {
+    "strip": "res://art/anim/gem_dwarf-low.png",
+    "frames": 7,
+    "size": [
+     150,
+     185
+    ],
+    "anchor": [
+     0,
+     33
+    ],
+    "reach": 2,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/gem_dwarf-gloat.png",
+    "frames": 7,
+    "size": [
+     152,
+     183
+    ],
+    "anchor": [
+     1,
+     31
+    ],
+    "reach": 4,
+    "fps": 10
+   }
+  },
+  "svartalf": {
+   "weapon": "fireball",
+   "attack": {
+    "strip": "res://art/anim/svartalf-attack.png",
+    "frames": 9,
+    "size": [
+     177,
+     214
+    ],
+    "anchor": [
+     5,
+     33
+    ],
+    "reach": 2,
+    "hit": 3
+   },
+   "hurt": {
+    "strip": "res://art/anim/svartalf-hurt.png",
+    "frames": 7,
+    "size": [
+     168,
+     209
+    ],
+    "anchor": [
+     -1,
+     28
+    ],
+    "reach": 0
+   },
+   "low": {
+    "strip": "res://art/anim/svartalf-low.png",
+    "frames": 7,
+    "size": [
+     169,
+     221
+    ],
+    "anchor": [
+     -1,
+     40
+    ],
+    "reach": 1,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/svartalf-gloat.png",
+    "frames": 7,
+    "size": [
+     168,
+     216
+    ],
+    "anchor": [
+     -1,
+     35
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "crystal_miniboss": {
+   "weapon": "lightorb",
+   "attack": {
+    "strip": "res://art/anim/crystal_miniboss-attack.png",
+    "frames": 9,
+    "size": [
+     216,
+     237
+    ],
+    "anchor": [
+     16,
+     15
+    ],
+    "reach": 5,
+    "hit": 4
+   },
+   "hurt": {
+    "strip": "res://art/anim/crystal_miniboss-hurt.png",
+    "frames": 7,
+    "size": [
+     205,
+     228
+    ],
+    "anchor": [
+     12,
+     6
+    ],
+    "reach": 2
+   },
+   "low": {
+    "strip": "res://art/anim/crystal_miniboss-low.png",
+    "frames": 7,
+    "size": [
+     187,
+     221
+    ],
+    "anchor": [
+     3,
+     -1
+    ],
+    "reach": 3,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/crystal_miniboss-gloat.png",
+    "frames": 7,
+    "size": [
+     197,
+     229
+    ],
+    "anchor": [
+     5,
+     7
+    ],
+    "reach": 3,
+    "fps": 10
+   }
+  },
+  "wispling": {
+   "weapon": "wispgreen",
+   "attack": {
+    "strip": "res://art/anim/wispling-attack.png",
+    "frames": 9,
+    "size": [
+     128,
+     135
+    ],
+    "anchor": [
+     21,
+     30
+    ],
+    "reach": 7,
+    "hit": 5
+   },
+   "hurt": {
+    "strip": "res://art/anim/wispling-hurt.png",
+    "frames": 7,
+    "size": [
+     114,
+     104
+    ],
+    "anchor": [
+     8,
+     -1
+    ],
+    "reach": 2
+   },
+   "low": {
+    "strip": "res://art/anim/wispling-low.png",
+    "frames": 7,
+    "size": [
+     94,
+     144
+    ],
+    "anchor": [
+     3,
+     39
+    ],
+    "reach": 2,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/wispling-gloat.png",
+    "frames": 7,
+    "size": [
+     85,
+     131
+    ],
+    "anchor": [
+     -1,
+     26
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "nixie": {
+   "weapon": "waterball",
+   "attack": {
+    "strip": "res://art/anim/nixie-attack.png",
+    "frames": 9,
+    "size": [
+     163,
+     186
+    ],
+    "anchor": [
+     33,
+     31
+    ],
+    "reach": 5,
+    "hit": 4
+   },
+   "hurt": {
+    "strip": "res://art/anim/nixie-hurt.png",
+    "frames": 7,
+    "size": [
+     122,
+     196
+    ],
+    "anchor": [
+     16,
+     39
+    ],
+    "reach": 6
+   },
+   "low": {
+    "strip": "res://art/anim/nixie-low.png",
+    "frames": 7,
+    "size": [
+     96,
+     200
+    ],
+    "anchor": [
+     1,
+     45
+    ],
+    "reach": 2,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/nixie-gloat.png",
+    "frames": 7,
+    "size": [
+     122,
+     203
+    ],
+    "anchor": [
+     19,
+     48
+    ],
+    "reach": 4,
+    "fps": 10
+   }
+  },
+  "draugr": {
+   "weapon": "sword",
+   "attack": {
+    "strip": "res://art/anim/draugr-attack.png",
+    "frames": 9,
+    "size": [
+     186,
+     225
+    ],
+    "anchor": [
+     22,
+     29
+    ],
+    "reach": 5,
+    "hit": 4
+   },
+   "hurt": {
+    "strip": "res://art/anim/draugr-hurt.png",
+    "frames": 7,
+    "size": [
+     174,
+     229
+    ],
+    "anchor": [
+     17,
+     33
+    ],
+    "reach": 3
+   },
+   "low": {
+    "strip": "res://art/anim/draugr-low.png",
+    "frames": 7,
+    "size": [
+     140,
+     225
+    ],
+    "anchor": [
+     0,
+     29
+    ],
+    "reach": 0,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/draugr-gloat.png",
+    "frames": 7,
+    "size": [
+     145,
+     204
+    ],
+    "anchor": [
+     1,
+     8
+    ],
+    "reach": 3,
+    "fps": 10
+   }
+  },
+  "tiddy_mun": {
+   "weapon": "mist",
+   "attack": {
+    "strip": "res://art/anim/tiddy_mun-attack.png",
+    "frames": 9,
+    "size": [
+     137,
+     160
+    ],
+    "anchor": [
+     20,
+     35
+    ],
+    "reach": 7,
+    "hit": 6
+   },
+   "hurt": {
+    "strip": "res://art/anim/tiddy_mun-hurt.png",
+    "frames": 7,
+    "size": [
+     100,
+     161
+    ],
+    "anchor": [
+     3,
+     36
+    ],
+    "reach": 2
+   },
+   "low": {
+    "strip": "res://art/anim/tiddy_mun-low.png",
+    "frames": 7,
+    "size": [
+     95,
+     162
+    ],
+    "anchor": [
+     -1,
+     37
+    ],
+    "reach": 0,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/tiddy_mun-gloat.png",
+    "frames": 7,
+    "size": [
+     95,
+     162
+    ],
+    "anchor": [
+     -1,
+     37
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "wisp_king": {
+   "weapon": "wispgreen",
+   "attack": {
+    "strip": "res://art/anim/wisp_king-attack.png",
+    "frames": 9,
+    "size": [
+     137,
+     204
+    ],
+    "anchor": [
+     -1,
+     32
+    ],
+    "reach": 0,
+    "hit": 3
+   },
+   "hurt": {
+    "strip": "res://art/anim/wisp_king-hurt.png",
+    "frames": 7,
+    "size": [
+     177,
+     209
+    ],
+    "anchor": [
+     22,
+     36
+    ],
+    "reach": 6
+   },
+   "low": {
+    "strip": "res://art/anim/wisp_king-low.png",
+    "frames": 7,
+    "size": [
+     137,
+     208
+    ],
+    "anchor": [
+     -1,
+     36
+    ],
+    "reach": 0,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/wisp_king-gloat.png",
+    "frames": 7,
+    "size": [
+     140,
+     183
+    ],
+    "anchor": [
+     1,
+     9
+    ],
+    "reach": 4,
+    "fps": 10
+   }
+  },
+  "wisp_queen": {
+   "weapon": "tealwisp",
+   "attack": {
+    "strip": "res://art/anim/wisp_queen-attack.png",
+    "frames": 9,
+    "size": [
+     144,
+     218
+    ],
+    "anchor": [
+     14,
+     35
+    ],
+    "reach": 2,
+    "hit": 3
+   },
+   "hurt": {
+    "strip": "res://art/anim/wisp_queen-hurt.png",
+    "frames": 7,
+    "size": [
+     129,
+     219
+    ],
+    "anchor": [
+     4,
+     36
+    ],
+    "reach": 4
+   },
+   "low": {
+    "strip": "res://art/anim/wisp_queen-low.png",
+    "frames": 7,
+    "size": [
+     117,
+     222
+    ],
+    "anchor": [
+     -1,
+     39
+    ],
+    "reach": 0,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/wisp_queen-gloat.png",
+    "frames": 7,
+    "size": [
+     117,
+     226
+    ],
+    "anchor": [
+     -1,
+     43
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "pixie": {
+   "weapon": "sparkle",
+   "attack": {
+    "strip": "res://art/anim/pixie-attack.png",
+    "frames": 9,
+    "size": [
+     128,
+     150
+    ],
+    "anchor": [
+     13,
+     48
+    ],
+    "reach": 2,
+    "hit": 2
+   },
+   "hurt": {
+    "strip": "res://art/anim/pixie-hurt.png",
+    "frames": 7,
+    "size": [
+     102,
+     138
+    ],
+    "anchor": [
+     0,
+     37
+    ],
+    "reach": 1
+   },
+   "low": {
+    "strip": "res://art/anim/pixie-low.png",
+    "frames": 7,
+    "size": [
+     104,
+     142
+    ],
+    "anchor": [
+     2,
+     41
+    ],
+    "reach": 2,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/pixie-gloat.png",
+    "frames": 7,
+    "size": [
+     102,
+     141
+    ],
+    "anchor": [
+     -1,
+     40
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "hobgoblin": {
+   "weapon": "club",
+   "attack": {
+    "strip": "res://art/anim/hobgoblin-attack.png",
+    "frames": 9,
+    "size": [
+     145,
+     172
+    ],
+    "anchor": [
+     7,
+     44
+    ],
+    "reach": 2,
+    "hit": 6
+   },
+   "hurt": {
+    "strip": "res://art/anim/hobgoblin-hurt.png",
+    "frames": 7,
+    "size": [
+     145,
+     167
+    ],
+    "anchor": [
+     8,
+     39
+    ],
+    "reach": 4
+   },
+   "low": {
+    "strip": "res://art/anim/hobgoblin-low.png",
+    "frames": 7,
+    "size": [
+     137,
+     175
+    ],
+    "anchor": [
+     3,
+     47
+    ],
+    "reach": 3,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/hobgoblin-gloat.png",
+    "frames": 7,
+    "size": [
+     143,
+     171
+    ],
+    "anchor": [
+     -1,
+     43
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "boggart": {
+   "weapon": "mudball",
+   "attack": {
+    "strip": "res://art/anim/boggart-attack.png",
+    "frames": 9,
+    "size": [
+     183,
+     210
+    ],
+    "anchor": [
+     6,
+     42
+    ],
+    "reach": 6,
+    "hit": 5
+   },
+   "hurt": {
+    "strip": "res://art/anim/boggart-hurt.png",
+    "frames": 7,
+    "size": [
+     174,
+     211
+    ],
+    "anchor": [
+     2,
+     43
+    ],
+    "reach": 1
+   },
+   "low": {
+    "strip": "res://art/anim/boggart-low.png",
+    "frames": 7,
+    "size": [
+     172,
+     213
+    ],
+    "anchor": [
+     0,
+     45
+    ],
+    "reach": 1,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/boggart-gloat.png",
+    "frames": 7,
+    "size": [
+     170,
+     207
+    ],
+    "anchor": [
+     -1,
+     39
+    ],
+    "reach": 0,
+    "fps": 10
+   }
+  },
+  "mushroom_miniboss": {
+   "weapon": "horns",
+   "attack": {
+    "strip": "res://art/anim/mushroom_miniboss-attack.png",
+    "frames": 9,
+    "size": [
+     240,
+     246
+    ],
+    "anchor": [
+     28,
+     48
+    ],
+    "reach": 6,
+    "hit": 6
+   },
+   "hurt": {
+    "strip": "res://art/anim/mushroom_miniboss-hurt.png",
+    "frames": 7,
+    "size": [
+     200,
+     233
+    ],
+    "anchor": [
+     2,
+     35
+    ],
+    "reach": 1
+   },
+   "low": {
+    "strip": "res://art/anim/mushroom_miniboss-low.png",
+    "frames": 7,
+    "size": [
+     196,
+     235
+    ],
+    "anchor": [
+     -1,
+     37
+    ],
+    "reach": 0,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/mushroom_miniboss-gloat.png",
+    "frames": 7,
+    "size": [
+     203,
+     212
+    ],
+    "anchor": [
+     0,
+     14
+    ],
+    "reach": 1,
+    "fps": 10
+   }
+  },
+  "star_squirrel": {
+   "weapon": "star",
+   "attack": {
+    "strip": "res://art/anim/star_squirrel-attack.png",
+    "frames": 9,
+    "size": [
+     154,
+     166
+    ],
+    "anchor": [
+     26,
+     39
+    ],
+    "reach": 2,
+    "hit": 3
+   },
+   "hurt": {
+    "strip": "res://art/anim/star_squirrel-hurt.png",
+    "frames": 7,
+    "size": [
+     123,
+     133
+    ],
+    "anchor": [
+     2,
+     7
+    ],
+    "reach": 1
+   },
+   "low": {
+    "strip": "res://art/anim/star_squirrel-low.png",
+    "frames": 7,
+    "size": [
+     121,
+     162
+    ],
+    "anchor": [
+     1,
+     36
+    ],
+    "reach": 3,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/star_squirrel-gloat.png",
+    "frames": 7,
+    "size": [
+     126,
+     162
+    ],
+    "anchor": [
+     0,
+     36
+    ],
+    "reach": 1,
+    "fps": 10
+   }
+  },
+  "moon_hobgoblin": {
+   "weapon": "moonrock",
+   "attack": {
+    "strip": "res://art/anim/moon_hobgoblin-attack.png",
+    "frames": 9,
+    "size": [
+     112,
+     153
+    ],
+    "anchor": [
+     1,
+     41
+    ],
+    "reach": 2,
+    "hit": 3
+   },
+   "hurt": {
+    "strip": "res://art/anim/moon_hobgoblin-hurt.png",
+    "frames": 7,
+    "size": [
+     147,
+     152
+    ],
+    "anchor": [
+     18,
+     40
+    ],
+    "reach": 3
+   },
+   "low": {
+    "strip": "res://art/anim/moon_hobgoblin-low.png",
+    "frames": 7,
+    "size": [
+     102,
+     112
+    ],
+    "anchor": [
+     0,
+     0
+    ],
+    "reach": 3,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/moon_hobgoblin-gloat.png",
+    "frames": 7,
+    "size": [
+     106,
+     153
+    ],
+    "anchor": [
+     2,
+     41
+    ],
+    "reach": 3,
+    "fps": 10
+   }
+  },
+  "fenrir_pup": {
+   "weapon": "bite",
+   "attack": {
+    "strip": "res://art/anim/fenrir_pup-attack.png",
+    "frames": 9,
+    "size": [
+     167,
+     194
+    ],
+    "anchor": [
+     -1,
+     34
+    ],
+    "reach": 3,
+    "hit": 4
+   },
+   "hurt": {
+    "strip": "res://art/anim/fenrir_pup-hurt.png",
+    "frames": 7,
+    "size": [
+     182,
+     188
+    ],
+    "anchor": [
+     5,
+     28
+    ],
+    "reach": 3
+   },
+   "low": {
+    "strip": "res://art/anim/fenrir_pup-low.png",
+    "frames": 7,
+    "size": [
+     166,
+     198
+    ],
+    "anchor": [
+     1,
+     38
+    ],
+    "reach": 3,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/fenrir_pup-gloat.png",
+    "frames": 7,
+    "size": [
+     167,
+     159
+    ],
+    "anchor": [
+     2,
+     -1
+    ],
+    "reach": 2,
+    "fps": 10
+   }
+  },
+  "space_miniboss": {
+   "weapon": "comet",
+   "attack": {
+    "strip": "res://art/anim/space_miniboss-attack.png",
+    "frames": 9,
+    "size": [
+     191,
+     236
+    ],
+    "anchor": [
+     4,
+     35
+    ],
+    "reach": 2,
+    "hit": 3
+   },
+   "hurt": {
+    "strip": "res://art/anim/space_miniboss-hurt.png",
+    "frames": 7,
+    "size": [
+     196,
+     201
+    ],
+    "anchor": [
+     -1,
+     0
+    ],
+    "reach": 4
+   },
+   "low": {
+    "strip": "res://art/anim/space_miniboss-low.png",
+    "frames": 7,
+    "size": [
+     187,
+     214
+    ],
+    "anchor": [
+     0,
+     13
+    ],
+    "reach": 4,
+    "fps": 8
+   },
+   "gloat": {
+    "strip": "res://art/anim/space_miniboss-gloat.png",
+    "frames": 7,
+    "size": [
+     184,
+     207
+    ],
+    "anchor": [
+     2,
+     5
+    ],
+    "reach": 4,
+    "fps": 10
+   }
+  },
+  "skeleton_dragon": {
+   "weapon": "bonefire",
+   "attack": {
+    "strip": "res://art/anim/skeleton_dragon-attack.png",
+    "frames": 1,
+    "size": [
+     400,
+     342
+    ],
+    "anchor": [
+     8,
+     0
+    ],
+    "hold": 0.9
+   },
+   "hurt": {
+    "strip": "res://art/anim/skeleton_dragon-hurt.png",
+    "frames": 1,
+    "size": [
+     392,
+     342
+    ],
+    "anchor": [
+     0,
+     0
+    ],
+    "hold": 0.7
+   },
+   "low": {
+    "strip": "res://art/anim/skeleton_dragon-low.png",
+    "frames": 1,
+    "size": [
+     389,
+     342
+    ],
+    "anchor": [
+     -3,
+     0
+    ],
+    "hold": 1.0
+   }
+  },
+  "knocker_king": {
+   "weapon": "hammer",
+   "attack": {
+    "strip": "res://art/anim/knocker_king-attack.png",
+    "frames": 1,
+    "size": [
+     366,
+     358
+    ],
+    "anchor": [
+     13,
+     0
+    ],
+    "hold": 0.9
+   },
+   "hurt": {
+    "strip": "res://art/anim/knocker_king-hurt.png",
+    "frames": 1,
+    "size": [
+     336,
+     362
+    ],
+    "anchor": [
+     0,
+     0
+    ],
+    "hold": 0.7
+   },
+   "low": {
+    "strip": "res://art/anim/knocker_king-low.png",
+    "frames": 1,
+    "size": [
+     321,
+     362
+    ],
+    "anchor": [
+     3,
+     0
+    ],
+    "hold": 1.0
+   }
+  },
+  "jenny_greenteeth": {
+   "weapon": "waterball",
+   "attack": {
+    "strip": "res://art/anim/jenny_greenteeth-attack.png",
+    "frames": 1,
+    "size": [
+     274,
+     308
+    ],
+    "anchor": [
+     0,
+     0
+    ],
+    "hold": 0.9
+   },
+   "hurt": {
+    "strip": "res://art/anim/jenny_greenteeth-hurt.png",
+    "frames": 1,
+    "size": [
+     242,
+     309
+    ],
+    "anchor": [
+     -23,
+     1
+    ],
+    "hold": 0.7
+   },
+   "low": {
+    "strip": "res://art/anim/jenny_greenteeth-low.png",
+    "frames": 1,
+    "size": [
+     187,
+     308
+    ],
+    "anchor": [
+     -78,
+     0
+    ],
+    "hold": 1.0
+   }
+  },
+  "green_man": {
+   "weapon": "leaf",
+   "attack": {
+    "strip": "res://art/anim/green_man-attack.png",
+    "frames": 1,
+    "size": [
+     334,
+     319
+    ],
+    "anchor": [
+     24,
+     0
+    ],
+    "hold": 0.9
+   },
+   "hurt": {
+    "strip": "res://art/anim/green_man-hurt.png",
+    "frames": 1,
+    "size": [
+     285,
+     319
+    ],
+    "anchor": [
+     -1,
+     0
+    ],
+    "hold": 0.7
+   },
+   "low": {
+    "strip": "res://art/anim/green_man-low.png",
+    "frames": 1,
+    "size": [
+     275,
+     316
+    ],
+    "anchor": [
+     -10,
+     -3
+    ],
+    "hold": 1.0
+   }
+  },
+  "fenrir": {
+   "weapon": "bite",
+   "attack": {
+    "strip": "res://art/anim/fenrir-attack.png",
+    "frames": 1,
+    "size": [
+     342,
+     217
+    ],
+    "anchor": [
+     8,
+     -46
+    ],
+    "hold": 0.9
+   },
+   "hurt": {
+    "strip": "res://art/anim/fenrir-hurt.png",
+    "frames": 1,
+    "size": [
+     311,
+     273
+    ],
+    "anchor": [
+     1,
+     0
+    ],
+    "hold": 0.7
+   },
+   "low": {
+    "strip": "res://art/anim/fenrir-low.png",
+    "frames": 1,
+    "size": [
+     317,
+     238
+    ],
+    "anchor": [
+     0,
+     -35
+    ],
+    "hold": 1.0
+   }
+  }
+ }
+}

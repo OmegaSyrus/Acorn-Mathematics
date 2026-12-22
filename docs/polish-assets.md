@@ -68,7 +68,6 @@ Use **1280 × 160 PNGs**, eight 160 × 160 frames over 0.65 s. Place effects aro
 | Green gem · dragon fire | `art/dice/fx/dragon.png` | `audio/sfx/dice_dragon.ogg` |
 | Night · ghost wisps | `art/dice/fx/ghost.png` | `audio/sfx/dice_ghost.ogg` |
 | Lava · embers | `art/dice/fx/lava.png` | `audio/sfx/dice_lava.ogg` |
-| Rainbow · arc | `art/dice/fx/rainbow.png` | `audio/sfx/dice_rainbow.ogg` |
 | Galaxy · stars | `art/dice/fx/galaxy.png` | `audio/sfx/dice_galaxy.ogg` |
 
 ## Monster Book

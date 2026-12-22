@@ -8,6 +8,7 @@
 extends Node2D
 
 const RoundBox := preload("res://game/ui/round_box.gd")
+const WorldFrame := preload("res://game/ui/world_frame.gd")
 
 const AT := Vector2(480, 330)
 const DROP_S := 0.6
@@ -17,6 +18,7 @@ const OUTLINE := Color(0.08, 0.03, 0.03)
 const INK := Color(0.96, 0.94, 0.9)
 
 var count := 10
+var world_id := ""  # the count sits in this world's frame (fiery box if none)
 var gem_tex: Texture2D
 var t := -1.0       # seconds since it appeared; -1 before
 var shown := 0      # gems counted into the box so far
@@ -86,7 +88,8 @@ func _draw() -> void:
 		_gem(p, absf(cos(u * TAU)) * 0.87 + 0.13)
 	# the count, big, by the target
 	var box := Rect2(TARGET - Vector2(70, 30), Vector2(140, 60))
-	RoundBox.fire(self, box, _clock, 16.0)
+	if not WorldFrame.draw(self, box, world_id):
+		RoundBox.fire(self, box, _clock, 16.0)
 	_gem(box.position + Vector2(28, 30))
 	var pos := box.position + Vector2(44, 42)
 	var text := "+%d" % shown
