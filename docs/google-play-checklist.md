@@ -2,13 +2,15 @@
 
 **Hold release.** The pilot uses Google Play. Start with an internal install and purchase test, then invite families to a closed test. The checks below track distribution separately from the [device test record](launch-preparation.md).
 
+**Current build · 0.81.0 (102)** — unsigned APK and AAB inspected locally. No Play upload or billing integration. See the [listing draft and export notes](store/README.md).
+
 ## 1. Confirm the offer
 
 - [x] Google Play listing and splash use **Acorn Math: Arithmetic**. Android launcher uses **Acorn Math**.
-- [x] Use the [closed-mouth feature graphic](store/play-feature.png), Bolt icon with separate adaptive artwork, and original in-game treasure room. The dragon can extend past the edge of a narrow display.
+- [x] Use the [open-jaw dragon and foreground claw](store/play-feature.png), green sessile oak splash, Bolt with a solo acorn on both colour icons, and the leafless ± themed icon. Keep the original in-game treasure room. Reserve the autumn assets for later.
 - [x] Offer Lava Caves level 1 free. The rest of this game is paid.
 - [ ] Confirm the price, launch countries and currency. Proposed purchase is a single permanent full-game unlock for Arithmetic, shared across the child profiles on that installation. Decide how existing sideload families will be treated. Document what happens on a second device or a different Google account.
-- [ ] Check the Play Console account type, creation date, verification, payments profile, support address and intended age groups.
+- [ ] Finish organization verification when the D-U-N-S number is ready. Match the legal name and address to the business record. Prepare website verification, public developer contacts, payments profile, support address and intended age groups.
 
 ## 2. Protect existing saves and settle signing before the first upload
 
@@ -19,9 +21,11 @@
 
 ## 3. Assemble one candidate
 
-- [ ] Reconcile [main at 0.79.0, code 100](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/86), release-readiness (0.75.0, code 96) and arithmetic-operations (1d4d79a). Check new dice, weapons, animations, UI, performance, branding and saved crossings. Verify all four operations across all worlds.
-- [ ] Check Play Console and Git for a free version code greater than 100 before allocating it. Align version, menu title, game metadata and parent reports. Keep the stable game identifier acorn-math.
-- [ ] Configure a Godot Gradle Android App Bundle export for Play alongside the existing sideload APK workflow. Check target API, supported architectures, native library compatibility and release configuration. Verify the actual Play-delivered app and certificate.
+- [x] [PR 90](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/90) merged release work and ten levels including multiplication and division. [PR 91](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/91) added the family content client.
+- [x] Verify a local unsigned Gradle bundle and a separate unsigned sideload APK. The bundle passed bundletool validation. Confirmed target API 36, ARM64 and ARMv7, game data, splash, and icon resources.
+- [ ] Review newer Ellwynn dialogue and dice lesson changes on the local arithmetic branch before freezing. Check dice, weapons, clips, menu, saved crossings and all four operations in every world.
+- [ ] Reserve an unused release code above 102 after checking Play Console and Git. Regenerate the game manifest and publish it for the selected build. Verify the name and level data in a parent report. Keep acorn-math stable.
+- [ ] Configure the upload key and signed bundle build. Check current API and native library requirements, the Play-delivered certificate, launcher, device compatibility and migration.
 - [ ] Run the full battery on the frozen revision. Record revision, artifact hashes, signing certificate, device models and results. Repeat clean install, update, resume, offline play, sound, PIN, shop, boss, 4:3 and wide-screen tests. Verify launcher masks and cold start.
 
 ## 4. Implement and test the unlock
@@ -32,6 +36,8 @@
 - [ ] Test the same purchasing account on a second device and verify siblings' saves stay separate. Test a supervised device with an adult. Keep parent linking optional for guest play.
 
 ## 5. Prepare the listing and parent experience
+
+- [ ] Reconcile the backend's local changes with its main branch. Verify matching database migrations, API and family settings before enabling goals, agent access or content packs in production. Keep unverified features out of the listing.
 
 - [ ] Complete Acorn Grown-ups acceptance with fictional profiles. Check email and Google sign-in, QR pairing, consent, limits, reports, restore, deletion, unlinking and isolation between families and games. Check optional read-only parent agent access, expiry and revocation before advertising it.
 - [ ] Confirm the privacy and account deletion URLs, support contact, data inventory including SDKs, retention, Data safety, target audience, Families policies, ads declaration, app access for reviewers, content rating and rights to all media.
