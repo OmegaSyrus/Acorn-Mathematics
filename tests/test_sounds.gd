@@ -196,6 +196,22 @@ func test_real_music_folders() -> bool:
 	return true
 
 
+func test_forest_and_bog_music_roles() -> bool:
+	var forest := MusicScript.songs_for("mushroom_forest")
+	var boss_list := MusicScript.boss_list_for(MusicScript.DIR, "mushroom_forest")
+	var boss := MusicScript.songs_in(MusicScript.DIR, boss_list)
+	# The song with "boss" in its name is the exploration track.
+	check(MusicScript.DIR + "mushroom_forest/woodland-boss-battle.ogg" in forest, "Woodland Boss Battle explores")
+	check(MusicScript.DIR + "mushroom_forest/boss/mushroom-overgrowth.ogg" in boss, "Mushroom Overgrowth fights")
+	var bog := MusicScript.songs_for("bog")
+	for name in ["woodland-waltz", "woodland-waltz-2", "woodland-waltz-3", "woodland-waltz-4"]:
+		var path := MusicScript.DIR + "bog/" + String(name) + ".ogg"
+		check(path in bog, "%s plays during Bog exploration" % name)
+		var stream = load(path)
+		check(stream is AudioStream and stream.get_length() > 90.0, "%s loads in full" % name)
+	return true
+
+
 func test_worlds_match_content() -> bool:
 	var f := FileAccess.open("res://content/worlds.json", FileAccess.READ)
 	var data = JSON.parse_string(f.get_as_text())
