@@ -1595,7 +1595,10 @@ func _draw_roll_badge() -> void:
 func _draw_bubble(font: Font) -> void:
 	if bubble == "" or tray_waiting:
 		return
-	RoundBox.glass(hud, BUBBLE, theme["panel_rim"], 18.0, Color(RoundBox.GLASS, 0.6))
+	# the world's frame, see-through like before (Terrence 2026-12-22: the
+	# world frames on every box)
+	if not WorldFrame.draw(hud, BUBBLE, world_id, 1.0, 0.6):
+		RoundBox.glass(hud, BUBBLE, theme["panel_rim"], 18.0, Color(RoundBox.GLASS, 0.6))
 	var w := BUBBLE.size.x - 8.0
 	var line := bubble.replace("\n", " ")  # one line in the long box
 	if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_FONT).x <= w:
@@ -1616,7 +1619,8 @@ func _draw_hud() -> void:
 		_draw_cleared(font)
 		return
 	# dice tray: see-through over the world (Terrence 2026-12-13)
-	RoundBox.glass(hud, TRAY, theme["panel_rim"], 18.0)
+	if not WorldFrame.draw(hud, TRAY, world_id, 1.0, 0.5):
+		RoundBox.glass(hud, TRAY, theme["panel_rim"], 18.0)
 	if tray_waiting:
 		_draw_roll_badge()
 	if hidden_place >= 0 and not dice[hidden_place].visible and signs.length() > hidden_place:
@@ -1741,7 +1745,8 @@ func _draw_hearts() -> void:
 ## door, and the gems. The door itself is the way out.
 func _draw_cleared(font: Font) -> void:
 	var box := Rect2(496, 176, 336, 150)  # inside the 4:3 view (x 120..840)
-	RoundBox.fill(hud, box, Color(0.1, 0.05, 0.1, 0.85), 24.0)
+	if not WorldFrame.draw(hud, box, world_id, 1.0, 0.9):
+		RoundBox.fill(hud, box, Color(0.1, 0.05, 0.1, 0.85), 24.0)
 	hud.draw_string_outline(font, box.position + Vector2(0, 56), "Yay!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 44, 7, DARK)
 	hud.draw_string(font, box.position + Vector2(0, 56), "Yay!", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 44, INK)
 	var gold := Color(1.0, 0.85, 0.3)

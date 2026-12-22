@@ -288,6 +288,7 @@ func _ready() -> void:
 		boss_label = str(theme.get("boss_label", Monsters.name_of(fight.monster_id)))
 		bg_tex = load(theme["treasure"])
 	bucket = GemBucket.new()
+	bucket.world_id = world_id
 	bucket.z_index = 2
 	add_child(bucket)
 	_sync_hearts()

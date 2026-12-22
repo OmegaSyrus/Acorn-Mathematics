@@ -44,9 +44,11 @@ static func min_width(world_id: String, s := 1.0) -> float:
 
 
 ## Draws `world_id`'s frame around `r`. `s` scales the art (the half-size
-## crossing passes 1/zoom so the frame keeps its size on screen). False when
-## the world has no frame, so the caller can draw its old box.
-static func draw(ci: CanvasItem, r: Rect2, world_id: String, s := 1.0) -> bool:
+## crossing passes 1/zoom so the frame keeps its size on screen). `fill`
+## is the middle's opacity: below 1 the world shows through it, like the
+## crossing's see-through dice and talk boxes. False when the world has no
+## frame, so the caller can draw its old box.
+static func draw(ci: CanvasItem, r: Rect2, world_id: String, s := 1.0, fill := 1.0) -> bool:
 	if not FRAMES.has(world_id):
 		return false
 	var f: Dictionary = FRAMES[world_id]
@@ -82,8 +84,11 @@ static func draw(ci: CanvasItem, r: Rect2, world_id: String, s := 1.0) -> bool:
 			var dst := Rect2(dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j])
 			if dst.size.x <= 0.0 or dst.size.y <= 0.0:
 				continue
+			if i == 1 and j == 1 and fill <= 0.0:
+				continue
 			if i == 1 or j == 1:
-				_tile(ci, tex, src, dst, s, i == 1, j == 1)
+				var tint := Color(1, 1, 1, fill) if i == 1 and j == 1 else Color.WHITE
+				_tile(ci, tex, src, dst, s, i == 1, j == 1, tint)
 			else:
 				ci.draw_texture_rect_region(tex, dst, src)
 	return true
@@ -91,7 +96,7 @@ static func draw(ci: CanvasItem, r: Rect2, world_id: String, s := 1.0) -> bool:
 
 ## Repeats `src` across `dst` along the stretching axes at scale `s`; the
 ## last copy is cut short so it never squashes.
-static func _tile(ci: CanvasItem, tex: Texture2D, src: Rect2, dst: Rect2, s: float, along_x: bool, along_y: bool) -> void:
+static func _tile(ci: CanvasItem, tex: Texture2D, src: Rect2, dst: Rect2, s: float, along_x: bool, along_y: bool, tint := Color.WHITE) -> void:
 	var step_x := src.size.x * s if along_x else dst.size.x
 	var step_y := src.size.y * s if along_y else dst.size.y
 	var y := dst.position.y
@@ -103,6 +108,6 @@ static func _tile(ci: CanvasItem, tex: Texture2D, src: Rect2, dst: Rect2, s: flo
 			var part := Rect2(src.position, Vector2(
 					src.size.x * (w / step_x) if along_x else src.size.x,
 					src.size.y * (h / step_y) if along_y else src.size.y))
-			ci.draw_texture_rect_region(tex, Rect2(x, y, w, h), part)
+			ci.draw_texture_rect_region(tex, Rect2(x, y, w, h), part, tint)
 			x += w
 		y += h
