@@ -9,12 +9,17 @@ gripping that weapon; see docs/character-art.md "Hero clips").
   python3 tools/art/hero_clips.py build HERO WEAPON KEY.png ATTACKPREFIX HITPREFIX
       cleans both strips onto the hero + weapon palette, crops them on one
       grid into art/heroes/clips/<hero>/<weapon>/ and records the anchor in
-      content/hero_swings.json
+      content/hero_swings.json, then runs the hand repairs (clip_fix.py)
+  python3 tools/art/hero_clips.py redo HERO WEAPON attack|hit OUTPREFIX [--dry]
+      animate one clip again from its own (repaired) ready frame and put it
+      in place of the old one; --dry uses the frames OUTPREFIX already has
 """
 import sys, os, json, subprocess
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+
+import clip_fix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOLS = os.path.join(ROOT, "tools", "art")
@@ -84,6 +89,66 @@ def anim(keyp, out, weapon, kind, seed=0):
     subprocess.run(cmd, check=True)
 
 
+# wording that keeps PixelLab from drawing bursts over the hero, a second
+# crystal on the staff or an extra leg (2026-12-22)
+SAME = ("; the hero keeps holding the same weapon in the same hand the whole time and the weapon keeps its shape; same number of arms "
+        "and legs in every frame, same character, side view facing right, only the hero moves, plain empty background, nothing else appears")
+REDO_HIT = ("flinching backwards: the hero is startled, leans back and stumbles back half a step, eyes squeezed shut, mouth open, "
+            "the front arm sinks a little, then straightens up again into the ready stance")
+REDO_ATTACK = {
+    "magic_staff": "full body spell cast: bend the knees and lower the staff, then lift it straight up overhead, then lunge forward and "
+                   "tilt the staff toward the right with the crystal leading, then plant it upright again in the ready stance; there is "
+                   "only one staff, with one single crystal on its top end and a plain wooden bottom end",
+}
+KEY = 160
+
+
+def redo(hero, weapon, kind, out, dry=False):
+    folder = os.path.join(ROOT, "art/heroes/clips", hero, weapon)
+    names = [f"{k}_{i:02d}" for k in ("attack", "hit") for i in range(8)]
+    old = {n: np.array(Image.open(os.path.join(folder, n + ".png")).convert("RGBA")) for n in names}
+    h, w = old["attack_00"].shape[:2]
+    kx, ky = (KEY - w) // 2, KEY - h
+    if not dry:
+        key_im = Image.new("RGBA", (KEY, KEY))
+        key_im.paste(Image.fromarray(old["attack_00"]), (kx, ky))
+        key_im.save(out + "-key.png")
+        action = (REDO_HIT if kind == "hit" else REDO_ATTACK.get(weapon, ATTACK[weapon])) + SAME
+        subprocess.run([sys.executable, os.path.join(TOOLS, "pl_anim.py"), out + "-key.png", out, action, "--frames", "8", "--loop"], check=True)
+    c = json.load(open(out + "-canvas.json"))
+    ox, oy = c["ox"] + kx, c["oy"] + ky          # the old crop's corner on the new canvas
+    pal = palette([hero_art(hero), os.path.join(ROOT, WEAPON_ART[weapon])])
+    new = []
+    for i in range(8):
+        # these takes come without bursts over the hero, so nothing is cut out
+        # of the body (that is what left holes for eyes): only the main piece
+        f = snap(np.array(Image.open(f"{out}-{i:02d}.png").convert("RGBA")), pal, True)
+        lab, n = ndimage.label(f[..., 3] > 0, np.ones((3, 3)))
+        f[lab != 1 + int(np.argmax(ndimage.sum(f[..., 3] > 0, lab, range(1, n + 1))))] = 0
+        new.append(f)
+    ys, xs = np.nonzero(np.any([f[..., 3] > 0 for f in new], axis=0))
+    left, top = max(0, ox - xs.min()), max(0, oy - ys.min())
+    right, bottom = max(0, xs.max() + 1 - ox - w), max(0, ys.max() + 1 - oy - h)
+    size = (top + h + bottom, left + w + right, 4)
+    for n in names:
+        a = np.zeros(size, np.uint8)
+        a[top:top + h, left:left + w] = old[n]
+        i = int(n[-2:])
+        if n.startswith(kind) and i > 0:
+            a = new[i][oy - top:oy - top + size[0], ox - left:ox - left + size[1]]
+        elif n == "hit_00":
+            a[top:top + h, left:left + w] = old["attack_00"]
+        Image.fromarray(a).save(os.path.join(folder, n + ".png"))
+    if left or top:
+        clip_fix.moved(f"{hero}/{weapon}", int(left), int(top))
+    jp = os.path.join(ROOT, "content/hero_swings.json")
+    d = json.load(open(jp))
+    an = d["swings"][hero][weapon]["anchor"]
+    d["swings"][hero][weapon]["anchor"] = [int(an[0] + left), int(an[1] + top)]
+    json.dump(d, open(jp, "w"), indent=1)
+    print("redone", hero, weapon, kind, "grew by", left, top, right, bottom)
+
+
 def palette(paths):
     cols = set()
     for p in paths:
@@ -134,14 +199,23 @@ def snap(a, pal, keep_detached):
     return a
 
 
-def build(hero, weapon, keyp, att, hit):
-    pal = palette([hero_art(hero), os.path.join(ROOT, WEAPON_ART[weapon])])
-    # a few light tones for swing smears
+def dust(f):
+    """No 1-4 pixel islands (tools/battery/art_check.py "dust")."""
+    return clip_fix.dust(f)
+
+
+def white_max(hero):
     global WHITE_MAX
     h0 = np.array(Image.open(hero_art(hero)).convert("RGBA"))
     hb = (h0[..., 3] > 0) & (h0[..., :3].min(-1) > 232)
     lab, n = ndimage.label(hb)
     WHITE_MAX = max(8, int(max(ndimage.sum(hb, lab, range(1, n + 1)), default=0) * 1.5))
+
+
+def build(hero, weapon, keyp, att, hit):
+    pal = palette([hero_art(hero), os.path.join(ROOT, WEAPON_ART[weapon])])
+    white_max(hero)
+    # a few light tones for swing smears
     smear = np.concatenate([pal, np.array([[255, 255, 255], [250, 240, 200]], dtype=np.int32)])
     clips = {}
     for kind, pre in (("attack", att), ("hit", hit)):
@@ -154,14 +228,9 @@ def build(hero, weapon, keyp, att, hit):
             if int((c[..., 3] > 0).sum()) < full * 0.6:
                 clips[kind][i] = clips[kind][i - 1] if i > 0 else clips["attack"][0]
                 print(f"  {kind} {i:02d}: too little left after clean-up, held the frame before")
-    # no 1-4 pixel islands of dust (tools/battery/art_check.py "dust")
     for fr in clips.values():
         for f in fr:
-            lab, n = ndimage.label(f[..., 3] > 0)
-            if n:
-                sizes = ndimage.sum(f[..., 3] > 0, lab, range(1, n + 1))
-                small = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz <= 4])
-                f[small] = 0
+            dust(f)
     allf = clips["attack"] + clips["hit"]
     h, w = allf[0].shape[:2]
     ys, xs = np.nonzero(np.any([f[..., 3] > 0 for f in allf], axis=0))
@@ -188,6 +257,7 @@ def build(hero, weapon, keyp, att, hit):
         "hit": {"frames": 8, "fps": 14}, "anchor": anchor, "body_x": body_x}
     json.dump(d, open(jp, "w"), indent=1)
     print("built", hero, weapon, "size", x1 - x0, y1 - y0, "anchor", anchor, "body_x", body_x)
+    clip_fix.run(hero, weapon)
 
 
 if __name__ == "__main__":
@@ -198,3 +268,5 @@ if __name__ == "__main__":
         anim(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], int(sys.argv[6]) if len(sys.argv) > 6 else 0)
     elif cmd == "build":
         build(*sys.argv[2:7])
+    elif cmd == "redo":
+        redo(*sys.argv[2:6], dry="--dry" in sys.argv)

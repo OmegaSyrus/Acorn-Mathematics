@@ -67,6 +67,27 @@ same pixel resolution and ... a consistent style."
 - Pixie and the Hedley Kow are drawn facing left too (Terrence 2026-12-21:
   they faced away from the hero); both are in `FACES_LEFT` now.
 
+## Hero clips and hand repairs (2026-12-22)
+
+Every hero with every weapon has an attack and a hit clip, 8 frames each, in
+`art/heroes/clips/<hero>/<weapon>/`, listed in `content/hero_swings.json`.
+`tools/art/hero_clips.py` makes them; its header lists the commands.
+
+- **Look at every frame at full size before calling a clip done.** On a small
+  contact sheet the griffin's fifth limb, missing heads and doubled staffs all
+  looked fine.
+- The griffin has four limbs: two hind legs, the yellow front foot, and the
+  brown front leg that holds the weapon. With a one-handed weapon only three
+  feet touch the ground. The shop drawing used to have a fifth, and PixelLab
+  copied it into the key poses.
+- Repairs are kept in `tools/art/clip_fixes.json` and applied by
+  `tools/art/clip_fix.py`: rub out a limb, cut or patch a region, or hold a good
+  frame over a broken one. `hero_clips.py build` applies them again by itself.
+- To animate one clip again from its own ready frame, use `hero_clips.py redo`
+  (about 6 PixelLab generations). Its wording asks for a flinch and "nothing
+  else appears", which gave far fewer bursts over the hero than "a heavy blow
+  lands on the chest".
+
 ## Fight reaction clips (2026-12-21)
 
 Terrence: "animate the enemies on hits and getting hit. Add low health phase
