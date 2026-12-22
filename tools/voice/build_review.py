@@ -118,6 +118,9 @@ SCRIPT = {
 # current recording list, including the old post-duel door recording.
 INACTIVE = {"T14", "P9", "P11", "P12", "D6", "N10", "N11", "H2", "H5", "H6", "F7"}
 CONTEXT = {
+    "K2": "An existing player taps their profile on the player selection screen.",
+    "K3": "The picture choices appear during child setup or an avatar change. Ellwynn invites the child to choose. Tapping a picture plays a tone.",
+    "K4": "During child setup, tapping Next after choosing a picture opens the name screen.",
     "N1": "2 + 3 = ? Only two visible addends. Never used for a red die or multiplication.",
     "N3": "6 − 2 = ? Count back two from six. The red die tells how many to take away.",
     "N4": "Three dice appear. The signs can vary.",

@@ -68,6 +68,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 .actions button{padding:13px 6px}
 #reject{color:var(--rust)}
 #edit{color:var(--blue)}
+#direction{min-height:62px;font-size:16px;margin:5px 0 12px}
 #editor{padding:15px 0 0}
 textarea{width:100%;font-size:18px;border-radius:12px;border:1px solid var(--fine);padding:12px;resize:vertical;margin:8px 0;min-height:100px}
 nav{border-top:1px solid var(--fine);padding-top:15px;margin-top:22px}
@@ -113,6 +114,8 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 <h2 id="script" aria-live="polite" aria-describedby="spoken"></h2>
 <div id="playback"><div class="between"><strong id="source"></strong><audio controls preload="metadata" id="audio"></audio></div><p id="transcript" class="small"></p></div>
 <p class="small" id="target"></p>
+<label for="direction"><strong>Director’s notes</strong> <span class="small">Optional · Never spoken</span></label>
+<textarea id="direction" rows="2" placeholder="Warm and curious. A little slower, with a smile on the last word."></textarea>
 <div class="actions">
 <button class="primary" id="approve">✓ Approve as written</button>
 <button id="edit">✎ Rewrite</button>
@@ -127,7 +130,7 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 </div>
 </article>
 <div class="help small">
-<p><strong>Review only.</strong> Decline to keep an existing clip. Only the words under “Ellwynn’s line” or your confirmed rewrite go into the recording list. Approving an existing line requests a new take. Next leaves it undecided.</p>
+<p><strong>Review only.</strong> Decline to keep an existing clip. Director’s notes save automatically and travel separately from the spoken words. Adding notes leaves your decision unchanged. Approving an existing line requests a new take. Next leaves it undecided.</p>
 <p>Save decisions downloads a JSON file with your progress and recording list. Import it to resume in another browser. Nothing is generated or sent to ElevenLabs.</p>
 </div>
 </section>
@@ -144,13 +147,13 @@ const storeKey="acorn-ellwynn-review-v2";
 const states={pending:"Pending",approved:"Approved",rewritten:"Rewritten",declined:"Declined",draft:"Draft"};
 const icons={pending:"",approved:"✓",rewritten:"✎",declined:"×",draft:"…"};
 const done=s=>["approved","rewritten","declined"].includes(s);
-let decisions={},current=rows[0],visible=[],prior=null;
+let directions={},decisions={},current=rows[0],visible=[],prior=null;
 const status=r=>decisions[r.id]?.status||"pending";
 const result=r=>decisions[r.id]?.text??r.text;
 const tell=t=>$("saved").textContent=t;
 function save(){
   try{
-    localStorage.setItem(storeKey,JSON.stringify({decisions,id:current?.id}));
+    localStorage.setItem(storeKey,JSON.stringify({decisions,directions,id:current?.id}));
     tell("Progress saved in this browser. Download a copy to keep it.");
   }catch{tell("Browser storage unavailable. Save decisions to keep your work.")}
 }
@@ -158,6 +161,8 @@ try{
   const restore=JSON.parse(localStorage.getItem(storeKey));
   if(restore?.decisions){
     for(const r of rows){
+      const direction=restore.directions?.[r.id];
+      if(typeof direction==="string" && direction.trim()) directions[r.id]=direction;
       const d=restore.decisions[r.id];
       if(d?.original===r.text && Object.hasOwn(states,d.status) && typeof d.text==="string") decisions[r.id]=d;
     }
@@ -167,7 +172,7 @@ try{
 }catch{tell("Use Save decisions to keep your work.")}
 $("voice").textContent=voice+"  ·  "+voiceId;
 for(const name of new Set(rows.map(r=>r.group))) $("group").add(new Option(name,name));
-const topics={N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
+const topics={K3:"Picture choices appear",K4:"Name screen opens",N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
 const heading=r=>topics[r.id]?r.id+" · "+topics[r.id]:r.id;
 function matches(r){
   const group=$("group").value, filter=$("filter").value, search=$("search").value.toLowerCase().trim();
@@ -229,6 +234,7 @@ function show(r){
   $("unreviewed").disabled=!visible.some(t=>t!==r&&!done(status(t)));
   $("cue").textContent=heading(r);$("section").textContent=r.group;
   $("state").textContent=states[s];$("state").className=s;
+  $("direction").value=directions[r.id]||"";
   $("when").textContent=r.when;$("note").textContent=r.note;
   $("script").textContent=s==="rewritten"?result(r):r.text;
   $("source").textContent=r.src?"Current recording":"Proposed script · No recording";
@@ -265,6 +271,12 @@ function edit(focus=true){
   $("confirm").disabled=!$("words").value.trim();
   if(focus)$("words").focus();
 }
+$("direction").oninput=()=>{
+  const note=$("direction").value;
+  if(note.trim()) directions[current.id]=note;
+  else delete directions[current.id];
+  save();
+};
 $("words").oninput=()=>{
   const text=$("words").value;
   decisions[current.id]={status:"draft",text,original:current.text};
@@ -290,8 +302,8 @@ $("unreviewed").onclick=()=>{
 $("clear").onclick=$("again").onclick=clearFilters;
 for(const id of ["search","group","filter"]) $(id).oninput=filter;
 function snapshot(){
-  const items=rows.map(r=>({id:r.id,status:status(r),original:r.text,text:result(r),target:r.target,note:r.note}));
-  const recordingList=items.filter(t=>["approved","rewritten"].includes(t.status)).map(({id,text,target})=>({id,text,target}));
+  const items=rows.map(r=>({id:r.id,status:status(r),original:r.text,text:result(r),target:r.target,note:r.note,direction:directions[r.id]||""}));
+  const recordingList=items.filter(t=>["approved","rewritten"].includes(t.status)).map(({id,text,target,direction})=>direction?{id,text,target,direction}:{id,text,target});
   return {format:storeKey,voice,voiceId,items,recordingList};
 }
 $("export").onclick=()=>{
@@ -307,6 +319,7 @@ function imported(doc){
     const r=all.get(t.id);
     if(!r||seen.has(t.id)||t.original!==r.text||!Object.hasOwn(states,t.status)||typeof t.text!=="string"||
       (done(t.status)&&!t.text.trim())||(t.status==="approved"&&t.text!==r.text))throw Error();
+    if(t.direction!==undefined && typeof t.direction!=="string")throw Error();
     seen.add(t.id);
     if(t.status!=="pending")out[t.id]={status:t.status,text:t.text,original:r.text};
   }
@@ -316,8 +329,9 @@ $("file").onchange=async e=>{
   const file=e.target.files[0];e.target.value="";
   if(!file)return;
   try{
-    const out=imported(JSON.parse(await file.text()));
-    if(Object.keys(decisions).length&&!confirm("Replace the current review with the saved copy?")) return;
+    const doc=JSON.parse(await file.text()),out=imported(doc);
+    if((Object.keys(decisions).length||Object.keys(directions).length)&&!confirm("Replace the current review with the saved copy?")) return;
+    directions=Object.fromEntries(doc.items.filter(t=>t.direction?.trim()).map(t=>[t.id,t.direction]));
     decisions=out;current=rows.find(r=>!done(status(r)))||rows[0];clearFilters();save();
   }catch{alert("This file does not match this review. Your decisions are unchanged.")}
 };

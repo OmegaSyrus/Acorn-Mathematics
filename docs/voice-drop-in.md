@@ -17,6 +17,9 @@ Approve a script for recording, edit and approve a rewrite, or decline
 to leave the existing audio alone. **Save decisions** exports a JSON
 file with the complete review and a `recordingList` limited to approvals
 and confirmed rewrites. Drafts and pending takes stay out of that list.
+Use **Director’s notes** on each take to describe tone, emphasis, pauses or pace.
+Notes persist independently of approval. Approved takes carry an optional
+`direction` field alongside `text`. Only `text` contains words to speak.
 **Import decisions** restores the matching review. Keep the exported file
 when moving browsers or rebuilding the checklist. The tool runs offline
 and never generates audio. Check the voice in ElevenLabs before recording.
