@@ -125,22 +125,39 @@ static func _button_texture(size: Vector2, radius: float, col: Color) -> ImageTe
 	var shine := Color(col.lightened(0.45), col.a)
 	var dither := Color(col.darkened(0.06), col.a)
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	for x in w:
-		for y in h:
-			if not _inside_round(x + 0.5, y + 0.5, w, h, rr):
-				continue
-			var edge := not (_inside_round(x - 0.5, y + 0.5, w, h, rr) and _inside_round(x + 1.5, y + 0.5, w, h, rr)
-					and _inside_round(x + 0.5, y - 0.5, w, h, rr) and _inside_round(x + 0.5, y + 1.5, w, h, rr))
-			var c := col
-			if edge:
-				c = rim
-			elif y >= h - 3:
-				c = lip
-			elif y <= 1 or (y == 2 and x > 1 and x < w - 2):
-				c = light
-			elif (x + y * 3) % 7 == 0 and y > 3:
-				c = dither
-			img.set_pixel(x, y, c)
+	# A rounded rectangle has one continuous span per row. Compute its
+	# inset once, then paint the rim and interior in bulk. The rim includes
+	# any pixel with an empty neighbour in the row above or below.
+	var inset := PackedInt32Array()
+	inset.resize(h + 2)
+	inset[0] = w
+	inset[h + 1] = w
+	for y in h:
+		var x := 0
+		while x < w and not _inside_round(x + 0.5, y + 0.5, w, h, rr):
+			x += 1
+		inset[y + 1] = x
+	for y in h:
+		var left := inset[y + 1]
+		if 2 * left >= w:
+			continue
+		img.fill_rect(Rect2i(left, y, w - 2 * left, 1), rim)
+		var start := maxi(left + 1, maxi(inset[y], inset[y + 2]))
+		if 2 * start >= w:
+			continue
+		var c := col
+		if y >= h - 3:
+			c = lip
+		elif y <= 1:
+			c = light
+		img.fill_rect(Rect2i(start, y, w - 2 * start, 1), c)
+		if y == 2 and y < h - 3:
+			var highlight := maxi(2, start)
+			if 2 * highlight < w:
+				img.fill_rect(Rect2i(highlight, y, w - 2 * highlight, 1), light)
+		elif y > 3 and y < h - 3:
+			for x in range(start + posmod(-3 * y - start, 7), w - start, 7):
+				img.set_pixel(x, y, dither)
 	# a little shine near the top left corner
 	var sx := int(rr * 0.7) + 2
 	if w > sx + 4 and h > 8:

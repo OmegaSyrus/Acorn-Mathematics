@@ -28,6 +28,11 @@ const PIPS := {
 }
 
 static var _cache := {}
+# Consecutive faces share the same material. Keep just the most recent
+# unmarked image, separate from the finished textures in _cache.
+static var _base_key := []
+static var _base_image: Image
+static var _base_has_art := false
 
 
 ## The face texture for value 1..6 of a skin; slip = the red subtract die.
@@ -90,9 +95,34 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 	var ring := shade.darkened(0.45)
 	if look.has("ring"):
 		ring = Color(look["ring"])
-	var tex: Image = null
-	if style == "art" and not slip:
-		tex = _art_image(look.get("art", ""))
+	var art := str(look.get("art", "")) if style == "art" and not slip else ""
+	var key := [style, face, shade, art]
+	if key != _base_key:
+		var tex := _art_image(art) if art != "" else null
+		_base_image = _blank_face(style, face, shade, tex)
+		_base_has_art = tex != null
+		_base_key = key
+	var img := _base_image.duplicate() as Image
+	var gleam := pip if light_pips else pip.lightened(0.35)
+	# All pip centres are well inside the rim. Only visit the 2px cells
+	# around each dot, including its optional one-cell outline.
+	var reach := int(PIP_R) + PX
+	for centre: Vector2 in PIPS[value]:
+		var x0 := floori((centre.x - reach) / PX) * PX
+		var y0 := floori((centre.y - reach) / PX) * PX
+		for y in range(y0, int(centre.y) + reach, PX):
+			for x in range(x0, int(centre.x) + reach, PX):
+				var delta := Vector2(x + PX * 0.5, y + PX * 0.5) - centre
+				var d := delta.length()
+				if d <= PIP_R:
+					var shine := delta.x < -2.5 and delta.y < -2.5 and d > 3.0
+					img.fill_rect(Rect2i(x, y, PX, PX), gleam if shine else pip)
+				elif d <= reach and (light_pips or _base_has_art):
+					img.fill_rect(Rect2i(x, y, PX, PX), ring)
+	return img
+
+
+static func _blank_face(style: String, face: Color, shade: Color, tex: Image) -> Image:
 	var px := 1 if tex != null else PX
 	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	var n := SIZE / px
@@ -108,15 +138,6 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 					col = tex.get_pixel(cx, cy)
 				else:
 					col = _material(style, face, shade, p / SIZE, cx, cy)
-				for c in PIPS[value]:
-					var d := p.distance_to(c)
-					if d <= PIP_R:
-						col = pip
-						# a little shine on the upper left of each pip
-						if (p - c).x < -2.5 and (p - c).y < -2.5 and d > 3.0:
-							col = pip.lightened(0.35) if not light_pips else pip
-					elif d <= PIP_R + PX * 1.0 and (light_pips or tex != null):
-						col = ring
 			img.fill_rect(Rect2i(cx * px, cy * px, px, px), col)
 	return img
 
