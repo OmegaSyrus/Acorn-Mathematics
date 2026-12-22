@@ -390,6 +390,396 @@
     ],
     "body_x": 34
    }
+  },
+  "elf_mage": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/elf_mage/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     38,
+     139
+    ],
+    "body_x": 43
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/elf_mage/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     42,
+     156
+    ],
+    "body_x": 43
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/elf_mage/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     42,
+     142
+    ],
+    "body_x": 43
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/elf_mage/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     54,
+     112
+    ],
+    "body_x": 43
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/elf_mage/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     46,
+     143
+    ],
+    "body_x": 43
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/elf_mage/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     40,
+     149
+    ],
+    "body_x": 43
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/elf_mage/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     45,
+     144
+    ],
+    "body_x": 43
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/elf_mage/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     48,
+     120
+    ],
+    "body_x": 43
+   }
+  },
+  "hedgehog": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/hedgehog/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     50,
+     137
+    ],
+    "body_x": 52
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/hedgehog/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     57,
+     131
+    ],
+    "body_x": 52
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/hedgehog/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     54,
+     164
+    ],
+    "body_x": 52
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/hedgehog/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     52,
+     111
+    ],
+    "body_x": 52
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/hedgehog/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     55,
+     143
+    ],
+    "body_x": 52
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/hedgehog/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     53,
+     165
+    ],
+    "body_x": 52
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/hedgehog/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     56,
+     138
+    ],
+    "body_x": 52
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/hedgehog/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     52,
+     138
+    ],
+    "body_x": 52
+   }
+  },
+  "bunny": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/bunny/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     45,
+     140
+    ],
+    "body_x": 36
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/bunny/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     54,
+     141
+    ],
+    "body_x": 36
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/bunny/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     42,
+     151
+    ],
+    "body_x": 36
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/bunny/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     50,
+     106
+    ],
+    "body_x": 36
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/bunny/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     47,
+     145
+    ],
+    "body_x": 36
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/bunny/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     43,
+     151
+    ],
+    "body_x": 36
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/bunny/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     53,
+     152
+    ],
+    "body_x": 36
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/bunny/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     50,
+     138
+    ],
+    "body_x": 36
+   }
   }
  }
 }
