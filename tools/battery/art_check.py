@@ -51,6 +51,9 @@ def kind_of(rel, w, h):
     pips by design) or sprite."""
     if rel.startswith("art/book/"):
         return "book"
+    # Launcher artwork and the native boot screen use their own display grid.
+    if os.path.dirname(rel) == "art/icon":
+        return "branding"
     if os.path.dirname(rel) == "art/dice":
         return "texture"
     words = os.path.splitext(os.path.basename(rel))[0].replace("_", "-").split("-")
@@ -187,6 +190,13 @@ def measure(path):
 
 def hard_problems(rel, m):
     out = []
+    if m["kind"] == "branding":
+        expected = {"icon.png": "512x512", "icon-foreground.png": "432x432",
+                    "icon-background.png": "432x432", "icon-monochrome.png": "432x432",
+                    "splash.png": "960x540"}
+        size = expected.get(os.path.basename(rel))
+        if size and m["size"] != size:
+            out.append("expected %s for %s" % (size, rel))
     if m["scale"] != 1:
         out.append("saved %dx upscaled (one art pixel = %d file pixels)" % (m["scale"], m["scale"]))
     if m["opaque_bg"]:

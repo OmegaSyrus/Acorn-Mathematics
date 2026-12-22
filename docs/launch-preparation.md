@@ -1,37 +1,16 @@
 # Acorn Math launch preparation
 
-**Release candidate 0.75.0 · Android code 96 · package `com.omegasyrus.acornmath`**
+**Follow the [Google Play distribution checklist](google-play-checklist.md) for the current release.** The build and device records below cover 0.75.0, code 96. The tablet now runs 0.78.0, code 99, and main includes 0.79.0, code 100. Preserve the tablet and its data.
 
-**Hold distribution until the release APK has the original signer and passes a clean install and an in-place upgrade.** Release builds use Acorn Arithmetic for Family. Editor and debug builds still use staging. Offline play works without a parent account.
+## Signing and device handoff
 
-## Owner priorities
+The recovered sideload keystore matches the certificate of the installed 0.78.0 APK and the earlier 0.73.0 and 0.25.0 builds. Use the original signer for sideload updates to com.omegasyrus.acornmath. Keep private credentials outside the repository. Play signing and migration are separate decisions.
 
-1. **Recover the original signing environment.** Open the Claude project that built [0.73.0](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/78) and use the request below. Preserve the installation on the tablet and keep secrets out of Git, chat and build attachments.
-2. **Test the parent experience.** Use your own adult test account on the [published parent site](https://omegasyrus.github.io/Acorn-Backend/web/). Try Google and email separately, sign out and sign back in. With the signed candidate, scan a pairing code from a fictional child profile and check a report and a change to a time limit.
-3. **Choose the launch route.** Confirm sideload pilot or Play distribution. Set the support contact, privacy and deletion instructions and data retention schedule. Keep weekly mail off until delivery is configured and tested.
-
-### Request for the previous Android builder
-
-> In the environment that signed Acorn Math 0.73.0, check the release keystore certificate against SHA-256 f51ca04bbc25f722a827422acc745021ffb4dfe4d5348bae46faf4032b8f8783. Report whether it matches and where the build configuration or encrypted backup is managed. Keep the key and passwords private. If it’s missing, stop before signing. Do not generate a replacement.
-
-After confirming the match and completing the phone retest, supply the performance revision `368e0985b05aa32c65c6cd6dd55a6247f03cb99c` to that builder. This revision is local to the release worktree until shared. Use [the build steps below](#build-and-test). Request the signed APK, commit ID, file SHA-256 and signer verification. The older offline snapshot `3d4b85c` predates the production Family integration and device fixes.
-
-The local handoff file `build/acorn-96-368e098.bundle` (SHA-256 `75f8fee402e853b87c79b055d697106257ac1e941a96b1260de894c7270f50a9`) contains the candidate commits since `a5904ae`. Keep it with the project. In a full clone of Acorn-Mathematics with that base commit, verify and import the bundle, then build from a new worktree.
-
-```sh
-git bundle verify /path/to/acorn-96-368e098.bundle
-git fetch /path/to/acorn-96-368e098.bundle HEAD
-git worktree add --detach ../acorn-96 368e0985b05aa32c65c6cd6dd55a6247f03cb99c
-cd ../acorn-96
-```
-
-The public **certificate** fingerprint matches both the archived 0.25.0 APK and the installed 0.73.0 (code 94) base APK on the SM-T227U tablet.
+Public certificate SHA-256
 
 ```text
 f51ca04bbc25f722a827422acc745021ffb4dfe4d5348bae46faf4032b8f8783
 ```
-
-Each APK has a different **file** hash. The signing certificate should stay the same for a sideload upgrade. A prior APK identifies the certificate but does not contain the private signing key. If the original builder no longer has it, check the organization's encrypted backups and any Play Console signing enrollment before deciding how to proceed. Preserve the installed app and its data. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
 
 ## Acorn Grown-ups and parent agents
 
@@ -113,7 +92,7 @@ Rounded buttons now use row fills and dice reuse their unmarked faces. Revision 
 
 **Pending phone retest.** The phone disconnected before the update to `368e098`. Rerun the route, measure active combat, verify music after resuming, and remove only the temporary `com.omegasyrus.acornmath.devicecheck96` app. Repeat the battery and verify the signed release.
 
-## Release checklist## Release checklist
+## Release checklist
 
 | Gate | Evidence to collect | Status |
 |---|---|---|

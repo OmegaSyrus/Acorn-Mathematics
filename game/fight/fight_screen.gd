@@ -960,7 +960,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.05, 0.03, 0.06))
 	var shake := impact.shake(_t)
 	draw_set_transform(shake)
-	# the lava cave arena, 320x180 pixel art drawn at 3x
+	# Fight and treasure backgrounds use the 480x270 grid at 2x.
 	draw_texture_rect(bg_tex, Rect2(0, 0, 960, 540), false)
 	Ambient.room(self, bg_tex.resource_path, _t)  # embers, glints, mist: behind everything
 	if is_boss:
@@ -1002,6 +1002,9 @@ func _draw() -> void:
 	if is_boss and door_alpha < 0.0:
 		# on the floor right of the last shield: the boss fills the space above
 		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - 17.0, w, 34)
+		if box.end.x > _stage_right() - 8.0:
+			# Narrow tablets crop the gutter beside the fourth answer.
+			box = Rect2(380.0 - w / 2.0, 372.0, w, 34)
 	WorldPanel.draw(self, box, world_id, _t, 12.0)
 	_outlined(font, box.position + Vector2(0, 25), name, box.size.x, fs)
 	if shields_shown or revealed:
@@ -1288,7 +1291,12 @@ func _draw_boss() -> void:
 	draw_texture_rect(monster_tex, Rect2((feet - Vector2(size.x / 2.0, size.y)).round(), size), false, tint)
 
 
-## The middle of the boss's body: BOSS_X, or further right for a wide body.
+## Main centers the 960px stage, cropping its sides on narrow tablets.
+func _stage_right() -> float:
+	return 480.0 + get_viewport_rect().size.x * 0.5
+
+
+## Keep the boss anchored on narrow screens so its far side can extend offstage.
 func _boss_x() -> float:
 	if monster_tex == null:
 		return BOSS_X
