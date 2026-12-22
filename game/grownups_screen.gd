@@ -1,6 +1,6 @@
 ## The Grown-ups panel, from the main menu's Grown-ups button (after the
 ## parent PIN). It shows where the child is: their Level, and each world
-## done or not at it. The Level buttons 1 to 6 pick the Level the child
+## done or not at it. The Level buttons 1 to 10 pick the Level the child
 ## plays (Terrence 2026-11-17: a parent changes the Level); picking one
 ## opens it (AreaFlow.pick_level). Worlds inside a Level still open by play;
 ## Debug stays for testing. The child it changes (the one playing now) is
@@ -18,6 +18,7 @@ signal pin
 signal family
 
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
+const M3 := preload("res://game/ui/m3.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const Content := preload("res://logic/core/content.gd")
@@ -31,14 +32,14 @@ const GREEN := Color(0.2, 0.55, 0.3)
 const BACK_RECT := Rect2(120, 20, 140, 60)
 const CHILDREN_RECT := Rect2(530, 20, 150, 60)
 const PIN_RECT := Rect2(690, 20, 150, 60)
-## Family, at the end of the Level row (the Level buttons end at 684).
-const FAMILY_RECT := Rect2(700, 86, 140, 64)
+## Family shares the bottom row with the navigation tip.
+const FAMILY_RECT := Rect2(711, 479, 128, 56)
 const ROW_Y := [160.0, 225.0, 290.0, 355.0, 420.0]
-## The Level buttons, 1 to 6, on the row under the title.
-const LEVEL_X := 240.0
+## The Level buttons, 1 to 10, on the row under the title.
+const LEVEL_X := 219.0
 const LEVEL_Y := 92.0
-const LEVEL_SIZE := Vector2(64, 52)
-const LEVEL_GAP := 12.0
+const LEVEL_SIZE := Vector2(57, 56)
+const LEVEL_GAP := 5.0
 const STATE_RECT := Rect2(560, 0, 200, 56)
 
 var save: Dictionary
@@ -46,6 +47,7 @@ var worlds: Array = []
 var level := 1
 var choice: ChoiceWidget
 ## A parent PIN is set (main.gd passes it; the PIN button says Set or Change).
+var family_enabled := false
 var has_pin := false
 ## The child this panel changes: their nickname and picture (Profiles).
 var child_name := ""
@@ -79,15 +81,18 @@ func _ready() -> void:
 		Look.hero_texture_half(child_picture)  # loaded before _draw
 	choice = ChoiceWidget.new()
 	add_child(choice)
-	var rects := [BACK_RECT, CHILDREN_RECT, PIN_RECT, FAMILY_RECT]
+	var rects := [BACK_RECT, CHILDREN_RECT, PIN_RECT]
+	if family_enabled:
+		rects.append(FAMILY_RECT)
+	var first_level := rects.size()
 	for n in range(1, Content.LEVEL_COUNT + 1):
 		rects.append(level_rect(n))
 	var first := 0
 	while true:
 		choice.present(rects, first)
 		var k: int = await choice.picked
-		if k >= 4:
-			level = k - 3
+		if k >= first_level:
+			level = k - first_level + 1
 			AreaFlow.pick_level(save, level)
 			Beeper.tone(660.0, 0.08)
 			first = k
@@ -111,7 +116,8 @@ func _draw() -> void:
 	_button(font, BACK_RECT, "Back", GREY, 30)
 	_button(font, CHILDREN_RECT, "Children", Color(0.24, 0.3, 0.38), 26)
 	_button(font, PIN_RECT, "Change PIN" if has_pin else "Set PIN", Color(0.24, 0.3, 0.38), 24)
-	_button(font, FAMILY_RECT, "Family", Color(0.2, 0.42, 0.3), 26)
+	if family_enabled:
+		_button(font, FAMILY_RECT, "Family", Color(0.2, 0.42, 0.3), 26)
 	draw_string(font, Vector2(120, LEVEL_Y + 37), "Level", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, INK)
 	for n in range(1, Content.LEVEL_COUNT + 1):
 		var lr := level_rect(n)
@@ -127,8 +133,8 @@ func _draw() -> void:
 		var st := state_of(i)
 		RoundBox.fill(self, r, GREEN if st == "Done" else (GREEN.darkened(0.35) if st == "Next" else GREY), 14.0)
 		draw_string(font, r.position + Vector2(0, 37), st, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, INK)
-	draw_string(font, Vector2(120, 520), "Tap a Level to play it. Worlds open by beating the one before.",
-			HORIZONTAL_ALIGNMENT_LEFT, 720, 18, DIM)
+	draw_string(font, Vector2(120, 520), "Pick a level. Beat a world to open the next one.",
+			HORIZONTAL_ALIGNMENT_LEFT, 580, 18, DIM)
 
 
 ## The title between Back and Children: "Grown-ups", and under it the child
@@ -146,9 +152,7 @@ func _draw_title(font: Font) -> void:
 			x += tex.get_width() + 10
 	var w := 520.0 - x
 	draw_string(font, Vector2(x, 44), "Grown-ups", HORIZONTAL_ALIGNMENT_LEFT, w, 26, GOLD)
-	var size := 24
-	while size > 16 and font.get_string_size(child_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > w:
-		size -= 2
+	var size := M3.name_size(child_name, w)
 	draw_string(font, Vector2(x, 74), child_name, HORIZONTAL_ALIGNMENT_LEFT, w, size, INK)
 
 

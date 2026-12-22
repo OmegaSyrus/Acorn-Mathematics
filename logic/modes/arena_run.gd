@@ -44,7 +44,7 @@ static var _world_of := {}
 
 
 ## pool: the monsters the book holds (Book.arena_monsters); level: the
-## child's Level, 1 to 6; math: ScrollRun.fights_setting(save).
+## child's Level, 1 to 10; math: ScrollRun.fights_setting(save).
 func _init(pool: Array, p_level: int, seed_value: int, math := ScrollRun.FIGHTS_LEVEL) -> void:
 	level = clampi(p_level, 1, Content.LEVEL_COUNT)
 	fight_math = math

@@ -1,6 +1,6 @@
 {
- "version": 2,
- "_note": "The level path (Phase 1 of the ship plan, 2026-11-16): one ladder of 30 steps. Level N is one pass Lava, Crystal, Bog, Mushroom, Space at Level N; beating Space at Level N opens Level N+1 at Lava. \"step\" is the place on the ladder; each step adds one new thing to the step before (\"new\": die, top, take_away, hidden, place, ten, rails, track or mix; \"adds\" says it in words). Level ids never change (Lava 1 = 1, else world x 10 + Level), so saves and play records still line up; only the math under them was re-sorted. Every crossing opens with 3 warm-up guesses at the step before's math and fight (logic/core/content.gd builds them as a 2-stage \"ramp\"; Lava 1 has its own \"warmup\", one die to 3); a step that brings in the rails or the track keeps it off for the warm-up. Moves: draw patterns (constraints pairs, across_ten), hidden or mix (parts are level ids). Fights: grade 1 one die, 2 two-dice sum, 3 die + ? = target, top caps the answers; a monster asks the level's own fight, the same as the crossing's stones and the miniboss duel (Terrence 2026-12-08; the Debug Fights switch can still pick the step before's, monster_fight). zoom 1.0 = the 1x crossing, 0.8 for Lava 1 (6 stones on screen, Terrence 2026-11-17), else half size. Level 1 skill ramp (Terrence 2026-12-13): a level may set \"dice\" (numbers = every die written as its number, no dots), \"rule\" (its miniboss duel's), \"dice_numbers\" (false = dots only), \"shields\" (numbers or dots) and a \"boss\" entry (fight, rule, shields, dice_numbers) that previews the next world's idea; a level's own \"warmup\" replaces the step before's (logic/fight/level_look.gd). Level 1 follows Terrence's Difficulty Ramp sheet (2026-12-13, second pass; replaces the numbers-alone ramp): every world counts pips; a level may set \"miniboss\" {fight} for its miniboss duel; a fight may set \"dice\" (3 or 4 added) and \"die_max\", and a move \"die_max\" (highest face of each die); the Lava boss has \"count_all\" (Ellwynn counts every pip). Level 2 follows the same sheet (Terrence 2026-12-14): green-pip dice (\"dice\", up to \"die_max\") minus one red-pip die (1 to \"red_max\"), answers at least 1; a move or fight with \"red_max\" shows the green and red pips and the black result die after the \"=\" (game/ui/result_dice.gd).",
+ "version": 4,
+ "_note": "Ten levels across five worlds. IDs are stable, including Lava 1 = 1. The manifest maps each ID to its level and world. Level 4 counts on and back. Level 5 keeps dots visible with numerals. Level 6 bridges missing addends and equal dice. Levels 7–10 cover products, missing factors, sharing and mixed facts.",
  "bands": {
   "acorn": {
    "name": "Acorn",
@@ -674,22 +674,34 @@
    "num": 4,
    "name": "Lava 4",
    "band": "sapling",
-   "new": "die",
-   "adds": "four dice, to 12",
+   "new": "count_from",
+   "adds": "Start with one numeral, then count on or back using dots.",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "+++",
-     "++-",
-     "+--",
-     "++++"
+     "++",
+     "+-"
     ],
     "min_answer": 1,
-    "max_answer": 12
+    "max_answer": 9
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 10
+   },
+   "shields": "numbers",
+   "dice": "first",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 10
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 4,
+     "top": 6
+    }
    }
   },
   {
@@ -699,24 +711,37 @@
    "num": 4,
    "name": "Crystal 4",
    "band": "sapling",
-   "new": "top",
-   "adds": "four dice to 14",
+   "new": "count_from",
+   "adds": "Start with one numeral, then count on or back using dots.",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "+++",
-     "++-",
-     "+--",
-     "++++"
+     "++",
+     "+-"
     ],
     "min_answer": 1,
-    "max_answer": 14
+    "max_answer": 12
    },
    "fight": {
     "grade": 2,
     "top": 12
    },
-   "rails": true
+   "rails": true,
+   "shields": "numbers",
+   "dice": "first",
+   "miniboss": {
+    "fight": {
+     "grade": 4,
+     "top": 6
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 3
+    }
+   }
   },
   {
    "id": 34,
@@ -725,8 +750,213 @@
    "num": 4,
    "name": "Bog 4",
    "band": "sapling",
-   "new": "top",
-   "adds": "four dice to 16",
+   "new": "count_from",
+   "adds": "Start with one numeral, then count on or back using dots.",
+   "move": {
+    "draw": "patterns",
+    "patterns": [
+     "++",
+     "+-",
+     "+++"
+    ],
+    "min_answer": 1,
+    "max_answer": 14
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12
+   },
+   "shields": "numbers",
+   "dice": "first",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 4,
+     "top": 6
+    }
+   }
+  },
+  {
+   "id": 44,
+   "step": 19,
+   "world": "mushroom_forest",
+   "num": 4,
+   "name": "Mushroom 4",
+   "band": "sapling",
+   "new": "count_from",
+   "adds": "Start with one numeral, then count on or back using dots.",
+   "move": {
+    "draw": "patterns",
+    "patterns": [
+     "++",
+     "+-",
+     "++-"
+    ],
+    "min_answer": 1,
+    "max_answer": 12
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12
+   },
+   "shields": "numbers",
+   "dice": "first",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 4,
+     "top": 6
+    }
+   }
+  },
+  {
+   "id": 54,
+   "step": 20,
+   "world": "space",
+   "num": 4,
+   "name": "Space 4",
+   "band": "sapling",
+   "new": "count_from",
+   "adds": "Start with one numeral, then count on or back using dots.",
+   "move": {
+    "draw": "patterns",
+    "patterns": [
+     "++",
+     "+-",
+     "+++",
+     "++-"
+    ],
+    "min_answer": 1,
+    "max_answer": 16
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12
+   },
+   "track": true,
+   "shields": "numbers",
+   "dice": "first",
+   "miniboss": {
+    "fight": {
+     "grade": 4,
+     "top": 6
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 3
+    }
+   }
+  },
+  {
+   "id": 15,
+   "step": 21,
+   "world": "lava_caves",
+   "num": 5,
+   "name": "Lava 5",
+   "band": "sapling",
+   "new": "number_dots",
+   "adds": "Read the numerals and tap the visible dots to add or take away.",
+   "move": {
+    "draw": "patterns",
+    "patterns": [
+     "++",
+     "+-",
+     "+++",
+     "++-"
+    ],
+    "min_answer": 1,
+    "max_answer": 12
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12
+   },
+   "shields": "numbers",
+   "dice": "number_dots",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 2,
+     "red_max": 3
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 2,
+     "red_max": 5
+    }
+   }
+  },
+  {
+   "id": 25,
+   "step": 22,
+   "world": "crystal_mines",
+   "num": 5,
+   "name": "Crystal 5",
+   "band": "sapling",
+   "new": "number_dots",
+   "adds": "Read the numerals and tap the visible dots to add or take away.",
+   "move": {
+    "draw": "patterns",
+    "patterns": [
+     "++",
+     "+-",
+     "+++",
+     "++-"
+    ],
+    "min_answer": 1,
+    "max_answer": 14
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12,
+    "dice": 2,
+    "red_max": 4
+   },
+   "rails": true,
+   "shields": "numbers",
+   "dice": "number_dots",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 16,
+     "dice": 3
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 2,
+     "red_max": 5
+    }
+   }
+  },
+  {
+   "id": 35,
+   "step": 23,
+   "world": "bog",
+   "num": 5,
+   "name": "Bog 5",
+   "band": "sapling",
+   "new": "number_dots",
+   "adds": "Read the numerals and tap the visible dots to add or take away.",
    "move": {
     "draw": "patterns",
     "patterns": [
@@ -741,17 +971,35 @@
    "fight": {
     "grade": 2,
     "top": 12
+   },
+   "shields": "numbers",
+   "dice": "number_dots",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "dice": 2,
+     "red_max": 3
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "dice": 3,
+     "red_max": 6
+    }
    }
   },
   {
-   "id": 44,
-   "step": 19,
+   "id": 45,
+   "step": 24,
    "world": "mushroom_forest",
-   "num": 4,
-   "name": "Mushroom 4",
+   "num": 5,
+   "name": "Mushroom 5",
    "band": "sapling",
-   "new": "top",
-   "adds": "four dice to 18 (often a double)",
+   "new": "number_dots",
+   "adds": "Read the numerals and tap the visible dots to add or take away.",
    "move": {
     "draw": "patterns",
     "patterns": [
@@ -766,18 +1014,37 @@
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 12,
+    "dice": 2,
+    "red_max": 4
+   },
+   "shields": "numbers",
+   "dice": "number_dots",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 16,
+     "dice": 3
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "dice": 3,
+     "red_max": 6
+    }
    }
   },
   {
-   "id": 54,
-   "step": 20,
+   "id": 55,
+   "step": 25,
    "world": "space",
-   "num": 4,
-   "name": "Space 4",
+   "num": 5,
+   "name": "Space 5",
    "band": "sapling",
-   "new": "top",
-   "adds": "four dice to 20",
+   "new": "number_dots",
+   "adds": "Read the numerals and tap the visible dots to add or take away.",
    "move": {
     "draw": "patterns",
     "patterns": [
@@ -791,168 +1058,28 @@
    },
    "fight": {
     "grade": 2,
-    "top": 12
+    "top": 12,
+    "dice": 2,
+    "red_max": 4
    },
-   "track": true
-  },
-  {
-   "id": 15,
-   "step": 21,
-   "world": "lava_caves",
-   "num": 5,
-   "name": "Lava 5",
-   "band": "sapling",
-   "new": "hidden",
-   "adds": "the hidden die: find the missing number",
-   "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
+   "track": true,
+   "shields": "numbers",
+   "dice": "number_dots",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 16,
+     "dice": 3
+    }
    },
-   "fight": {
-    "grade": 3,
-    "top": 12
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "dice": 3,
+     "red_max": 6
+    }
    }
-  },
-  {
-   "id": 25,
-   "step": 22,
-   "world": "crystal_mines",
-   "num": 5,
-   "name": "Crystal 5",
-   "band": "sapling",
-   "new": "take_away",
-   "adds": "a hidden take-away die",
-   "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
-     ],
-     [
-      "+-",
-      "last"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
-   },
-   "fight": {
-    "grade": 3,
-    "top": 12
-   },
-   "rails": true
-  },
-  {
-   "id": 35,
-   "step": 23,
-   "world": "bog",
-   "num": 5,
-   "name": "Bog 5",
-   "band": "sapling",
-   "new": "die",
-   "adds": "a hidden die among three",
-   "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
-     ],
-     [
-      "+-",
-      "last"
-     ],
-     [
-      "+++",
-      "last"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
-   },
-   "fight": {
-    "grade": 3,
-    "top": 12
-   }
-  },
-  {
-   "id": 45,
-   "step": 24,
-   "world": "mushroom_forest",
-   "num": 5,
-   "name": "Mushroom 5",
-   "band": "sapling",
-   "new": "place",
-   "adds": "the hidden die can be any of the three",
-   "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
-     ],
-     [
-      "+-",
-      "last"
-     ],
-     [
-      "+++",
-      "any"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
-   },
-   "fight": {
-    "grade": 3,
-    "top": 12
-   }
-  },
-  {
-   "id": 55,
-   "step": 25,
-   "world": "space",
-   "num": 5,
-   "name": "Space 5",
-   "band": "sapling",
-   "new": "die",
-   "adds": "a hidden die among four",
-   "move": {
-    "draw": "hidden",
-    "options": [
-     [
-      "++",
-      "last"
-     ],
-     [
-      "+-",
-      "last"
-     ],
-     [
-      "+++",
-      "any"
-     ],
-     [
-      "++++",
-      "any"
-     ]
-    ],
-    "min_answer": 1,
-    "max_answer": 6
-   },
-   "fight": {
-    "grade": 3,
-    "top": 12
-   },
-   "track": true
   },
   {
    "id": 16,
@@ -960,22 +1087,25 @@
    "world": "lava_caves",
    "num": 6,
    "name": "Lava 6",
-   "band": "oak",
-   "new": "ten",
-   "adds": "take away across ten",
+   "band": "sapling",
+   "new": "hidden",
+   "adds": "Find the missing die.",
    "move": {
-    "draw": "patterns",
-    "patterns": [
-     "++-"
+    "draw": "hidden",
+    "options": [
+     [
+      "++",
+      "last"
+     ]
     ],
     "min_answer": 1,
-    "max_answer": 9,
-    "constraint": "across_ten"
+    "max_answer": 6
    },
    "fight": {
-    "grade": 2,
-    "top": 12
-   }
+    "grade": 3,
+    "top": 6
+   },
+   "shields": "numbers"
   },
   {
    "id": 26,
@@ -983,24 +1113,30 @@
    "world": "crystal_mines",
    "num": 6,
    "name": "Crystal 6",
-   "band": "oak",
-   "new": "die",
-   "adds": "across ten with four dice",
+   "band": "sapling",
+   "new": "place",
+   "adds": "Find the missing die.",
    "move": {
-    "draw": "patterns",
-    "patterns": [
-     "++-",
-     "+++-"
+    "draw": "hidden",
+    "options": [
+     [
+      "++",
+      "any"
+     ],
+     [
+      "+-",
+      "last"
+     ]
     ],
     "min_answer": 1,
-    "max_answer": 9,
-    "constraint": "across_ten"
+    "max_answer": 6
    },
    "fight": {
-    "grade": 2,
-    "top": 12
+    "grade": 3,
+    "top": 6
    },
-   "rails": true
+   "rails": true,
+   "shields": "numbers"
   },
   {
    "id": 36,
@@ -1008,24 +1144,25 @@
    "world": "bog",
    "num": 6,
    "name": "Bog 6",
-   "band": "oak",
-   "new": "take_away",
-   "adds": "across ten with two take-aways",
+   "band": "sapling",
+   "new": "equal",
+   "adds": "Add matching dice.",
    "move": {
     "draw": "patterns",
     "patterns": [
-     "++-",
-     "+++-",
-     "++--"
+     "++"
     ],
-    "min_answer": 1,
-    "max_answer": 9,
-    "constraint": "across_ten"
+    "constraint": "equal",
+    "min_answer": 2,
+    "max_answer": 12
    },
    "fight": {
     "grade": 2,
-    "top": 12
-   }
+    "top": 12,
+    "dice": 2,
+    "matching": true
+   },
+   "shields": "numbers"
   },
   {
    "id": 46,
@@ -1033,22 +1170,25 @@
    "world": "mushroom_forest",
    "num": 6,
    "name": "Mushroom 6",
-   "band": "oak",
-   "new": "mix",
-   "adds": "mixed: adding to 20 and across ten",
+   "band": "sapling",
+   "new": "equal",
+   "adds": "Add matching dice.",
    "move": {
-    "draw": "mix",
-    "parts": [
-     54,
-     36
+    "draw": "patterns",
+    "patterns": [
+     "+++"
     ],
-    "min_answer": 1,
-    "max_answer": 20
+    "constraint": "equal",
+    "min_answer": 3,
+    "max_answer": 18
    },
    "fight": {
-    "grade": 3,
-    "top": 12
-   }
+    "grade": 2,
+    "top": 18,
+    "dice": 3,
+    "matching": true
+   },
+   "shields": "numbers"
   },
   {
    "id": 56,
@@ -1056,24 +1196,1363 @@
    "world": "space",
    "num": 6,
    "name": "Space 6",
-   "band": "oak",
-   "new": "mix",
-   "adds": "everything mixed",
+   "band": "sapling",
+   "new": "equal",
+   "adds": "Add matching dice.",
    "move": {
-    "draw": "mix",
-    "parts": [
-     54,
-     55,
-     36
+    "draw": "patterns",
+    "patterns": [
+     "++++"
     ],
-    "min_answer": 1,
-    "max_answer": 20
+    "constraint": "equal",
+    "min_answer": 4,
+    "max_answer": 24
    },
    "fight": {
-    "grade": 3,
-    "top": 12
+    "grade": 2,
+    "top": 24,
+    "dice": 4,
+    "matching": true
    },
-   "track": true
+   "track": true,
+   "shields": "numbers"
+  },
+  {
+   "id": 17,
+   "step": 31,
+   "world": "lava_caves",
+   "num": 7,
+   "name": "Lava 7",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Matching dice and multiplication.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12,
+     "dots": true,
+     "equal": true
+    },
+    "max_answer": 12
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12,
+     "dots": true,
+     "equal": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       3,
+       3
+      ],
+      "limit": 18,
+      "dots": true,
+      "equal": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 18,
+      "dots": true,
+      "equal": true
+     }
+    }
+   }
+  },
+  {
+   "id": 27,
+   "step": 32,
+   "world": "crystal_mines",
+   "num": 7,
+   "name": "Crystal 7",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Matching dice and multiplication.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12,
+     "dots": true,
+     "equal": false
+    },
+    "max_answer": 12
+   },
+   "fight": {
+    "grade": 2,
+    "top": 12,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 12,
+     "dots": true,
+     "equal": false
+    }
+   },
+   "rails": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       2
+      ],
+      "limit": 12,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 12,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       2
+      ],
+      "limit": 12,
+      "dots": true
+     }
+    }
+   }
+  },
+  {
+   "id": 37,
+   "step": 33,
+   "world": "bog",
+   "num": 7,
+   "name": "Bog 7",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Matching dice and multiplication.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 18,
+     "dots": true,
+     "equal": true
+    },
+    "max_answer": 18
+   },
+   "fight": {
+    "grade": 2,
+    "top": 18,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 18,
+     "dots": true,
+     "equal": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       3,
+       3
+      ],
+      "limit": 18,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 18,
+      "dots": true
+     }
+    }
+   }
+  },
+  {
+   "id": 47,
+   "step": 34,
+   "world": "mushroom_forest",
+   "num": 7,
+   "name": "Mushroom 7",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Matching dice and multiplication.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 18,
+     "dots": true,
+     "equal": false
+    },
+    "max_answer": 18
+   },
+   "fight": {
+    "grade": 2,
+    "top": 18,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 18,
+     "dots": true,
+     "equal": false
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       3,
+       3
+      ],
+      "limit": 18,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 18,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 18,
+      "dots": false
+     }
+    }
+   }
+  },
+  {
+   "id": 57,
+   "step": 35,
+   "world": "space",
+   "num": 7,
+   "name": "Space 7",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Matching dice and multiplication.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24,
+     "dots": true,
+     "equal": true
+    },
+    "max_answer": 24
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24,
+     "dots": true,
+     "equal": true
+    }
+   },
+   "track": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       4,
+       4
+      ],
+      "limit": 24,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24,
+      "dots": false
+     }
+    }
+   }
+  },
+  {
+   "id": 18,
+   "step": 36,
+   "world": "lava_caves",
+   "num": 8,
+   "name": "Lava 8",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Products and missing factors.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24
+    },
+    "max_answer": 24
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24
+     }
+    }
+   }
+  },
+  {
+   "id": 28,
+   "step": 37,
+   "world": "crystal_mines",
+   "num": 8,
+   "name": "Crystal 8",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Products and missing factors.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 24
+    },
+    "max_answer": 24
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 24
+    }
+   },
+   "rails": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24,
+      "swap": true
+     }
+    }
+   }
+  },
+  {
+   "id": 38,
+   "step": 38,
+   "world": "bog",
+   "num": 8,
+   "name": "Bog 8",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Products and missing factors.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "mul",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24
+    },
+    "max_answer": 24
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "mul",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "mul",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24
+     }
+    }
+   }
+  },
+  {
+   "id": 48,
+   "step": 39,
+   "world": "mushroom_forest",
+   "num": 8,
+   "name": "Mushroom 8",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Products and missing factors.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "factor",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "factor",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 24
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24
+     }
+    }
+   }
+  },
+  {
+   "id": 58,
+   "step": 40,
+   "world": "space",
+   "num": 8,
+   "name": "Space 8",
+   "band": "oak",
+   "new": "multiply",
+   "adds": "Products and missing factors.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "factor",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "factor",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24
+    }
+   },
+   "track": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "factor",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24
+     }
+    }
+   }
+  },
+  {
+   "id": 19,
+   "step": 41,
+   "world": "lava_caves",
+   "num": 9,
+   "name": "Lava 9",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Share a total into equal groups.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 24,
+     "dots": true
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      2
+     ],
+     "limit": 24,
+     "dots": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       2
+      ],
+      "limit": 24,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       2
+      ],
+      "limit": 24,
+      "dots": true
+     }
+    }
+   }
+  },
+  {
+   "id": 29,
+   "step": 42,
+   "world": "crystal_mines",
+   "num": 9,
+   "name": "Crystal 9",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Share a total into equal groups.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 24,
+     "dots": true
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "div",
+     "groups": [
+      3,
+      3
+     ],
+     "limit": 24,
+     "dots": true
+    }
+   },
+   "rails": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       3,
+       3
+      ],
+      "limit": 24,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 24,
+      "dots": false
+     }
+    }
+   }
+  },
+  {
+   "id": 39,
+   "step": 43,
+   "world": "bog",
+   "num": 9,
+   "name": "Bog 9",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Share a total into equal groups.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24,
+     "dots": true
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "div",
+     "groups": [
+      4,
+      4
+     ],
+     "limit": 24,
+     "dots": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       4,
+       4
+      ],
+      "limit": 24,
+      "dots": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24,
+      "dots": false
+     }
+    }
+   }
+  },
+  {
+   "id": 49,
+   "step": 44,
+   "world": "mushroom_forest",
+   "num": 9,
+   "name": "Mushroom 9",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Share a total into equal groups.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 24,
+     "dots": true
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "div",
+     "groups": [
+      5,
+      5
+     ],
+     "limit": 24,
+     "dots": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       5,
+       5
+      ],
+      "limit": 24,
+      "dots": false
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24,
+      "dots": false
+     }
+    }
+   }
+  },
+  {
+   "id": 59,
+   "step": 45,
+   "world": "space",
+   "num": 9,
+   "name": "Space 9",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Share a total into equal groups.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24,
+     "dots": true
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 6,
+    "fact": {
+     "op": "div",
+     "groups": [
+      6,
+      6
+     ],
+     "limit": 24,
+     "dots": true
+    }
+   },
+   "track": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       6,
+       6
+      ],
+      "limit": 24,
+      "dots": false
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 6,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24,
+      "dots": false
+     }
+    }
+   }
+  },
+  {
+   "id": 20,
+   "step": 46,
+   "world": "lava_caves",
+   "num": 10,
+   "name": "Lava 10",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Exact division and mixed multiplication and division.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      3
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      3
+     ],
+     "limit": 24,
+     "alternate": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       3
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   }
+  },
+  {
+   "id": 30,
+   "step": 47,
+   "world": "crystal_mines",
+   "num": 10,
+   "name": "Crystal 10",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Exact division and mixed multiplication and division.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      4
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      4
+     ],
+     "limit": 24,
+     "alternate": true
+    }
+   },
+   "rails": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       4
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   }
+  },
+  {
+   "id": 40,
+   "step": 48,
+   "world": "bog",
+   "num": 10,
+   "name": "Bog 10",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Exact division and mixed multiplication and division.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      5
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      5
+     ],
+     "limit": 24,
+     "alternate": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       5
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   }
+  },
+  {
+   "id": 50,
+   "step": 49,
+   "world": "mushroom_forest",
+   "num": 10,
+   "name": "Mushroom 10",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Exact division and mixed multiplication and division.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      6
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      6
+     ],
+     "limit": 24,
+     "alternate": true
+    }
+   },
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   }
+  },
+  {
+   "id": 60,
+   "step": 50,
+   "world": "space",
+   "num": 10,
+   "name": "Space 10",
+   "band": "oak",
+   "new": "divide",
+   "adds": "Exact division and mixed multiplication and division.",
+   "move": {
+    "draw": "fact",
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      6
+     ],
+     "limit": 24
+    },
+    "max_answer": 6
+   },
+   "fight": {
+    "grade": 2,
+    "top": 24,
+    "fact": {
+     "op": "div",
+     "groups": [
+      2,
+      6
+     ],
+     "limit": 24,
+     "alternate": true
+    }
+   },
+   "track": true,
+   "shields": "numbers",
+   "miniboss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24,
+      "alternate": true
+     }
+    }
+   },
+   "boss": {
+    "fight": {
+     "grade": 2,
+     "top": 24,
+     "fact": {
+      "op": "div",
+      "groups": [
+       2,
+       6
+      ],
+      "limit": 24,
+      "alternate": true,
+      "related": true
+     }
+    }
+   }
   }
  ]
 }

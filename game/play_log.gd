@@ -19,6 +19,7 @@
 ## content versions, and a skill id on every answer (logic/core/skills.gd).
 extends RefCounted
 
+const Facts := preload("res://logic/core/facts.gd")
 const Attack := preload("res://logic/fight/attack.gd")
 const BuildInfo := preload("res://logic/core/build_info.gd")
 const Skills := preload("res://logic/core/skills.gd")
@@ -147,6 +148,8 @@ static func to_line(entry: Dictionary) -> String:
 ## A crossing roll (ScrollRun / LevelGen / MoveGen problem): "3 + 2 = ?", or
 ## "3 + ? = 5" when one die lies face down.
 static func stone_shown(problem: Dictionary) -> Dictionary:
+	if problem.has("groups"):
+		return _fact_shown(problem, problem.choices)
 	var dice: Array = problem.get("dice", [])
 	var op := str(problem.get("op", "add"))
 	var signs := str(problem.get("signs", "+" + ("-" if op == "sub" else "+")))
@@ -157,6 +160,10 @@ static func stone_shown(problem: Dictionary) -> Dictionary:
 			q += " %s " % (signs[i] if i < signs.length() else "+")
 		q += "?" if i == hidden else str(dice[i])
 	q += " = " + (str(problem.get("total", "?")) if hidden >= 0 else "?")
+	if dice.size() == 1 and hidden < 0:
+		op = "count"
+	elif signs.contains("-"):
+		op = "sub"
 	var out := {"q": q, "op": op, "dice": dice.duplicate()}
 	if hidden >= 0:
 		out["hidden"] = hidden
@@ -164,16 +171,27 @@ static func stone_shown(problem: Dictionary) -> Dictionary:
 	return out
 
 
+static func _fact_shown(p: Dictionary, choices: Array) -> Dictionary:
+	return {"op": p.op, "q": " ".join(Facts.terms(p)), "dice": p.dice.duplicate(),
+			"choices": choices.duplicate()}
+
+
 ## A fight or duel swing (Attack): one die to count, two to add, die + ? =
 ## target, or a move die minus a slip die.
 static func fight_shown(attack, phase: String) -> Dictionary:
+	if attack.kind == Attack.Kind.FACT:
+		return _fact_shown(attack.fact, attack.choices).merged({"phase": phase})
 	var d: Array = Array(attack.dice)
 	var q := ""
 	match attack.kind:
 		Attack.Kind.ONE_DIE:
 			q = "count %d" % d[0]
-		Attack.Kind.TWO_DICE:
-			q = "%d + %d = ?" % [d[0], d[1]]
+		Attack.Kind.TWO_DICE, Attack.Kind.PLUS_MINUS:
+			q = str(d[0])
+			for i in range(1, d.size()):
+				var red: bool = attack.kind == Attack.Kind.PLUS_MINUS and i == d.size() - 1
+				q += (" - " if red else " + ") + str(d[i])
+			q += " = ?"
 		Attack.Kind.DIE_AND_TARGET:
 			q = "%d + ? = %d" % [d[0], attack.target]
 		Attack.Kind.MOVE_AND_SLIP:

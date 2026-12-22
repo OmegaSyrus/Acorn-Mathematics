@@ -3,14 +3,14 @@
 ## and mid-crossing miniboss duel, the door, the boss duel and back to the
 ## world map, and checks every step on the way.
 ##   godot --headless --path . res://tools/battery/playthrough.tscn -- \
-##       --worlds=0,1,2,3,4 --levels=1,2,3,4,5,6 --mode=right [--speed=10]
+##       --worlds=0,1,2,3,4 --levels=1,2,3,4,5,6,7,8,9,10 --mode=right [--speed=10]
 ## (tools/battery/run_battery.py runs the whole matrix in parallel.)
 ##
 ## --mode=right   every stone, shield and boss answer right.
 ## --mode=mixed   about one answer in five wrong (seeded), so wrong-answer
 ##                paths, slip-backs and Ellwynn's answer lines run too.
 ## --mode=lose    the first crossing attempt answers wrong until the run
-##                restarts, the miniboss and the boss are each lost once
+##                restarts. Repeat after the flag. Lose each duel once
 ##                ("Try again"), then everything right.
 ##
 ## Menus and the world map are tapped with real touch events; the crossing
@@ -27,10 +27,12 @@
 ##    the door opens the world's boss duel, the boss win returns to the
 ##    world map, the world is marked beaten at that Level, its bucket paid,
 ##    and the save on disk matches the one in memory.
-##  - lose mode: the failed attempt restarts at the first stone, the lost
-##    miniboss and boss show "Try again" and the retry plays.
+##  - lose mode: restart at the first stone before the miniboss, at the
+##    flag afterwards. Both lost duels show "Try again" and the retry plays.
 ##  - no engine or script error is printed anywhere along the way.
 extends Node
+
+const Finish := preload("res://tools/battery/finish.gd")
 
 const MainScene := preload("res://scenes/main.tscn")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
@@ -100,7 +102,7 @@ func _ready() -> void:
 	errors.report("      ")
 	print("BATTERY playthrough %s: %d checks, %d failed, %d warnings" % [mode, checks, failures, warnings])
 	Engine.time_scale = 1.0
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 func _process(delta: float) -> void:
@@ -139,6 +141,7 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 	# --- play until the world map comes back -------------------------------
 	var seen := {"fight": 0, "miniboss": 0, "boss": 0, "restart": 0, "retry": 0, "stones": 0}
 	var lose_crossing := mode == "lose"
+	var lose_checkpoint := mode == "lose"
 	var lose_duel := mode == "lose"
 	var lose_boss := mode == "lose"
 	var mini_id := ""
@@ -186,6 +189,12 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 				mini_id = f.fight.monster_id
 				_check_once("in_crossing", f.in_crossing, "%s: the miniboss duel is mid-crossing" % _tag)
 			_check_attack(a, kind)
+			if lv == 5:
+				for d in f.dice:
+					if d.visible:
+						_soft(d.countable and d.cover == "", "Level 5 fight keeps tappable dots")
+			if not a.fact.is_empty():
+				await _check_groups(f.fact_tray, a.fact, kind)
 			var pick: int = a.answer_index
 			var go_wrong := false
 			if kind == "boss" and lose_boss:
@@ -208,10 +217,13 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 		_run_len = run.length()
 		_check_run(run)
 		if run.attempt != last_attempt:
-			_check(run.pos == 0, "%s: a restart starts at the first stone (pos %d)" % [_tag, run.pos])
+			_check(run.pos == run.checkpoint(), "%s: restart at checkpoint or start (pos %d)" % [_tag, run.pos])
 			seen["restart"] += 1
 			last_attempt = run.attempt
 			lose_crossing = false
+			if run.pos > 0:
+				lose_checkpoint = false
+				_check(run.rolls == run.space_at(run.pos).after and run.hurt, _tag + ": resumed at beaten miniboss")
 		if s.tray_waiting:
 			_step()
 			s.rolled.emit()
@@ -220,10 +232,16 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 			if key != last_stone:
 				last_stone = key
 				_check_problem(run.problem)
+				if lv == 5:
+					for d in s.dice:
+						if d.visible:
+							_soft(d.countable and d.cover == "", "Level 5 stone keeps tappable dots")
+				if run.problem.has("groups"):
+					await _check_groups(s.fact_tray, run.problem, "stone")
 				seen["stones"] += 1
 			var n: int = run.problem["choices"].size()
 			var pick: int = run.problem["answer_index"]
-			if (lose_crossing or (mode == "mixed" and rng.randf() < 0.2)) and n > 1:
+			if (lose_crossing or (lose_checkpoint and run.checkpoint() > 0) or (mode == "mixed" and rng.randf() < 0.2)) and n > 1:
 				pick = (pick + 1) % n
 			_step()
 			s.choice._pick(pick)
@@ -243,7 +261,8 @@ func _play_world(wi: int, lv: int, world: Dictionary) -> void:
 	if before >= 0:
 		_check(Store.balance(main.save, cur) > before, "%s: the boss paid the %s bucket (%d -> %d)" % [_tag, cur, before, Store.balance(main.save, cur)])
 	if mode == "lose":
-		_check(seen["restart"] >= 1, "%s: the wrong first attempt restarted the crossing" % _tag)
+		_check(not lose_checkpoint, _tag + ": exhausted hearts after checkpoint")
+		_check(seen["restart"] >= 2, "%s: the wrong first attempt restarted the crossing" % _tag)
 		_check(seen["retry"] >= 2, "%s: lost miniboss and boss offered Try again (%d)" % [_tag, seen["retry"]])
 	var disk := SaveStore.read()
 	_check(AreaFlow.world_beaten(disk, world_id, lv), "%s: the save on disk has the win" % _tag)
@@ -270,6 +289,26 @@ func _count_fight(f: FightScreen, seen: Dictionary, kind: String) -> void:
 		return
 	_fight_ids[id] = true
 	seen[kind] += 1
+
+
+## Once per kind of question in each world, touch the live hint and count
+## a group. Subsequent questions must start with fresh dots and no answer.
+var _group_checks := {}
+
+
+func _check_groups(tray, p: Dictionary, kind: String) -> void:
+	_soft(tray.is_visible_in_tree() and tray.ready_to_count and tray.problem == p, "fact question visible")
+	_soft(tray.groups_visible == p.dots and not tray.answered and tray.lit == 0, "fresh hint")
+	var key := "%s %s %s" % [_tag, kind, p.op]
+	if _group_checks.has(key):
+		return
+	_group_checks[key] = true
+	var at: Vector2 = tray.HINT.get_center()
+	if not tray.groups_visible:
+		await _tap(tray, at)
+		_check(tray.groups_visible, key + " shows equal groups on tap")
+	await _tap(tray, at)
+	_check(tray.lit == 1 and not tray.answered, key + " counts without choosing")
 
 
 func _check_problem(p: Dictionary) -> void:

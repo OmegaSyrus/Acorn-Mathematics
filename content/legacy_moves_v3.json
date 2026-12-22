@@ -1,0 +1,183 @@
+{
+ "14": {
+  "draw": "patterns",
+  "patterns": [
+   "+++",
+   "++-",
+   "+--",
+   "++++"
+  ],
+  "min_answer": 1,
+  "max_answer": 12
+ },
+ "24": {
+  "draw": "patterns",
+  "patterns": [
+   "+++",
+   "++-",
+   "+--",
+   "++++"
+  ],
+  "min_answer": 1,
+  "max_answer": 14
+ },
+ "34": {
+  "draw": "patterns",
+  "patterns": [
+   "+++",
+   "++-",
+   "+--",
+   "++++"
+  ],
+  "min_answer": 1,
+  "max_answer": 16
+ },
+ "44": {
+  "draw": "patterns",
+  "patterns": [
+   "+++",
+   "++-",
+   "+--",
+   "++++"
+  ],
+  "min_answer": 1,
+  "max_answer": 18,
+  "constraint": "pairs"
+ },
+ "54": {
+  "draw": "patterns",
+  "patterns": [
+   "+++",
+   "++-",
+   "+--",
+   "++++"
+  ],
+  "min_answer": 1,
+  "max_answer": 20
+ },
+ "15": {
+  "draw": "fact",
+  "fact": {
+   "op": "mul",
+   "groups": [
+    2,
+    2
+   ],
+   "limit": 12,
+   "dots": true,
+   "equal": true
+  },
+  "max_answer": 12
+ },
+ "25": {
+  "draw": "fact",
+  "fact": {
+   "op": "mul",
+   "groups": [
+    2,
+    2
+   ],
+   "limit": 12,
+   "dots": true
+  },
+  "max_answer": 12
+ },
+ "35": {
+  "draw": "fact",
+  "fact": {
+   "op": "mul",
+   "groups": [
+    4,
+    4
+   ],
+   "limit": 24,
+   "dots": true,
+   "equal": true
+  },
+  "max_answer": 24
+ },
+ "45": {
+  "draw": "fact",
+  "fact": {
+   "op": "mul",
+   "groups": [
+    5,
+    5
+   ],
+   "limit": 20
+  },
+  "max_answer": 20
+ },
+ "55": {
+  "draw": "fact",
+  "fact": {
+   "op": "mul",
+   "groups": [
+    6,
+    6
+   ],
+   "limit": 24
+  },
+  "max_answer": 24
+ },
+ "16": {
+  "draw": "fact",
+  "fact": {
+   "op": "factor",
+   "groups": [
+    2,
+    2
+   ],
+   "limit": 12
+  },
+  "max_answer": 6
+ },
+ "26": {
+  "draw": "fact",
+  "fact": {
+   "op": "factor",
+   "groups": [
+    3,
+    3
+   ],
+   "limit": 18
+  },
+  "max_answer": 6
+ },
+ "36": {
+  "draw": "fact",
+  "fact": {
+   "op": "factor",
+   "groups": [
+    4,
+    4
+   ],
+   "limit": 24
+  },
+  "max_answer": 6
+ },
+ "46": {
+  "draw": "fact",
+  "fact": {
+   "op": "div",
+   "groups": [
+    5,
+    5
+   ],
+   "limit": 20
+  },
+  "max_answer": 6
+ },
+ "56": {
+  "draw": "fact",
+  "fact": {
+   "op": "div",
+   "groups": [
+    6,
+    6
+   ],
+   "limit": 24
+  },
+  "max_answer": 6
+ }
+}

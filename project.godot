@@ -9,10 +9,16 @@ config/name="Acorn Mathematics (graybox)"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://art/icon/icon.png"
+boot_splash/image="res://art/icon/splash.png"
+boot_splash/bg_color=Color(0.095, 0.055, 0.14, 1)
+boot_splash/fullsize=true
+boot_splash/use_filter=true
 config/quit_on_go_back=false
 
 [acorn_family]
 
+production_url="https://xwwjnwnegrdapqkwkfbf.supabase.co/functions/v1/api/v1"
+publishable_key="sb_publishable_NxPMlx5eq8c9_rjsiZYsIA_TQdug8ao"
 base_url="https://maphrtpqbqmjfmhgqonq.supabase.co/functions/v1/api/v1"
 
 [autoload]

@@ -31,10 +31,10 @@ const CARD := Vector2(136, 226)
 const CARD_Y := 104.0
 const CARD_STEP := 144.0
 const PIC := Vector2(128, 178)  # the window a fighter shows in
-## The boss strip: the boss's face, then its six trophies.
+## The boss strip: the boss's face, then its ten trophies.
 const STRIP := Rect2(124, 342, 712, 186)
 const FACE_WIN := Vector2(200, 166)
-const LEVELS := 6
+const LEVELS := Content.LEVEL_COUNT
 ## Where each boss's face sits in its art (art pixels), for its window.
 const FACE_AT := {
 	"lava_caves": Vector2(120, 200),
@@ -311,8 +311,8 @@ func _draw_boss_strip(font: Font, w: Dictionary) -> void:
 		var q := Vector2(win.position.x, win.get_center().y + 22)
 		draw_string_outline(font, q, "?", HORIZONTAL_ALIGNMENT_CENTER, win.size.x, 64, 10, DARK)
 		draw_string(font, q, "?", HORIZONTAL_ALIGNMENT_CENTER, win.size.x, 64, Color(0.75, 0.72, 0.78))
-	# a trophy per Level, four units to an art pixel so they read from afar
-	var scale := 4
+	# a trophy per Level, three units per pixel to fit the ten cups
+	var scale := 3
 	var ts := Trophy.size(scale)
 	var x0 := win.end.x + 18.0
 	var step := (STRIP.end.x - 12.0 - x0 - ts.x) / (LEVELS - 1)

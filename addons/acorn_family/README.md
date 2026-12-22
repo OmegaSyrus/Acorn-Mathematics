@@ -100,17 +100,24 @@ and set `Family.counting` off on screens that are not play.
 
 ## Pointing at staging or production
 
-One setting, in this order:
+For editor and debug builds the order is
 
 1. the environment variable `ACORN_FAMILY_URL` (desktop runs, the e2e script),
 2. the project setting `acorn_family/base_url` in `project.godot`,
 3. `FamilyConfig.DEFAULT_BASE_URL`, staging:
    `https://maphrtpqbqmjfmhgqonq.supabase.co/functions/v1/api/v1`.
 
-For a production build, set `acorn_family/base_url` to the production `/v1`
-address (`https://api.<domain>/v1` once the domain exists). A token belongs
-to the server it was made on, so switching a tablet's build between staging
-and production means pairing again.
+Release builds use only `acorn_family/production_url`. This candidate targets
+[Acorn Arithmetic](https://supabase.com/dashboard/project/xwwjnwnegrdapqkwkfbf)
+in Oregon. Clearing that field creates an offline release. The debug URL and
+desktop override never select a release server. A token belongs to one server,
+so a tablet moving from staging to production starts unpaired.
+
+When a paired tablet receives a channel from the authenticated profiles API,
+it joins that random topic through the production project's public key. The
+only supported notification is an empty request to refresh. Settings are
+always fetched via the device API. The socket closes on pause or unlink, and
+normal sync continues if Realtime is unavailable.
 
 ## Testing
 

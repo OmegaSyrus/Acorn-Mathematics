@@ -8,6 +8,8 @@
 ##       res://tools/first_turn_check/first_turn_check.tscn -- --out=/tmp/first_turn
 extends Node2D
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
@@ -35,7 +37,7 @@ func _ready() -> void:
 	await _first_fight()
 	await _first_duel()
 	print("first turn check: %s" % ("ok" if failures == 0 else "%d failed" % failures))
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 func _new_child_crossing() -> void:
@@ -60,6 +62,8 @@ func _new_child_crossing() -> void:
 	await _tap(s.choice, s.choice._rect(right).get_center())
 	await _wait(0.50)
 	_check(s.tutor.is_on("T5"), "a stone selected: Go (T5)")
+	# The recorded count has priority. Wait for the queued line to start.
+	await _until(func(): return Ellwynn.was_taught("T15", save), 4.0)
 	_check(Ellwynn.was_taught("T15", save), "first pip tap taught (T15)")
 	await _shot("T5-go")
 	await _tap(s.choice, s.choice.go_rect().get_center())

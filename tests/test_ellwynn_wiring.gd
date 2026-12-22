@@ -120,7 +120,7 @@ func test_map_lines() -> bool:
 	eq(EllwynnScript.after_boss_lines("pass", true, false, 3), [["L3", 0], ["L4", 3]], "Level done: L3 then Level 3's take")
 	for l in EllwynnScript.after_boss_lines("pass", true, false, 6) + EllwynnScript.after_boss_lines("first", false, true, 1):
 		check(e.cues.has(String(l[0])), "%s listed" % l[0])
-	check(int(e.cues["L4"]["versions"]) >= 6, "L4 has a take per Level")
+	check(int(e.cues["L4"]["versions"]) == 10, "L4 has a take per Level")
 	e.free()
 	return true
 

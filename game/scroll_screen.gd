@@ -15,6 +15,7 @@ const InputGate := preload("res://logic/core/input_gate.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const PlayLog := preload("res://game/play_log.gd")
 const DieView := preload("res://game/ui/die_view.gd")
+const FactTray := preload("res://game/ui/fact_tray.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const WorldFrame := preload("res://game/ui/world_frame.gd")
@@ -169,6 +170,7 @@ var overlay: Node2D
 var choice: ChoiceWidget
 var hud_choice: ChoiceWidget
 var dice: Array = []
+var fact_tray: FactTray
 var tex := {}
 var theme: Dictionary
 var world_id := WorldTheme.DEFAULT  # picks the name boxes' frame
@@ -320,8 +322,16 @@ func _ready() -> void:
 		var d := DieView.new()
 		d.visible = false
 		hud.add_child(d)
+		d.can_take_away = func() -> bool: return DieView.lit_signed(dice) > 0
 		d.pip_tapped.connect(_on_pip_tapped)
 		dice.append(d)
+	fact_tray = FactTray.new()
+	fact_tray.dice = dice
+	hud.add_child(fact_tray)
+	fact_tray.position = Vector2(TRAY.get_center().x, 105)
+	fact_tray.counted.connect(func(value: int):
+		Ellwynn.say_count(value)
+		tutor.numbers(0.0, 1.0))
 	result = ResultDice.new()
 	hud.add_child(result)
 	hud_choice = ChoiceWidget.new()
@@ -342,7 +352,7 @@ func _ready() -> void:
 	# the crossing opens: the world's arrival line, then (once) the job
 	tutor.event(FirstTurn.world_number_cue("W", str(run.area.get("world", WorldTheme.DEFAULT))))
 	tutor.teach("T1")
-	_place_hero(run.pos)
+	_resume_position()
 	if run.phase == ScrollRun.AWAIT_FIGHT:
 		revealed = run.pos
 		reveal = 1.0
@@ -385,7 +395,7 @@ func _loop() -> void:
 		choice.present(_stone_rects(), 0)
 		# the first turn: count the dots first (the die glows), then the
 		# stones; everyone else hears the question (or a first-time line)
-		if not tutor.begin("T3", _die_rect, "up", FirstTurn.T3_MOVE_ON_S, true, Vector2(30, 0)):
+		if p.has("groups") or "-" in signs or hidden_place >= 0 or str(run.grade.get("dice", "")) == "first" or not tutor.begin("T3", _die_rect, "up", FirstTurn.T3_MOVE_ON_S, true, Vector2(30, 0)):
 			_stones_voice(p)
 		var asked_ms := Time.get_ticks_msec()
 		var pick: int = await choice.picked
@@ -400,6 +410,8 @@ func _loop() -> void:
 			PlayLog.event("heart_lost", {"where": "stone", "hearts_left": run.hearts})
 		elif out["result"] == "sink":
 			PlayLog.event("restart", {"why": "fall", "attempt": run.attempt})
+		if p.has("groups"):
+			fact_tray.reveal()
 		if hidden_place >= 0:
 			# the face-down die turns over: its face is the stone picked right
 			var hd: DieView = dice[hidden_place]
@@ -431,7 +443,8 @@ func _loop() -> void:
 			# the same guess again
 			_again = true
 			var hearts_now := run.hearts
-			tutor.teach("T7", func() -> bool: return run.hearts == hearts_now)
+			if not run.checkpoint():
+				tutor.teach("T7", func() -> bool: return run.hearts == hearts_now)
 			if run.hearts == 1:
 				tutor.event("R2", func() -> bool: return run.hearts == 1)
 		else:
@@ -507,6 +520,10 @@ func _roll_dice(p: Dictionary) -> void:
 	Beeper.roll()
 	_count_gen += 1
 	_shown_problem = p
+	if p.has("groups"):
+		signed = false
+		await fact_tray.roll(p)
+		return
 	op_sign = "+" if p["op"] == "add" else "-"
 	op_alpha = 0.0
 	var n: int = p["dice"].size()
@@ -546,6 +563,11 @@ func _roll_dice(p: Dictionary) -> void:
 	for i in n:
 		if i == hidden_place:
 			continue
+		if i == 0 and str(run.grade.get("dice", "")) == "first":
+			# The first number is already counted. Red dots can take from it.
+			dice[i].light_all()
+			dice[i].set_cover("numeral")
+			continue
 		if LevelLook.dice_as_numbers(run.grade):
 			# the numbers alone (Mushroom 1): the die written as its number,
 			# a tap peeks at its dots
@@ -582,6 +604,7 @@ func tray_layout(n: int) -> Dictionary:
 
 
 func _hide_dice() -> void:
+	fact_tray.clear()
 	_count_gen += 1
 	answer_shown = -1
 	result.clear()
@@ -635,6 +658,10 @@ func _fight() -> void:
 	var at := run.pos
 	var foe := run.current_monster()
 	var out := run.resolve_fight(won, -1 if mid_duel else f.fight.hero_hearts, f.fight.took_damage)
+	if won and mid_duel:
+		_save_progress()
+		PlayLog.event("checkpoint", {"pos": run.pos, "attempt": run.attempt})
+		tutor.event("R4")
 	if won and not debug_jump:
 		# its card in the monster book, at this Level (the level's "num")
 		Book.record(save, foe, int(run.grade.get("num", 1)))
@@ -647,7 +674,7 @@ func _fight() -> void:
 		await _fade_to(0.0)
 		# the second monster of the crossing: she stops counting the pips
 		# tapped (a line to say so only once one is recorded)
-		if CountHelp.just_went_quiet(run.monsters_beaten()):
+		if str(run.grade.get("dice", "")) not in ["first", "number_dots"] and CountHelp.just_went_quiet(run.monsters_beaten()):
 			Ellwynn.say_own(CountHelp.COUNT_QUIET)
 		await _happy()
 		if out.has("walk"):
@@ -821,7 +848,16 @@ func _slip_back(space: int, back_to: int, answer := -1) -> void:
 	await _wait(0.4)
 
 
-## The fail rule: back to the start of the crossing.
+## Restore cleared monster spaces as well as the camera and hero.
+func _resume_position() -> void:
+	beaten.clear()
+	for at in range(1, run.pos + 1):
+		if at < run.pos or run.phase != ScrollRun.AWAIT_FIGHT:
+			if run.space_at(at).get("type") == "monster":
+				beaten[at] = true
+	_place_hero(run.pos)
+
+
 func _restart() -> void:
 	await _fade_to(1.0)
 	_hide_dice()
@@ -833,10 +869,11 @@ func _restart() -> void:
 	rock_sink = 0.0
 	hero_sink = 0.0
 	worried = 0.0
-	_place_hero(0)
-	_say("Again!")
+	_resume_position()
+	_save_progress()
+	_say("Checkpoint!" if run.pos else "Again!")
 	_again = false
-	tutor.event("R3")
+	tutor.event("R5" if run.pos else "R3")
 	await _fade_to(0.0)
 	await _wait(0.5)
 
@@ -951,20 +988,17 @@ func _on_stone_selected(_i: int) -> void:
 ## 2026-12-13). Phase 2: she goes quiet once two monsters are beaten in this
 ## crossing (CountHelp); the pips still light.
 func _on_pip_tapped(_count: int) -> void:
+	# Red dots take away even when the level has no black result die.
+	var v := DieView.lit_signed(dice)
 	if signed:
-		# Level 2: the black die after the "=" shows green less red, and
-		# she says that number, the one on the result die ("four, three")
-		var v := DieView.lit_signed(dice)
 		result.show_value(v)
-		if v >= 0 and CountHelp.counts_aloud(run.monsters_beaten()):
-			Ellwynn.say_count(v)
-			tutor.numbers(0.0, 0.9)
-	elif CountHelp.counts_aloud(run.monsters_beaten()):
-		Ellwynn.say_count(DieView.lit_total(dice))
+	if v >= 0 and (str(run.grade.get("dice", "")) in ["first", "number_dots"] or CountHelp.counts_aloud(run.monsters_beaten())):
+		Ellwynn.say_count(v)
 		tutor.numbers(0.0, 0.9)
-	# counting the dots was the step
-	tutor.finish("T3")
+	# Finish emits step_done and queues the stone instructions immediately.
+	# Put the first count ahead of them, after the spoken number.
 	tutor.teach("T15")
+	tutor.finish("T3")
 
 
 ## After a wrong stone (Phase 2): Ellwynn counts on from the first die while
@@ -973,7 +1007,7 @@ func _on_pip_tapped(_count: int) -> void:
 func _say_wrong(answer: int) -> void:
 	var steps := []
 	var p := _shown_problem
-	if hidden_place < 0 and not p.is_empty() and int(p.get("answer", -1)) == answer:
+	if not p.has("groups") and hidden_place < 0 and not p.is_empty() and int(p.get("answer", -1)) == answer:
 		steps = CountHelp.plan(p["dice"], signs)
 	if signed and steps.is_empty():
 		# no count to follow: the result die rolls to the answer
@@ -1045,7 +1079,7 @@ func _stones_voice(p: Dictionary) -> void:
 		return
 	var still := func() -> bool: return offering and choice.chosen < 0
 	for id in FirstTurn.new_math_cues(p, run.stage_now(), run.grade):
-		if not tutor.taught(id):
+		if not tutor.taught(id) and (not FirstTurn.recording_only(id) or Ellwynn.has_line(id)):
 			tutor.teach(id, still)
 			return
 	tutor.prompt("P4", still)
@@ -1113,9 +1147,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("repeat") and question != "":
 		_say(question)
 		tutor.replay()
-	if Input.is_action_just_pressed("debug"):
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
-	if _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
+	if OS.is_debug_build() and _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
 		_corner_down_ms = -1
 		debug_on = not debug_on
 	back.queue_redraw()
@@ -1337,7 +1371,7 @@ func _draw_world() -> void:
 		var flip := WorldTheme.face_left_sign(str(s["monster"]))
 		var portrait := _gold_portrait if _gold_portrait != null else _art(t)
 		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
-		# its name underneath, in a fiery box
+		# its name underneath, on the world's plate
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)
 		_draw_name(Monsters.name_of(str(s["monster"])), Vector2(c.x + size.x, NAME_Y), reveal)
 	# the chest on the rock just reached, in front of the dragon so it stays in view
@@ -1671,6 +1705,13 @@ func _draw_hud() -> void:
 	if run.pos > 0:
 		RoundBox.fill(hud, Rect2(BAR.position, Vector2(BAR.size.x * minf(1.0, float(run.pos) / n), BAR.size.y)),
 				Color(0.4, 0.85, 0.65), 5.0)
+	var checkpoint := run.checkpoint()
+	if checkpoint:
+		var foot := Vector2(BAR.position.x + BAR.size.x * checkpoint / n, BAR.end.y)
+		hud.draw_line(foot, foot + Vector2(0, -34), DARK, 6)
+		hud.draw_line(foot, foot + Vector2(0, -34), Color.WHITE, 3)
+		hud.draw_colored_polygon(PackedVector2Array([foot + Vector2(0, -34),
+				foot + Vector2(22, -26), foot + Vector2(0, -18)]), Color("#ffcf48"))
 
 ## The face-down die (Bog, plan 3.4): a die-sized tile with a "?", red when
 ## it is a take-away die; it turns over once the right stone is picked.

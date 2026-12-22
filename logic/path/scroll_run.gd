@@ -5,7 +5,9 @@
 extends RefCounted
 
 const Rng := preload("res://logic/core/rng.gd")
+const Monsters := preload("res://logic/fight/monsters.gd")
 const MoveGen := preload("res://logic/core/move_gen.gd")
+const Content := preload("res://logic/core/content.gd")
 const LevelGen := preload("res://logic/core/level_gen.gd")
 
 const AWAIT_ROLL := "await_roll"
@@ -38,6 +40,8 @@ var rolls := 0    # rolls this attempt (the area's "rolls" [min, max] bounds a c
 ## attempt's right answers up front, one per guess; the crossing is as long as
 ## their sum and its "steps" land on the spaces those answers reach.
 var answers := []
+var _layout_cv := 4
+var _legacy_level := {}
 var _length := 0
 var problem := {}
 var phase := AWAIT_ROLL
@@ -85,11 +89,14 @@ func is_guessed() -> bool:
 ## Draws a fresh set of answers (one rng draw each, 1..max_answer) and lays
 ## the crossing out from them: step n sits on the space the first n answers reach.
 func _new_answers() -> void:
+	_layout_cv = 4
+	_legacy_level = {}
 	answers = []
 	var top: int = grade["move"]["max_answer"]
-	for k in int(area["guesses"]):
+	var total := int(area["guesses"])
+	for k in total:
 		if is_level():
-			answers.append(LevelGen.draw_answer(stage(k)["move"], rng))
+			answers.append(LevelGen.draw_answer(stage(k)["move"], rng, k == total - 1))
 		else:
 			answers.append(rng.randi_range(1, top))
 	_lay_out()
@@ -106,7 +113,7 @@ func is_level() -> bool:
 ## level on the path has two: 3 warm-up guesses at the step before's math,
 ## then its own (Content.levels()). A level without one is a single stage.
 func stage(k: int) -> Dictionary:
-	return stage_of(grade, k)
+	return stage_of(grade if _legacy_level.is_empty() else _legacy_level, k)
 
 
 ## stage() for any level: the ramp stage that covers guess k (0 = the first).
@@ -187,6 +194,8 @@ static func monster_fight(area_data: Dictionary, grade_data: Dictionary, monster
 ## The Debug fight switch's setting kept in a save, checked (no setting or
 ## an unknown value reads as the default, FIGHTS_LEVEL).
 static func fights_setting(save: Dictionary) -> String:
+	if not OS.is_debug_build():
+		return FIGHTS_LEVEL
 	var v := String(save.get(FIGHTS_KEY, FIGHTS_LEVEL))
 	return v if FIGHTS_ALL.has(v) else FIGHTS_LEVEL
 
@@ -234,6 +243,10 @@ func to_save() -> Dictionary:
 	}
 	if is_guessed():
 		d["answers"] = answers.duplicate()
+		if is_level():
+			d["layout_cv"] = _layout_cv
+			if stage(999).move.draw == "fact":
+				d["fact_rolls"] = true
 	return d
 
 
@@ -255,7 +268,11 @@ func restore(data: Dictionary) -> void:
 	phase = AWAIT_ROLL if data["phase"] == AWAIT_CHOICE else data["phase"]
 	rng.set_state(data["rng_state"])
 	if is_guessed():
+		_legacy_level = {}
 		if data.has("answers"):
+			_layout_cv = int(data.get("layout_cv", 3 if data.get("fact_rolls", false) else 2))
+			if _layout_cv < 4 and grade.get("num", 0) in [4, 5, 6]:
+				_legacy_level = Content.levels(_layout_cv < 3, _layout_cv == 3)[grade.id]
 			answers = data["answers"].duplicate()
 			_lay_out()
 		else:
@@ -495,17 +512,30 @@ static func chest_mean(cfg) -> float:
 	return (float(cfg["common"]) * (n - 1.0) + float(cfg["rare"])) / n
 
 
+## A defeated miniboss can be inferred from the layout and position,
+## including saves written before checkpoints. A pending duel is not a win.
+func checkpoint() -> int:
+	if is_guessed():
+		for at in _spaces:
+			if at > pos or (at == pos and phase == AWAIT_FIGHT):
+				continue
+			if Monsters.is_miniboss(str(_spaces[at].get("monster", ""))):
+				return at
+	return 0
+
+
 func _fail() -> void:
+	var back := checkpoint()
 	hurt = true
 	attempt += 1
-	rolls = 0
-	pos = 0
-	target = 0
+	pos = back
+	target = back
+	rolls = _loot_key(back) if back else 0
 	hearts = HERO_HEARTS
-	hearts_taken = []
+	hearts_taken = hearts_taken.filter(func(step): return step <= rolls)
 	problem = {}
 	phase = AWAIT_ROLL
-	if is_guessed():
+	if is_guessed() and not back:
 		_new_answers()
 
 

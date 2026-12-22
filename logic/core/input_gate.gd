@@ -6,6 +6,8 @@ extends RefCounted
 
 const LOCKOUT_MS := 300
 
+## Continuous keypads can accept fresh presses without a question delay.
+var lockout_ms := LOCKOUT_MS
 var shown_at := -1
 
 
@@ -18,9 +20,9 @@ func close() -> void:
 
 
 func is_open(now_ms: int) -> bool:
-	return shown_at >= 0 and now_ms - shown_at >= LOCKOUT_MS
+	return shown_at >= 0 and now_ms - shown_at >= lockout_ms
 
 
 ## A press counts only if it began after the lockout ended.
 func accepts(press_ms: int) -> bool:
-	return shown_at >= 0 and press_ms - shown_at >= LOCKOUT_MS
+	return shown_at >= 0 and press_ms - shown_at >= lockout_ms

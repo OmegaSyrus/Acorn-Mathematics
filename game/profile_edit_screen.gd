@@ -7,7 +7,7 @@
 ##             picture under them.
 ##           2 Name: an outlined field in the top half (so the tablet's
 ##             keyboard leaves it in view), filled with "Player N", 12
-##             letters, a counter. Next and Back sit just under it.
+##             letters, a counter. Next sits alongside it, Back in the top bar.
 ##           3 Yes: the full picture, the name, and "Yes".
 ##           Every step has Back and Next (Yes on the last).
 ##   EDIT    Name field and Save on top, the 14 tiles under it, Remove in the
@@ -57,9 +57,8 @@ const PICK_TILE_Y := 104.0
 const EDIT_TILE_Y := 224.0
 ## The bottom row's buttons (Back on the left, Next or Yes on the right).
 const NAV_Y := 448.0
-## The Name step's buttons sit just under the field, above the keyboard.
-const NAME_NAV_Y := 232.0
-const NAME_FIELD := Rect2(248, 112, 584, 80)
+## Landscape keyboards can start at y=242. Keep the whole row above them.
+const NAME_FIELD := Rect2(248, 112, 424, 80)
 const NAME_HEAD := Rect2(128, 104, 96, 96)
 const EDIT_FIELD := Rect2(128, 112, 472, 80)
 const CONFIRM_CARD := Rect2(384, 104, 192, 176)
@@ -141,12 +140,12 @@ func field_rect() -> Rect2:
 	return EDIT_FIELD if mode == Mode.EDIT else NAME_FIELD
 
 
-func _nav_y() -> float:
-	return NAME_NAV_Y if step == Step.NAME else NAV_Y
+func _shows_nav_back() -> bool:
+	return _shows_top_back() and step != Step.NAME
 
 
 func back_button_rect() -> Rect2:
-	return M3.button_rect(Vector2(M3.SAFE.position.x + M3.GRID, _nav_y()), "Back")
+	return M3.button_rect(Vector2(M3.SAFE.position.x + M3.GRID, NAV_Y), "Back")
 
 
 func next_button_rect() -> Rect2:
@@ -155,7 +154,8 @@ func next_button_rect() -> Rect2:
 	var w := M3.button_width(label, icon)
 	if step == Step.CONFIRM and mode == Mode.CREATE:
 		w = maxf(w, 200.0)  # the last tap of the flow, made big
-	return Rect2(Vector2(M3.SAFE.end.x - M3.GRID - w, _nav_y()), Vector2(w, M3.BUTTON_H))
+	var y := NAME_FIELD.get_center().y - M3.BUTTON_H / 2.0 if step == Step.NAME else NAV_Y
+	return Rect2(Vector2(M3.SAFE.end.x - M3.GRID - w, y), Vector2(w, M3.BUTTON_H))
 
 
 func save_button_rect() -> Rect2:
@@ -215,7 +215,7 @@ func targets() -> Array:
 				out.append({"name": "tile_%d" % i, "rect": tile_rect(i, PICK_TILE_Y)})
 		Step.NAME:
 			out.append({"name": "field", "rect": NAME_FIELD})
-	if _shows_top_back():
+	if _shows_nav_back():
 		out.append({"name": "nav_back", "rect": back_button_rect()})
 	out.append({"name": "next", "rect": next_button_rect()})
 	return out
@@ -320,7 +320,9 @@ func _ready() -> void:
 	choice.show_highlight = false
 	add_child(choice)
 	choice.picked.connect(_on_picked)
-	line = M3.line_edit(NAME_FIELD, Profiles.NAME_MAX)
+	# Android counts the selected default ("Player 1") against the keyboard
+	# limit even when replacing it. Cap the resulting text in set_name_text.
+	line = M3.line_edit(NAME_FIELD, 0 if OS.has_feature("android") else Profiles.NAME_MAX)
 	line.visible = false
 	line.select_all_on_focus = true
 	line.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
@@ -497,7 +499,7 @@ func _draw() -> void:
 					shown = Profiles.default_name(roster)
 				M3.text_center(self, Rect2(M3.SAFE.position.x, CONFIRM_CARD.end.y + 16.0, M3.SAFE.size.x, 72.0),
 						shown, M3.DISPLAY, M3.ON_SURFACE)
-		if _shows_top_back():
+		if _shows_nav_back():
 			M3.button(self, back_button_rect(), "Back", M3.Style.TEXT, M3.Icon.NONE, _state("nav_back"))
 		var last := step == Step.CONFIRM
 		M3.button(self, next_button_rect(), "Yes" if last else "Next", M3.Style.FILLED,

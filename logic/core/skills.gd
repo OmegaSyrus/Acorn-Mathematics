@@ -14,7 +14,15 @@ const LIST_PATH := "res://docs/contract/skills.json"
 ## where: stone, fight, duel or boss. shown: the play log's shown fields
 ## (PlayLog.stone_shown, fight_shown). answer: the right number.
 static func of(where: String, shown: Dictionary, answer: int) -> String:
-	if where == "boss":
+	# Use the actual question, including warm-ups and boss duels.
+	match shown.get("op", ""):
+		"mul":
+			return "multiply.within24"
+		"factor":
+			return "missing_factor.within24"
+		"div":
+			return "divide.within24"
+	if where == "boss" and not shown.has("phase"):
 		return _boss(shown)
 	var q := str(shown.get("q", ""))
 	var dice: Array = shown.get("dice", [])
@@ -25,12 +33,18 @@ static func of(where: String, shown: Dictionary, answer: int) -> String:
 	var minus := left.contains(" - ")
 	var plus := left.count(" + ")
 	var hidden := left.contains("?")
-	var terms := 1 + plus + left.count(" - ")
-	if terms >= 3:
-		var top := _total(dice, left, answer, shown)
-		if top > 20:
-			return "add.within40"
-		return "addsub3.within20" if minus else "add3.within20"
+	# Older single-die crossings recorded "3 = ?" with op "add".
+	if left.is_valid_int() and dice.size() == 1:
+		return "count.to6"
+	if minus and plus > 0:
+		# At most three green dice (18) before taking away. A red
+		# die never increases the subtotal or changes this to addition.
+		return "addsub3.within20"
+	if plus >= 2:
+		var total := answer
+		if hidden and parts.size() > 1:
+			total = int(parts[1])
+		return "add.within40" if total > 20 else "add3.within20"
 	if hidden:
 		var total := int(parts[1]) if parts.size() > 1 and parts[1].is_valid_int() else answer
 		if minus:
@@ -51,14 +65,6 @@ static func _bucket(op: String, n: int) -> String:
 	if n <= 10:
 		return op + ".within10"
 	return op + ".within20"
-
-
-## The biggest running number in a three-or-more-term question.
-static func _total(dice: Array, _left: String, answer: int, _shown: Dictionary) -> int:
-	var s := 0
-	for d in dice:
-		s += int(d)
-	return maxi(s, answer)
 
 
 static func _boss(shown: Dictionary) -> String:

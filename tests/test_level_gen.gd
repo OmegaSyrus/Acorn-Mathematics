@@ -44,6 +44,11 @@ func test_every_level_roll_reads_to_its_answer() -> bool:
 			seen[a] = true
 			check(a >= int(mv.get("min_answer", 1)) and a <= int(mv["max_answer"]), "level %d answer %d out of range" % [id, a])
 			var p := LevelGen.generate_for(lv, rng, a, int(mv["max_answer"]))
+			if mv.draw == "fact":
+				eq(p.groups * p.face, p.total, "fact product")
+				eq(p.answer, p.total if p.op == "mul" else p.face, "fact answer")
+				eq(p.choices[p.answer_index], a, "fact stone")
+				continue
 			var signs: String = p["signs"]
 			check(allowed.has(signs), "level %d signs %s" % [id, signs])
 			check(p["dice"].size() == signs.length(), "level %d dice count" % id)
@@ -94,16 +99,16 @@ func test_a_perfect_run_clears_every_level() -> bool:
 
 
 const WORLDS := ["lava_caves", "crystal_mines", "bog", "mushroom_forest", "space"]
-const KINDS := ["start", "die", "top", "take_away", "hidden", "place", "ten", "rails", "track", "mix"]
+const KINDS := ["start", "die", "top", "take_away", "hidden", "place", "ten", "rails", "track", "mix", "multiply", "divide", "equal", "count_from", "number_dots"]
 
 
-## The level path (Phase 1 of the ship plan, 2026-11-16): 30 steps, Level 1
+## The level path (Phase 1 of the ship plan, 2026-11-16): 50 steps, Level 1
 ## in every world from Lava to Space, then Level 2 from Lava again. Level
 ## ids never change: Lava 1 is 1, the rest world x 10 + Level.
-func test_the_path_is_30_steps_level_by_level() -> bool:
+func test_the_path_is_50_steps_level_by_level() -> bool:
 	var levels := Content.levels()
 	var path := Content.level_path(levels)
-	eq(path.size(), 30, "30 steps")
+	eq(path.size(), 50, "50 steps")
 	for k in path.size():
 		var lv: Dictionary = path[k]
 		var n := k / 5 + 1
@@ -135,6 +140,14 @@ func test_each_step_adds_one_thing() -> bool:
 		var new := String(lv["new"])
 		var name := String(lv["name"])
 		match new:
+			"count_from", "number_dots":
+				eq(lv.dice, "first" if lv.num == 4 else "number_dots", name)
+			"equal":
+				eq(mv.constraint, "equal", name)
+			"multiply", "divide":
+				eq(mv.draw, "fact", "%s uses equal groups" % name)
+				eq(lv.fight.fact.groups, mv.fact.groups, "%s monsters practise the same groups" % name)
+				check(mv != pm or lv.boss != prev.get("boss"), "%s introduces a new fact or boss" % name)
 			"top":
 				check(_is_patterns(mv) and _is_patterns(pm), "%s: top steps are pattern draws" % name)
 				eq(mv["patterns"], pm["patterns"], "%s: same signs as %s" % [name, prev["name"]])
@@ -198,6 +211,7 @@ func test_every_level_warms_up_at_the_step_before() -> bool:
 		var area: Dictionary = areas[lv["world"]]
 		for seed_value in range(1, 25):
 			var run := ScrollRun.new(area, lv, seed_value)
+			check(run.answers.back() >= 2, "%s: at least two stones on the last question" % name)
 			var guard := 0
 			while run.phase != ScrollRun.CLEARED and guard < 40:
 				guard += 1
@@ -207,7 +221,10 @@ func test_every_level_warms_up_at_the_step_before() -> bool:
 				var st := run.stage(run.rolls)
 				check((run.rolls < 3) == bool(st.get("warmup", false)), "%s roll %d stage" % [name, run.rolls])
 				var p := run.roll()
-				check(_allowed_signs(st["move"]).has(p["signs"]), "%s roll signs %s not in its stage" % [name, p["signs"]])
+				if st.move.draw == "fact":
+					eq(p.op, st.move.fact.op, "%s stage operation" % name)
+				else:
+					check(_allowed_signs(st["move"]).has(p["signs"]), "%s roll signs %s not in its stage" % [name, p["signs"]])
 				check(p["answer"] <= int(st["move"]["max_answer"]), "%s answer above its stage" % name)
 				run.choose(p["answer_index"])
 			check(run.phase == ScrollRun.CLEARED, "%s seed %d clears" % [name, seed_value])

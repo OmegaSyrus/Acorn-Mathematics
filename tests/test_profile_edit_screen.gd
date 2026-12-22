@@ -57,10 +57,11 @@ func test_create_walks_three_steps() -> bool:
 	s.tap("next")
 	eq(s.step, Screen.Step.NAME, "Next goes to Name")
 	_check_targets(s, "name")
-	check(s.field_rect().end.y <= 270 and s.next_button_rect().end.y <= 300,
-			"name box and Next sit in the top half, above the keyboard")
+	for t in s.targets():
+		check(t["rect"].end.y <= 232, "%s stays above landscape phone keyboards" % t["name"])
+	check(not _names(s).has("nav_back"), "only the toolbar Back button is needed beside the keyboard")
 	s.set_name_text("Wren")
-	s.tap("nav_back")
+	s.tap("back")
 	eq(s.step, Screen.Step.PICK, "Back goes back a step")
 	eq([s.name_text, s.picture], ["Wren", Profiles.PICTURES[9]], "Back keeps what was picked")
 	s.tap("next")
@@ -91,8 +92,8 @@ func test_back_from_pick_and_first_run() -> bool:
 	s.tap("back")
 	eq(backs[0], 1, "a stray back does nothing on first run")
 	s.tap("next")
-	check(_names(s).has("nav_back"), "step 2 on first run can go back to step 1")
-	s.tap("nav_back")
+	check(_names(s).has("back"), "step 2 on first run can go back to step 1")
+	s.tap("back")
 	eq(s.step, Screen.Step.PICK, "back to Pick")
 	s.free()
 	return true

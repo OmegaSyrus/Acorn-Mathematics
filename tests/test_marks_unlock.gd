@@ -40,7 +40,7 @@ func test_marks_and_stars_in_every_world() -> bool:
 	for w in Content.worlds():
 		var wid := String(w["id"])
 		var ids := Content.level_ids(wid)
-		check(ids.size() == 6 and not ids.has(0), "%s has six levels %s" % [wid, ids])
+		check(ids.size() == 10 and not ids.has(0), "%s has ten levels %s" % [wid, ids])
 		var area := Content.area(String(w["area"]))
 		check(String(area.get("world", "")) == wid, "%s area names its world" % wid)
 		# beating level 3 marks that level only

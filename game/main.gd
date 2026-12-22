@@ -34,6 +34,7 @@ const ProfileFlow := preload("res://game/profile_flow.gd")
 const Store := preload("res://logic/core/store.gd")
 const Book := preload("res://logic/core/book.gd")
 const BookScreen := preload("res://game/book_screen.gd")
+const FamilyConfig := preload("res://addons/acorn_family/family_config.gd")
 const FamilyGlue := preload("res://game/family_glue.gd")
 const FamilyScreen := preload("res://game/family_screen.gd")
 const RestScreen := preload("res://game/rest_screen.gd")
@@ -50,10 +51,11 @@ var screen: Node2D
 var menu: GameMenu
 var save: Dictionary
 var grades: Dictionary
+var _family_enabled := false
 var debug_on := false
 var _in_debug_jump := false
 var area_id := DEFAULT_AREA
-var play_grade := 1  # the main menu's difficulty (level 1 to 6), for the next area picked on the map
+var play_grade := 1  # the main menu's difficulty (level 1 to 10), for the next area picked on the map
 var levels: Dictionary
 var modes = ModesFlow.new(self)
 ## Seconds to the next look at the parent's limits on a menu screen.
@@ -88,6 +90,7 @@ func _ready() -> void:
 	life.resume_music = Music.resume
 	add_child(life)
 	# the family add-on: idle until a grown-up pairs the tablet (Grown-ups, Family)
+	_family_enabled = not FamilyConfig.base_url().is_empty()
 	var fam := _family()
 	if fam != null:
 		SaveStore.written = fam.save_written
@@ -277,7 +280,7 @@ func _reload_if_switched() -> void:
 	var next := SaveStore.read()
 	save.clear()
 	save.merge(next)
-	play_grade = clampi(int(save.get("difficulty", 1)), 1, 6)
+	play_grade = clampi(int(save.get("difficulty", 1)), 1, Content.LEVEL_COUNT)
 	PlayLog.set_profile(SaveStore.profile)
 
 
@@ -291,14 +294,14 @@ func _use_profile(id: String) -> void:
 	var next := SaveStore.read()
 	save.clear()
 	save.merge(next)
-	play_grade = clampi(int(save.get("difficulty", 1)), 1, 6)
+	play_grade = clampi(int(save.get("difficulty", 1)), 1, Content.LEVEL_COUNT)
 	PlayLog.set_profile(id)
 	PlayLog.event("profile_picked", {"guest": bool(ProfileStore.active().get("guest", false))})
 
 
 ## The family add-on (autoload Family), or null where it is not loaded.
 func _family() -> Node:
-	return get_node_or_null("/root/Family")
+	return get_node_or_null("/root/Family") if _family_enabled else null
 
 
 ## A restore (Family screen) merged the player's save from the family's
@@ -372,6 +375,8 @@ func _log_place(area: Dictionary, grade_id: int) -> void:
 
 ## `godot --path . -- --area=lava_1_fights` plays another area file.
 func _area_from_args() -> String:
+	if not OS.is_debug_build():
+		return DEFAULT_AREA
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--area="):
 			var id := arg.substr(7)
@@ -454,6 +459,7 @@ func show_map() -> void:
 		shown[n] = {"id": n, "name": str(n), "available": true}
 	var m := MapScreen.new()
 	m.setup(save, shown, area_id)
+	m.can_reset = Profiles.has_pin(ProfileStore.roster)
 	m.start.connect(_on_play)
 	m.level_changed.connect(func(grade_id: int):
 		play_grade = grade_id
@@ -462,7 +468,7 @@ func show_map() -> void:
 	m.shop.connect(func():
 		Ellwynn.menu_tap("shop")
 		show_store())
-	m.reset_save.connect(_reset_save)
+	m.reset_save.connect(_confirm_reset)
 	m.debug.connect(show_debug)
 	m.grown_ups.connect(show_grown_ups)
 	m.who.connect(show_profile)
@@ -480,6 +486,22 @@ func show_map() -> void:
 
 ## The main menu's Reset, held through its question: a fresh save (gems,
 ## purchases, marks, the saved run, Ellwynn's intro), then the menu again.
+func _confirm_reset() -> void:
+	if not Profiles.has_pin(ProfileStore.roster):
+		show_map.call_deferred()
+		return
+	var player := SaveStore.profile
+	var pad := PinScreen.new()
+	pad.setup(ProfileStore.roster, PinScreen.Mode.ENTER)
+	pad.for_reset = true
+	pad.done.connect(func(ok: bool):
+		if ok and player == SaveStore.profile and Profiles.has_pin(ProfileStore.roster):
+			_reset_save()
+		else:
+			show_map.call_deferred(), CONNECT_ONE_SHOT)
+	_swap.call_deferred(pad)
+
+
 func _reset_save() -> void:
 	var fresh := SaveData.new_profile(SaveStore.profile)
 	save.clear()
@@ -493,6 +515,8 @@ func _reset_save() -> void:
 ## world's crossing, miniboss or boss at any level, or open every world on
 ## the map. Back returns to the main menu.
 func show_debug() -> void:
+	if not OS.is_debug_build():
+		return
 	var d := DebugScreen.new()
 	d.setup(save, Content.worlds())
 	d.back.connect(func():
@@ -511,6 +535,8 @@ func show_debug() -> void:
 ## A Debug jump: a fresh crossing, duel or boss in that world at that level
 ## number (any saved run is dropped). What follows plays as usual.
 func _debug_jump(to_area: String, level: int, stage: String) -> void:
+	if not OS.is_debug_build():
+		return
 	_in_debug_jump = true
 	area_id = to_area
 	play_grade = level
@@ -519,9 +545,9 @@ func _debug_jump(to_area: String, level: int, stage: String) -> void:
 	var area := Content.area(area_id)
 	var grade_id := Content.level_id(str(area.get("world", "lava_caves")), level)
 	if stage == "":
-		_on_start(grade_id, false)
+		_on_start(grade_id, false, area)
 	else:
-		_play_level_music()
+		_play_level_music(area)
 		menu.visible = true
 		_start_stage(area, grade_id, stage)
 
@@ -545,6 +571,7 @@ func _show_grown_ups_panel() -> void:
 	var g := GrownUpsScreen.new()
 	g.setup(save, Content.worlds(), ProfileStore.active())
 	g.has_pin = Profiles.has_pin(ProfileStore.roster)
+	g.family_enabled = _family() != null
 	g.back.connect(func():
 		play_grade = clampi(int(save.get("difficulty", play_grade)), 1, Content.LEVEL_COUNT)
 		SaveStore.write(save)
@@ -625,12 +652,12 @@ func _enter_area() -> void:
 		# that Level's dice (Terrence 2026-12-19: "Level 1 lava crossing has
 		# 3 dice"), so it is dropped and the picked Level starts fresh.
 		if int(saved["grade"]) == grade_id or not (area.has("world") and levels.size() > 0):
-			_on_start(int(saved["grade"]), true)
+			_on_start(int(saved["grade"]), true, area)
 			return
 		save["run"] = null
 	if area.has("grades") and not area["grades"].has(grade_id) and not area["grades"].is_empty():
 		grade_id = int(area["grades"][0])
-	_on_start(grade_id, false)
+	_on_start(grade_id, false, area)
 
 
 ## A level (content/levels.json) or an old graybox grade.
@@ -643,11 +670,12 @@ func _fight_of(id: int) -> Dictionary:
 	return _grade(id).get("fight", {"grade": id, "top": 0})
 
 
-func _on_start(grade_id: int, resume: bool) -> void:
-	var area := Content.area(area_id)
+func _on_start(grade_id: int, resume: bool, area: Dictionary = {}) -> void:
+	if area.is_empty():
+		area = Content.area(area_id)
 	_log_place(area, grade_id)
 	PlayLog.event("run_resume" if resume else "run_start")
-	_play_level_music()
+	_play_level_music(area)
 	menu.visible = true
 	if resume and AreaFlow.is_stage_run(save["run"]):
 		_start_stage(area, grade_id, save["run"]["stage"])
@@ -673,8 +701,8 @@ func _on_start(grade_id: int, resume: bool) -> void:
 
 ## The world's own songs (game/music.gd WORLD_SONGS; the Lava ones until
 ## a world has its own).
-func _play_level_music() -> void:
-	Music.play_world(str(Content.area(area_id).get("world", "lava_caves")))
+func _play_level_music(area: Dictionary) -> void:
+	Music.play_world(str(area.get("world", "lava_caves")))
 
 
 ## `-- --seed=123` makes new runs repeatable (demos, bug reports).
@@ -755,7 +783,7 @@ func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
 ## The miniboss duel. A loss restarts the duel by itself (FightScreen), so
 ## it only ends in a win, which leads to the boss.
 func _start_duel(area: Dictionary, grade_id: int) -> void:
-	_play_level_music()
+	_play_level_music(area)
 	menu.visible = true
 	var f := FightScreen.new()
 	f.save = save

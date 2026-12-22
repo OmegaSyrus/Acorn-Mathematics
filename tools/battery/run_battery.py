@@ -39,6 +39,7 @@ GODOT = os.environ.get("GODOT", "godot")
 APP_DIR = "Acorn Mathematics (graybox)"
 
 CHECK_SCENES = [
+    "tests/fight/weapon_smoke.tscn",
     "tools/book_check/book_check.tscn",
     "tools/boss_flow_check/boss_flow_check.tscn",
     "tools/debug_check/debug_check.tscn",
@@ -57,12 +58,13 @@ CHECK_SCENES = [
 # scenes that make their own first-run state (no seeded child)
 FRESH_SCENES = {"tools/profile_touch/profile_touch.tscn", "tools/first_turn_check/first_turn_check.tscn"}
 
-# printed by the engine in a cloud container with no sound card or GPU, or at
-# exit by every Godot run; not bugs in the game
+# printed by the engine in a cloud container with no sound card, GPU or speech
+# voice ("synth"), or at exit by every Godot run; not bugs in the game
 NOISE = (
     "ALSA", "PulseAudio", "audio driver", "AudioDriver", "XOpenIM", "Xlib",
     "resources still in use at exit", "ObjectDB instances were leaked",
     "Your video card drivers", "GLES3", "OpenGL", "Vulkan", "at: ",
+    'Parameter "synth" is null',
 )
 
 ROSTER = {
@@ -76,7 +78,7 @@ ROSTER = {
 def job_dir(name, seed_child):
     d = os.path.join(OUT, "data", name)
     shutil.rmtree(d, ignore_errors=True)
-    app = os.path.join(d, "godot", "app_userdata", APP_DIR)
+    app = os.path.join(d, "Godot" if os.name == "nt" else "godot", "app_userdata", APP_DIR)
     os.makedirs(app, exist_ok=True)
     if seed_child:
         with open(os.path.join(app, "profiles.json"), "w") as fh:
@@ -91,6 +93,8 @@ def godot_cmd(scene_or_script, args=(), window=False, script=False):
             "--rendering-driver", "opengl3", "--resolution", "1340x800", "--audio-driver", "Dummy"]
     else:
         cmd += ["--headless"]
+        if window:
+            cmd += ["--resolution", "1340x800"]
     cmd += ["--script", scene_or_script] if script else [scene_or_script]
     if args:
         cmd += ["--"] + list(args)
@@ -99,8 +103,13 @@ def godot_cmd(scene_or_script, args=(), window=False, script=False):
 
 def run(name, cmd, timeout, env_extra=None, seed_child=True, cwd=ROOT):
     env = dict(os.environ)
+    env.pop("TEST_FILTER", None)
     if cmd[0] in (GODOT, "xvfb-run"):
-        env["XDG_DATA_HOME"] = job_dir(name, seed_child)
+        data_dir = job_dir(name, seed_child)
+        env["XDG_DATA_HOME"] = data_dir
+        if os.name == "nt":
+            # Without these every parallel run shares the player's real saves.
+            env.update(APPDATA=data_dir, LOCALAPPDATA=data_dir)
     env.update(env_extra or {})
     log_path = os.path.join(OUT, "logs", name + ".log")
     t0 = time.time()
@@ -113,7 +122,7 @@ def run(name, cmd, timeout, env_extra=None, seed_child=True, cwd=ROOT):
         out = (e.stdout or b"").decode("utf-8", "replace") + "\nBATTERY TIMEOUT after %d s\n" % timeout
         code = -1
     secs = time.time() - t0
-    with open(log_path, "w") as fh:
+    with open(log_path, "w", encoding="utf-8") as fh:
         fh.write(" ".join(cmd) + "\n\n" + out)
     errors = []
     for line in out.splitlines():
@@ -122,7 +131,7 @@ def run(name, cmd, timeout, env_extra=None, seed_child=True, cwd=ROOT):
             errors.append(s)
     fails = [l.strip() for l in out.splitlines() if l.startswith("FAIL") or "BATTERY TIMEOUT" in l]
     warns = [l.strip() for l in out.splitlines() if l.startswith("WARN")]
-    ok = code == 0 and not errors
+    ok = code == 0 and not errors and not fails
     return {"name": name, "ok": ok, "code": code, "secs": secs, "errors": errors[:20],
             "fails": fails[:30], "warns": warns[:30], "log": os.path.relpath(log_path, ROOT)}
 
@@ -152,7 +161,7 @@ def plan(suites, levels, modes):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", default="all")
-    ap.add_argument("--levels", default="1,2,3,4,5,6")
+    ap.add_argument("--levels", default="1,2,3,4,5,6,7,8,9,10")
     ap.add_argument("--modes", default="right,mixed,lose")
     ap.add_argument("--jobs", type=int, default=max(2, (os.cpu_count() or 2) * 2))
     ap.add_argument("--list", action="store_true")
@@ -190,7 +199,7 @@ def main(argv):
 
 
 def write_summary(results):
-    with open(os.path.join(OUT, "summary.md"), "w") as fh:
+    with open(os.path.join(OUT, "summary.md"), "w", encoding="utf-8") as fh:
         bad = [r for r in results if not r["ok"]]
         fh.write("# Test battery: %s\n\n" % ("PASS" if not bad else "%d of %d runs FAILED" % (len(bad), len(results))))
         fh.write("| Run | Result | Seconds | Log |\n|---|---|---|---|\n")

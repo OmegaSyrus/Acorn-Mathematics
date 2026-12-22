@@ -31,6 +31,7 @@ const Attack := preload("res://logic/fight/attack.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const DieView := preload("res://game/ui/die_view.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
+const FactTray := preload("res://game/ui/fact_tray.gd")
 const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Ambient := preload("res://game/ui/ambient.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
@@ -144,6 +145,7 @@ var bucket: GemBucket
 var debug_on := false
 
 var dice: Array = []
+var fact_tray: FactTray
 ## A Level 2 swing (Attack PLUS_MINUS, the ramp sheet 2026-12-14): green-pip
 ## dice, a red-pip die taken away, "=" and the black result die, which
 ## follows the pips tapped (game/ui/result_dice.gd).
@@ -253,9 +255,17 @@ func _ready() -> void:
 		var d := DieView.new()
 		d.visible = false
 		add_child(d)
+		d.can_take_away = func() -> bool: return DieView.lit_signed(dice) > 0
 		d.pip_tapped.connect(_on_pip_tapped)
 		d.peeked.connect(func() -> void: Beeper.tone(880.0, 0.06, -8.0))
 		dice.append(d)
+	fact_tray = FactTray.new()
+	fact_tray.dice = dice
+	add_child(fact_tray)
+	fact_tray.position = Vector2(435, 105)
+	fact_tray.counted.connect(func(value: int):
+		Ellwynn.say_count(value)
+		tutor.numbers(0.0, 1.0))
 	result = ResultDice.new()
 	add_child(result)
 	choice = ChoiceWidget.new()
@@ -338,14 +348,16 @@ func _loop() -> void:
 				SaveStore.write(save)
 		impact.answer(out["right"])
 		_streak_step(bool(out["right"]))
-		var where := "duel" if is_duel else "fight"
+		var where := "boss" if is_boss else ("duel" if is_duel else "fight")
 		PlayLog.answer(where, shown, int(out["answer"]), int(fight.attack.choices[pick]),
 				(Time.get_ticks_msec() - asked_ms) / 1000.0)
 		if out["hero_hit"]:
 			PlayLog.event("heart_lost", {"where": where, "hearts_left": fight.hero_hearts})
 		revealed = true
+		if fact_tray.visible:
+			fact_tray.reveal()
 		for d in dice:
-			if d.visible:
+			if d.visible and not fact_tray.visible:
 				d.lift_cover()
 				if fight.dice_numbers:
 					d.show_numeral()
@@ -445,6 +457,7 @@ func _loop() -> void:
 ## The attacker winds up while the dice tumble in. Wait for the child.
 func _wind_up() -> void:
 	await _count_settle()
+	fact_tray.clear()
 	_count_gen += 1
 	shields_shown = false
 	picked = -1
@@ -459,6 +472,20 @@ func _wind_up() -> void:
 		fx.emote("foe", "sweat" if _is_low() else "anger", _t, 0.0 if _is_low() else 1.4)
 		await _tween_prop("monster_dx", -18.0, 0.25)
 	var atk = fight.attack
+	if atk.kind == Attack.Kind.FACT:
+		Beeper.roll()
+		await fact_tray.roll(atk.fact)
+	else:
+		await _roll_dice(atk)
+	_swing += 1
+	monster_state = "idle"
+	if attacking:
+		hero_dx = 0.0
+	shields_shown = true
+	_swing_voice(prompt)
+
+
+func _roll_dice(atk) -> void:
 	signed = atk.kind == Attack.Kind.PLUS_MINUS
 	result.clear()
 	if signed:
@@ -490,13 +517,7 @@ func _wind_up() -> void:
 			break
 	for i in atk.dice.size():
 		dice[i].countable = true
-	_swing += 1
 	_dress_dice(atk)
-	monster_state = "idle"
-	if attacking:
-		hero_dx = 0.0
-	shields_shown = true
-	_swing_voice(prompt)
 
 
 ## The miniboss's rule on the landed dice (logic/fight/duel.gd): a die
@@ -506,7 +527,12 @@ func _dress_dice(atk) -> void:
 	for i in atk.dice.size():
 		if fight.die_face(i) == Duel.NUMERAL:  # a duel's rule, or a Mushroom 1 fight
 			dice[i].countable = false
+			if fight.first_number:
+				dice[i].light_all()
 			dice[i].set_cover("numeral")
+		elif fight.number_dots:
+			dice[i].show_numeral()
+			dice[i].countable = true
 
 
 ## A pair foe out of hearts fades away; the other fights on.
@@ -612,7 +638,8 @@ func _bash() -> void:
 	await retreat.finished
 	flight = -1.0
 	create_tween().tween_property(self, "shield_up", 0.0, 0.2 * SLOW)
-	await breaking
+	if breaking.is_running():
+		await breaking.finished
 	await _wait(0.35)
 	monster_state = "idle"
 	_check_low()
@@ -660,7 +687,8 @@ func _hit() -> void:
 	if Beeper.has_sound("monster_laugh"):
 		Beeper.play("monster_laugh", -9.0)
 	await _tween_prop("hero_dx", 0.0, 0.2)
-	await breaking
+	if breaking.is_running():
+		await breaking.finished
 	await _wait(0.35)
 	monster_state = "idle"
 	if _is_low():
@@ -834,6 +862,7 @@ const DUEL_CELEBRATE_S := 2.0
 ## Miniboss beaten: the hero hops for joy for DUEL_CELEBRATE_S under
 ## "You won!". Nothing is tappable meanwhile.
 func _celebrate() -> void:
+	fact_tray.clear()
 	revealed = false
 	shields_shown = false
 	for d in dice:
@@ -913,8 +942,8 @@ func _on_pip_tapped(_count: int) -> void:
 		# Level 2: the black die after the "=" shows green less red (quiet,
 		# like every fight's taps)
 		result.show_value(DieView.lit_signed(dice))
-	if fight.count_all:
-		Ellwynn.say_count(DieView.lit_total(dice))
+	if fight.count_all or fight.first_number or fight.number_dots:
+		Ellwynn.say_count(DieView.lit_signed(dice))
 
 
 ## After a wrong answer (Phase 2): Ellwynn counts on from the first die
@@ -928,8 +957,8 @@ func _say_wrong(answer: int) -> void:
 	if is_duel:
 		for i in atk.dice.size():
 			dots = dots and fight.die_face(i) == Duel.PIPS
-	if dots and int(atk.answer) == answer:
-		if fight.count_all:
+	if atk.kind != Attack.Kind.FACT and dots and int(atk.answer) == answer:
+		if fight.count_all and atk.kind in [Attack.Kind.ONE_DIE, Attack.Kind.TWO_DICE]:
 			steps = CountHelp.plan_all(Array(atk.dice))
 			# a fresh count from one: the taps' lights go out first
 			for e in dice:
@@ -993,15 +1022,16 @@ func _blink(prop: String) -> void:
 	create_tween().tween_method(f, 0.0, 1.0, FLASH_TIME * SLOW)
 
 
-## The heart that was lost swells and breaks; awaitable.
-func _break_hero_heart() -> Signal:
+## Keep the tween alive during recoil. On slow frames the break can
+## finish first, so only wait if it is still running.
+func _break_hero_heart() -> Tween:
 	hero_break_i = fight.hero_hearts
 	shown_hero_hearts = fight.hero_hearts
 	hero_break = 0.0
 	return _break_tween("hero_break")
 
 
-func _break_monster_heart() -> Signal:
+func _break_monster_heart() -> Tween:
 	broken_slots.clear()
 	if _is_pair():
 		for k in fight.foes.size():
@@ -1017,13 +1047,13 @@ func _break_monster_heart() -> Signal:
 	return _break_tween("monster_break")
 
 
-func _break_tween(prop: String) -> Signal:
+func _break_tween(prop: String) -> Tween:
 	var tw := create_tween()
 	tw.tween_property(self, prop, 0.5, BREAK_TIME * SLOW * 0.5)
 	tw.tween_callback(func() -> void: Beeper.tone(220.0, 0.15))  # the crack
 	tw.tween_property(self, prop, 1.0, BREAK_TIME * SLOW * 0.5)
 	tw.tween_callback(func() -> void: set(prop, -1.0))
-	return tw.finished
+	return tw
 
 
 func _process(delta: float) -> void:
@@ -1034,7 +1064,7 @@ func _process(delta: float) -> void:
 		a.play("low", _t, true)
 	elif a != null and a.kind == "low" and not _is_low():
 		a.stop()
-	if Input.is_action_just_pressed("debug"):
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
 	if Input.is_action_just_pressed("repeat"):
 		tutor.replay()
@@ -1060,7 +1090,8 @@ func _open_voice() -> void:
 	if is_boss:
 		Ellwynn.cue_play(EllwynnRef.world_cue("B1", world_id))  # the boss appears
 	elif is_duel:
-		tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
+		if fight.supports_intro(Duel.rule_of(fight.monster_id)):
+			tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
 	else:
 		tutor.event("F1")
 	var step: String = WEAPON_STEPS.get(weapon, "T13" if is_duel else "T9")
@@ -1086,7 +1117,13 @@ func _swing_voice(prompt: String) -> void:
 	if tutor.steps.current != "":
 		return
 	var swing := _swing
-	tutor.prompt(prompt, func() -> bool: return swing == _swing and choice.active)
+	var still := func() -> bool: return swing == _swing and choice.active
+	if fight.attack.kind == Attack.Kind.FACT:
+		var id := FirstTurn.fact_cue(fight.attack.fact)
+		if not tutor.taught(id) and Ellwynn.has_line(id):
+			tutor.teach(id, still)
+			return
+	tutor.prompt(prompt, still)
 
 
 ## A shield picked in a taught step: the hand moves on to the green button.
@@ -1137,7 +1174,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.05, 0.03, 0.06))
 	var shake := impact.shake(_t)
 	draw_set_transform(shake)
-	# the lava cave arena, 320x180 pixel art drawn at 3x
+	# Fight and treasure backgrounds use the 480x270 grid at 2x.
 	draw_texture_rect(bg_tex, Rect2(0, 0, 960, 540), false)
 	Ambient.room(self, bg_tex.resource_path, _t)  # embers, glints, mist: behind everything
 	if is_boss:
@@ -1166,7 +1203,7 @@ func _draw() -> void:
 	impact.draw(self, _t)
 	fx.draw(self, _t)
 	draw_set_transform(Vector2.ZERO)
-	# the enemy's name in a fiery box, under it (the door to the boss says Boss)
+	# the enemy's name on the world's plate, under it (the door to the boss says Boss)
 	var name := Monsters.name_of(fight.monster_id) if door_alpha < 0.0 else "Boss"
 	if door_alpha < 0.0 and _is_pair():
 		name = str(fight.active_foe()["name"])
@@ -1184,6 +1221,9 @@ func _draw() -> void:
 	if is_boss and door_alpha < 0.0:
 		# on the floor right of the last shield: the boss fills the space above
 		box = Rect2(BOSS_NAME_RIGHT - w, SHIELD_Y - bh / 2.0, w, bh)
+		if box.end.x > _stage_right() - 8.0:
+			# Narrow tablets crop the gutter beside the fourth answer.
+			box = Rect2(380.0 - w / 2.0, 389.0 - bh / 2.0, w, bh)
 	_panel(box, 12.0)
 	_outlined(font, Vector2(box.position.x, _baseline(box, fs)), name, box.size.x, fs)
 	if shields_shown or revealed:
@@ -1228,7 +1268,7 @@ func _foe_row(k: int) -> Vector2:
 ## then "+ ? =", then the target as dots.
 func _draw_target(font: Font) -> void:
 	var atk = fight.attack
-	if not dice[0].visible or not dice[0].face_on:
+	if atk.kind == Attack.Kind.FACT or not dice[0].visible or not dice[0].face_on:
 		return
 	if signed:
 		_draw_signed(font, atk)
@@ -1517,7 +1557,12 @@ func _draw_boss() -> void:
 	fx.draw_emote(self, "foe", Vector2(feet.x + size.x * 0.1, feet.y - size.y + 10.0), _t)
 
 
-## The middle of the boss's body: BOSS_X, or further right for a wide body.
+## Main centers the 960px stage, cropping its sides on narrow tablets.
+func _stage_right() -> float:
+	return 480.0 + get_viewport_rect().size.x * 0.5
+
+
+## Keep the boss anchored on narrow screens so its far side can extend offstage.
 func _boss_x() -> float:
 	if monster_tex == null:
 		return BOSS_X

@@ -7,6 +7,8 @@
 ## tapped), <world>-crossing (all tapped), <world>-fight, <world>-boss.
 extends Node2D
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const MainScene := preload("res://scenes/main.tscn")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
@@ -33,7 +35,7 @@ func _ready() -> void:
 		var f = main.screen
 		await _fight_taps(f, str(w["id"]) + "-boss")
 	print("level 2 check: %d failures" % failures)
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 ## Taps the pips of every shown die whose sign matches (green: not slip).

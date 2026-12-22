@@ -53,6 +53,8 @@ func _ready() -> void:
 
 
 func _shot(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	await _frames(4)
 	get_viewport().get_texture().get_image().save_png("/tmp/leave_confirm_%s.png" % name)
 

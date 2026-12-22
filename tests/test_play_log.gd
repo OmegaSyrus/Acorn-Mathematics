@@ -75,13 +75,14 @@ func test_real_rolls_read_right() -> bool:
 			var s := PlayLog.stone_shown(p)
 			var q: String = s["q"]
 			var answer := int(p["answer"])
-			if p.has("hidden"):
+			if p.has("hidden") or p.op == "factor":
 				q = q.replace("?", str(answer)).split(" = ")[0]
 			else:
 				q = q.split(" = ")[0]
+			q = q.replace("×", "*").replace("÷", "/")
 			var expr := Expression.new()
 			check(expr.parse(q) == OK, "level %d parses: %s" % [id, s["q"]])
-			eq(expr.execute(), int(p.get("total", answer)) if p.has("hidden") else answer, "level %d: %s" % [id, s["q"]])
+			eq(expr.execute(), int(p.get("total", answer)) if p.has("hidden") or p.op == "factor" else answer, "level %d: %s" % [id, s["q"]])
 			run.choose(int(p["answer_index"]))
 			if run.phase != ScrollRun.AWAIT_ROLL:
 				break

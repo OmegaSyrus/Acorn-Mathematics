@@ -127,6 +127,14 @@ static func text_width(text: String, size: int) -> float:
 	return font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 
 
+## Keep similar nicknames distinguishable when only the last letters differ.
+static func name_size(nickname: String, width: float, preferred := BODY) -> int:
+	var size := preferred
+	while size > 12 and text_width(nickname, size) > width:
+		size -= 1
+	return size
+
+
 ## Text centred in `r` both ways (the baseline is placed from the font's
 ## ascent and descent, so caps sit in the optical middle).
 static func text_center(ci: CanvasItem, r: Rect2, text: String, size: int, col: Color) -> void:

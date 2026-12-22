@@ -178,8 +178,9 @@ func _draw_card(c: Dictionary) -> void:
 		# one art pixel = one unit, never scaled (game/ui/look.gd)
 		var at := Vector2(r.get_center().x - tex.get_width() / 2.0, r.position.y + FEET_Y - tex.get_height()).round()
 		draw_texture(tex, at)
-	M3.text_center(self, Rect2(r.position + Vector2(8, NAME_Y), Vector2(r.size.x - 16, 32)), str(c["nickname"]),
-			M3.BODY, M3.ON_SURFACE)
+	var nickname := str(c["nickname"])
+	var name_box := Rect2(r.position + Vector2(8, NAME_Y), Vector2(r.size.x - 16, 32))
+	M3.text_center(self, name_box, nickname, M3.name_size(nickname, name_box.size.x), M3.ON_SURFACE)
 	if manage:
 		M3.draw_icon(self, M3.Icon.PENCIL, Rect2(r.position + Vector2(10, 10), Vector2(24, 24)),
 				M3.ON_SURFACE_VARIANT)

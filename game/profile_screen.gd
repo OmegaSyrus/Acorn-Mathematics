@@ -100,8 +100,9 @@ func _draw() -> void:
 		var at := Vector2(AVATAR_CARD.get_center().x - tex.get_width() / 2.0,
 				AVATAR_CARD.position.y + 200 - tex.get_height()).round()
 		draw_texture(tex, at)
-	M3.text_center(self, Rect2(AVATAR_CARD.position + Vector2(8, 216), Vector2(AVATAR_CARD.size.x - 16, 48)),
-			str(profile.get("nickname", "")), M3.HEADLINE - 8, M3.ON_SURFACE)
+	var nickname := str(profile.get("nickname", ""))
+	var name_box := Rect2(AVATAR_CARD.position + Vector2(8, 216), Vector2(AVATAR_CARD.size.x - 16, 48))
+	M3.text_center(self, name_box, nickname, M3.name_size(nickname, name_box.size.x, M3.HEADLINE - 8), M3.ON_SURFACE)
 	if not bool(profile.get("guest", false)):
 		M3.text_center(self, Rect2(AVATAR_CARD.position + Vector2(8, 268), Vector2(AVATAR_CARD.size.x - 16, 28)),
 				"Tap to change", M3.BODY, M3.ON_SURFACE_VARIANT)

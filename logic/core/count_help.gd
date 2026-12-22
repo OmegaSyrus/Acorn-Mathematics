@@ -17,7 +17,7 @@ const COUNT_HELP_MONSTERS := 2
 ## to saying the answer.
 const MAX_STEPS := 12
 ## The cue between the first die and the counting on ("then"), and the one
-## for a take-away (falls back to COUNT_THEN's line when it has none).
+## for a take-away. Either can be silent until recorded.
 const COUNT_THEN := "count_then"
 const COUNT_BACK_THEN := "count_back_then"
 ## Said once, when she goes quiet after the second monster.
