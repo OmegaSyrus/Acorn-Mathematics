@@ -30,6 +30,8 @@ const PAD_Y := 196.0
 ## Keys in pad order: 1-9, then Clear, 0, OK.
 const KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK"]
 
+## Reset requires the existing PIN. Recovery is a separate Grown-ups action.
+var for_reset := false
 var roster: Dictionary
 var mode := Mode.ENTER
 var stage := "enter"  # enter | new | again | forgot
@@ -61,7 +63,7 @@ static func key_rect(i: int) -> Rect2:
 func _title() -> String:
 	match stage:
 		"enter":
-			return "Grown-ups PIN"
+			return "Parent PIN to reset" if for_reset else "Grown-ups PIN"
 		"new":
 			return "Pick a new PIN"
 		"again":
@@ -70,11 +72,13 @@ func _title() -> String:
 
 
 func _has_side() -> bool:
-	return stage == "enter" or (mode == Mode.SET and Profiles.has_pin(roster) and stage == "new")
+	return (stage == "enter" and not for_reset) or (mode == Mode.SET and Profiles.has_pin(roster) and stage == "new")
 
 
 func _ready() -> void:
 	choice = ChoiceWidget.new()
+	# This is one continuous keypad, not a new question for each digit.
+	choice.gate.lockout_ms = 0
 	choice.show_highlight = false
 	add_child(choice)
 	while true:
@@ -84,7 +88,7 @@ func _ready() -> void:
 		if _has_side():
 			rects.append(SIDE_RECT)
 		queue_redraw()
-		choice.present(rects, 0)
+		choice.present(rects, KEYS.size())  # Enter submits OK
 		var k: int = await choice.picked
 		if k == 0:
 			done.emit(false)
@@ -102,6 +106,34 @@ func _ready() -> void:
 			return
 
 
+## Physical number row and numpad. The choice widget handles Enter.
+func _unhandled_input(event: InputEvent) -> void:
+	if not choice.active or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	var digit := -1
+	if event.unicode >= 48 and event.unicode <= 57:
+		digit = event.unicode - 48
+	elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
+		digit = event.keycode - KEY_0
+	elif event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9:
+		digit = event.keycode - KEY_KP_0
+	if digit >= 0:
+		choice._pick(KEYS.find(str(digit)) + 1)
+	elif event.keycode == KEY_BACKSPACE:
+		typed = typed.left(maxi(0, typed.length() - 1))
+		message = ""
+		queue_redraw()
+	elif event.keycode == KEY_ESCAPE:
+		choice._pick(0)
+	elif event.keycode == KEY_KP_ENTER:
+		choice._pick(KEYS.size())
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
 func _start_forgot() -> void:
 	stage = "forgot"
 	typed = ""
@@ -117,9 +149,13 @@ func _key(key: String) -> bool:
 		Beeper.tone(330.0, 0.06)
 		return false
 	if key == "OK":
+		if typed.is_empty() or (stage != "forgot" and typed.length() < Profiles.PIN_LEN):
+			return false
 		return _submit()
 	var limit := 3 if stage == "forgot" else Profiles.PIN_LEN
 	if typed.length() < limit:
+		if stage != "forgot":
+			message = ""
 		typed += key
 		Beeper.tone(520.0, 0.05)
 	if stage != "forgot" and typed.length() == Profiles.PIN_LEN:

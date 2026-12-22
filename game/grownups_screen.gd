@@ -18,6 +18,7 @@ signal pin
 signal family
 
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
+const M3 := preload("res://game/ui/m3.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const Content := preload("res://logic/core/content.gd")
@@ -46,6 +47,7 @@ var worlds: Array = []
 var level := 1
 var choice: ChoiceWidget
 ## A parent PIN is set (main.gd passes it; the PIN button says Set or Change).
+var family_enabled := false
 var has_pin := false
 ## The child this panel changes: their nickname and picture (Profiles).
 var child_name := ""
@@ -79,15 +81,18 @@ func _ready() -> void:
 		Look.hero_texture_half(child_picture)  # loaded before _draw
 	choice = ChoiceWidget.new()
 	add_child(choice)
-	var rects := [BACK_RECT, CHILDREN_RECT, PIN_RECT, FAMILY_RECT]
+	var rects := [BACK_RECT, CHILDREN_RECT, PIN_RECT]
+	if family_enabled:
+		rects.append(FAMILY_RECT)
+	var first_level := rects.size()
 	for n in range(1, Content.LEVEL_COUNT + 1):
 		rects.append(level_rect(n))
 	var first := 0
 	while true:
 		choice.present(rects, first)
 		var k: int = await choice.picked
-		if k >= 4:
-			level = k - 3
+		if k >= first_level:
+			level = k - first_level + 1
 			AreaFlow.pick_level(save, level)
 			Beeper.tone(660.0, 0.08)
 			first = k
@@ -111,7 +116,8 @@ func _draw() -> void:
 	_button(font, BACK_RECT, "Back", GREY, 30)
 	_button(font, CHILDREN_RECT, "Children", Color(0.24, 0.3, 0.38), 26)
 	_button(font, PIN_RECT, "Change PIN" if has_pin else "Set PIN", Color(0.24, 0.3, 0.38), 24)
-	_button(font, FAMILY_RECT, "Family", Color(0.2, 0.42, 0.3), 26)
+	if family_enabled:
+		_button(font, FAMILY_RECT, "Family", Color(0.2, 0.42, 0.3), 26)
 	draw_string(font, Vector2(120, LEVEL_Y + 37), "Level", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, INK)
 	for n in range(1, Content.LEVEL_COUNT + 1):
 		var lr := level_rect(n)
@@ -146,9 +152,7 @@ func _draw_title(font: Font) -> void:
 			x += tex.get_width() + 10
 	var w := 520.0 - x
 	draw_string(font, Vector2(x, 44), "Grown-ups", HORIZONTAL_ALIGNMENT_LEFT, w, 26, GOLD)
-	var size := 24
-	while size > 16 and font.get_string_size(child_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > w:
-		size -= 2
+	var size := M3.name_size(child_name, w)
 	draw_string(font, Vector2(x, 74), child_name, HORIZONTAL_ALIGNMENT_LEFT, w, size, INK)
 
 

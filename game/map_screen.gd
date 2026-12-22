@@ -76,6 +76,7 @@ const GATE_RECT := Rect2(416, 20, 152, 52)
 const PLAYER_RECT := Rect2(120, 10, 270, 72)
 ## The part of the profile picture shown on the player button, at 1:1.
 const FACE := Vector2(73, 62)
+const M3 := preload("res://game/ui/m3.gd")
 const WhoScreen := preload("res://game/who_screen.gd")
 const PANEL := Rect2(310, 120, 520, 320)  # right of Ellwynn (x 130..290)
 const NO_RECT := Rect2(345, 300, 200, 100)
@@ -83,6 +84,7 @@ const YES_RECT := Rect2(595, 300, 200, 100)
 const HOLD_S := 3.0
 const TITLE_EDGE := Color(0.2, 0.1, 0.05)
 
+var can_reset := false
 var save: Dictionary
 var area_id := "lava_1"
 var grades: Dictionary
@@ -118,8 +120,10 @@ func _ready() -> void:
 	buttons.append({"rect": DIFF_RECT, "label": "", "difficulty": true, "resume": false})
 	var first := 0
 	buttons.append({"rect": SHOP_RECT, "label": "Shop", "shop": true, "resume": false})
-	buttons.append({"rect": RESET_RECT, "label": "Reset", "reset": true, "resume": false})
-	buttons.append({"rect": DEBUG_RECT, "label": "Debug", "debug": true, "resume": false})
+	if can_reset:
+		buttons.append({"rect": RESET_RECT, "label": "Reset", "reset": true, "resume": false})
+	if OS.is_debug_build():
+		buttons.append({"rect": DEBUG_RECT, "label": "Debug", "debug": true, "resume": false})
 	buttons.append({"rect": GATE_RECT, "label": "Grown-ups", "gate": true, "resume": false})
 	buttons.append({"rect": BOOK_RECT, "label": "Scrapbook", "book": true, "resume": false})
 	buttons.append({"rect": ARENA_RECT, "label": "Arena", "mode": Modes.ARENA, "resume": false})
@@ -309,16 +313,16 @@ func _draw() -> void:
 		_draw_reset_question(font)
 
 
-## Dims the menu; asks "Reset all?" with No (green) and Yes (red, hold it:
+## Dims the menu; asks "Reset this player?" with No (green) and Yes (red, hold it:
 ## a ring fills while it is held).
 func _draw_reset_question(font: Font) -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
 	RoundBox.button(self, PANEL, Color(0.16, 0.11, 0.1), 24.0)
 	var ink := Color(0.96, 0.94, 0.9)
-	draw_string(font, PANEL.position + Vector2(0, 70), "Reset all?", HORIZONTAL_ALIGNMENT_CENTER, PANEL.size.x, 44, ink)
-	draw_string(font, PANEL.position + Vector2(0, 116), "Gems, shop and saved play go away.", HORIZONTAL_ALIGNMENT_CENTER,
+	draw_string(font, PANEL.position + Vector2(0, 70), "Reset this player?", HORIZONTAL_ALIGNMENT_CENTER, PANEL.size.x, 44, ink)
+	draw_string(font, PANEL.position + Vector2(0, 116), "This clears their progress, gems and gear.", HORIZONTAL_ALIGNMENT_CENTER,
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))
-	draw_string(font, PANEL.position + Vector2(0, 148), "Hold Yes to reset.", HORIZONTAL_ALIGNMENT_CENTER,
+	draw_string(font, PANEL.position + Vector2(0, 148), "Hold Yes, then enter the parent PIN.", HORIZONTAL_ALIGNMENT_CENTER,
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))
 	RoundBox.button(self, NO_RECT, Color(0.3, 0.6, 0.35), 18.0)
 	draw_string(font, NO_RECT.position + Vector2(0, 64), "No", HORIZONTAL_ALIGNMENT_CENTER, NO_RECT.size.x, 44, ink)
@@ -418,8 +422,9 @@ func _draw_player(font: Font) -> void:
 		var w := minf(FACE.x, tex.get_width())
 		var src := Rect2(roundf(tex.get_width() / 2.0 - w / 2.0), 0, w, FACE.y)
 		draw_texture_rect_region(tex, Rect2(r.position + Vector2(6 + roundf((FACE.x - w) / 2.0), 5), src.size), src)
-	draw_string(font, r.position + Vector2(FACE.x + 16, 45), str(player.get("nickname", "")), HORIZONTAL_ALIGNMENT_LEFT,
-			r.size.x - FACE.x - 24, 24, Color(0.96, 0.94, 0.9))
+	var nickname := str(player.get("nickname", ""))
+	var name_box := Rect2(r.position + Vector2(FACE.x + 16, 0), Vector2(r.size.x - FACE.x - 24, r.size.y))
+	M3.text_left(self, name_box, nickname, M3.name_size(nickname, name_box.size.x), Color(0.96, 0.94, 0.9))
 
 
 ## The Scrapbook button: a red-brown box with a little closed book and

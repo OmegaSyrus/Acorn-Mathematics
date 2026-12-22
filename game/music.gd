@@ -25,6 +25,8 @@ var playlist := ""     # "menu", a world id, or "" when quiet
 var current := ""      # the path of the song playing now
 var _tracks: Array = []
 var _rng := RandomNumberGenerator.new()
+var _loading := {}  # one background request per song, even on a quick return
+var _paused := false
 
 
 func _ready() -> void:
@@ -115,20 +117,22 @@ func stop() -> void:
 
 ## The app went to the background (game/app_life.gd): hold the song.
 func pause() -> void:
+	_paused = true
 	player.stream_paused = true
 
 
 ## Back from the background: the held song plays on, or the list starts
 ## again if the song was lost while away.
 func resume() -> void:
+	_paused = false
 	player.stream_paused = false
-	if playlist != "" and not player.playing:
+	if playlist != "" and not player.playing and not _loading.has(current):
 		_next()
 
 
 ## Already playing this list: carry on with the song that is on.
 func _start(list_name: String, tracks: Array) -> void:
-	if playlist == list_name and player.playing:
+	if playlist == list_name and (player.playing or _loading.has(current)):
 		return
 	playlist = list_name
 	_tracks = tracks
@@ -140,8 +144,22 @@ func _next() -> void:
 	if playlist == "" or _tracks.is_empty():
 		return
 	current = pick_next(_tracks, current, _rng)
-	var stream := load(current) as AudioStream
-	if stream == null:
+	# MP3s take several frames to load on Android. A later screen can pick
+	# a different song (or stop music) while this request is in flight.
+	player.stop()
+	var path := current
+	if _loading.has(path):
+		return
+	var stream: AudioStream
+	if ResourceLoader.load_threaded_request(path, "AudioStream") == OK:
+		_loading[path] = true
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		stream = ResourceLoader.load_threaded_get(path) as AudioStream
+		_loading.erase(path)
+	else:
+		stream = load(path) as AudioStream
+	if current != path or stream == null:
 		return
 	# A one-song menu loops seamlessly in the stream itself; every other
 	# list plays each song once and picks the next when it ends. Set every
@@ -149,6 +167,7 @@ func _next() -> void:
 	set_loop(stream, playlist == MENU_LIST and _tracks.size() == 1)
 	player.stream = stream
 	player.play()
+	player.stream_paused = _paused
 
 
 static func set_loop(stream: AudioStream, on: bool) -> void:

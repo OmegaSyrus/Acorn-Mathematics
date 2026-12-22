@@ -8,6 +8,7 @@ const FamilyPairing := preload("res://addons/acorn_family/family_pairing.gd")
 const FamilyEvents := preload("res://addons/acorn_family/family_events.gd")
 const FamilyLimits := preload("res://addons/acorn_family/family_limits.gd")
 const FamilyState := preload("res://addons/acorn_family/family_state.gd")
+const FamilyLive := preload("res://addons/acorn_family/family_live.gd")
 const FamilyConfig := preload("res://addons/acorn_family/family_config.gd")
 const PlayLog := preload("res://game/play_log.gd")
 
@@ -47,6 +48,42 @@ func test_classify_answers() -> bool:
 	eq(FamilyApi.parse_body("{\"stored_rev\": 7}".to_utf8_buffer()), {"stored_rev": 7}, "whole numbers are ints")
 	check(FamilyApi.parse_body(PackedByteArray()).is_empty(), "no body")
 	check(FamilyApi.parse_body("<html>".to_utf8_buffer()).is_empty(), "not JSON")
+	return true
+
+
+func test_release_url_does_not_fall_back_to_staging() -> bool:
+	for url in ["", "http://api.example.org/v1", FamilyConfig.DEFAULT_BASE_URL, FamilyConfig.DEFAULT_BASE_URL + "/",
+			"https://user@example.org/v1", "https://example.org/health"]:
+		eq(FamilyConfig.release_url(url), "", "stay offline without a production API")
+	eq(FamilyConfig.release_url("https://api.example.org/functions/v1/api/v1/"),
+			"https://api.example.org/functions/v1/api/v1", "production base URL")
+	return true
+
+
+func test_live_limits_only_wake_the_paired_channel() -> bool:
+	var live := FamilyLive.new()
+	eq(FamilyConfig.realtime_url(FamilyConfig.DEFAULT_BASE_URL), "", "staging never gets the production key")
+	var url := FamilyConfig.realtime_url(str(ProjectSettings.get_setting(FamilyConfig.PRODUCTION)))
+	check(url.begins_with("wss://") and url.contains("/realtime/v1/websocket?"), "production socket")
+	live.configure(url, "not-a-topic")
+	eq(live.url, "", "reject a malformed channel")
+	live.configure(url, "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
+	var hint := {"topic": live.topic, "event": "broadcast", "payload": {"event": "refresh", "payload": {"bedtime": "00:00"}}}
+	live.receive(hint, 10)
+	check(not live.take_refresh(400), "no subscription yet")
+	live.receive({"topic": live.topic, "event": "phx_reply", "ref": "0", "payload": {"status": "ok"}}, 500)
+	var wrong := hint.duplicate()
+	wrong["topic"] = "another tablet"
+	live.receive(wrong, 600)
+	check(not live.take_refresh(1000), "wrong topic")
+	live.receive(hint, 1100)
+	live.receive(hint, 1190)
+	check(not live.take_refresh(1300) and live.take_refresh(1500), "combine settings changes")
+	check(not live.take_refresh(1600), "one read per burst")
+	live.receive(hint, 1800)
+	check(not live.take_refresh(2500), "rate limit unsolicited hints")
+	live.clear()
+	check(not live.take_refresh(9000) and live.topic.is_empty(), "unpair cancels pending read")
 	return true
 
 

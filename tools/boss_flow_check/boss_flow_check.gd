@@ -8,6 +8,8 @@
 ##   xvfb-run godot --path . --rendering-driver opengl3 res://tools/boss_flow_check/boss_flow_check.tscn
 extends Node2D
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const MainScene := preload("res://scenes/main.tscn")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
@@ -46,7 +48,7 @@ func _ready() -> void:
 	for w in Content.worlds():
 		await _play_crossing(str(w["id"]), Content.area(w["area"]))
 	print("boss flow check: %d failures" % failures)
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 func _play_boss(world: String, boss: String) -> void:

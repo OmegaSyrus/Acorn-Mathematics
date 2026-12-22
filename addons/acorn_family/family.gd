@@ -34,6 +34,7 @@ const FamilyState := preload("res://addons/acorn_family/family_state.gd")
 const FamilyPairing := preload("res://addons/acorn_family/family_pairing.gd")
 const FamilyEvents := preload("res://addons/acorn_family/family_events.gd")
 const FamilyLimits := preload("res://addons/acorn_family/family_limits.gd")
+const FamilyLive := preload("res://addons/acorn_family/family_live.gd")
 const FamilyHttp := preload("res://addons/acorn_family/family_http.gd")
 
 ## A sync every 5 minutes while the app is open, sooner after a run ends.
@@ -61,6 +62,7 @@ var base_url := ""
 var transport: Object = null
 var state := FamilyState.fresh()
 var token := ""
+var live := FamilyLive.new()
 var pairing := FamilyPairing.new()
 var configured := false
 var busy := false
@@ -303,6 +305,13 @@ func _process(delta: float) -> void:
 		_count(delta)
 	if pairing.due(clock):
 		_poll_pairing()
+	if is_paired() and not _paused:
+		var now := Time.get_ticks_msec()
+		live.poll(now)
+		if not busy and live.take_refresh(now):
+			settings_at = -INF
+			if failures == 0:
+				sync_now()
 	if is_paired() and not busy:
 		if clock >= next_sync_at or (snap_due >= 0.0 and clock >= snap_due and failures == 0 and consent()):
 			sync_once()
@@ -315,6 +324,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			if not _paused:
 				_paused = true
+				live.suspend()
 				_save_state()
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			if _paused:
@@ -389,6 +399,7 @@ func _put_profiles() -> bool:
 	var r: Dictionary = await _request(FamilyApi.put_profiles(dev, items))
 	match r["kind"]:
 		"ok":
+			_watch_limits(r["data"])
 			var same := gen == _map_gen
 			_queue_restore(FamilyState.adopt_profiles(state, r["data"], same))
 			if same:
@@ -424,9 +435,15 @@ func _get_profiles() -> bool:
 		return false
 	want_profiles = false
 	if r["kind"] == "ok":
+		_watch_limits(r["data"])
 		_queue_restore(FamilyState.adopt_profiles(state, r["data"], not state["map_dirty"]))
 		_save_state()
 	return true
+
+
+func _watch_limits(data: Dictionary) -> void:
+	if is_paired() and transport is FamilyHttp:
+		live.configure(FamilyConfig.realtime_url(base_url), str(data.get("settings_channel", "")))
 
 
 func _queue_restore(ids: Array) -> void:
@@ -593,6 +610,7 @@ func adopt_pairing(data: Dictionary) -> void:
 	if str(data.get("dev", dev)) != dev or str(data.get("device_token", "")) == "":
 		pairing.state = FamilyPairing.State.OFFLINE
 		return
+	live.clear()
 	token = str(data["device_token"])
 	_write(FamilyConfig.TOKEN_FILE, FamilyState.token_text(token, dev, base_url, int(now_local()["unix"])))
 	FamilyState.adopt_approved(state, data)
@@ -635,6 +653,7 @@ func _request(req: Dictionary, raw := PackedByteArray(), extra := [], authed := 
 
 
 func _forget() -> void:
+	live.clear()
 	token = ""
 	var p := dir.path_join(FamilyConfig.TOKEN_FILE)
 	if FileAccess.file_exists(p):

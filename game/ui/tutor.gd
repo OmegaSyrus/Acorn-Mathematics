@@ -49,13 +49,14 @@ var _point := "up"            # up, down, left, right, or sweep_up / sweep_down
 var _glow := true
 var _hand_off := Vector2.ZERO  # the finger tip moved from where it would point
 var _t := 0.0
-var _hand: Texture2D
+static var _hand: Texture2D
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	steps = FirstTurn.new(func(id: String) -> bool: return Ellwynn.was_taught(id, save))
-	_hand = ImageTexture.create_from_image(hand_image())
+	if _hand == null:
+		_hand = ImageTexture.create_from_image(hand_image())
 
 
 # --- lines -----------------------------------------------------------------
@@ -285,34 +286,28 @@ static func hand_image() -> Image:
 			for s in shapes:
 				if _in_round(p, s[0], s[1]):
 					kind[Vector2i(x, y)] = s[2]
-	for y in HAND_H:
-		for x in HAND_W:
-			var at := Vector2i(x, y)
-			if kind.has(at):
-				var p := at - o
-				var c: Color = SKIN
-				if kind[at] == "cuff":
-					c = CUFF_SHADE if p.y >= 46 or p.x >= 25 else CUFF
-				elif p.y < 18 and p.x <= 8:
-					c = SKIN_LIGHT        # light down the finger's left edge
-				elif p.x >= 28 or (p.y < 18 and p.x >= 15):
-					c = SKIN_SHADE        # shade on the right
-				elif p.y >= 20 and p.y <= 40 and p.x >= 17 and p.x <= 29 and (p.y == 27 or p.y == 34):
-					c = SKIN_SHADE        # the folded fingers' creases
-				elif p.x == 16 and p.y >= 19 and p.y <= 26:
-					c = SKIN_SHADE        # between the finger and the fist
-				elif p.y >= 1 and p.y <= 3 and p.x >= 10 and p.x <= 13:
-					c = SKIN_LIGHT        # the nail
-				img.set_pixel(x, y, c)
-				continue
-			# the outline: two pixels round the shape
-			var near := false
-			for dy in range(-2, 3):
-				for dx in range(-2, 3):
-					if kind.has(at + Vector2i(dx, dy)):
-						near = true
-			if near:
-				img.set_pixel(x, y, OUTLINE)
+	# Paint a two-pixel border around each occupied pixel in bulk, then
+	# cover the inside with the original hand colours.
+	for at: Vector2i in kind:
+		img.fill_rect(Rect2i(at - Vector2i(2, 2), Vector2i(5, 5)), OUTLINE)
+	for at: Vector2i in kind:
+		var x := at.x
+		var y := at.y
+		var p := at - o
+		var c: Color = SKIN
+		if kind[at] == "cuff":
+			c = CUFF_SHADE if p.y >= 46 or p.x >= 25 else CUFF
+		elif p.y < 18 and p.x <= 8:
+			c = SKIN_LIGHT        # light down the finger's left edge
+		elif p.x >= 28 or (p.y < 18 and p.x >= 15):
+			c = SKIN_SHADE        # shade on the right
+		elif p.y >= 20 and p.y <= 40 and p.x >= 17 and p.x <= 29 and (p.y == 27 or p.y == 34):
+			c = SKIN_SHADE        # the folded fingers' creases
+		elif p.x == 16 and p.y >= 19 and p.y <= 26:
+			c = SKIN_SHADE        # between the finger and the fist
+		elif p.y >= 1 and p.y <= 3 and p.x >= 10 and p.x <= 13:
+			c = SKIN_LIGHT        # the nail
+		img.set_pixel(x, y, c)
 	return img
 
 

@@ -32,6 +32,8 @@
 ##  - no engine or script error is printed anywhere along the way.
 extends Node
 
+const Finish := preload("res://tools/battery/finish.gd")
+
 const MainScene := preload("res://scenes/main.tscn")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
 const FightScreen := preload("res://game/fight/fight_screen.gd")
@@ -100,7 +102,7 @@ func _ready() -> void:
 	errors.report("      ")
 	print("BATTERY playthrough %s: %d checks, %d failed, %d warnings" % [mode, checks, failures, warnings])
 	Engine.time_scale = 1.0
-	get_tree().quit(1 if failures > 0 else 0)
+	await Finish.quit(get_tree(), 1 if failures > 0 else 0)
 
 
 func _process(delta: float) -> void:

@@ -5,6 +5,9 @@ grown-up can link the tablet to the family's parent app to see play
 records on their phone, keep saves safe across tablets, and set a daily
 time and a bedtime. Everything about the link sits behind the parent PIN.
 
+Release builds show Family only after a production endpoint is configured.
+See [Launch preparation](launch-preparation.md) for setup and testing.
+
 ## Linking the tablet
 
 1. Main menu, **Grown-ups** (the parent PIN; you make one the first time),

@@ -87,9 +87,10 @@ func is_guessed() -> bool:
 func _new_answers() -> void:
 	answers = []
 	var top: int = grade["move"]["max_answer"]
-	for k in int(area["guesses"]):
+	var total := int(area["guesses"])
+	for k in total:
 		if is_level():
-			answers.append(LevelGen.draw_answer(stage(k)["move"], rng))
+			answers.append(LevelGen.draw_answer(stage(k)["move"], rng, k == total - 1))
 		else:
 			answers.append(rng.randi_range(1, top))
 	_lay_out()
@@ -187,6 +188,8 @@ static func monster_fight(area_data: Dictionary, grade_data: Dictionary, monster
 ## The Debug fight switch's setting kept in a save, checked (no setting or
 ## an unknown value reads as the default, FIGHTS_LEVEL).
 static func fights_setting(save: Dictionary) -> String:
+	if not OS.is_debug_build():
+		return FIGHTS_LEVEL
 	var v := String(save.get(FIGHTS_KEY, FIGHTS_LEVEL))
 	return v if FIGHTS_ALL.has(v) else FIGHTS_LEVEL
 

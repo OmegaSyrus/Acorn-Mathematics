@@ -382,9 +382,9 @@ func _process(delta: float) -> void:
 		rolled.emit()
 	if Input.is_action_just_pressed("repeat"):
 		_repeat_question()
-	if Input.is_action_just_pressed("debug"):
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
-	if _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
+	if OS.is_debug_build() and _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
 		_corner_down_ms = -1
 		debug_on = not debug_on
 	queue_redraw()
