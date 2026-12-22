@@ -159,7 +159,7 @@ var run: ScrollRun
 var save: Dictionary
 var debug_on := false:
 	set(value):
-		debug_on = value
+		debug_on = OS.is_debug_build() and value
 		if overlay != null:
 			overlay.queue_redraw()
 var debug_jump := false  # true when launched from Debug screen; does not add cards to the scrapbook
@@ -334,6 +334,7 @@ func _ready() -> void:
 	choice.show_highlight = false
 	# select a stone, then tap Go (Terrence 2026-11-05)
 	choice.confirm = true
+	choice.world_id = world_id  # Go wears the world's frame (Terrence 2026-12-22)
 	choice.selected.connect(_on_stone_selected)
 	add_child(choice)
 	hud = Node2D.new()
@@ -1180,6 +1181,8 @@ func _process(delta: float) -> void:
 		back.position.x = x
 		if offering and choice.active:
 			choice.rects = _stone_rects()
+			if choice.chosen >= 0:
+				choice.queue_redraw()
 	if hero_frame.begins_with("idle") or hero_frame == "blink":
 		hero_frame = "idle-1" if fmod(_t, 1.2) > 0.6 else "idle-0"
 		if _t > _blink_at:
@@ -1231,7 +1234,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not tray_waiting:
 				_say(question)
 			tutor.replay()
-		elif DEBUG_CORNER.has_point(pos):
+		elif OS.is_debug_build() and DEBUG_CORNER.has_point(pos):
 			_corner_down_ms = Time.get_ticks_msec()
 	else:
 		if _tray_down and tray_waiting:
@@ -1424,8 +1427,9 @@ func _draw_world() -> void:
 		var c := Vector2(_space_x(revealed) + 84, FEET_Y + 6)
 		# most art faces right; a negative width mirrors it to face the dragon
 		# (WorldTheme.FACES_LEFT are drawn as they are, in the same place)
-		var flip := WorldTheme.face_left_sign(str(s["monster"]))
-		var portrait := _gold_portrait if _gold_portrait != null else _art(t)
+		var sprite := _art(t)
+		var flip := WorldTheme.face_left_sign(str(s["monster"]), sprite != t)
+		var portrait := _gold_portrait if _gold_portrait != null else sprite
 		world.draw_texture_rect(portrait, Rect2(c + Vector2(size.x / 2, -size.y - breathe), Vector2(size.x * flip, size.y + breathe)), false)
 		# its name underneath, on the world's plate
 		# (the mirrored rect lands one width right of c, so its middle is c.x + size.x)

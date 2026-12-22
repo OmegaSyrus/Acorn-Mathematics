@@ -9,9 +9,8 @@
 ## Cues (Phase 3, 2026-11-28): every place she speaks has a cue id from the
 ## lines sheet, listed in content/ellwynn_cues.json. A cue plays a recorded
 ## file dropped into audio/voice/lines/ named by its id (T2.mp3, P3.mp3,
-## P3_2.mp3 ...; docs/voice-drop-in.md). With no file it falls back as the
-## list says: a placeholder ("Yay!"), the tablet's own text-to-speech reading
-## the stand-in words (Debug > Voice turns that off), or quiet. Older cue
+## P3_2.mp3 ...; docs/voice-drop-in.md). With no file it stays quiet unless
+## the list specifies a recorded Ellwynn cheer ("Yay!"). Older cue
 ## names (intro, welcome, play, shop, enemy, chest, boss_win, count_then ...)
 ## are aliases; content/ellwynn_lines.json still holds the placeholders, the
 ## number takes and any lines listed by hand.
@@ -25,11 +24,6 @@ const CUES_PATH := "res://content/ellwynn_cues.json"
 ## Recorded lines are dropped in here, named by cue id (docs/voice-drop-in.md).
 const DROP_DIR := "res://audio/voice/lines/"
 const AUDIO_EXT := ["ogg", "mp3", "wav"]
-## Her settings for the whole tablet (not per child).
-const SETTINGS_PATH := "user://ellwynn_settings.json"
-## Text-to-speech stand-in: a little higher and slower than the default.
-const TTS_PITCH := 1.25
-const TTS_RATE := 0.9
 const WOOHOO := "res://audio/voice/ellwynn/placeholder-woohoo.mp3"
 ## Mouth tracks made from each voice file by tools/voice/mouth_tracks.py.
 const MOUTH_PATH := "res://content/ellwynn_mouth.json"
@@ -105,12 +99,7 @@ var cues: Dictionary = {}
 var aliases: Dictionary = {}
 ## Dropped-in files: lower-case base name ("p3_2") to res:// path.
 var drop_files: Dictionary = {}
-## The tablet's text-to-speech reads the stand-in words of a cue with no
-## recording (fallback "tts"). Off in Debug > Voice; off with no TTS voice.
-var stand_in_voice := true
-## What the hero hops on in the world being crossed ("rock", "tussock" ...):
-## the stand-in voice says it for "{stone}" in a cue's words (P4, "Which
-## {stone} is safe?"), matching the talk box (Terrence 2026-12-13).
+## Choose the recording that matches the current world's stepping stone.
 var stone_word := "stone"
 ## The last prompt said (prompt()), so a tap on the talk box says it again.
 var last_prompt := ""
@@ -120,8 +109,6 @@ var _save_ref: Dictionary = {}
 var _recent_answers: Array[int] = []
 var _cheer_profile := ""
 var _last_pick: Dictionary = {}   # cue id -> file played last, to avoid repeats
-var _tts_voice := ""
-var _tts_until := 0.0             # Time (s) her stand-in voice should be done by
 
 var _fig: Node2D
 var _portrait_in_combat := false
@@ -146,7 +133,6 @@ func _ready() -> void:
 	lines = _load_lines()
 	_load_cues()
 	scan_drop_folder()
-	_load_settings()
 	_load_mouth()
 	_setup_bus()
 	player = AudioStreamPlayer.new()
@@ -198,22 +184,6 @@ func scan_drop_folder(dir := DROP_DIR) -> void:
 			drop_files[n.get_basename().to_lower()] = dir.path_join(n)
 
 
-func _load_settings() -> void:
-	if FileAccess.file_exists(SETTINGS_PATH):
-		var data = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-		if data is Dictionary:
-			stand_in_voice = bool(data.get("stand_in_voice", true))
-
-
-func set_stand_in_voice(on: bool) -> void:
-	stand_in_voice = on
-	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify({"stand_in_voice": on}))
-	if not on:
-		_tts_stop()
-
-
 func _load_mouth() -> void:
 	var f := FileAccess.open(MOUTH_PATH, FileAccess.READ)
 	if f == null:
@@ -236,9 +206,6 @@ func _mouth_now() -> String:
 		if i >= 0 and i < tr.length():
 			return MOUTH_NAMES[int(tr[i])]
 		return "closed"
-	if _tts_talking() and not player.playing:
-		# the stand-in voice isn't on her bus: a simple flap
-		return ["half", "open", "half", "closed"][int(_t * 9.0) % 4]
 	if player.playing and _analyzer != null:
 		var mag := _analyzer.get_magnitude_for_frequency_range(150.0, 4000.0).length()
 		if mag > OPEN_AT:
@@ -539,9 +506,7 @@ func clear_prompt() -> void:
 ## One take of a cue, by number (1 is the file "T14" or "T14_1", 2 is
 ## "T14_2" ...):
 ## the two boss tips said one at a time (T14), the line for Level n (L4).
-## With no file for that take it falls back like cue_play, a "tts" cue
-## reading part n of its stand-in words (parts are split by "|"). True when
-## something is said.
+## Missing takes follow the usual cue fallback.
 func cue_take(cue: String, n: int) -> bool:
 	var id := resolve(cue)
 	var base := id.to_lower()
@@ -562,12 +527,6 @@ func cue_take(cue: String, n: int) -> bool:
 			_queue = [listed[n - 1]]
 			_next_line()
 			return true
-	if String(c.get("fallback", "")) == "tts":
-		var parts := String(c.get("say", "")).split("|")
-		if n < 1 or n > parts.size() or not stand_in_voice or parts[n - 1].strip_edges() == "":
-			return false
-		stop_voice()
-		return _tts_say(parts[n - 1].strip_edges(), String(c.get("bubble", "")))
 	return _fallback(id)
 
 
@@ -764,71 +723,18 @@ func has_line(cue: String) -> bool:
 
 func _fallback(id: String) -> bool:
 	var c: Dictionary = cues.get(id, {})
-	match String(c.get("fallback", "placeholder" if not cues.has(id) else "quiet")):
-		"placeholder":
-			var ph: Array = lines.get("placeholders", [])
-			if ph.is_empty():
-				return false
-			stop_voice()
-			_queue = [ph[rng.randi() % ph.size()]]
-			_next_line()
-			return true
-		"tts":
-			var text := String(c.get("say", ""))
-			if text == "" or not stand_in_voice:
-				return false
-			stop_voice()
-			return _tts_say(text.replace("|", " "), String(c.get("bubble", "")))
-	return false
-
-
-# --- the stand-in voice (the tablet's text-to-speech) -----------------------
-
-func tts_available() -> bool:
-	if DisplayServer.get_name() == "headless":
+	if c.get("fallback", "placeholder" if not cues.has(id) else "quiet") != "placeholder":
 		return false
-	if not ProjectSettings.get_setting("audio/general/text_to_speech", false):
+	var ph: Array = lines.get("placeholders", [])
+	if ph.is_empty():
 		return false
-	if _tts_voice == "":
-		var v := DisplayServer.tts_get_voices_for_language("en")
-		if v.is_empty():
-			return false
-		_tts_voice = v[0]
-		for id in v:
-			# a Canadian or British English voice if the tablet has one
-			if "CA" in id or "GB" in id:
-				_tts_voice = id
-				break
+	stop_voice()
+	_queue = [ph[rng.randi() % ph.size()]]
+	_next_line()
 	return true
-
-
-func _tts_say(text: String, bub: String) -> bool:
-	if not tts_available():
-		return false
-	text = text.replace("{stone}", stone_word)
-	DisplayServer.tts_speak(text, _tts_voice, 90, TTS_PITCH, TTS_RATE)
-	# about 2.6 words a second at this rate, plus a beat
-	var words := text.split(" ", false).size()
-	_tts_until = Time.get_ticks_msec() / 1000.0 + 0.6 + words / 2.6
-	bubble = bub
-	_duck()
-	_fig.queue_redraw()
-	return true
-
-
-func _tts_talking() -> bool:
-	return _tts_until > Time.get_ticks_msec() / 1000.0
-
-
-func _tts_stop() -> void:
-	if _tts_until > 0.0:
-		_tts_until = 0.0
-		if DisplayServer.get_name() != "headless":
-			DisplayServer.tts_stop()
 
 
 func stop_voice() -> void:
-	_tts_stop()
 	_answer_token += 1
 	_queue.clear()
 	_line_len = 0.0
@@ -838,7 +744,7 @@ func stop_voice() -> void:
 
 
 func is_talking() -> bool:
-	return player.playing or _line_t < _line_len or _tts_talking()
+	return player.playing or _line_t < _line_len
 
 
 # --- internals --------------------------------------------------------------
@@ -961,11 +867,6 @@ func _process(delta: float) -> void:
 		if _line_t >= _line_len and not player.playing:
 			_line_len = 0.0
 			_next_line()
-	if _tts_until > 0.0 and not _tts_talking():
-		_tts_until = 0.0
-		if _queue.is_empty() and not player.playing:
-			bubble = ""
-			_unduck()
 	# Keep timers running even when hidden. Only full-body poses animate
 	# the mouth, and the portrait is still once it slides into place.
 	var body := mode == "menu" or mode == "boss"

@@ -29,10 +29,6 @@ Music="*res://game/music.gd"
 Ellwynn="*res://game/ellwynn.gd"
 Family="*res://addons/acorn_family/family.gd"
 
-[audio]
-
-general/text_to_speech=true
-
 [display]
 
 window/size/viewport_width=720

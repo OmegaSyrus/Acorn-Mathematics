@@ -26,6 +26,13 @@ static func has_frame(world_id: String) -> bool:
 	return FRAMES.has(world_id)
 
 
+## How far the frame's border hangs outside the box (0 for no frame).
+static func overhang(world_id: String, s := 1.0) -> float:
+	if not FRAMES.has(world_id):
+		return 0.0
+	return float(FRAMES[world_id]["out"]) * s
+
+
 ## The least height a box needs so the frame's top and bottom corners meet
 ## without squashing (0 for a world with no frame).
 static func min_height(world_id: String, s := 1.0) -> float:

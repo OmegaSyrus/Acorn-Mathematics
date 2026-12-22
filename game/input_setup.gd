@@ -9,7 +9,8 @@ static func register() -> void:
 	_action("pick", [JOY_BUTTON_A], [KEY_SPACE, KEY_ENTER])
 	_action("back", [JOY_BUTTON_B], [KEY_ESCAPE, KEY_BACKSPACE])
 	_action("repeat", [JOY_BUTTON_Y], [KEY_R])
-	_action("debug", [JOY_BUTTON_BACK], [KEY_F1])
+	if OS.is_debug_build():
+		_action("debug", [JOY_BUTTON_BACK], [KEY_F1])
 	_action("fullscreen", [], [KEY_F11])
 	_action("move_left", [JOY_BUTTON_DPAD_LEFT], [KEY_LEFT, KEY_A], JOY_AXIS_LEFT_X, -1.0)
 	_action("move_right", [JOY_BUTTON_DPAD_RIGHT], [KEY_RIGHT, KEY_D], JOY_AXIS_LEFT_X, 1.0)

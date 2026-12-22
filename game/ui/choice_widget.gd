@@ -13,6 +13,7 @@ signal selected(index: int)
 const InputGate := preload("res://logic/core/input_gate.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
+const WorldFrame := preload("res://game/ui/world_frame.gd")
 
 const PAD := 6.0
 const GO_SIZE := Vector2(150, 84)
@@ -33,12 +34,15 @@ var go_size := GO_SIZE
 var go_offset := Vector2(0, -175)
 ## The Go button is kept inside this (local coordinates); empty for no limit.
 var go_area := Rect2()
+## The world whose nine-slice frame the Go button wears (the same frames as
+## the talk box and the name boxes). Empty, or a world with no frame, keeps
+## the old green button.
+var world_id := ""
 var rects: Array = []
 var highlight := 0
 var chosen := -1  # the selected target in confirm mode, -1 before a tap
 var active := false
 var gate := InputGate.new()
-var _pulse := 0.0
 
 
 func present(target_rects: Array, start := 0) -> void:
@@ -58,10 +62,9 @@ func close() -> void:
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not active:
 		return
-	_pulse += delta
 	for dir in ["move_left", "move_right", "move_up", "move_down"]:
 		if Input.is_action_just_pressed(dir):
 			_move(_dir_vec(dir))
@@ -72,8 +75,6 @@ func _process(delta: float) -> void:
 			_select(highlight)
 		else:
 			_pick(highlight)
-	if confirm and chosen >= 0:
-		queue_redraw()  # only the selected Go button pulses
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -165,18 +166,25 @@ func _draw() -> void:
 		_draw_go()
 
 
-## A big green Go button with a little point down toward the selection,
-## breathing gently so it gets noticed.
+## A big Go button with a little point down toward the selection. It wears
+## the world's frame and holds still (Terrence 2026-12-22: no breathing).
 func _draw_go() -> void:
 	var r := go_rect()
-	var s := 1.0 + 0.04 * sin(_pulse * 4.0)
-	r = Rect2(r.get_center() - r.size * s / 2.0, r.size * s)
 	var tip := _rect(chosen).get_center() + Vector2(0, -_rect(chosen).size.y / 2.0 - 10.0)
 	var b := clampf(tip.x, r.position.x + 30.0, r.end.x - 30.0)
-	var tail := PackedVector2Array([Vector2(b - 22, r.end.y - 2), Vector2(b + 22, r.end.y - 2), Vector2(b, minf(tip.y, r.end.y + 26))])
-	draw_colored_polygon(tail, GO_GREEN)
-	RoundBox.fill(self, r.grow(2), DARK, 20.0)
-	RoundBox.fill(self, r, GO_GREEN, 18.0)
+	var framed := WorldFrame.has_frame(world_id)
+	# the point starts below the frame's bottom trim on a framed button
+	var top := r.end.y + (WorldFrame.overhang(world_id) - 2.0 if framed else -2.0)
+	var tail := PackedVector2Array([Vector2(b - 22, top), Vector2(b + 22, top), Vector2(b, maxf(minf(tip.y, r.end.y + 26), top + 14.0))])
+	if framed:
+		draw_colored_polygon(tail, DARK)
+		var inner := PackedVector2Array([Vector2(b - 14, top - 1), Vector2(b + 14, top - 1), Vector2(b, tail[2].y - 7)])
+		draw_colored_polygon(inner, INK)
+		WorldFrame.draw(self, r, world_id)
+	else:
+		draw_colored_polygon(tail, GO_GREEN)
+		RoundBox.fill(self, r.grow(2), DARK, 20.0)
+		RoundBox.fill(self, r, GO_GREEN, 18.0)
 	var font := ThemeDB.fallback_font
 	var at := Vector2(r.position.x, r.get_center().y + GO_FONT * 0.36)
 	draw_string_outline(font, at, go_label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, GO_FONT, 8, DARK)
