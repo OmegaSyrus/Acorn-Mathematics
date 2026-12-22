@@ -18,6 +18,7 @@ const DiceDraw := preload("res://game/ui/dice_draw.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
 const DiceEffects := preload("res://game/ui/dice_effects.gd")
+const Store := preload("res://logic/core/store.gd")
 const Look := preload("res://game/ui/look.gd")
 
 const ART := "res://art/lava/"
@@ -97,7 +98,9 @@ var face_art := {}
 var _frames := {}  # face value -> [normal, tangent, bitangent] in die space
 var _cosmetic := RandomNumberGenerator.new()  # look only, never game logic
 var _theme := ""
-var _hue_step := 0
+var _idle := ""  # the skin's always-on look (DiceEffects idle kinds)
+var _idle_t := 0.0
+var _see := false  # a see-through skin: no dark fill under its faces
 var _accent_t := 1.0
 var _accent: Tween
 
@@ -118,11 +121,15 @@ func _load_art() -> void:
 	face_art = {}
 	var id := skin if skin != "" else Look.dice_id
 	_theme = "" if slip or pips != "" else DiceEffects.THEMES.get(id, "")
+	_idle = "" if slip or pips != "" else DiceEffects.idle_kind(id)
+	var it := Store.item(Store.catalog(), id)
+	_see = not slip and pips == "" and not it.is_empty() and float(it.get("look", {}).get("alpha", 1.0)) < 1.0
+	set_process(_idle != "")
 	for v in range(1, 7):
 		if pips != "":
 			face_art[v] = DiceSkins.pip_face(pips, v)
 		else:
-			face_art[v] = DiceSkins.face(id, v, slip, _hue_step)
+			face_art[v] = DiceSkins.face(id, v, slip)
 	queue_redraw()
 
 
@@ -152,9 +159,6 @@ func roll_to(v: int, delay := 0.0, from := FROM) -> void:
 	if _accent != null:
 		_accent.kill()
 	_accent_t = 1.0
-	if _theme == "rainbow":
-		_hue_step = (_hue_step + 1) % 6
-		_load_art()
 	value = v
 	face_on = false
 	countable = false
@@ -348,9 +352,20 @@ func _on_face(v: int, px: Vector2, lift := 1.001) -> Vector2:
 	return _project(fr[0] * lift + fr[1] * (px.x / 48.0) - fr[2] * (px.y / 48.0))
 
 
+func _process(delta: float) -> void:
+	_idle_t += delta
+	if face_on and visible:
+		queue_redraw()
+
+
 func _draw() -> void:
 	if glow > 0.0 and face_on:
 		RoundBox.fill(self, Rect2(offset - Vector2(58, 58), Vector2(116, 116)), Color(LIT, 0.55 * glow), 22.0)
+	var idle_on := _idle != "" and face_on and cover_alpha == 0.0
+	if idle_on:
+		draw_set_transform(offset)
+		DiceEffects.draw_idle_back(self, _idle, _idle_t)
+		draw_set_transform(Vector2.ZERO)
 	var front := []
 	for v in _frames:
 		var nz := (q * (_frames[v][0] as Vector3)).z
@@ -363,6 +378,10 @@ func _draw() -> void:
 	if face_on:
 		if _accent_t < 1.0 and cover_alpha == 0.0:
 			DiceEffects.draw(self, _theme, _accent_t)
+		if idle_on:
+			draw_set_transform(offset)
+			DiceEffects.draw_idle_front(self, _idle, _idle_t)
+			draw_set_transform(Vector2.ZERO)
 		var pts: Array = ART_PIPS[value]
 		for i in pts.size():
 			if lit[i]:
@@ -411,7 +430,8 @@ func _draw_art_face(v: int, light: Color) -> void:
 	var b: Vector3 = fr[2]
 	var corners := PackedVector2Array([
 		_project(n - t + b), _project(n + t + b), _project(n + t - b), _project(n - t - b)])
-	draw_colored_polygon(corners, ART_EDGE * light)
+	if not _see:
+		draw_colored_polygon(corners, ART_EDGE * light)
 	var tex: Texture2D = face_art[v]
 	var cols := PackedColorArray([light])
 	for i in GRID:

@@ -20,14 +20,14 @@ func _check(ok: bool, what: String) -> void:
 func _ready() -> void:
 	preload("res://game/input_setup.gd").register()
 	var save := SaveData.new_profile("dice_check")
-	save["currencies"] = {"brooches": 35, "leaves": 45, "feathers": 65}
+	save["currencies"] = {"brooches": 85, "feathers": 125, "crystals": 125}
 	var shop := StoreScreen.new()
 	shop.persist = false
 	shop.setup(save)
 	add_child(shop)
 	shop.tab = "dice"
 	shop._present({"what": "tab", "id": "dice"})
-	for id in ["lava", "rainbow", "galaxy"]:
+	for id in ["lava", "galaxy", "electric", "void", "diamond", "bismuth"]:
 		# twelve cards a page (2026-12-21): open the page that holds it
 		shop._page_to(id)
 		shop._present({"what": "tab", "id": "dice"})
@@ -47,7 +47,8 @@ func _ready() -> void:
 		add_child(die)
 		dice.append(die)
 		die.roll_to(6, 0.12 * (dice.size() - 1))
-	await get_tree().create_timer(3.25).timeout
+	# the last die starts 0.12 s per die later, then tumbles, turns and accents
+	await get_tree().create_timer(2.2 + 0.12 * dice.size()).timeout
 	for die in dice:
 		_check(die.face_on and die.pip_points().size() == 6, "Roll " + die.skin)
 		_check(die._accent_t == 1.0 and is_equal_approx(die.self_modulate.a, 1.0), "Restore " + die.skin)

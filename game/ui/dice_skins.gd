@@ -31,10 +31,8 @@ static var _cache := {}
 
 
 ## The face texture for value 1..6 of a skin; slip = the red subtract die.
-static func face(skin_id: String, value: int, slip := false, hue_step := 0) -> Texture2D:
-	# Six cached pastel variants. Even Rainbow keeps red for subtraction only.
-	var hue := posmod(hue_step, 6) if skin_id == "rainbow" and not slip else 0
-	var key := "%s:%d:%s:%d" % [skin_id, value, slip, hue]
+static func face(skin_id: String, value: int, slip := false) -> Texture2D:
+	var key := "%s:%d:%s" % [skin_id, value, slip]
 	if _cache.has(key):
 		return _cache[key]
 	var it := Store.item(Store.catalog(), skin_id)
@@ -43,10 +41,6 @@ static func face(skin_id: String, value: int, slip := false, hue_step := 0) -> T
 		tex = load(ART + "die-%s-%d.png" % ["red" if slip else "wood", value])
 	else:
 		var look: Dictionary = it["look"]
-		if hue > 0:
-			look = look.duplicate()
-			look["face"] = ["", "#ffd67e", "#f4f989", "#88ffc2", "#81eaff", "#c0adff"][hue]
-			look["shade"] = Color(look["face"]).darkened(0.35).to_html()
 		if slip and (skin_id in ["lava", "galaxy"] or look["style"] == "art"):
 			look = look.duplicate()
 			look["style"] = "plain"
@@ -93,6 +87,9 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 	var tex: Image = null
 	if style == "art" and not slip:
 		tex = _art_image(look.get("art", ""))
+	# A see-through skin (Diamond, Terrence 2026-12-21): only its texture
+	# lets the world through; the outline, pips and pip rings stay solid.
+	var see := float(look.get("alpha", 1.0)) if tex != null else 1.0
 	var px := 1 if tex != null else PX
 	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	var n := SIZE / px
@@ -106,6 +103,7 @@ static func _build(look: Dictionary, value: int, slip: bool) -> Image:
 			if _inside(p, PX * 1.0):
 				if tex != null:
 					col = tex.get_pixel(cx, cy)
+					col.a *= see
 				else:
 					col = _material(style, face, shade, p / SIZE, cx, cy)
 				for c in PIPS[value]:
