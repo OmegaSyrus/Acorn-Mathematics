@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+ <defs>
+  <clipPath id="inner"><path d="M127 197 C136 107 296 107 305 197 Q216 162 127 197Z"/></clipPath>
+  <mask id="cap"><rect width="432" height="432" fill="white"/>
+   <g clip-path="url(#inner)" fill="none" stroke="black" stroke-width="10">
+    <path id="lattice" d="M116 199L316 29 M116 235L316 65 M116 271L316 101 M116 307L316 137 M116 343L316 173"/>
+    <use href="#lattice" transform="translate(432 0) scale(-1 1)"/>
+   </g>
+  </mask>
+  <mask id="nut"><rect width="432" height="432" fill="white"/>
+   <path d="M216 222V267 M193 244.5H239 M193 291H239" fill="none" stroke="black" stroke-width="15" stroke-linecap="round"/>
+  </mask>
+ </defs>
+ <g transform="translate(19.44 19.44) scale(.91)">
+ <path d="M213 122 Q214 97 246 92" fill="none" stroke="black" stroke-width="22" stroke-linecap="round"/>
+ <path mask="url(#cap)" d="M114 210 C106 160 149 116 216 116 S326 160 318 210 Q316 220 306 214 C272 185 160 185 126 214 Q116 220 114 210Z"/>
+ <path mask="url(#nut)" d="M131 227 C162 200 270 200 301 227 C303 293 251 314 224 346 Q216 355 208 346 C181 314 129 293 131 227Z"/>
+ </g>
+</svg>

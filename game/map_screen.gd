@@ -26,6 +26,7 @@ signal book
 signal arena
 signal _answered(yes: bool)
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
@@ -276,8 +277,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	# the backdrop is the MenuScene child; the title gets a dark edge to read on the sky
-	draw_string_outline(font, Vector2(120, 140), "Acorn Math", HORIZONTAL_ALIGNMENT_CENTER, 720, 52, 12, TITLE_EDGE)
-	draw_string(font, Vector2(120, 140), "Acorn Math", HORIZONTAL_ALIGNMENT_CENTER, 720, 52, Color(1.0, 0.6, 0.25))
+	draw_string_outline(font, Vector2(120, 140), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, 12, TITLE_EDGE)
+	draw_string(font, Vector2(120, 140), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, Color(1.0, 0.6, 0.25))
 	for b in buttons:
 		var r: Rect2 = b["rect"]
 		if b.get("difficulty", false):

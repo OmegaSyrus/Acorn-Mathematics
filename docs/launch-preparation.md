@@ -1,6 +1,6 @@
 # Acorn Math launch preparation
 
-**Follow the [Google Play distribution checklist](google-play-checklist.md) for the current release.** The build and device records below cover 0.75.0, code 96. The tablet now runs 0.78.0, code 99, and main includes 0.79.0, code 100. Preserve the tablet and its data.
+**Follow the [Google Play distribution checklist](google-play-checklist.md) for the current release.** The integrated game is 0.81.0, code 102. The earlier device and performance records below describe 0.75.0, code 96. The last signing check found 0.78.0, code 99 on the tablet. Preserve that installation and its data.
 
 ## Signing and device handoff
 
@@ -20,7 +20,7 @@ f51ca04bbc25f722a827422acc745021ffb4dfe4d5348bae46faf4032b8f8783
 
 **Before connecting another product.** Define one parent sign-in and stable family and child IDs in Grown-ups. Require a parent to confirm each game's link. Map each game's local IDs explicitly, including profiles with identical nicknames. Keep consent, time limits, revocation and deletion separate by product. Test duplicate names, an unavailable game service and unlinking one game while another remains connected.
 
-**Could a parent's own agent answer “What should my child aim to clear today?”** A suggestion is feasible from recent synced data. Direct agent access is unbuilt. For an initial pilot, consider a parent-previewed summary in Grown-ups that the parent can choose to share. Suggest one reachable goal, explain which recent skill led to it and show when the save last synced. If the next unlocked activity or today's remaining time is unknown, offer a practice target and avoid promising a specific unlock. Use a short warm-up for missing or stale data.
+**Daily goal and agent access.** A local backend implementation is under review. Verify the deployed service before offering it. Suggest one reachable goal, explain which recent skill led to it and show when the save last synced. Use a short warm-up for missing or stale data.
 
 Before offering an external agent connection, define a read-only permission scoped to the chosen child and games. Require explicit parent approval, expiry and revocation. Return only the goal, rationale and freshness. Test denial across families, revoked access, missing data and a day with no play time left. Keep account credentials, raw answers and full saves out of agent responses. This is a proposed feature and should stay out of the launch listing until verified.
 
@@ -92,11 +92,11 @@ Rounded buttons now use row fills and dice reuse their unmarked faces. Revision 
 
 **Pending phone retest.** The phone disconnected before the update to `368e098`. Rerun the route, measure active combat, verify music after resuming, and remove only the temporary `com.omegasyrus.acornmath.devicecheck96` app. Repeat the battery and verify the signed release.
 
-## Release checklist
+## Earlier release evidence for code 96
 
 | Gate | Evidence to collect | Status |
 |---|---|---|
-| Code | Review the revisions above and confirm code 96 has never been distributed. Increase the code if it has. | Integrated on candidate branches |
+| Code | Code 96 has been superseded. Use the current distribution checklist for code allocation. | Historical |
 | Automated tests | Run the full battery from the final commit. Keep the summary and logs. See [test instructions](test-battery.md). | Passed across two runs. Repeat on the final frozen revision |
 | Android package | Build an APK for sideloading. Verify ID, code, ABIs, content, internet permission and original signer. | Unsigned package inspected. Signature pending |
 | Device | Repeat the checks with the signed release package. | Two isolated test installs passed initial checks. Original app upgrade pending |
