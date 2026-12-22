@@ -76,8 +76,9 @@ static func is_default_hero() -> bool:
 ## pink), done in code from the one sprite so it stays on the same pixel grid.
 ## The body's blue-grey shades take the paint's hue; the dark outline and the
 ## teal eyes and lights stay as they are. paint: {hue, sat, value} with hue
-## 0..1, sat the added saturation, value a brightness factor.
-static func painted(src: Texture2D, paint: Dictionary) -> Texture2D:
+## 0..1, sat the added saturation, value a brightness factor. Colours in
+## keep (Color.to_rgba32 keys) stay as they are: a held weapon's steel.
+static func painted(src: Texture2D, paint: Dictionary, keep := {}) -> Texture2D:
 	var img: Image = src.get_image().duplicate()  # get_image can hand back the texture's own copy
 	if img.is_compressed():
 		img.decompress()
@@ -88,7 +89,7 @@ static func painted(src: Texture2D, paint: Dictionary) -> Texture2D:
 	for y in img.get_height():
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
-			if c.a == 0.0 or not is_body_shade(c):
+			if c.a == 0.0 or not is_body_shade(c) or keep.has(c.to_rgba32()):
 				continue
 			var out := Color.from_hsv(hue, clampf(c.s + add_sat, 0.0, 1.0), clampf(c.v * vf, 0.0, 1.0), c.a)
 			img.set_pixel(x, y, out)
