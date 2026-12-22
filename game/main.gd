@@ -545,9 +545,9 @@ func _debug_jump(to_area: String, level: int, stage: String) -> void:
 	var area := Content.area(area_id)
 	var grade_id := Content.level_id(str(area.get("world", "lava_caves")), level)
 	if stage == "":
-		_on_start(grade_id, false)
+		_on_start(grade_id, false, area)
 	else:
-		_play_level_music()
+		_play_level_music(area)
 		menu.visible = true
 		_start_stage(area, grade_id, stage)
 
@@ -652,12 +652,12 @@ func _enter_area() -> void:
 		# that Level's dice (Terrence 2026-12-19: "Level 1 lava crossing has
 		# 3 dice"), so it is dropped and the picked Level starts fresh.
 		if int(saved["grade"]) == grade_id or not (area.has("world") and levels.size() > 0):
-			_on_start(int(saved["grade"]), true)
+			_on_start(int(saved["grade"]), true, area)
 			return
 		save["run"] = null
 	if area.has("grades") and not area["grades"].has(grade_id) and not area["grades"].is_empty():
 		grade_id = int(area["grades"][0])
-	_on_start(grade_id, false)
+	_on_start(grade_id, false, area)
 
 
 ## A level (content/levels.json) or an old graybox grade.
@@ -670,11 +670,12 @@ func _fight_of(id: int) -> Dictionary:
 	return _grade(id).get("fight", {"grade": id, "top": 0})
 
 
-func _on_start(grade_id: int, resume: bool) -> void:
-	var area := Content.area(area_id)
+func _on_start(grade_id: int, resume: bool, area: Dictionary = {}) -> void:
+	if area.is_empty():
+		area = Content.area(area_id)
 	_log_place(area, grade_id)
 	PlayLog.event("run_resume" if resume else "run_start")
-	_play_level_music()
+	_play_level_music(area)
 	menu.visible = true
 	if resume and AreaFlow.is_stage_run(save["run"]):
 		_start_stage(area, grade_id, save["run"]["stage"])
@@ -700,8 +701,8 @@ func _on_start(grade_id: int, resume: bool) -> void:
 
 ## The world's own songs (game/music.gd WORLD_SONGS; the Lava ones until
 ## a world has its own).
-func _play_level_music() -> void:
-	Music.play_world(str(Content.area(area_id).get("world", "lava_caves")))
+func _play_level_music(area: Dictionary) -> void:
+	Music.play_world(str(area.get("world", "lava_caves")))
 
 
 ## `-- --seed=123` makes new runs repeatable (demos, bug reports).
@@ -782,7 +783,7 @@ func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
 ## The miniboss duel. A loss restarts the duel by itself (FightScreen), so
 ## it only ends in a win, which leads to the boss.
 func _start_duel(area: Dictionary, grade_id: int) -> void:
-	_play_level_music()
+	_play_level_music(area)
 	menu.visible = true
 	var f := FightScreen.new()
 	f.save = save

@@ -191,8 +191,38 @@ func _ready() -> void:
 	_check(int(main.save["gems"]) == 0 and main.save["owned"].is_empty() and main.save["run"] == null, "correct PIN reset this player")
 	_check(main.screen != m and main.screen.get_script().resource_path.ends_with("map_screen.gd"), "back on a fresh main menu")
 
+	await _check_music_switches()
 	print("TOUCH CHECK %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	await Finish.quit(get_tree(), 1 if failures else 0)
+
+
+## A slow song load must respect a newer screen, an app pause or a stop.
+func _check_music_switches() -> void:
+	Music.play_world("bog")
+	Music.play_menu()
+	await _wait_for_music()
+	_check(Music.player.playing and Music.player.stream.resource_path == Music.current
+			and Music.playlist == "menu", "returning immediately keeps the menu song")
+
+	Music.play_world("space")
+	Music.pause()
+	await _wait_for_music()
+	_check(Music.player.stream_paused and Music.player.stream.resource_path == Music.current,
+			"a song loaded in the background stays paused")
+	Music.resume()
+	_check(Music.player.playing and not Music.player.stream_paused, "music resumes with the game")
+
+	Music.play_world("crystal_mines")
+	Music.stop()
+	await _wait_for_music()
+	_check(not Music.player.playing and Music.current.is_empty(), "a late load cannot restart stopped music")
+
+
+func _wait_for_music() -> void:
+	var deadline := Time.get_ticks_msec() + 5000
+	while not Music._loading.is_empty() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	_check(Music._loading.is_empty(), "all song requests finished")
 
 
 ## A finger press and lift at a point in `ci`'s local space.
