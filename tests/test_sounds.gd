@@ -211,8 +211,11 @@ func test_forest_and_bog_music_roles() -> bool:
 	var forest := MusicScript.songs_for("mushroom_forest")
 	var boss_list := MusicScript.boss_list_for(MusicScript.DIR, "mushroom_forest")
 	var boss := MusicScript.songs_in(MusicScript.DIR, boss_list)
-	# The song with "boss" in its name is the exploration track.
-	check(MusicScript.DIR + "mushroom_forest/woodland-boss-battle.ogg" in forest, "Woodland Boss Battle explores")
+	for name in ["firefly-trail", "mossy-hollow", "puffball-parade", "toadstool-hop"]:
+		var track := MusicScript.DIR + "mushroom_forest/" + String(name) + ".ogg"
+		check(track in forest, "%s plays during Mushroom Forest exploration" % name)
+		check(load(track) is AudioStream, "%s loads" % name)
+	check(MusicScript.DIR + "mushroom_forest/woodland-boss-battle.ogg" not in forest, "Mossy Hollow only appears once")
 	check(MusicScript.DIR + "mushroom_forest/boss/mushroom-overgrowth.ogg" in boss, "Mushroom Overgrowth fights")
 	var bog := MusicScript.songs_for("bog")
 	for name in ["woodland-waltz", "woodland-waltz-2", "woodland-waltz-3", "woodland-waltz-4"]:

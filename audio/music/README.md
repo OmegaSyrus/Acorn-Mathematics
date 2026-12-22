@@ -14,9 +14,9 @@ Each playlist is a folder. Drop song files in; no code or lists to edit.
 | `boss/` | any boss fight whose world has no `boss/` folder |
 
 The Bog plays Woodland Waltz 1–4 during exploration and Forest Boss Battle
-during boss fights. Mushroom Forest plays Woodland Boss Battle during
-exploration and Mushroom Overgrowth during boss fights. The folder determines
-the role even when the title includes “Boss”.
+during boss fights. Mushroom Forest plays Firefly Trail, Mossy Hollow,
+Puffball Parade and Toadstool Hop during exploration. Mushroom Overgrowth
+plays during its boss fights.
 
 Crystal Mines has Crystal Cave Adventure, Cave of Curiosity, Cave of Curious
 Gems and two Square Cave takes for exploration. Gem Boss plays during Crystal
