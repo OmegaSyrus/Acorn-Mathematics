@@ -172,7 +172,7 @@ try{
 }catch{tell("Use Save decisions to keep your work.")}
 $("voice").textContent=voice+"  ·  "+voiceId;
 for(const name of new Set(rows.map(r=>r.group))) $("group").add(new Option(name,name));
-const topics={K3:"Picture choices appear",K4:"Name screen opens",N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
+const topics={D1:"Lava · Surtling Chief",D2:"Crystal · Svartalf Lantern Lord",D3:"Bog · Wisp King and Queen",D4:"Mushroom · The Hedley Kow",D5:"Space · Ratatoskr",K3:"Picture choices appear",K4:"Name screen opens",N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
 const heading=r=>topics[r.id]?r.id+" · "+topics[r.id]:r.id;
 function matches(r){
   const group=$("group").value, filter=$("filter").value, search=$("search").value.toLowerCase().trim();

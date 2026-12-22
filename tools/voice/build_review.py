@@ -157,7 +157,7 @@ SECTIONS = {
     "W": "Worlds", "N": "Math", "C": "Cheers", "F": "Fights", "D": "Minibosses",
     "B": "Bosses", "H": "Hints", "R": "Hearts", "L": "Level rewards", "S": "Shop",
 }
-PRIORITY = ["N17", "N18", "N20", "N19", "D4", "D5", "N8", "N9", "N12", "N13",
+PRIORITY = ["N17", "N18", "N20", "N19", "N8", "N9", "N12", "N13",
             "N14", "N15", "R4", "R5", "T7", "N3", "N1", "N16", "H3", "H4", "T3", "T4", "T9"]
 WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
          "fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two "
