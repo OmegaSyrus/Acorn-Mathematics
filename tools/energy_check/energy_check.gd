@@ -68,7 +68,7 @@ func _exercise(main: Node) -> void:
 	await _wait(0.72)
 	_check(not s.tray_waiting, "roll accepted")
 	_rate(60, "dice tumble after the input boost expires")
-	await _wait(2.2)
+	await _settled_question(s.choice)
 	_check(s.choice.active, "stone question ready")
 	_rate(30, "thinking about stones")
 	main.menu.draw.connect(_redrawn)
@@ -110,11 +110,15 @@ func _exercise(main: Node) -> void:
 	main._swap(crossing)
 	await _wait(1.0)
 	_rate(60, "combat windup")
+	var deadline := Time.get_ticks_msec() + 5000
+	while not get_tree().has_group("combat_screen") and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
 	for layer in [crossing.back, crossing.world, crossing.hud]:
 		layer.draw.connect(_redrawn)
 	redraws = 0
-	await _wait(3.0)
 	var fight := get_tree().get_first_node_in_group("combat_screen")
+	if fight != null:
+		await _settled_question(fight.choice)
 	_check(redraws == 0 and not crossing.world.visible, "opaque fight hides crossing layers")
 	_check(fight != null and fight.choice.active, "shield question ready")
 	_rate(30, "thinking about shields")
@@ -122,6 +126,16 @@ func _exercise(main: Node) -> void:
 		fight.choice._pick(fight.fight.attack.answer_index)
 		await _wait(0.2)
 		_rate(60, "combat resumes")
+
+
+## Software rendering can stretch a windup. Start the idle interval when
+## the actual question appears, with one frame for pacing to observe it.
+func _settled_question(choice: Node) -> void:
+	var deadline := Time.get_ticks_msec() + 12_000
+	while not choice.active and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	await get_tree().process_frame
+	await _wait(Pacing.SETTLE_MS / 1000.0 + 0.25)
 
 
 func _settings(main: Node) -> void:
