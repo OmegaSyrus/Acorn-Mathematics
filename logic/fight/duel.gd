@@ -107,8 +107,23 @@ static func rule_of(miniboss_id: String) -> String:
 	return RULES.get(miniboss_id, "total")
 
 
+## Use the actual swing. Level overrides and the equal-groups tray
+## can replace a world's usual dice and operation.
+func supports_intro(intro: String) -> bool:
+	match intro:
+		"count_on":
+			return attack.kind == Attack.Kind.TWO_DICE and die_face(0) == NUMERAL and die_face(1) == PIPS
+		"numerals":
+			if attack.kind == Attack.Kind.FACT:
+				return not attack.fact.equal
+			return die_face(0) == NUMERAL
+		"pair":
+			return not foes.is_empty()
+	return true
+
+
 func opener() -> String:
-	return OPENERS.get(rule, "Fight!")
+	return OPENERS.get(rule, "Fight!") if supports_intro(rule) else "Fight!"
 
 
 ## How die i of the current swing is shown: PIPS or NUMERAL.

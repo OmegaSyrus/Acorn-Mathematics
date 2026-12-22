@@ -3,6 +3,23 @@
 Everything here works by putting files in a folder and rebuilding the APK. No code
 changes, no lists to edit.
 
+## Review the script before recording
+
+Run `python -I tools/voice/build_review.py` from the game root. Open
+`.godot/Ellwynn-voice-review.html` locally. The portable file embeds the
+current MP3s, so keep it out of the game package. The first section covers
+math prompts, including five proposals (N12–N16) without game triggers.
+M1 uses the current single introduction. Review the remaining takes by
+section, including the separate answers and counting numbers.
+
+Approve a script for recording, edit and approve a rewrite, or decline
+to leave the existing audio alone. **Save decisions** exports a JSON
+file with the complete review and a `recordingList` limited to approvals
+and confirmed rewrites. Drafts and pending takes stay out of that list.
+**Import decisions** restores the matching review. Keep the exported file
+when moving browsers or rebuilding the checklist. The tool runs offline
+and never generates audio. Check the voice in ElevenLabs before recording.
+
 ## Ellwynn's lines
 
 1. Record the line (ElevenLabs, voice Bubbles `cl7Lq9M5lHPrBM5kbtI6`).
@@ -22,16 +39,15 @@ changes, no lists to edit.
 | The two boss tips, one at a time (1 before the first pick, 2 before the first shot) | `T14.mp3`, `T14_2.mp3` |
 | A line per Level, after "Level complete" (L3) | `L4.mp3` (or `L4_1.mp3`) for Level 1, `L4_2.mp3` ... `L4_6.mp3` |
 | A line per world (boss appears, boss beaten) | `B1-lava.mp3`, `B1-crystal`, `B1-bog`, `B1-mushroom`, `B1-space`; the same for `B2-...` |
-| Cheerful numbers after a miss (already made; a file here replaces the old one) | `A0.mp3` ... `A20.mp3` |
-| Plain counting numbers ("four", not "Four!") | `Q0.mp3` ... `Q20.mp3` (until they exist, counting uses the A takes) |
+| Cheerful numbers after a miss (already made; a file here replaces the old one) | `A0.mp3` ... `A24.mp3` |
+| Plain counting numbers ("four", not "Four!") | `Q0.mp3` ... `Q24.mp3` (until they exist, counting uses the A takes) |
 | The cheer after the number on a right stone (replaces "Woo-hoo!") | `C3.mp3`, `C3_2.mp3` ... |
 
 `.mp3`, `.ogg` and `.wav` all work, and upper or lower case doesn't matter
 (`t2.mp3` is T2).
 
-The full list of cue ids, with when each fires, how many takes it wants and what
-plays while it has no file, is `content/ellwynn_cues.json` (made by
-`tools/voice/make_cues.py` from the sheet).
+The current dialogue cues, takes and fallbacks are in `content/ellwynn_cues.json`.
+The older `tools/voice/make_cues.py` predates the weapon lines.
 
 ### What plays before a line is recorded
 
@@ -47,7 +63,7 @@ Each cue has a fallback:
 
 As soon as a file with the cue's id is in the folder, it plays instead.
 
-### Taught lines (T1 to T15, N1 to N11)
+### Taught lines (T1 to T22, N1 to N11)
 
 Each plays once per child, the first time it happens, then never again for that
 child. Reset clears it, and so does **Debug > Teach again** (only the taught

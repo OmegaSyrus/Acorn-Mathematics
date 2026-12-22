@@ -160,6 +160,10 @@ static func stone_shown(problem: Dictionary) -> Dictionary:
 			q += " %s " % (signs[i] if i < signs.length() else "+")
 		q += "?" if i == hidden else str(dice[i])
 	q += " = " + (str(problem.get("total", "?")) if hidden >= 0 else "?")
+	if dice.size() == 1 and hidden < 0:
+		op = "count"
+	elif signs.contains("-"):
+		op = "sub"
 	var out := {"q": q, "op": op, "dice": dice.duplicate()}
 	if hidden >= 0:
 		out["hidden"] = hidden

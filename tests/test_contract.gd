@@ -146,6 +146,15 @@ func test_every_question_has_a_known_skill() -> bool:
 
 
 func test_skill_examples() -> bool:
+	var single := PlayLog.stone_shown({"op": "add", "dice": [3]})
+	eq(single.op, "count", "one die")
+	eq(Skills.of("stone", single, 3), "count.to6", "one die on a crossing")
+	eq(Skills.of("stone", {"q": "3 = ?", "op": "add", "dice": [3]}, 3), "count.to6", "legacy roll")
+	var mixed := PlayLog.stone_shown({"dice": [5, 6, 5, 5], "signs": "+++-"})
+	eq(mixed.op, "sub", "take away after adding")
+	eq(Skills.of("stone", mixed, 11), "addsub3.within20", "do not add red to the subtotal")
+	eq(Skills.of("duel", {"q": "6 - 2 - 1 = ?", "dice": [6, 2, 1]}, 3), "sub.within6", "two take-aways")
+	eq(Skills.of("fight", {"q": "5 + 6 + 5 + 5 = ?"}, 21), "add.within40", "large addition")
 	eq(Skills.of("stone", {"q": "3 + 2 = ?", "dice": [3, 2]}, 5), "add.within6", "small sum")
 	eq(Skills.of("stone", {"q": "6 + 3 = ?", "dice": [6, 3]}, 9), "add.within10", "sum to 10")
 	eq(Skills.of("stone", {"q": "6 + 6 = ?", "dice": [6, 6]}, 12), "add.within20", "sum to 12")

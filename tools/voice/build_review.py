@@ -1,0 +1,225 @@
+"""Build a portable, offline listening and script review from the game's cues."""
+import argparse
+import base64
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+VOICE = ROOT / "audio/voice"
+HERE = Path(__file__).resolve().parent
+
+# The sheet's 'say' is device fallback text. Prefer the words in the recordings.
+# A pipe separates alternative takes, except on L4 and the old ordered T14.
+SCRIPT = {
+    "K1": "Ooh, who's playing today?",
+    "K2": "Hi there!|There you are!|Hello, adventurer!",
+    "K3": "Pick a picture!",
+    "K4": "Ask a grown-up to type your name.",
+    "K5": "Nice to meet you!|We're a team now!",
+    "M1": "Hi, I'm Ellwynn! We need you to defeat some scary monsters and get some gems! Tap Play to begin your journey, or Shop to spend your gems! Good luck!",
+    "M2": "Welcome back!|Ready for another adventure?|Ooh, it's you!",
+    "M3": "Let's go!|Off we go!|Adventure time!",
+    "M5": "Let's see what's in the shop!|Time to spend some gems!",
+    "M6": "Ready to play?|Back to our adventure!",
+    "M7": "Pick a level!",
+    "T1": "Let's get across!",
+    "T2": "Tap Roll!",
+    "T3": "Count the dots. Tap each dot to count it.",
+    "T4": "Find the stone with that number, and tap it.",
+    "T5": "Now tap Go!",
+    "T6": "That's it! You made the jump!",
+    "T7": "Oh no! That stone sank! You lost a heart. Lose them all, and you start again!",
+    "T8": "Gems! You can spend them in the shop!",
+    "T9": "A monster! It swings dice at you! Pick the shield with that number to block!",
+    "T10": "Your turn! Hit back!",
+    "T11": "Ooh! A heart stone gives you a heart back.",
+    "T12": "Tap the door!",
+    "T13": "Whoa! A big monster! Block it, just like before!",
+    "T15": "Let's count!",
+    "P1": "Pick a world!",
+    "P2": "It's locked! Beat the one before it first!",
+    "P3": "Roll!|Roll the dice!",
+    "P4": "Which stone is safe?|Ooh, which stone is safe?",
+    "P5": "Roll again!",
+    "P6": "Go, go, go!",
+    "P7": "Block!|Block it!",
+    "P8": "Shield bash!|Bash it!",
+    "P9": "Tap the door!",
+    "P10": "Try again! You can do it!",
+    "P13": "Tap a picture, then tap Buy.",
+    "W1": "Watch out for the lava!|Into the Lava Caves!",
+    "W2": "Look at those crystals!|Welcome to the Crystal Mines!",
+    "W3": "Ooh, a squishy bog!|Let's hop across the bog!",
+    "W4": "Look at those mushrooms!|Into the Mushroom Forest!",
+    "W5": "We're in space!|Let's hop across the stars!",
+    "W6": "All warmed up!|Ready for the next challenge?",
+    "N1": "Two dice! Add them up!",
+    "N2": "Here come some bigger numbers!",
+    "N3": "Ooh, the red die takes away!",
+    "N4": "Three dice!",
+    "N5": "The stones show their place.",
+    "N6": "Use the numbers to find your way!",
+    "N7": "Four dice! Take your time.",
+    "N8": "One die is hiding! Find the missing number!",
+    "N9": "Look for the hidden die. Which number is missing?",
+    "N10": "Let's count back past ten!",
+    "N11": "Check the signs carefully!",
+    "C3": "You got it!|That's right!|Nice work!|Woo-hoo!",
+    "C5": "Gems!|Treasure!|Ooh, shiny!|Look what you found!",
+    "C6": "We made it!|Safe and sound!",
+    "C7": "A star! You kept all your hearts!|A perfect crossing!",
+    "F1": "A monster!|Here comes trouble!|Get ready!",
+    "F3": "Blocked!|Great block!|Nice save!",
+    "F4": "Ouch!|Oh, a heart!",
+    "F5": "You beat it!|Hooray!|We did it!|What a win!",
+    "F6": "Let's start again!|We'll get it next time!",
+    "F7": "Eeek! That chest has teeth!",
+    "D1": "It's the Surtling Chief!",
+    "D2": "The Lantern Lord! Look at his dice!",
+    "D3": "Two foes! They take turns!",
+    "D4": "Count on! Start from the number, then count the dots.",
+    "D5": "Read it! Tap a number to see the dots.",
+    "D6": "You won! Through the door!|Ready for the boss?",
+    "D7": "Let's try again!|One more go?",
+    "D8": "Just one left!|One down, one to go!",
+    "B1-lava": "The Skeleton Dragon! Watch out!",
+    "B1-crystal": "It's the Knocker King!",
+    "B1-bog": "Look out! Jenny Greenteeth!",
+    "B1-mushroom": "Here comes the Green Man!",
+    "B1-space": "It's Fenrir! What big teeth!",
+    "B2-lava": "You beat the Skeleton Dragon!|That dragon's all rattled!",
+    "B2-crystal": "You beat the Knocker King!|The mines are safe again!",
+    "B2-bog": "You beat Jenny Greenteeth!|We made it past Jenny!",
+    "B2-mushroom": "You beat the Green Man!|The forest is safe!",
+    "B2-space": "You beat Fenrir!|We did it, all the way through space!",
+    "B3": "Oh no!|That was a tough one!",
+    "B4": "What a haul!|Look at all those gems!|A bucket full of treasure!",
+    "H1": "Oh! It sank!|Splash!|Whoops!",
+    "H2": "The answer is…|Let's see…",
+    "H3": "Then…",
+    "H4": "Count back…",
+    "H5": "Which number makes it work?",
+    "H6": "Take your time.|Let's look again.",
+    "H7": "Your turn to count!",
+    "R1": "A heart back!|Feeling better?",
+    "R2": "One heart left!|Last heart. Take your time.",
+    "R3": "Let's start again!|Back to the start!|Ready to try again?",
+    "L1": "A new world!|Look where we can go now!",
+    "L2": "World complete!|You cleared this world!",
+    "L3": "Yay! You did it!",
+    "L4": "Level one complete! Here comes Leo!|Ooh! Sir Tam is ready to play!|Wow! You found Blaze!|Woohoo! Black Bolt is yours!|Yay! You unlocked Plum Bolt!|You beat level six! Pink Bolt is ready!",
+    "L5": "You did it again!|Another win!",
+    "S1": "It's yours!|Great choice!|Ooh, I like it!",
+    "S2": "Not enough yet.|Ooh, you need more for that one!",
+    "S3": "All set!|Looking good!",
+}
+
+# These are proposed lines for review only. The game doesn't call them yet.
+PROPOSALS = {
+    "N12": ("Equal groups", "3 matching dice, each showing 4 dots. The game then shows 3 × 4.", "Each die has the same number of dots. Let's count them all!"),
+    "N13": ("Multiplication", "3 × 4 = ? The first number tells how many groups there are.", "Times means equal groups. How many dots are there altogether?"),
+    "N14": ("Missing factor", "3 × ? = 12. Find the size of each group.", "The groups are equal. How many dots go in each one?"),
+    "N15": ("Division", "12 ÷ 3 = ? Share the total equally among three groups.", "Divide means share equally. How many dots are in each group?"),
+    "N16": ("Addition and subtraction", "5 + 6 + 5 − 5 = ? Add the green dice, then subtract the red.", "Add the green dice first. Then take away the red dots."),
+}
+CONTEXT = {
+    "N1": "2 + 3 = ? Only two visible addends. Never used for a red die or multiplication.",
+    "N3": "6 − 2 = ? Count back two from six. The red die tells how many to take away.",
+    "N4": "Three dice appear. The signs can vary.",
+    "N6": "The numbered guide along the crossing. Keep the wording independent of the spacing.",
+    "N7": "Four dice appear. Some rolls include a red die.",
+    "D4": "Mushroom Forest miniboss. Only when adding dots to a visible starting number.",
+    "D5": "Space miniboss. Only when tapping a numeral can reveal its dots.",
+    "H3": "After a miss, between the starting number and the next number while adding.",
+    "H4": "After a miss, at the switch to subtraction. Six … five, four. Stops at zero.",
+    "B4": "A big bucket of gems after beating a boss.",
+    "M1": "Menu introduction. The existing recording covers all seven parts in a single take.",
+}
+SUGGEST = {
+    "T9": "A monster! Pick the shield with the right answer to block!",
+    "T4": "Find the right answer and tap it!",
+}
+SECTIONS = {
+    "K": "Player profiles", "M": "Main menu", "T": "Tutorials", "P": "Prompts",
+    "W": "Worlds", "N": "Math", "C": "Cheers", "F": "Fights", "D": "Minibosses",
+    "B": "Bosses", "H": "Hints", "R": "Hearts", "L": "Level rewards", "S": "Shop",
+}
+PRIORITY = ["N3", "N1", "D4", "D5", "N16", "N12", "N13", "N14", "N15", "H3", "H4", "T3", "T4", "T9"]
+LEGACY = {"N8", "N9", "N10", "N11", "T14", "P11", "P12", "H5"}
+UNUSED = {"H2", "H6", "F7"}
+WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+         "fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two "
+         "twenty-three twenty-four").split()
+
+
+def review():
+    rows = []
+    clips = {}
+
+    def add(key, group, when, text, *, note="", current="", file=None, target=None):
+        destination = target or VOICE / "lines" / (key + ".mp3")
+        source = file or destination
+        src = ""
+        if source.exists():
+            src = source.relative_to(ROOT).as_posix()
+            clips[src] = base64.b64encode(source.read_bytes()).decode("ascii")
+        rows.append(dict(id=key, group=group, when=when, text=text, current=current,
+                         note=note, src=src, target=destination.relative_to(ROOT).as_posix()))
+
+    for key, (label, when, text) in PROPOSALS.items():
+        add(key, "Math first", f"{label} · {when}", text, note="Proposed cue · Needs a game trigger")
+    catalog = json.loads((ROOT / "content/ellwynn_cues.json").read_text(encoding="utf-8"))
+    for cue in catalog["cues"]:
+        key = cue["id"]
+        takes = SCRIPT.get(key, cue.get("say", "")).split("|")
+        if not all(takes) or (key != "M1" and len(takes) != cue["versions"]):
+            raise ValueError(f"Check draft coverage for {key}")
+        group = "Math first" if key in PRIORITY else SECTIONS[key[0]]
+        note = ""
+        if key in LEGACY | UNUSED:
+            group = "Older or unused"
+            note = "Legacy content" if key in LEGACY else "No active trigger found"
+        for i, words in enumerate(takes, 1):
+            suffix = f"_{i}" if i > 1 else ""
+            when = CONTEXT.get(key, cue["when"])
+            if key == "L4":
+                when = f"Reward after completing Level {i}"
+            elif len(takes) > 1:
+                when += f" · Take {i} of {len(takes)}"
+            add(key + suffix, group, when, SUGGEST.get(key, words), note=note,
+                current=words if key in SUGGEST else "")
+            if key == "P4":
+                for noun, world in zip(("rock", "stalagmite", "tussock", "mushroom", "star"),
+                                       ("Lava Caves", "Crystal Mines", "The Bog", "Mushroom Forest", "Space")):
+                    add("P4-" + noun + suffix, group, f"{world} · Pick a safe landing · Take {i}",
+                        words.replace("stone", noun))
+    for n, word in enumerate(WORDS):
+        a = VOICE / "lines" / f"A{n}.mp3"
+        add(f"A{n}", "Answer numbers", "Cheerful answer · Spoken on its own", word.capitalize() + "!",
+            file=a if a.exists() else VOICE / "ellwynn" / f"answer-{n}.mp3")
+        add(f"Q{n}", "Counting numbers", f"Short, level counting voice · Currently uses A{n}", word.capitalize() + ".")
+    for key, words in [("yay", "Yay!"), ("woohoo", "Woo-hoo!"), ("letsgo", "Let's go!")]:
+        name = "placeholder-" + key
+        add(name, "Stand-ins", "General cheer used when a line is missing", words,
+            target=VOICE / "ellwynn" / (name + ".mp3"))
+    if len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate take")
+    groups = ["Math first", *SECTIONS.values(), "Answer numbers", "Counting numbers", "Stand-ins", "Older or unused"]
+    rows.sort(key=lambda r: (groups.index(r["group"]), PRIORITY.index(r["id"]) if r["id"] in PRIORITY else len(PRIORITY)))
+    return dict(rows=rows, clips=clips, voice="Bubbles", voiceId="cl7Lq9M5lHPrBM5kbtI6")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output", type=Path, nargs="?", default=ROOT / ".godot/Ellwynn-voice-review.html")
+    args = p.parse_args()
+    data = review()
+    template = (HERE / "review.template.html").read_text(encoding="utf-8")
+    output = template.replace("/*REVIEW_DATA*/", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(output, encoding="utf-8")
+    print(f"{len(data['rows'])} takes, {len(data['clips'])} clips. {args.output}")
+
+
+if __name__ == "__main__":
+    main()

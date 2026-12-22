@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:; img-src data:">
+<title>Ellwynn’s voice review • Acorn Math</title>
+<style>
+:root{--ink:#193d36;--mid:#546a64;--fine:#d4dcd1;--cream:#f5f4eb;--leaf:#14614c;--gold:#f6d690;--rust:#8f402d;--blue:#245697}
+*{box-sizing:border-box}
+body{background:var(--cream);margin:0;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input{border-radius:10px;padding:9px 13px;border:1px solid var(--fine);background:white}
+button{cursor:pointer;font-weight:600}
+button:disabled{cursor:default;opacity:.45}
+button:hover:enabled{box-shadow:0 0 0 2px #749584;transition:.15s}
+:focus-visible{outline:3px solid #ce8922;outline-offset:2px}
+h1,h2,p{margin:0}
+main,header>div{max-width:1250px;margin:auto;padding:0 30px}
+header{background:#143e35;color:white}
+header>div,.bar,.between,.actions,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header>div,.between,nav{justify-content:space-between}
+header>div{padding-block:20px}
+.logo{width:43px}
+h1{font:normal 1.65rem Georgia,serif}
+.small,small{font-size:14px;color:var(--mid)}
+.eyebrow{font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:12px}
+header .eyebrow{color:var(--gold)}
+header button{color:white;background:transparent;border-color:#749584}
+#export{background:var(--gold);color:#3d3212;border-color:var(--gold)}
+.summary{padding:22px 0}
+.track{height:8px;margin-top:12px;display:flex;background:#dce1d6;border-radius:6px;overflow:hidden}
+#approvedBar{background:var(--leaf)}
+#rewriteBar{background:var(--blue)}
+#declineBar{background:#be7257}
+.layout{display:grid;grid-template-columns:320px 1fr;align-items:start;gap:24px}
+aside,article{background:#fffefa;border:1px solid var(--fine);border-radius:18px;overflow:hidden}
+.filters{padding:16px;display:grid;gap:8px}
+input,select{width:100%;min-width:0;font-size:15px}
+#list{overflow:auto;height:clamp(200px,calc(100vh - 420px),540px);padding:0 10px 12px;scrollbar-width:thin}
+#list h3{font-size:13px;margin:12px 8px 4px;color:var(--mid)}
+.row{display:flex;align-items:center;gap:10px;width:100%;padding:9px;text-align:left;font-size:14px;background:none;border:1px solid transparent;font-weight:400}
+.row:hover:enabled{box-shadow:none;background:#f6f5ee}
+.row[aria-current=true]{background:#e0eee6;border-color:#95bbab}
+.row span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:22px;height:22px;flex-shrink:0;border:1px solid #9fada6;border-radius:6px;display:grid;place-items:center}
+.approved,.primary{background:var(--leaf);border-color:var(--leaf);color:white}
+.rewritten{background:var(--blue);border-color:var(--blue);color:white}
+.declined{background:var(--rust);border-color:var(--rust);color:white}
+.draft{background:#ffeab8;color:#513909}
+article{padding:clamp(20px,3vw,38px);box-shadow:0 6px 20px #29453308}
+#cue{letter-spacing:.5px;background:#e8f1e9;padding:5px 10px;border-radius:8px;font-size:15px}
+#state{font-size:14px;border-radius:25px;padding:4px 12px;border:1px solid var(--fine)}
+#when{margin:17px 0 6px;font-size:17px}
+#note{color:var(--rust);font-weight:600;font-size:14px}
+#script{font:normal clamp(1.55rem,2.6vw,2.1rem)/1.28 Georgia,serif;overflow-wrap:anywhere;margin:24px 0}
+#playback{padding:16px;background:#f3f4ed;border-radius:13px}
+audio{height:40px;width:min(100%,355px)}
+#transcript{margin-top:8px}
+code{font-size:13px;overflow-wrap:anywhere}
+#target{margin:10px 0 18px}
+.actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px}
+.actions button{padding:13px 6px}
+#reject{color:var(--rust)}
+#edit{color:var(--blue)}
+#editor{padding:15px 0 0}
+textarea{width:100%;font-size:18px;border-radius:12px;border:1px solid var(--fine);padding:12px;resize:vertical;margin:8px 0;min-height:100px}
+nav{border-top:1px solid var(--fine);padding-top:15px;margin-top:22px}
+nav button{border:none;background:transparent;padding:6px 3px;font-size:15px}
+#reset{color:var(--mid);text-decoration:underline;font-weight:400}
+.help{padding:15px 6px;max-width:800px}
+footer{padding:12px 0 24px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:10px}aside{order:2}header>div,main{padding-inline:16px}.summary{padding:14px 0}.summary .between{gap:5px}.actions{grid-template-columns:1fr 1fr}#approve{grid-column:1/-1}.bar{gap:8px}nav{gap:10px}#list{height:275px}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="bar"><svg class="logo" viewBox="0 0 48 50" aria-hidden="true"><g transform="rotate(22 24 25)" fill="#f6d690"><path d="M8 21h32q0 19-16 25Q8 40 8 21"/><rect x="5" y="11" width="38" height="9" rx="4"/><path d="M22 12Q20 1 33 1v4q-8 0-7 7"/></g></svg>
+<div><div class="eyebrow">Acorn Math · Arithmetic</div><h1>Ellwynn’s voice review</h1></div></div>
+<div class="bar"><button id="load">Import decisions</button><input hidden type="file" id="file" accept=".json,application/json"><button id="export">Save decisions ↓</button></div>
+</div></header>
+<main>
+<div class="summary">
+<div class="between"><strong id="progress"></strong><div class="bar small" id="totals"></div></div>
+<div class="track"><div id="approvedBar"></div><div id="rewriteBar"></div><div id="declineBar"></div></div>
+</div>
+<div class="layout">
+<aside>
+<div class="filters">
+<input type="search" placeholder="Search words or cue ID" id="search" aria-label="Search words or cue ID">
+<select id="group" aria-label="Section"><option value="">All sections</option></select>
+<select id="filter" aria-label="Decision"><option value="">All decisions</option><option value="open">Still to review</option><option value="approved">Approved</option><option value="rewritten">Rewritten</option><option value="declined">Declined</option><option value="draft">Unfinished rewrites</option><option value="recorded">With recordings</option><option value="missing">Without recordings</option></select>
+<div class="between small"><span id="found"></span><button id="clear">Clear filters</button></div>
+</div>
+<div id="list" aria-label="Voice takes"></div>
+</aside>
+<section>
+<article>
+<div id="empty" hidden>No matching lines. <button id="again">Show all lines</button></div>
+<div id="detail">
+<div class="between"><div class="bar"><strong id="cue"></strong><span class="eyebrow" id="section"></span></div><span id="state"></span></div>
+<p id="when"></p><p id="note"></p>
+<h2 id="script" aria-live="polite"></h2>
+<div id="playback"><div class="between"><strong id="source"></strong><audio controls preload="metadata" id="audio"></audio></div><p id="transcript" class="small"></p></div>
+<p class="small" id="target"></p>
+<div class="actions">
+<button class="primary" id="approve">✓ Approve as written</button>
+<button id="edit">✎ Rewrite</button>
+<button id="reject">× Decline</button>
+</div>
+<div hidden id="editor">
+<label for="words"><strong>Your replacement line</strong></label>
+<textarea rows="3" id="words"></textarea>
+<div class="between"><button id="cancel">Discard draft</button><button id="confirm" class="rewritten">Approve rewrite ✓</button></div>
+</div>
+<nav><button id="prev">← Previous</button><button id="reset">Clear decision</button><button id="unreviewed">Next open</button><button id="next">Next →</button></nav>
+</div>
+</article>
+<div class="help small">
+<p><strong>Review only.</strong> Approve the displayed script or confirm your rewrite to include it in the recording list. Decline skips that take and keeps any existing audio. Next leaves it undecided.</p>
+<p>Save decisions downloads a JSON file with your progress and recording list. Import it to resume in another browser. Nothing is generated or sent to ElevenLabs.</p>
+</div>
+</section>
+</div>
+<footer class="between small"><span id="saved" role="status"></span><span id="voice"></span></footer>
+</main>
+<script>
+"use strict";
+const data = /*REVIEW_DATA*/;
+const {rows,clips,voice,voiceId}=data;
+const $=id=>document.getElementById(id);
+const all=new Map(rows.map(r=>[r.id,r]));
+const storeKey="acorn-ellwynn-review-v1";
+const states={pending:"Pending",approved:"Approved",rewritten:"Rewritten",declined:"Declined",draft:"Draft"};
+const icons={pending:"",approved:"✓",rewritten:"✎",declined:"×",draft:"…"};
+const done=s=>["approved","rewritten","declined"].includes(s);
+let decisions={},current=rows[0],visible=[],prior=null;
+const status=r=>decisions[r.id]?.status||"pending";
+const result=r=>decisions[r.id]?.text??r.text;
+const tell=t=>$("saved").textContent=t;
+function save(){
+  try{
+    localStorage.setItem(storeKey,JSON.stringify({decisions,id:current?.id}));
+    tell("Progress saved in this browser. Download a copy to keep it.");
+  }catch{tell("Browser storage unavailable. Save decisions to keep your work.")}
+}
+try{
+  const restore=JSON.parse(localStorage.getItem(storeKey));
+  if(restore?.decisions){
+    for(const r of rows){
+      const d=restore.decisions[r.id];
+      if(d?.original===r.text && Object.hasOwn(states,d.status) && typeof d.text==="string") decisions[r.id]=d;
+    }
+    current=all.get(restore.id)||current;
+    tell("Restored progress from this browser.");
+  }
+}catch{tell("Use Save decisions to keep your work.")}
+$("voice").textContent=voice+"  ·  "+voiceId;
+for(const name of new Set(rows.map(r=>r.group))) $("group").add(new Option(name,name));
+function matches(r){
+  const group=$("group").value, filter=$("filter").value, search=$("search").value.toLowerCase().trim();
+  if(group && group!==r.group) return false;
+  if(search && ![r.id,r.text,r.current,r.when,r.group,result(r)].join(" ").toLowerCase().includes(search)) return false;
+  if(filter==="open") return !done(status(r));
+  if(filter==="recorded") return !!r.src;
+  if(filter==="missing") return !r.src;
+  return !filter || filter===status(r);
+}
+function summary(){
+  const count=s=>rows.filter(r=>status(r)===s).length;
+  const a=count("approved"),w=count("rewritten"),x=count("declined"),n=a+w+x;
+  $("progress").textContent=n+" of "+rows.length+" reviewed"+(n===rows.length?" · Complete":"");
+  $("totals").textContent=a+" approved  ·  "+w+" rewritten  ·  "+x+" declined  ·  "+(rows.length-n)+" open";
+  for(const [id,v] of [["approvedBar",a],["rewriteBar",w],["declineBar",x]]) $(id).style.width=100*v/rows.length+"%";
+}
+function list(){
+  const box=$("list");box.replaceChildren();
+  let group="",selected;
+  for(const r of visible){
+    if(group!==r.group){
+      group=r.group;
+      const h=document.createElement("h3"),members=rows.filter(t=>t.group===group);
+      h.textContent=group+"  ·  "+members.filter(t=>done(status(t))).length+"/"+members.length;
+      box.append(h);
+    }
+    const b=document.createElement("button"),mark=document.createElement("span"),label=document.createElement("span");
+    mark.className="dot "+status(r);mark.textContent=icons[status(r)];
+    b.className="row";b.title=status(r)+" · "+r.id+" · "+result(r);
+    b.setAttribute("aria-label",b.title);
+    if(r===current){b.setAttribute("aria-current","true");selected=b;}
+    label.textContent=r.id+"   "+result(r);
+    b.append(mark,label);b.onclick=()=>show(r);box.append(b);
+  }
+  if(selected){
+    const rect=selected.getBoundingClientRect(),bounds=box.getBoundingClientRect();
+    if(rect.top<bounds.top||rect.bottom>bounds.bottom) box.scrollTop+=rect.top-bounds.top-70;
+  }
+  $("found").textContent=visible.length+" takes";
+}
+function show(r){
+  const audio=$("audio");
+  audio.pause();audio.removeAttribute("src");audio.load();
+  current=r;prior=null;
+  $("detail").hidden=!r;$("empty").hidden=!!r;
+  summary();list();
+  if(!r)return;
+  const s=status(r),i=visible.indexOf(r);
+  $("prev").disabled=i===0;$("next").disabled=i===visible.length-1;
+  $("reset").disabled=s==="pending";
+  $("unreviewed").disabled=!visible.some(t=>t!==r&&!done(status(t)));
+  $("cue").textContent=r.id;$("section").textContent=r.group;
+  $("state").textContent=states[s];$("state").className=s;
+  $("when").textContent=r.when;$("note").textContent=r.note;
+  $("script").textContent=s==="rewritten"?result(r):r.text;
+  $("source").textContent=r.src?"Current recording":"Proposed script · No recording";
+  audio.hidden=!r.src;
+  if(r.src) audio.src="data:audio/mpeg;base64,"+clips[r.src];
+  const old=r.current||(s==="rewritten"?r.text:"");
+  $("transcript").hidden=!old;
+  $("transcript").textContent=(r.src?"Recorded words":"Original draft")+" — "+old;
+  $("target").textContent="File · "+r.target;
+  $("editor").hidden=true;document.querySelector(".actions").hidden=false;
+  $("approve").textContent=s==="rewritten"?"✓ Keep rewrite":"✓ Approve as written";
+  if(s==="draft") edit(false);
+}
+function filter(){
+  visible=rows.filter(matches);
+  show(visible.includes(current)?current:visible[0]);
+}
+function clearFilters(){
+  for(const key of ["search","group","filter"]) $(key).value="";
+  filter();
+}
+function decide(s,words){
+  const i=visible.indexOf(current);
+  decisions[current.id]={status:s,text:words,original:current.text};
+  const after=visible.slice(i+1).concat(visible.slice(0,i)).filter(matches);
+  visible=rows.filter(matches);
+  const next=after.find(t=>!done(status(t)))||(visible.includes(current)?current:after[0]);
+  show(next);save();
+}
+function edit(focus=true){
+  prior=status(current)==="draft"?null:decisions[current.id];
+  $("editor").hidden=false;document.querySelector(".actions").hidden=true;
+  $("words").value=result(current);
+  $("confirm").disabled=!$("words").value.trim();
+  if(focus)$("words").focus();
+}
+$("words").oninput=()=>{
+  const text=$("words").value;
+  decisions[current.id]={status:"draft",text,original:current.text};
+  $("state").textContent="Draft";$("state").className="draft";
+  $("reset").disabled=false;
+  $("confirm").disabled=!text.trim();summary();list();save();
+};
+$("approve").onclick=()=>decide(status(current)==="rewritten"?"rewritten":"approved",result(current));
+$("reject").onclick=()=>decide("declined",current.text);
+$("edit").onclick=()=>edit();
+$("confirm").onclick=()=>{
+  const t=$("words").value.trim();
+  if(t)decide(t===current.text?"approved":"rewritten",t);
+};
+$("reset").onclick=()=>{delete decisions[current.id];filter();save()};
+$("cancel").onclick=()=>{if(prior)decisions[current.id]=prior;else delete decisions[current.id];filter();save()};
+$("prev").onclick=()=>show(visible[visible.indexOf(current)-1]);
+$("next").onclick=()=>show(visible[visible.indexOf(current)+1]);
+$("unreviewed").onclick=()=>{
+  const i=visible.indexOf(current);
+  show(visible.slice(i+1).concat(visible.slice(0,i)).find(t=>!done(status(t)))||current);
+};
+$("clear").onclick=$("again").onclick=clearFilters;
+for(const id of ["search","group","filter"]) $(id).oninput=filter;
+function snapshot(){
+  const items=rows.map(r=>({id:r.id,status:status(r),original:r.text,text:result(r),target:r.target,note:r.note}));
+  const recordingList=items.filter(t=>["approved","rewritten"].includes(t.status)).map(({id,text,target,note})=>({id,text,target,note}));
+  return {format:storeKey,voice,voiceId,items,recordingList};
+}
+$("export").onclick=()=>{
+  const file=new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"});
+  const link=document.createElement("a");link.download="Ellwynn-decisions.json";link.href=URL.createObjectURL(file);
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+$("load").onclick=()=>$("file").click();
+function imported(doc){
+  if(doc.format!==storeKey||doc.voiceId!==voiceId||doc.items.length!==rows.length)throw Error();
+  const out={},seen=new Set();
+  for(const t of doc.items){
+    const r=all.get(t.id);
+    if(!r||seen.has(t.id)||t.original!==r.text||!Object.hasOwn(states,t.status)||typeof t.text!=="string"||
+      (done(t.status)&&!t.text.trim())||(t.status==="approved"&&t.text!==r.text))throw Error();
+    seen.add(t.id);
+    if(t.status!=="pending")out[t.id]={status:t.status,text:t.text,original:r.text};
+  }
+  return out;
+}
+$("file").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file)return;
+  try{
+    const out=imported(JSON.parse(await file.text()));
+    if(Object.keys(decisions).length&&!confirm("Replace the current review with the saved copy?")) return;
+    decisions=out;current=rows.find(r=>!done(status(r)))||rows[0];clearFilters();save();
+  }catch{alert("This file does not match this review. Your decisions are unchanged.")}
+};
+filter();
+</script>
+</body>
+</html>

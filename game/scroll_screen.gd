@@ -320,6 +320,7 @@ func _ready() -> void:
 		var d := DieView.new()
 		d.visible = false
 		hud.add_child(d)
+		d.can_take_away = func() -> bool: return DieView.lit_signed(dice) > 0
 		d.pip_tapped.connect(_on_pip_tapped)
 		dice.append(d)
 	fact_tray = FactTray.new()
@@ -392,7 +393,7 @@ func _loop() -> void:
 		choice.present(_stone_rects(), 0)
 		# the first turn: count the dots first (the die glows), then the
 		# stones; everyone else hears the question (or a first-time line)
-		if p.has("groups") or not tutor.begin("T3", _die_rect, "up", FirstTurn.T3_MOVE_ON_S, true, Vector2(30, 0)):
+		if p.has("groups") or "-" in signs or hidden_place >= 0 or not tutor.begin("T3", _die_rect, "up", FirstTurn.T3_MOVE_ON_S, true, Vector2(30, 0)):
 			_stones_voice(p)
 		var asked_ms := Time.get_ticks_msec()
 		var pick: int = await choice.picked
@@ -965,16 +966,12 @@ func _on_stone_selected(_i: int) -> void:
 ## 2026-12-13). Phase 2: she goes quiet once two monsters are beaten in this
 ## crossing (CountHelp); the pips still light.
 func _on_pip_tapped(_count: int) -> void:
+	# Red dots take away even when the level has no black result die.
+	var v := DieView.lit_signed(dice)
 	if signed:
-		# Level 2: the black die after the "=" shows green less red, and
-		# she says that number, the one on the result die ("four, three")
-		var v := DieView.lit_signed(dice)
 		result.show_value(v)
-		if v >= 0 and CountHelp.counts_aloud(run.monsters_beaten()):
-			Ellwynn.say_count(v)
-			tutor.numbers(0.0, 0.9)
-	elif CountHelp.counts_aloud(run.monsters_beaten()):
-		Ellwynn.say_count(DieView.lit_total(dice))
+	if v >= 0 and CountHelp.counts_aloud(run.monsters_beaten()):
+		Ellwynn.say_count(v)
 		tutor.numbers(0.0, 0.9)
 	# Finish emits step_done and queues the stone instructions immediately.
 	# Put the first count ahead of them, after the spoken number.

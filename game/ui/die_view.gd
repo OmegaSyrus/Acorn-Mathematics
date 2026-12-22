@@ -49,6 +49,8 @@ const RoundBox := preload("res://game/ui/round_box.gd")
 ## How long a tap on a covered die shows its dots.
 const PEEK_S := 1.6
 
+## The tray allows a new red tap only while there is something to subtract.
+var can_take_away: Callable
 ## The red die (the one taken away). Setting it swaps the face art.
 var slip := false:
 	set(v):
@@ -301,24 +303,8 @@ func light_all() -> void:
 	glow = 1.0
 
 
-## All pips dark again and no glow.
-## The pips lit on every shown die of `dice`, added up: the running total
-## Ellwynn says as the child taps pips (Terrence 2026-12-13: "count the
-## total pips selected", not each die from one).
-static func lit_total(dice: Array) -> int:
-	var n := 0
-	for d in dice:
-		if not is_instance_valid(d) or not d.visible:
-			continue
-		for l in d.lit:
-			if l:
-				n += 1
-	return n
-
-
-## The Level 2 count: pips lit on the green dice, less the pips lit on
-## the red ones (slip), over every shown die of `dice`. What the black
-## result die after the "=" shows; it can be below zero.
+## Green dots add, red dots take away. This applies with or without
+## a visible result die.
 static func lit_signed(dice: Array) -> int:
 	var n := 0
 	for d in dice:
@@ -454,6 +440,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if local.distance_to(pts[i]) <= 20.0:
 			get_viewport().set_input_as_handled()
 			if not lit[i]:
+				if slip and can_take_away.is_valid() and not can_take_away.call():
+					return
 				lit[i] = true
 			var count := 0
 			for l in lit:

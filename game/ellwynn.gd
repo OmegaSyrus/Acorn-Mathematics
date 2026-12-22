@@ -327,7 +327,7 @@ func boss_beaten(world_id := "") -> void:
 
 ## A wrong guess: she says the right answer, cheerfully, from her portrait in
 ## the corner with the numeral in her bubble (Terrence 2026-11-07). Recorded
-## 0 to 18 (2026-11-08); a number with no recording stays quiet.
+## 0 to 24; a number with no recording stays quiet.
 ## She waits ANSWER_DELAY first (Terrence 2026-11-08: 1 second later), so the
 ## "Oops!" blorp is over and she is heard on her own; the music dips further
 ## than for her other lines while she says it.
@@ -864,13 +864,11 @@ func _has_numbers(steps: Array) -> bool:
 	return true
 
 
-## One of the cue's own recorded lines, {} when it has none. A take-away's
-## "then" (count_back_then, H4) uses count_then's (H3) until it has its own.
+## Keep counting on (H3) and counting back (H4) separate, even if
+## only one of the two recordings has been installed.
 func _own_line(cue: String) -> Dictionary:
 	var own := lines_for(cue)
 	if own.is_empty():
-		if resolve(cue) == "H4":
-			return _own_line("H3")
 		return {}
 	return own[rng.randi() % own.size()]
 

@@ -22,6 +22,8 @@ Sync the game contract changes into the backend's canonical contract before ship
 | `missing_factor.within24` | `factor` | 4 × ? = 20 | 5 |
 | `divide.within24` | `div` | 24 ÷ 4 = ? | 6 |
 
+Single-die crossings now send `op=count` and `skill=count.to6` for questions such as `3 = ?`. Repeated subtraction such as `6 - 2 - 1 = ?` uses `sub.within6`. Questions with both signs such as `5 + 6 + 5 - 5 = ?` use `addsub3.within20`. The red die never increases the subtotal. These skill IDs are already in the contract.
+
 Keep event v2. Accept UTF-8 × and ÷. The `dice` array holds known factors or the divisor, with the total in `q`. Use `where=boss` for boss duels and `where=duel` for minibosses. Keep historical records intact. The [event schema](contract/schemas/event.v2.schema.json) adds the existing default `fights=level` to the two debug settings. See the [sample lines](contract/samples/play_log.v2.jsonl) and [manifest](contract/samples/manifest.json). Regenerate the manifest with the final release build code before publishing it.
 
 ## Release retest

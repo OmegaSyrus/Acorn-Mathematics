@@ -237,6 +237,7 @@ func _ready() -> void:
 		var d := DieView.new()
 		d.visible = false
 		add_child(d)
+		d.can_take_away = func() -> bool: return DieView.lit_signed(dice) > 0
 		d.pip_tapped.connect(_on_pip_tapped)
 		d.peeked.connect(func() -> void: Beeper.tone(880.0, 0.06, -8.0))
 		dice.append(d)
@@ -766,7 +767,7 @@ func _on_pip_tapped(_count: int) -> void:
 		# like every fight's taps)
 		result.show_value(DieView.lit_signed(dice))
 	if fight.count_all:
-		Ellwynn.say_count(DieView.lit_total(dice))
+		Ellwynn.say_count(DieView.lit_signed(dice))
 
 
 ## After a wrong answer (Phase 2): Ellwynn counts on from the first die
@@ -781,7 +782,7 @@ func _say_wrong(answer: int) -> void:
 		for i in atk.dice.size():
 			dots = dots and fight.die_face(i) == Duel.PIPS
 	if atk.kind != Attack.Kind.FACT and dots and int(atk.answer) == answer:
-		if fight.count_all:
+		if fight.count_all and atk.kind in [Attack.Kind.ONE_DIE, Attack.Kind.TWO_DICE]:
 			steps = CountHelp.plan_all(Array(atk.dice))
 			# a fresh count from one: the taps' lights go out first
 			for e in dice:
@@ -907,7 +908,8 @@ func _open_voice() -> void:
 	if is_boss:
 		Ellwynn.cue_play(EllwynnRef.world_cue("B1", world_id))  # the boss appears
 	elif is_duel:
-		tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
+		if fight.supports_intro(Duel.rule_of(fight.monster_id)):
+			tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
 	else:
 		tutor.event("F1")
 	var step: String = WEAPON_STEPS.get(weapon, "T13" if is_duel else "T9")

@@ -3,6 +3,7 @@
 ##   godot --path . res://tools/voice_check/pip_probe.tscn
 extends Node2D
 
+const DieView := preload("res://game/ui/die_view.gd")
 const Finish := preload("res://tools/battery/finish.gd")
 const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
@@ -65,4 +66,27 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
 	await _tap_pips(s.dice, "crossing")
+	await _check_take_away(s)
 	await Finish.quit(get_tree(), 0)
+
+
+## A crossing without a black result die. Tap red first, then count up
+## to two, back to zero and try taking one more away.
+func _check_take_away(s: ScrollScreen) -> void:
+	s.signed = false
+	for i in 2:
+		var d: DieView = s.dice[i]
+		d.visible = true
+		d.position = Vector2(390 + 160 * i, 100)
+		d.slip = i == 1
+		d.show_still(3)
+		d.countable = true
+	for step in [[1, 0, 0], [0, 0, 1], [0, 1, 2], [1, 0, 1], [1, 1, 0], [1, 2, 0]]:
+		var d: DieView = s.dice[step[0]]
+		var point: Vector2 = d.pip_points()[step[1]]
+		await _tap(get_viewport().get_final_transform() * (d.get_global_transform_with_canvas() * point))
+		var total := DieView.lit_signed(s.dice)
+		if total != step[2]:
+			push_error("Tap %s gave %d" % [step, total])
+		if step != [1, 0, 0] and Ellwynn._cur_file != Ellwynn._number_file(step[2]):
+			push_error("Tap %s played %s" % [step, Ellwynn._cur_file])

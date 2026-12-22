@@ -150,7 +150,7 @@ static func new_math_cues(problem: Dictionary, stage: Dictionary, level: Diction
 		found.append("N4")
 	if "-" in signs:
 		found.append("N3")
-	if n == 2:
+	if n == 2 and signs == "++" and hidden < 0:
 		found.append("N1")
 	# the level's own new thing first, when this roll shows it
 	var lead := level_cue(level)

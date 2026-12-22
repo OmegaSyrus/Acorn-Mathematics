@@ -82,7 +82,8 @@ func test_new_math_from_the_roll() -> bool:
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [6, 5, 4], "signs": "+++"}, _stage(lv[41], false), lv[41])[0], "N2", "bigger numbers")
 	eq(FirstTurn.new_math_cues({"op": "add", "dice": [4, 3], "signs": "++"}, _stage(lv[31], true), lv[31]), ["N1"], "Bog 1 warm-up: no N2")
 	# Lava 2: the red die
-	eq(FirstTurn.new_math_cues({"op": "sub", "dice": [5, 2], "signs": "+-"}, _stage(lv[12], false), lv[12]), ["N3", "N1"], "take-away first")
+	eq(FirstTurn.new_math_cues({"op": "sub", "dice": [5, 2], "signs": "+-"}, _stage(lv[12], false), lv[12]), ["N3"], "only take away")
+	eq(FirstTurn.new_math_cues({"op": "add", "dice": [3, 2], "hidden": 1}, {}, {}), ["N8"], "no adding cue for a missing die")
 	# Bog 2: two green dice and the red one (the ramp sheet, 2026-12-14)
 	eq(FirstTurn.new_math_cues({"op": "sub", "dice": [4, 3, 2], "signs": "++-"}, _stage(lv[32], false), lv[32])[0], "N4", "three dice")
 	# Space 2: the star track, on its own stage only
