@@ -1,12 +1,23 @@
 # Dropping in Ellwynn's lines, sounds and songs (Phase 3)
 
-Everything here works by putting files in a folder and rebuilding the APK. No code
-changes, no lists to edit.
+The game discovers recordings by filename. The production list is used
+for review and verification only.
 
-## Review the script before recording
+## Listen to the recorded lines
+
+The ten-level game uses 252 selected Bubbles clips. The production list in
+`tools/voice/production.json` records each approved script, any direction,
+the ElevenLabs prompt and selected generation, the game path and its SHA-256.
+The game loads local audio. It needs no ElevenLabs connection.
+
+Run `python -I tools/voice/check_lines.py --production` to check those files.
+The default catalog check also lists T14, P11 and D6, legacy cues outside
+this recording pass. Keep the original answer files as fallbacks.
+
+## Review the script and performances
 
 Run `python -I tools/voice/build_review.py` from the game root. Open
-`.godot/Ellwynn-ten-level-review.html` locally. This portable file embeds
+`.godot/Ellwynn-recorded-review.html` locally. This portable file embeds
 the active recordings. Keep it out of the game package. The checklist
 starts with the ten-level math and checkpoint prompts, then covers the
 other live cues, separate answers and counting numbers. D4 and D5 include
@@ -17,9 +28,29 @@ Approve a script for recording, edit and approve a rewrite, or decline
 to leave the existing audio alone. **Save decisions** exports a JSON
 file with the complete review and a `recordingList` limited to approvals
 and confirmed rewrites. Drafts and pending takes stay out of that list.
+Use **Director’s notes** on each take to describe tone, emphasis, pauses or pace.
+Notes persist independently of approval. Approved takes carry an optional
+`direction` field alongside `text`. Only `text` contains words to speak.
 **Import decisions** restores the matching review. Keep the exported file
 when moving browsers or rebuilding the checklist. The tool runs offline
 and never generates audio. Check the voice in ElevenLabs before recording.
+
+The recorded checklist keeps its decisions separate from the earlier script
+review. It includes the approved wording and director’s notes. Update the
+production list when selecting a replacement performance.
+
+## Pacing checks
+
+Optional reactions and routine instructions share an 8–12 second interval
+between starts. The same cue waits 26–30 seconds. Leave 1.6 seconds after
+speech before the next optional start. Requested repeats, number taps,
+lessons and story introductions still play when needed. A missed answer
+keeps the dice visible while the spoken count finishes.
+
+On a tablet, try a fast bow fight and a slower crossing with a few wrong
+answers. Check the transition from a miniboss introduction to its lesson,
+the checkpoint, and the boss to map transition. Tap the map title for the
+world prompt after a win. Listen with music on and try rapid pip taps.
 
 ## Ellwynn's lines
 
@@ -51,15 +82,10 @@ Regenerate it with `python -I tools/voice/make_cues.py`. The catalog includes le
 
 ### What plays before a line is recorded
 
-Each cue has a fallback:
-
-- **placeholder**: one of the three stand-ins ("Yay!", "Woo-hoo!", "Let's go!"),
-  as before. Used for cheers: welcome, Play, Shop, chest, monster beaten, boss beaten.
-- **stand-in voice**: the tablet's own text-to-speech reads a few plain words, mostly
-  the words on screen ("Roll!", "Which stone is safe?"). This is only so a child can
-  play and be taught before the real lines exist; the words are not Ellwynn's lines.
-  **Debug > Voice** turns it off (then these cues are quiet).
-- **quiet**: nothing.
+Only recorded Ellwynn audio plays. Cues marked **quiet** stay silent when
+their recording is missing. Visual prompts and tutorial gestures still appear.
+Cues marked **placeholder** can use one of Ellwynn's recorded cheers
+("Yay!", "Woo-hoo!", "Let's go!").
 
 As soon as a file with the cue's id is in the folder, it plays instead.
 

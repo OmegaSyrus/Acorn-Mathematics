@@ -37,6 +37,7 @@ header button{color:white;background:transparent;border-color:#749584}
 aside,article{background:#fffefa;border:1px solid var(--fine);border-radius:18px;overflow:hidden}
 .filters{padding:16px;display:grid;gap:8px}
 input,select{width:100%;min-width:0;font-size:15px}
+#continueAudio{width:auto;vertical-align:middle;accent-color:var(--ink)}
 #list{overflow:auto;height:clamp(200px,calc(100vh - 420px),540px);padding:0 10px 12px;scrollbar-width:thin}
 #list h3{font-size:13px;margin:12px 8px 4px;color:var(--mid)}
 .row{display:flex;align-items:center;gap:10px;width:100%;padding:9px;text-align:left;font-size:14px;background:none;border:1px solid transparent;font-weight:400}
@@ -53,9 +54,12 @@ input,select{width:100%;min-width:0;font-size:15px}
 article{padding:clamp(20px,3vw,38px);box-shadow:0 6px 20px #29453308}
 #cue{letter-spacing:.5px;background:#e8f1e9;padding:5px 10px;border-radius:8px;font-size:15px}
 #state{font-size:14px;border-radius:25px;padding:4px 12px;border:1px solid var(--fine)}
-#when{margin:17px 0 6px;font-size:17px}
+.context{margin:16px 0;padding:12px 15px;background:#f3f4ed;border-radius:12px}
+.context .eyebrow{color:var(--mid)}
+#when{margin:4px 0;font-size:16px}
+#spoken{color:var(--leaf)}
 #note{color:var(--rust);font-weight:600;font-size:14px}
-#script{font:normal clamp(1.55rem,2.6vw,2.1rem)/1.28 Georgia,serif;overflow-wrap:anywhere;margin:24px 0}
+#script{font:normal clamp(1.55rem,2.6vw,2.1rem)/1.28 Georgia,serif;overflow-wrap:anywhere;margin:6px 0 20px}
 #playback{padding:16px;background:#f3f4ed;border-radius:13px}
 audio{height:40px;width:min(100%,355px)}
 #transcript{margin-top:8px}
@@ -65,6 +69,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 .actions button{padding:13px 6px}
 #reject{color:var(--rust)}
 #edit{color:var(--blue)}
+#direction{min-height:62px;font-size:16px;margin:5px 0 12px}
 #editor{padding:15px 0 0}
 textarea{width:100%;font-size:18px;border-radius:12px;border:1px solid var(--fine);padding:12px;resize:vertical;margin:8px 0;min-height:100px}
 nav{border-top:1px solid var(--fine);padding-top:15px;margin-top:22px}
@@ -79,11 +84,12 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 <body>
 <header><div>
 <div class="bar"><svg class="logo" viewBox="0 0 48 50" aria-hidden="true"><g transform="rotate(22 24 25)" fill="#f6d690"><path d="M8 21h32q0 19-16 25Q8 40 8 21"/><rect x="5" y="11" width="38" height="9" rx="4"/><path d="M22 12Q20 1 33 1v4q-8 0-7 7"/></g></svg>
-<div><div class="eyebrow">Acorn Math · 10 levels</div><h1>Ellwynn’s voice review</h1></div></div>
+<div><div class="eyebrow">Acorn Math · 10 levels</div><h1>Ellwynn’s recordings</h1></div></div>
 <div class="bar"><button id="load">Import decisions</button><input hidden type="file" id="file" accept=".json,application/json"><button id="export">Save decisions ↓</button></div>
 </div></header>
 <main>
 <div class="summary">
+<p class="small">The approved script is recorded. Listen here or use the checklist for an optional performance review. Decisions on this page do not change the original approvals.</p>
 <div class="between"><strong id="progress"></strong><div class="bar small" id="totals"></div></div>
 <div class="track"><div id="approvedBar"></div><div id="rewriteBar"></div><div id="declineBar"></div></div>
 </div>
@@ -102,10 +108,17 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 <div id="empty" hidden>No matching lines. <button id="again">Show all lines</button></div>
 <div id="detail">
 <div class="between"><div class="bar"><strong id="cue"></strong><span class="eyebrow" id="section"></span></div><span id="state"></span></div>
+<div class="context">
+<div class="eyebrow">Reviewer notes · Never spoken</div>
 <p id="when"></p><p id="note"></p>
-<h2 id="script" aria-live="polite"></h2>
+</div>
+<div id="spoken" class="eyebrow">Ellwynn’s line</div>
+<h2 id="script" aria-live="polite" aria-describedby="spoken"></h2>
 <div id="playback"><div class="between"><strong id="source"></strong><audio controls preload="metadata" id="audio"></audio></div><p id="transcript" class="small"></p></div>
+<label class="small"><input type="checkbox" id="continueAudio"> Play the next matching clip automatically</label>
 <p class="small" id="target"></p>
+<label for="direction"><strong>Director’s notes</strong> <span class="small">Optional · Never spoken</span></label>
+<textarea id="direction" rows="2" placeholder="Warm and curious. A little slower, with a smile on the last word."></textarea>
 <div class="actions">
 <button class="primary" id="approve">✓ Approve as written</button>
 <button id="edit">✎ Rewrite</button>
@@ -120,7 +133,7 @@ footer{padding:12px 0 24px;overflow-wrap:anywhere}
 </div>
 </article>
 <div class="help small">
-<p><strong>Review only.</strong> Decline to keep an existing clip. Approve the displayed script or confirm your rewrite to include it in the recording list. Approving an existing line requests a new take. Next leaves it undecided.</p>
+<p><strong>Review only.</strong> Decline to keep an existing clip. Director’s notes save automatically and travel separately from the spoken words. Adding notes leaves your decision unchanged. Approving an existing line requests a new take. Next leaves it undecided.</p>
 <p>Save decisions downloads a JSON file with your progress and recording list. Import it to resume in another browser. Nothing is generated or sent to ElevenLabs.</p>
 </div>
 </section>
@@ -133,17 +146,19 @@ const data = /*REVIEW_DATA*/;
 const {rows,clips,voice,voiceId}=data;
 const $=id=>document.getElementById(id);
 const all=new Map(rows.map(r=>[r.id,r]));
-const storeKey="acorn-ellwynn-review-v2";
+const storeKey="acorn-ellwynn-recorded-v1";
 const states={pending:"Pending",approved:"Approved",rewritten:"Rewritten",declined:"Declined",draft:"Draft"};
 const icons={pending:"",approved:"✓",rewritten:"✎",declined:"×",draft:"…"};
 const done=s=>["approved","rewritten","declined"].includes(s);
+const originalDirections=Object.fromEntries(rows.filter(r=>r.direction).map(r=>[r.id,r.direction]));
+let directions={...originalDirections};
 let decisions={},current=rows[0],visible=[],prior=null;
 const status=r=>decisions[r.id]?.status||"pending";
 const result=r=>decisions[r.id]?.text??r.text;
 const tell=t=>$("saved").textContent=t;
 function save(){
   try{
-    localStorage.setItem(storeKey,JSON.stringify({decisions,id:current?.id}));
+    localStorage.setItem(storeKey,JSON.stringify({decisions,directions,id:current?.id}));
     tell("Progress saved in this browser. Download a copy to keep it.");
   }catch{tell("Browser storage unavailable. Save decisions to keep your work.")}
 }
@@ -151,6 +166,8 @@ try{
   const restore=JSON.parse(localStorage.getItem(storeKey));
   if(restore?.decisions){
     for(const r of rows){
+      const direction=restore.directions?.[r.id];
+      if(typeof direction==="string") directions[r.id]=direction;
       const d=restore.decisions[r.id];
       if(d?.original===r.text && Object.hasOwn(states,d.status) && typeof d.text==="string") decisions[r.id]=d;
     }
@@ -160,7 +177,7 @@ try{
 }catch{tell("Use Save decisions to keep your work.")}
 $("voice").textContent=voice+"  ·  "+voiceId;
 for(const name of new Set(rows.map(r=>r.group))) $("group").add(new Option(name,name));
-const topics={N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots"};
+const topics={D1:"Lava · Surtling Chief",D2:"Crystal · Svartalf Lantern Lord",D3:"Bog · Wisp King and Queen",D9:"Mushroom · The Hedley Kow",D10:"Space · Ratatoskr",D4:"Mushroom · Count on",D5:"Space · Reveal dots",K3:"Picture choices appear",K4:"Name screen opens",N17:"Count on · 5 + 2",N18:"Count back · 5 − 2",N20:"Count on, then back · 5 + 3 − 2",N19:"Numbers and dots",N16:"Add, then subtract",N8:"Missing number",N9:"Hidden die moves",N12:"Matching dice",N13:"Multiply",N14:"Missing factor",N15:"Divide",R4:"Reach the flag",R5:"Return to the flag"};
 const heading=r=>topics[r.id]?r.id+" · "+topics[r.id]:r.id;
 function matches(r){
   const group=$("group").value, filter=$("filter").value, search=$("search").value.toLowerCase().trim();
@@ -222,6 +239,7 @@ function show(r){
   $("unreviewed").disabled=!visible.some(t=>t!==r&&!done(status(t)));
   $("cue").textContent=heading(r);$("section").textContent=r.group;
   $("state").textContent=states[s];$("state").className=s;
+  $("direction").value=directions[r.id]||"";
   $("when").textContent=r.when;$("note").textContent=r.note;
   $("script").textContent=s==="rewritten"?result(r):r.text;
   $("source").textContent=r.src?"Current recording":"Proposed script · No recording";
@@ -258,6 +276,11 @@ function edit(focus=true){
   $("confirm").disabled=!$("words").value.trim();
   if(focus)$("words").focus();
 }
+$("direction").oninput=()=>{
+  const note=$("direction").value;
+  directions[current.id]=note.trim()?note:"";
+  save();
+};
 $("words").oninput=()=>{
   const text=$("words").value;
   decisions[current.id]={status:"draft",text,original:current.text};
@@ -274,6 +297,13 @@ $("confirm").onclick=()=>{
 };
 $("reset").onclick=()=>{delete decisions[current.id];filter();save()};
 $("cancel").onclick=()=>{if(prior)decisions[current.id]=prior;else delete decisions[current.id];filter();save()};
+$("audio").onended=()=>{
+  if(!$("continueAudio").checked || !$("editor").hidden) return;
+  const next=visible.slice(visible.indexOf(current)+1).find(r=>r.src);
+  if(!next) return;
+  show(next);
+  $("audio").play().catch(()=>tell("Press Play to continue listening."));
+};
 $("prev").onclick=()=>show(visible[visible.indexOf(current)-1]);
 $("next").onclick=()=>show(visible[visible.indexOf(current)+1]);
 $("unreviewed").onclick=()=>{
@@ -283,8 +313,8 @@ $("unreviewed").onclick=()=>{
 $("clear").onclick=$("again").onclick=clearFilters;
 for(const id of ["search","group","filter"]) $(id).oninput=filter;
 function snapshot(){
-  const items=rows.map(r=>({id:r.id,status:status(r),original:r.text,text:result(r),target:r.target,note:r.note}));
-  const recordingList=items.filter(t=>["approved","rewritten"].includes(t.status)).map(({id,text,target,note})=>({id,text,target,note}));
+  const items=rows.map(r=>({id:r.id,status:status(r),original:r.text,text:result(r),target:r.target,note:r.note,direction:directions[r.id]||""}));
+  const recordingList=items.filter(t=>["approved","rewritten"].includes(t.status)).map(({id,text,target,direction})=>direction?{id,text,target,direction}:{id,text,target});
   return {format:storeKey,voice,voiceId,items,recordingList};
 }
 $("export").onclick=()=>{
@@ -294,23 +324,26 @@ $("export").onclick=()=>{
 };
 $("load").onclick=()=>$("file").click();
 function imported(doc){
-  if(doc.format!==storeKey||doc.voiceId!==voiceId||doc.items.length!==rows.length)throw Error();
+  if(doc.format!==storeKey||doc.voiceId!==voiceId||!Array.isArray(doc.items))throw Error();
   const out={},seen=new Set();
   for(const t of doc.items){
     const r=all.get(t.id);
     if(!r||seen.has(t.id)||t.original!==r.text||!Object.hasOwn(states,t.status)||typeof t.text!=="string"||
       (done(t.status)&&!t.text.trim())||(t.status==="approved"&&t.text!==r.text))throw Error();
+    if(t.direction!==undefined && typeof t.direction!=="string")throw Error();
     seen.add(t.id);
     if(t.status!=="pending")out[t.id]={status:t.status,text:t.text,original:r.text};
   }
+  if(seen.size!==rows.length)throw Error();
   return out;
 }
 $("file").onchange=async e=>{
   const file=e.target.files[0];e.target.value="";
   if(!file)return;
   try{
-    const out=imported(JSON.parse(await file.text()));
-    if(Object.keys(decisions).length&&!confirm("Replace the current review with the saved copy?")) return;
+    const doc=JSON.parse(await file.text()),out=imported(doc);
+    if((Object.keys(decisions).length||JSON.stringify(directions)!==JSON.stringify(originalDirections))&&!confirm("Replace the current review with the saved copy?")) return;
+    directions=Object.fromEntries(doc.items.filter(t=>typeof t.direction==="string").map(t=>[t.id,t.direction]));
     decisions=out;current=rows.find(r=>!done(status(r)))||rows[0];clearFilters();save();
   }catch{alert("This file does not match this review. Your decisions are unchanged.")}
 };

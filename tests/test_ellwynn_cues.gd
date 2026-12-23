@@ -9,7 +9,6 @@ const SaveData := preload("res://logic/core/save_data.gd")
 func _ellwynn() -> Node:
 	var e: Node = EllwynnScript.new()
 	e._ready()  # not in a tree: the runner has none yet
-	e.stand_in_voice = false
 	return e
 
 
@@ -18,11 +17,10 @@ func test_cue_list_matches_sheet() -> bool:
 	var basic := 0
 	for id in e.cues:
 		var c: Dictionary = e.cues[id]
-		check(String(c["fallback"]) in ["placeholder", "tts", "quiet"], "%s fallback" % id)
-		check(c["fallback"] != "tts" or String(c["say"]) != "", "%s tts needs words" % id)
+		check(String(c["fallback"]) in ["placeholder", "quiet"], "%s recorded or quiet" % id)
 		if c["need"] == "basic":
 			basic += 1
-	for id in ["K1", "M1", "T1", "T15", "P1", "P13", "W5", "N11", "C3", "F7", "D8",
+	for id in ["K1", "M1", "T1", "T15", "P1", "P13", "W5", "N11", "C3", "F7", "D8", "D9", "D10",
 			"B1-lava", "B2-space", "B4", "H7", "R3", "L5", "S3"]:
 		check(e.cues.has(id), "sheet cue %s listed" % id)
 	check(basic > 60, "basic cues %d" % basic)
@@ -73,8 +71,14 @@ func test_fallbacks() -> bool:
 	var e := _ellwynn()
 	e.drop_files = {}
 	check(e.cue_play("M2"), "welcome falls back to a placeholder")
+	e.stop_voice()
 	check(not e.cue_play("H3"), "count_then stays quiet")
-	check(not e.cue_play("P3"), "a tts prompt is quiet with the stand-in voice off (and headless)")
+	check(not e.cue_play("P3"), "an unrecorded prompt stays quiet")
+	check(not e.prompt("T9"), "the first monster tutorial waits for an Ellwynn recording")
+	check(not e.replay_prompt(), "replaying the tutorial is quiet too")
+	e.drop_files["t9"] = e.answer_file(1)
+	check(e.replay_prompt(), "the tutorial plays once a recording exists")
+	eq(e._cur_file, e.answer_file(1), "the assigned recording plays")
 	e.stop_voice()
 	e.free()
 	return true
@@ -139,6 +143,8 @@ func test_cheer_on_recovery_and_success_always_follows_the_number() -> bool:
 		for trial in 2000:
 			for i in 6:
 				e._record_answer(i < correct)
+			# Measure the probability on eligible answers, without a prior bark.
+			e._spacing = e.VoiceTurns.new()
 			e.say_right(3)
 			check(e.player.stream.resource_path == e.answer_file(3), "number first")
 			if not e._queue.is_empty():
@@ -146,5 +152,54 @@ func test_cheer_on_recovery_and_success_always_follows_the_number() -> bool:
 			e.stop_voice()
 		var expected := 1.0 / 7.0 if correct == 3 else 0.25
 		check(absf(cheers / 2000.0 - expected) < 0.03, "%d correct before this answer: %d cheers" % [correct, cheers])
+	e.free()
+	return true
+
+
+func test_installed_recordings_and_mouth_tracks() -> bool:
+	var e := _ellwynn()
+	var manifest: Dictionary = JsonUtil.load_file("res://tools/voice/production.json")
+	var seen := {}
+	for entry in manifest.recordings:
+		var path := "res://" + String(entry.target)
+		check(not seen.has(path), "unique file " + path)
+		seen[path] = true
+		if path.begins_with(e.DROP_DIR):
+			eq(e.drop_files.get(entry.id.to_lower()), path, "Godot found " + path)
+		var stream = load(path)
+		if stream == null:
+			check(false, "missing " + path)
+			continue
+		var frames: String = e.mouth_tracks.get(path, "")
+		check(frames.contains("2") and absf(frames.length() / e.mouth_fps - stream.get_length()) < 0.15,
+				"mouth matches " + path)
+	for n in 25:
+		eq(e.answer_file(n).get_file(), "A%d.mp3" % n, "cheerful answer")
+		eq(e._number_file(n).get_file(), "Q%d.mp3" % n, "plain count")
+	for cue in ["F4", "H1"]:
+		var fits := false
+		for line in e.lines_for(cue):
+			fits = fits or load(line.file).get_length() <= e.ANSWER_DELAY - 0.1
+		check(fits, "a short reaction fits before the answer for " + cue)
+	e.free()
+	return true
+
+
+func test_quiet_prompts_still_replay_and_lessons_still_play() -> bool:
+	var e := _ellwynn()
+	e.event_line("F1")
+	check(e.is_talking(), "first battle line plays")
+	e.stop_voice()
+	e.routine_prompt("P7")
+	check(not e.is_talking() and e.last_prompt == "P7", "skip routine prompt but keep for replay")
+	check(e.replay_prompt() and e.is_talking(), "a requested prompt bypasses spacing")
+	e.stop_voice()
+	e.event_line("F3")
+	check(not e.is_talking(), "an optional block reaction waits")
+	e.event_line("D9")
+	check(e._cur_file.ends_with("/D9.mp3"), "miniboss introduction still plays")
+	e.stop_voice()
+	e.event_line("D4")
+	check(e._cur_file.ends_with("/D4.mp3"), "lesson still plays")
 	e.free()
 	return true

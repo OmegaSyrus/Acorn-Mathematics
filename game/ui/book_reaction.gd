@@ -1,6 +1,7 @@
 ## One toy at a time. All state belongs to the open book, never the save.
 extends RefCounted
 
+const WorldTheme := preload("res://game/ui/world_theme.gd")
 const SOUNDS := {
 	"lava_caves": ["whiff", "poof"],
 	"crystal_mines": ["peg", "gem"],
@@ -18,9 +19,20 @@ var world := ""
 var taps := 0
 var elapsed := 0.0
 var _strip: Texture2D
+var _voice: AudioStreamPlayer
+var _clip: AudioStream
+
+
+func _stop_reaction() -> void:
+	# Beeper recycles players, so never stop one that moved to another sound.
+	if is_instance_valid(_voice) and _voice.stream == _clip:
+		_voice.stop()
+	_voice = null
+	_clip = null
 
 
 func reset() -> void:
+	_stop_reaction()
 	id = ""
 	taps = 0
 	_strip = null
@@ -35,12 +47,19 @@ func start(key: String, wid: String, size: Vector2) -> void:
 	elapsed = 0.0
 	var special := taps == 3
 	var sound := "book_secret_" + wid if special else "book_" + key
-	if Beeper.has_sound(sound):
-		Beeper.play(sound)
+	var foe := str(WorldTheme.get_theme(wid)["boss"]) if key == wid else key
+	var call := "enemy_" + foe
+	# First the character, then the original toy sound, then the secret.
+	_stop_reaction()
+	if taps == 1 and Beeper.has_sound(call):
+		_voice = Beeper.play(call, -2.0)
+	elif Beeper.has_sound(sound):
+		_voice = Beeper.play(sound)
 	else:
 		var fallback: String = SOUNDS[wid][1 if special else 0]
 		var pitch := 0.78 if key == wid else 0.9 + float(key.hash() % 7) * 0.05
-		Beeper.play(fallback, -4.0, pitch + (0.15 if taps == 2 else 0.0))
+		_voice = Beeper.play(fallback, -4.0, pitch + (0.15 if taps == 2 else 0.0))
+	_clip = _voice.stream if _voice != null else null
 	_strip = null
 	var path := "res://art/book/%s.png" % key
 	if not special and ResourceLoader.exists(path):

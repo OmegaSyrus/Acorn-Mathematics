@@ -75,6 +75,7 @@ const SHAKE_S := 0.45
 var save: Dictionary
 var persist := true       # false: stills and tests leave the profile file alone
 var cat: Dictionary
+var _next_greeting_ms := 0
 var tab := "hero"
 var page := 0             # which twelve cards of the tab show
 var selected := ""        # a Buy card tapped once: its big Buy button shows
@@ -150,6 +151,18 @@ func _loop() -> void:
 		_present(t)
 
 
+# Let a child hear their hero again by tapping the equipped card.
+func _greet(id: String) -> bool:
+	if Store.item(cat, id).get("kind") != "hero":
+		return false
+	var now := Time.get_ticks_msec()
+	if now < _next_greeting_ms:
+		return true
+	_next_greeting_ms = now + 950
+	var voice := "robodragon" if id.begins_with("bolt_") else id
+	return Beeper.play("hero_" + voice, -6.0) != null
+
+
 func _tap_card(id: String) -> void:
 	match Store.state(cat, save, id):
 		Store.BUY:
@@ -166,12 +179,14 @@ func _tap_card(id: String) -> void:
 			Store.equip(cat, save, id)
 			_saved()
 			_pop[id] = 0.5
-			Beeper.good()
-			_voice("S3")
+			if not _greet(id):
+				Beeper.play("equip", -3.0)
+				_voice("S3")
 		Store.EQUIPPED:
 			selected = ""
 			_pop[id] = 0.35
-			Beeper.tone(660.0, 0.08)
+			if not _greet(id):
+				Beeper.tone(660.0, 0.08)
 		_:
 			# not yet: too dear, or a currency the game can't give yet
 			selected = ""
@@ -299,6 +314,10 @@ func _index_of(t: Dictionary) -> int:
 	return 0
 
 
+func needs_fast_frames() -> bool:
+	return not _sparks.is_empty() or not _pop.is_empty() or not _shake.is_empty()
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	for d in [_shake, _pop]:
@@ -308,9 +327,10 @@ func _process(delta: float) -> void:
 				d.erase(k)
 	for s in _sparks:
 		s["pos"] += s["vel"] * delta
-		s["vel"] = s["vel"] * 0.93 + Vector2(0, 420.0 * delta)
+		s["vel"] = s["vel"] * pow(0.93, delta * 60.0) + Vector2(0, 420.0 * delta)
 		s["life"] -= delta
-	_sparks = _sparks.filter(func(s): return s["life"] > 0.0)
+	if not _sparks.is_empty():
+		_sparks = _sparks.filter(func(s): return s["life"] > 0.0)
 	queue_redraw()
 
 

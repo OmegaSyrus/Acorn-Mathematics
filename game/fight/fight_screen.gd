@@ -83,9 +83,6 @@ const BOSS_FEET_Y := 422.0
 const BOSS_X := 748.0
 const BOSS_RIGHT := 928.0
 const BOSS_NAME_RIGHT := 930.0
-## The longest the next swing waits for Ellwynn's count-on after a wrong
-## answer, so the dice she lights stay up (scroll_screen.gd has the same).
-const COUNT_HOLD_S := 6.0
 ## The Wisp King and Queen stand side by side, the king on the left.
 const PAIR_DX := [-70.0, 50.0]
 const PAIR_ART := {"wisp_king": "res://art/bog/wisp-king.png", "wisp_queen": "res://art/bog/wisp-queen.png"}
@@ -143,7 +140,9 @@ var win_gems := 10
 ## false: stills and tests leave the profile file alone
 var persist := true
 var bucket: GemBucket
-var debug_on := false
+var debug_on := false:
+	set(value):
+		debug_on = OS.is_debug_build() and value
 
 var dice: Array = []
 var fact_tray: FactTray
@@ -296,18 +295,18 @@ func _ready() -> void:
 		for f in fight.foes:
 			foe_anims.append(FighterAnim.new(str(f["id"]), SLOW))
 	var theme := WorldTheme.get_theme(world_id)
-	bg_tex = load(theme["fight_bg"])
 	if is_boss:
 		# the boss in its treasure room, the room the old boss board stood in
 		monster_tex = load(theme["boss_body"])
 		boss_label = str(theme.get("boss_label", Monsters.name_of(fight.monster_id)))
 		bg_tex = load(theme["treasure"])
+	else:
+		bg_tex = load(theme["fight_bg"])
 	bucket = GemBucket.new()
 	bucket.world_id = world_id
 	bucket.z_index = 2
 	add_child(bucket)
 	_sync_hearts()
-	_enemy_sound("appear")
 	_loop()
 
 
@@ -344,8 +343,25 @@ func _sync_hearts() -> void:
 
 func _loop() -> void:
 	_say(fight.opener() if is_duel else "Fight!")  # its name sits under it now
+	# Share the existing entrance beat with the creature. Later rolls stay quiet.
+	var call := ContentPack.play_clip(self, fight.monster_id, "appear")
+	if call == null:
+		call = Beeper.play("enemy_" + fight.monster_id, -5.0)
+	var entrance := get_tree().create_timer(0.8 * SLOW)
+	if call != null:
+		# Device buffering varies. Wait for actual playback, reserving the
+		# last 0.2 seconds for speech even if a replacement sound loops.
+		var clip := call.stream
+		while is_instance_valid(call) and call.playing and call.stream == clip and entrance.time_left > 0.2:
+			await get_tree().process_frame
+		if is_instance_valid(call) and call.stream == clip and call.playing:
+			call.stop()
+		# Leave room for the final audio buffer before the spoken intro.
+		if entrance.time_left > 0.08:
+			await get_tree().create_timer(0.08).timeout
 	_open_voice()
-	await _wait(0.8)
+	if entrance.time_left > 0.0:
+		await entrance.timeout
 	while true:
 		await _wind_up()
 		choice.present(_shield_rects())
@@ -403,7 +419,10 @@ func _loop() -> void:
 			else:
 				load_at = _t
 				_say("Ready!")
-				Beeper.good()
+				if out.phase == Fight.Phase.DRAW:
+					Beeper.play("weapon_bow_draw", -3.0)
+				else:
+					Beeper.good()
 				await _wait(0.35)
 		elif out["hero_hit"]:
 			if weapon == "bow":
@@ -569,7 +588,7 @@ func _parry() -> void:
 	monster_state = "blocked"
 	clang = 1.0
 	impact.burst(_t, HERO_POS + Vector2(66, -42), false)
-	Beeper.tone(1200.0, 0.08)
+	Beeper.play("weapon_" + weapon, -3.0)
 	_say("Blocked!")
 	if randf() < BLOCKED_CHANCE:
 		# after her number, never over it; gone by the next swing
@@ -599,7 +618,7 @@ func _update_charge(out: Dictionary) -> void:
 			shown_charge = 0.0
 			shown_hero_hearts = fight.hero_hearts
 			if out.healed:
-				Beeper.play("heart")
+				Beeper.play("weapon_magic_staff", -5.0)
 				_say("+1 heart!"))
 
 
@@ -623,18 +642,23 @@ func _bash() -> void:
 		var hold := HeroSwing.release(Rig.rig_key(), weapon) - (_t - swing_at)
 		if hold > 0.0:
 			await get_tree().create_timer(hold).timeout
+		if weapon in ["bow", "boomerang"]:
+			Beeper.play("weapon_" + weapon, -4.0)
 		flight = 0.0
 		await _tween_prop("flight", 1.0, 0.27)
 	else:
 		await _tween_prop("hero_dx", 230.0, 0.16)
 	clang = 1.0
 	impact.burst(_t, _hit_point() if _ranged() else HERO_POS + Vector2(hero_dx + 66.0, -42), true)
-	var sound := "shield_bash" if Beeper.has_sound("shield_bash") else "block"
-	if fight.phase != Fight.Phase.BASH:
-		sound = "hit"
 	var own_hit := _enemy_sound("hit")
 	if not own_hit:
-		Beeper.play(sound, 0.0, 0.86 + impact.streak * 0.04)
+		if weapon in ["sword", "warhammer", "frost_wand"]:
+			Beeper.play("weapon_" + weapon, -4.0)
+		else:
+			var sound := "hit"
+			if fight.phase == Fight.Phase.BASH:
+				sound = "shield_bash" if Beeper.has_sound("shield_bash") else "block"
+			Beeper.play(sound, -3.0, 0.86 + impact.streak * 0.04)
 	create_tween().tween_property(self, "clang", 0.0, 0.4 * SLOW)
 	monster_state = "hurt"
 	Beeper.good()
@@ -850,7 +874,7 @@ func _boss_won() -> void:
 	for d in dice:
 		d.visible = false
 	_say("You won!")
-	Beeper.play("win")
+	Beeper.play("win" if bonus == "replay" else "trophy", -5.0)
 	Ellwynn.clear_prompt()
 	Ellwynn.boss_beaten(world_id)
 	var currency := Store.currency_of_world(Store.catalog(), world_id)
@@ -872,8 +896,11 @@ func _big_bucket_moment() -> void:
 	if not Ellwynn.has_line("B4"):
 		return
 	await Ellwynn.wait_quiet(3.0)
+	if not is_inside_tree() or Ellwynn.is_talking():
+		return
+	await _wait(Ellwynn.VoiceTurns.BREATH_MS * 0.001 + 0.05)
 	if is_inside_tree():
-		Ellwynn.cue_play("B4")
+		Ellwynn.event_line("B4")
 
 
 ## How long the hero cheers after beating a miniboss, so the win is clear
@@ -1023,7 +1050,7 @@ func _count_step(st: Dictionary, gen: int) -> bool:
 
 
 func _count_settle() -> void:
-	var until := Time.get_ticks_msec() + int(COUNT_HOLD_S * 1000.0)
+	var until := Time.get_ticks_msec() + int(Ellwynn.COUNT_HOLD_S * 1000.0)
 	while Ellwynn.is_counting() and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 
@@ -1078,6 +1105,10 @@ func _break_tween(prop: String) -> Tween:
 	return tw
 
 
+func needs_fast_frames() -> bool:
+	return not choice.active
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	# between clips: the tired loop in the low-health phase
@@ -1105,19 +1136,23 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Ellwynn's prompts and the taught fight steps (Phase 3) -----------------
 
 ## The fight opens: a monster (F1), or the miniboss's intro for its world
-## (D1..D5). For a new child the first fight (T9) or duel (T13) is taught:
+## and any matching dice lesson. For a new child the first fight (T9) or duel (T13) is taught:
 ## the shields glow and the hand runs along them once they show.
 func _open_voice() -> void:
 	Ellwynn.clear_prompt()
 	if is_boss:
 		Ellwynn.cue_play(EllwynnRef.world_cue("B1", world_id))  # the boss appears
 	elif is_duel:
-		if fight.supports_intro(Duel.rule_of(fight.monster_id)):
-			tutor.event(FirstTurn.world_number_cue("D", WorldTheme.world_of_monster(fight.monster_id)))
-	else:
-		tutor.event("F1")
+		var world := WorldTheme.world_of_monster(fight.monster_id)
+		var lesson: bool = fight.supports_intro(Duel.rule_of(fight.monster_id))
+		var cues := FirstTurn.miniboss_cues(world, lesson)
+		tutor.event(cues[0])
+		if cues.size() > 1:
+			tutor.opening_lesson(cues[1], func() -> bool: return _swing <= 1 and fight.exchange_count == 0)
 	var step: String = WEAPON_STEPS.get(weapon, "T13" if is_duel else "T9")
-	tutor.begin(step, _shields_rect, "sweep_down")
+	# The first shield lesson already introduces the monster.
+	if not tutor.begin(step, _shields_rect, "sweep_down") and not is_duel and not is_boss:
+		tutor.event("F1")
 
 
 func _roll_prompt() -> String:
@@ -1479,8 +1514,8 @@ func _draw_breaking_heart(slot: Vector2, p: float) -> void:
 	draw_texture_rect_region(HEART_TEX, Rect2(c + Vector2(spread, -half + drop * 1.15), size), src_r, Color(1, 1, 1, a))
 
 
-## The Wisp King and Queen side by side (art faces right, mirrored to face
-## the hero). The one whose turn it is moves, blinks and sinks; the other
+## The Wisp King and Queen have different sprite directions.
+## The one whose turn it is moves, blinks and sinks; the other
 ## stands back a little dimmer. A beaten foe fades away.
 func _draw_pair() -> void:
 	for k in foe_tex.size():

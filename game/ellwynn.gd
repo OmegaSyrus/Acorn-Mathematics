@@ -9,14 +9,19 @@
 ## Cues (Phase 3, 2026-11-28): every place she speaks has a cue id from the
 ## lines sheet, listed in content/ellwynn_cues.json. A cue plays a recorded
 ## file dropped into audio/voice/lines/ named by its id (T2.mp3, P3.mp3,
-## P3_2.mp3 ...; docs/voice-drop-in.md). With no file it falls back as the
-## list says: a placeholder ("Yay!"), the tablet's own text-to-speech reading
-## the stand-in words (Debug > Voice turns that off), or quiet. Older cue
+## P3_2.mp3 ...; docs/voice-drop-in.md). With no file it stays quiet unless
+## the list specifies a recorded Ellwynn cheer ("Yay!"). Older cue
 ## names (intro, welcome, play, shop, enemy, chest, boss_win, count_then ...)
 ## are aliases; content/ellwynn_lines.json still holds the placeholders, the
 ## number takes and any lines listed by hand.
 ## Draws in the 960x540 design space: main.gd keeps `offset` on the stage's.
 extends CanvasLayer
+
+const VoiceTurns := preload("res://logic/core/voice_turns.gd")
+const ROUTINE_PROMPTS := ["P3", "P4", "P5", "P6", "P7", "P8", "P10", "P14", "P15",
+		"P16", "P17", "P18", "P19", "P20", "P21"]
+const INCIDENTAL_EVENTS := ["F1", "F3", "R1", "W6", "C6", "B4", "L2", "L3"]
+var _spacing := VoiceTurns.new()
 
 const SaveStoreRef := preload("res://game/save_store.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
@@ -25,11 +30,6 @@ const CUES_PATH := "res://content/ellwynn_cues.json"
 ## Recorded lines are dropped in here, named by cue id (docs/voice-drop-in.md).
 const DROP_DIR := "res://audio/voice/lines/"
 const AUDIO_EXT := ["ogg", "mp3", "wav"]
-## Her settings for the whole tablet (not per child).
-const SETTINGS_PATH := "user://ellwynn_settings.json"
-## Text-to-speech stand-in: a little higher and slower than the default.
-const TTS_PITCH := 1.25
-const TTS_RATE := 0.9
 const WOOHOO := "res://audio/voice/ellwynn/placeholder-woohoo.mp3"
 ## Mouth tracks made from each voice file by tools/voice/mouth_tracks.py.
 const MOUTH_PATH := "res://content/ellwynn_mouth.json"
@@ -60,21 +60,21 @@ const CHEER_LOW := 1.0 / 7.0
 const CHEER_HIGH := 1.0 / 4.0
 ## Chests: a voice line on most, not all, so it stays special.
 const CHEST_CHANCE := 2.0 / 3.0
-## Music dips by this much while she talks.
-const DUCK_DB := 10.0
+## Peak cut in the music around her voice, leaving the overall volume alone.
+const DUCK_DB := 2.0
 ## The right answer after a wrong guess: said this long after the guess, with
-## the music dipped this much (it must be heard over the game).
+## a little more space for the spoken number.
 const ANSWER_DELAY := 1.0
-const ANSWER_DUCK_DB := 18.0
-## Counting on after a wrong guess (Phase 2, logic/core/count_help.gd): one
-## number this often, each cutting off the one before; the number takes
-## start this far in, past their quiet lead-in. A "then" with no recording
-## is a short beat instead; one with a recording gets its own length, within
-## THEN_MAX_S. The last number gets COUNT_TAIL_S before the count is done.
+const ANSWER_DUCK_DB := 3.0
+## Counting on after a wrong guess (logic/core/count_help.gd).
+## Leave a beat between numbers. Preserve the beginning and end of each
+## recorded word, including longer two-part numbers like twenty-three.
 const COUNT_STEP_S := 0.5
-const COUNT_SKIP_S := 0.15
+const COUNT_GAP_S := 0.055
+## Safety timeout only. The dice normally go away as soon as the last
+## word ends. Allow for twelve pips and both directions in a mixed roll.
+const COUNT_HOLD_S := 16.0
 const THEN_GAP_S := 0.25
-const THEN_MAX_S := 1.0
 const COUNT_TAIL_S := 0.6
 ## Loudness (linear magnitude) for the half and open mouth.
 const HALF_AT := 0.012
@@ -85,7 +85,12 @@ const DARK := Color(0.07, 0.04, 0.08)
 const GOLD := Color(1.0, 0.82, 0.35)
 
 var mode := "off"          # "off", "menu", "pop", "answer", "boss"
-var bubble := ""
+var bubble := "":
+	set(value):
+		if bubble != value:
+			bubble = value
+			if _fig != null:
+				_fig.queue_redraw()
 var player: AudioStreamPlayer
 var lines: Dictionary = {}
 var mouth_tracks: Dictionary = {}
@@ -100,12 +105,7 @@ var cues: Dictionary = {}
 var aliases: Dictionary = {}
 ## Dropped-in files: lower-case base name ("p3_2") to res:// path.
 var drop_files: Dictionary = {}
-## The tablet's text-to-speech reads the stand-in words of a cue with no
-## recording (fallback "tts"). Off in Debug > Voice; off with no TTS voice.
-var stand_in_voice := true
-## What the hero hops on in the world being crossed ("rock", "tussock" ...):
-## the stand-in voice says it for "{stone}" in a cue's words (P4, "Which
-## {stone} is safe?"), matching the talk box (Terrence 2026-12-13).
+## Choose the recording that matches the current world's stepping stone.
 var stone_word := "stone"
 ## The last prompt said (prompt()), so a tap on the talk box says it again.
 var last_prompt := ""
@@ -115,10 +115,9 @@ var _save_ref: Dictionary = {}
 var _recent_answers: Array[int] = []
 var _cheer_profile := ""
 var _last_pick: Dictionary = {}   # cue id -> file played last, to avoid repeats
-var _tts_voice := ""
-var _tts_until := 0.0             # Time (s) her stand-in voice should be done by
 
 var _fig: Node2D
+var _portrait_in_combat := false
 var _queue: Array = []     # [{file, bubble}] still to play
 var _mouth := "closed"
 var _blink_in := 3.0
@@ -140,7 +139,6 @@ func _ready() -> void:
 	lines = _load_lines()
 	_load_cues()
 	scan_drop_folder()
-	_load_settings()
 	_load_mouth()
 	_setup_bus()
 	player = AudioStreamPlayer.new()
@@ -192,22 +190,6 @@ func scan_drop_folder(dir := DROP_DIR) -> void:
 			drop_files[n.get_basename().to_lower()] = dir.path_join(n)
 
 
-func _load_settings() -> void:
-	if FileAccess.file_exists(SETTINGS_PATH):
-		var data = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-		if data is Dictionary:
-			stand_in_voice = bool(data.get("stand_in_voice", true))
-
-
-func set_stand_in_voice(on: bool) -> void:
-	stand_in_voice = on
-	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify({"stand_in_voice": on}))
-	if not on:
-		_tts_stop()
-
-
 func _load_mouth() -> void:
 	var f := FileAccess.open(MOUTH_PATH, FileAccess.READ)
 	if f == null:
@@ -230,9 +212,6 @@ func _mouth_now() -> String:
 		if i >= 0 and i < tr.length():
 			return MOUTH_NAMES[int(tr[i])]
 		return "closed"
-	if _tts_talking() and not player.playing:
-		# the stand-in voice isn't on her bus: a simple flap
-		return ["half", "open", "half", "closed"][int(_t * 9.0) % 4]
 	if player.playing and _analyzer != null:
 		var mag := _analyzer.get_magnitude_for_frequency_range(150.0, 4000.0).length()
 		if mag > OPEN_AT:
@@ -297,9 +276,34 @@ func menu_tap(cue: String) -> void:
 	say(cue)
 
 
-## A monster was beaten: 1 time in 3 the quick pop-in with a "Yay!".
+## Automatic speech only. Tapping the talk box bypasses the cooldown.
+## A short reaction may use the quiet second before a count starts.
+func _bark(id: String, before_number := false) -> bool:
+	if is_talking() or (is_counting() and not before_number):
+		return false
+	return _spacing.admit_bark(id, Time.get_ticks_msec(), rng.randi_range(0, 4000))
+
+
+func remember_prompt(id: String) -> void:
+	last_prompt = resolve(id)
+	_last_take = 0
+
+
+func routine_prompt(id: String) -> void:
+	if id in ROUTINE_PROMPTS and not _bark(id):
+		remember_prompt(id)
+		return
+	prompt(id)
+
+
+func event_line(id: String) -> void:
+	if id not in INCIDENTAL_EVENTS or _bark(id):
+		cue_play(id)
+
+
+## A monster was beaten: 1 time in 3 when there is room for a cheer.
 func enemy_beaten() -> void:
-	if rng.randf() >= POP_CHANCE:
+	if rng.randf() >= POP_CHANCE or not _bark("F5"):
 		return
 	_set_mode("pop")
 	say("enemy")
@@ -311,7 +315,7 @@ func enemy_beaten() -> void:
 
 ## A chest opened: voice only, on most chests.
 func chest_opened() -> void:
-	if rng.randf() < CHEST_CHANCE:
+	if rng.randf() < CHEST_CHANCE and _bark("C5"):
 		say("chest")
 
 
@@ -389,15 +393,16 @@ func say_counting(steps: Array, answer: int, on_step: Callable) -> void:
 		var wait := COUNT_STEP_S
 		if st.has("n"):
 			var n := int(st["n"])
-			_play_now(_number_file(n), str(n), COUNT_SKIP_S)
+			_play_now(_number_file(n), str(n))
+			wait = maxf(COUNT_STEP_S, _line_len + COUNT_GAP_S)
 		else:
 			var line := _own_line(String(st.get("cue", "")))
 			if line.is_empty():
 				wait = THEN_GAP_S
 			else:
 				_play_now(String(line.get("file", "")), String(line.get("bubble", "")))
-				wait = clampf(_line_len, COUNT_STEP_S, THEN_MAX_S)
-		await get_tree().create_timer(wait if k < last else COUNT_TAIL_S, true, false, true).timeout
+				wait = maxf(_line_len + COUNT_GAP_S, COUNT_STEP_S)
+		await get_tree().create_timer(wait if k < last else maxf(wait, COUNT_TAIL_S), true, false, true).timeout
 		if token != _answer_token:
 			_portrait_off(g)
 			return
@@ -469,7 +474,7 @@ func say_right(n: int) -> void:
 	var file := answer_file(n)
 	if file != "":
 		line.append({"file": file, "bubble": ""})
-	if rng.randf() < chance:
+	if rng.randf() < chance and _bark("C3"):
 		var cheer := lines_for("C3")
 		line.append({"file": WOOHOO if cheer.is_empty() else String(cheer[rng.randi() % cheer.size()]["file"]), "bubble": ""})
 	if line.is_empty():
@@ -511,8 +516,7 @@ func cue_play(cue: String) -> bool:
 ## A talk box prompt (the P cues, and any line that tells the child what to
 ## do): said now, and again when the talk box is tapped (replay_prompt).
 func prompt(cue: String) -> bool:
-	last_prompt = resolve(cue)
-	_last_take = 0
+	remember_prompt(cue)
 	return cue_play(cue)
 
 
@@ -533,9 +537,7 @@ func clear_prompt() -> void:
 ## One take of a cue, by number (1 is the file "T14" or "T14_1", 2 is
 ## "T14_2" ...):
 ## the two boss tips said one at a time (T14), the line for Level n (L4).
-## With no file for that take it falls back like cue_play, a "tts" cue
-## reading part n of its stand-in words (parts are split by "|"). True when
-## something is said.
+## Missing takes follow the usual cue fallback.
 func cue_take(cue: String, n: int) -> bool:
 	var id := resolve(cue)
 	var base := id.to_lower()
@@ -556,12 +558,6 @@ func cue_take(cue: String, n: int) -> bool:
 			_queue = [listed[n - 1]]
 			_next_line()
 			return true
-	if String(c.get("fallback", "")) == "tts":
-		var parts := String(c.get("say", "")).split("|")
-		if n < 1 or n > parts.size() or not stand_in_voice or parts[n - 1].strip_edges() == "":
-			return false
-		stop_voice()
-		return _tts_say(parts[n - 1].strip_edges(), String(c.get("bubble", "")))
 	return _fallback(id)
 
 
@@ -588,6 +584,7 @@ func use_save(save: Dictionary) -> void:
 	var profile := str(save.get("profile", ""))
 	if profile != _cheer_profile:
 		_recent_answers.clear()
+		_spacing = VoiceTurns.new()
 		_cheer_profile = profile
 	_save_ref = save
 
@@ -669,7 +666,7 @@ func say_before_number(cue: String, room_s := ANSWER_DELAY - 0.1) -> bool:
 		var s = load(String(l.get("file", "")))
 		if s != null and s.get_length() <= room_s:
 			fits.append(l)
-	if fits.is_empty():
+	if fits.is_empty() or not _bark(cue, true):
 		return false
 	var line: Dictionary = fits[rng.randi() % fits.size()]
 	_play_now(String(line["file"]), "")
@@ -758,71 +755,18 @@ func has_line(cue: String) -> bool:
 
 func _fallback(id: String) -> bool:
 	var c: Dictionary = cues.get(id, {})
-	match String(c.get("fallback", "placeholder" if not cues.has(id) else "quiet")):
-		"placeholder":
-			var ph: Array = lines.get("placeholders", [])
-			if ph.is_empty():
-				return false
-			stop_voice()
-			_queue = [ph[rng.randi() % ph.size()]]
-			_next_line()
-			return true
-		"tts":
-			var text := String(c.get("say", ""))
-			if text == "" or not stand_in_voice:
-				return false
-			stop_voice()
-			return _tts_say(text.replace("|", " "), String(c.get("bubble", "")))
-	return false
-
-
-# --- the stand-in voice (the tablet's text-to-speech) -----------------------
-
-func tts_available() -> bool:
-	if DisplayServer.get_name() == "headless":
+	if c.get("fallback", "placeholder" if not cues.has(id) else "quiet") != "placeholder":
 		return false
-	if not ProjectSettings.get_setting("audio/general/text_to_speech", false):
+	var ph: Array = lines.get("placeholders", [])
+	if ph.is_empty():
 		return false
-	if _tts_voice == "":
-		var v := DisplayServer.tts_get_voices_for_language("en")
-		if v.is_empty():
-			return false
-		_tts_voice = v[0]
-		for id in v:
-			# a Canadian or British English voice if the tablet has one
-			if "CA" in id or "GB" in id:
-				_tts_voice = id
-				break
+	stop_voice()
+	_queue = [ph[rng.randi() % ph.size()]]
+	_next_line()
 	return true
-
-
-func _tts_say(text: String, bub: String) -> bool:
-	if not tts_available():
-		return false
-	text = text.replace("{stone}", stone_word)
-	DisplayServer.tts_speak(text, _tts_voice, 90, TTS_PITCH, TTS_RATE)
-	# about 2.6 words a second at this rate, plus a beat
-	var words := text.split(" ", false).size()
-	_tts_until = Time.get_ticks_msec() / 1000.0 + 0.6 + words / 2.6
-	bubble = bub
-	_duck()
-	_fig.queue_redraw()
-	return true
-
-
-func _tts_talking() -> bool:
-	return _tts_until > Time.get_ticks_msec() / 1000.0
-
-
-func _tts_stop() -> void:
-	if _tts_until > 0.0:
-		_tts_until = 0.0
-		if DisplayServer.get_name() != "headless":
-			DisplayServer.tts_stop()
 
 
 func stop_voice() -> void:
-	_tts_stop()
 	_answer_token += 1
 	_queue.clear()
 	_line_len = 0.0
@@ -832,7 +776,7 @@ func stop_voice() -> void:
 
 
 func is_talking() -> bool:
-	return player.playing or _line_t < _line_len or _tts_talking()
+	return player.playing or _line_t < _line_len
 
 
 # --- internals --------------------------------------------------------------
@@ -875,7 +819,7 @@ func _own_line(cue: String) -> Dictionary:
 
 ## Plays a file now, cutting off whatever she was saying, without dropping
 ## a count in progress (stop_voice would).
-func _play_now(file: String, bub: String, from := 0.0) -> void:
+func _play_now(file: String, bub: String) -> void:
 	var stream = load(file) if file != "" else null
 	if stream == null:
 		return
@@ -885,8 +829,8 @@ func _play_now(file: String, bub: String, from := 0.0) -> void:
 	_cur_file = file
 	player.stream = stream
 	_line_len = stream.get_length()
-	_line_t = minf(from, _line_len)
-	player.play(_line_t)
+	_line_t = 0.0
+	player.play()
 	_duck(ANSWER_DUCK_DB)
 	_fig.queue_redraw()
 
@@ -935,32 +879,31 @@ func _duck(db := DUCK_DB) -> void:
 		return
 	var m := get_node_or_null("/root/Music")
 	if m != null:
-		m.player.volume_db = m.VOLUME_DB - db
+		m.set_voice_duck(db)
 
 
 func _unduck() -> void:
-	if not is_inside_tree():
-		return
-	var m := get_node_or_null("/root/Music")
-	if m != null:
-		m.player.volume_db = m.VOLUME_DB
+	_duck(0.0)
 
 
 func _process(delta: float) -> void:
+	var previous_bob := _menu_bob() if mode == "menu" else 0.0
 	_t += delta
+	if is_talking():
+		_spacing.heard(Time.get_ticks_msec())
 	if _line_len > 0.0:
 		_line_t += delta
 		# no sound (muted or no audio device): move on when the line's time is up
 		if _line_t >= _line_len and not player.playing:
 			_line_len = 0.0
 			_next_line()
-	if _tts_until > 0.0 and not _tts_talking():
-		_tts_until = 0.0
-		if _queue.is_empty() and not player.playing:
-			bubble = ""
-			_unduck()
-	var m := _mouth_now()
-	_mouth = m
+	# Keep timers running even when hidden. Only full-body poses animate
+	# the mouth, and the portrait is still once it slides into place.
+	var body := mode == "menu" or mode == "boss"
+	var previous_frame := _body_frame() if body else null
+	var previous_slide := _slide
+	if body:
+		_mouth = _mouth_now()
 	_blink_in -= delta
 	if _blink_in <= 0.0:
 		_blinking = 0.14
@@ -969,7 +912,12 @@ func _process(delta: float) -> void:
 	_hop = maxf(_hop - delta * 3.0, 0.0)
 	if mode == "pop" or mode == "boss" or mode == "answer":
 		_slide = minf(_slide + delta * 4.0, 1.0)
-	if mode != "off":
+	if mode == "pop" or mode == "answer":
+		var combat := get_tree().has_group("combat_screen")
+		if combat != _portrait_in_combat:
+			_portrait_in_combat = combat
+			_fig.queue_redraw()
+	if _slide != previous_slide or (body and _body_frame() != previous_frame) or (mode == "menu" and previous_bob != _menu_bob()):
 		_fig.queue_redraw()
 
 
@@ -991,11 +939,14 @@ func _body_frame() -> Texture2D:
 	return FRAMES["closed"]
 
 
+func _menu_bob() -> float:
+	return roundf(sin(_t * 2.0) * 2.0) - roundf(sin(_hop * PI) * 14.0)
+
+
 func _draw_fig() -> void:
 	match mode:
 		"menu":
-			var bob := roundf(sin(_t * 2.0) * 2.0) - roundf(sin(_hop * PI) * 14.0)
-			_draw_body(MENU_POS + Vector2(0, bob))
+			_draw_body(MENU_POS + Vector2(0, _menu_bob()))
 		"boss":
 			var x := lerpf(-200.0, MENU_POS.x, _ease(_slide))
 			_draw_body(Vector2(roundf(x), MENU_POS.y))

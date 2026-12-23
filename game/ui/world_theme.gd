@@ -55,7 +55,7 @@ const MONSTER_ART := {
 ##               of the cave roof, with twinkling stars drawn over it
 ##   stars:      twinkling stars over the whole crossing
 ##   stone_word: what the hero hops on, in the talk box ("Which rock is
-##               safe?") and Ellwynn's stand-in voice (Terrence 2026-12-13)
+##               safe?") and the matching Ellwynn recording
 ##   panel_rim:  the rim of the see-through dice and talk boxes on the crossing
 const THEMES := {
 	"lava_caves": {
@@ -148,18 +148,18 @@ static func world_of_monster(monster_id: String) -> String:
 	return DEFAULT
 
 
-## Most fighter art faces right and is mirrored on screen so it faces the
-## hero on its left. These were drawn already facing left, so they are drawn
-## as they are (Terrence 2026-12-13: whoever you fight always faces you).
-## Checked by eye against every crossing, fight, miniboss and boss sprite;
-## the boss heads are drawn unmirrored and all face left already.
-const FACES_LEFT := ["gem_dwarf", "wispling", "nixie", "hobgoblin", "wisp_queen", "star_squirrel", "moon_hobgoblin", "pixie",
-		"mushroom_miniboss"]
+## The hero is on the left. These sprites already face the hero.
+const FACES_LEFT := ["knocker", "gem_dwarf", "svartalf", "crystal_miniboss",
+		"nixie", "tiddy_mun", "wisp_queen", "bog_miniboss",
+		"pixie", "hobgoblin", "mushroom_miniboss", "star_squirrel"]
 
 
 ## -1.0 when the fighter's art must be mirrored to face left (toward the
 ## hero), 1.0 when it already does. Multiply a draw rect's width by it.
-static func face_left_sign(monster_id: String) -> float:
+static func face_left_sign(monster_id: String, half_sprite := false) -> float:
+	# The sitting pup on the crossing looks the other way from the standing one.
+	if half_sprite and monster_id == "fenrir_pup":
+		return 1.0
 	return 1.0 if FACES_LEFT.has(monster_id) else -1.0
 
 

@@ -4,7 +4,8 @@ usage: python3 tools/art/anim_strip.py frames_prefix out.png [--skip-first]
 Reads frames_prefix-00.png ... and frames_prefix-canvas.json (tools/art/pl_anim.py),
 cleans every frame onto the house rules (alpha 0/255, specks under 6 px
 gone), crops all frames to their shared bounding box and lays them out left
-to right at 1:1. Prints a JSON line for content/fighter_anims.json:
+to right at 1:1, wrapping wide strips to fit a 2048-pixel texture.
+Prints a JSON line for content/fighter_anims.json:
   {"strip": ..., "frames": n, "size": [w, h], "anchor": [x, y], "reach": i}
 anchor = where the idle sprite's top-left sits inside a frame, so the game
 can line a frame up with the still sprite; reach = the frame that sticks
@@ -46,10 +47,15 @@ for x in frames:
 ys, xs = np.nonzero(union)
 x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
 fw, fh = x1 - x0, y1 - y0
-strip = Image.new("RGBA", (fw * len(frames), fh))
+columns = len(frames)
+if fw * columns > 2048:
+    columns = min(2048 // fw, int(np.ceil(np.sqrt(len(frames)))))
+if not columns or ((len(frames) + columns - 1) // columns) * fh > 2048:
+    sys.exit("Clip exceeds the mobile texture limit")
+strip = Image.new("RGBA", (fw * columns, fh * ((len(frames) + columns - 1) // columns)))
 reach, best = 0, -1
 for i, x in enumerate(frames):
-    strip.paste(Image.fromarray(x[y0:y1, x0:x1]), (i * fw, 0))
+    strip.paste(Image.fromarray(x[y0:y1, x0:x1]), ((i % columns) * fw, (i // columns) * fh))
     cols = np.nonzero((x[..., 3] > 0).any(0))[0]
     if len(cols):
         ext = (meta["canvas"] - cols.min()) if a.faces_left else cols.max()

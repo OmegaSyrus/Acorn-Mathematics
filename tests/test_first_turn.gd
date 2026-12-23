@@ -172,6 +172,18 @@ func test_t3_moves_on() -> bool:
 	return true
 
 
+func test_optional_voice_spacing() -> bool:
+	var spacing := VoiceTurns.new()
+	check(spacing.admit_bark("P4", 0, 2000), "first question")
+	check(not spacing.admit_bark("C3", 9999, 0), "no stacked cheer")
+	check(spacing.admit_bark("C3", 10000, 0), "new cue when ready")
+	check(not spacing.admit_bark("P4", 27000, 0), "same phrase still resting")
+	spacing.heard(27999)
+	check(not spacing.admit_bark("P4", 28000, 0), "breath after a number")
+	check(spacing.admit_bark("P4", 30000, 0), "can speak again")
+	return true
+
+
 ## The right number, the answer and the count come first: a prompt never
 ## starts while one is due (say_answer waits ANSWER_DELAY quietly: any line
 ## then would drop it) or being said, and never cuts one.
@@ -179,6 +191,9 @@ func test_prompt_never_cuts_the_answer() -> bool:
 	VoiceTurns.reset()
 	var t0 := 100000
 	VoiceTurns.numbers_said(t0, 1.0, 1.6)   # a wrong stone: say_answer
+	eq(VoiceTurns.decide("lesson", 5.0, t0 + 3000, true, false), "wait", "do not cut a long intro")
+	eq(VoiceTurns.decide("lesson", 5.1, t0 + 500, false, false), "wait", "number still due")
+	eq(VoiceTurns.decide("lesson", 5.2, t0 + 3000, false, false), "play", "lesson after intro")
 	eq(VoiceTurns.decide("prompt", 0.5, t0 + 500, false, false), "wait", "quiet before the answer: wait")
 	eq(VoiceTurns.decide("teach", 0.5, t0 + 1100, false, false), "wait", "the answer is due: even a taught line waits")
 	eq(VoiceTurns.decide("prompt", 1.4, t0 + 1400, true, false), "wait", "the answer playing: wait")

@@ -40,7 +40,11 @@ const INK := Color(0.96, 0.94, 0.9)
 
 var run: AreaRun
 var save: Dictionary
-var debug_on := false
+var debug_on := false:
+	set(value):
+		debug_on = OS.is_debug_build() and value
+		if overlay != null:
+			overlay.queue_redraw()
 
 var dice: Array = []
 var choice: ChoiceWidget
@@ -68,7 +72,12 @@ var turned_key := -1
 var bubble := ""
 var question := ""
 var elf_hop := 0.0
-var fade := 0.0
+var _combat: FightScreen
+var fade := 0.0:
+	set(value):
+		fade = value
+		if overlay != null:
+			overlay.queue_redraw()
 var cleared_banner := false
 var _t := 0.0
 
@@ -252,12 +261,16 @@ func _fight(first_strike: bool) -> void:
 	f.save = save
 	f.setup(run.rng, run.grade["id"], run.current_monster(), first_strike, false, debug_on)
 	await _fade_to(1.0)
+	_combat = f
+	queue_redraw()
 	add_child(f)
 	await _fade_to(0.0)
 	var won: bool = await f.done
 	debug_on = f.debug_on
 	await _fade_to(1.0)
 	f.queue_free()
+	_combat = null
+	queue_redraw()
 	if won:
 		# the old ten-task path (and its mimic) fills the monster book too
 		Book.record(save, run.current_monster(), int(run.grade.get("num", 1)))
@@ -376,8 +389,18 @@ func _on_pip_tapped(count: int) -> void:
 
 # --- input -----------------------------------------------------------------
 
+func needs_fast_frames() -> bool:
+	if _combat != null:
+		return fade > 0.0 or _combat.needs_fast_frames()
+	return not (tray_waiting or choice.active)
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if debug_on:
+		overlay.queue_redraw()
+	if _combat != null:
+		return
 	if tray_waiting and Input.is_action_just_pressed("pick") and tray_gate.accepts(Time.get_ticks_msec()):
 		rolled.emit()
 	if Input.is_action_just_pressed("repeat"):
@@ -388,10 +411,11 @@ func _process(delta: float) -> void:
 		_corner_down_ms = -1
 		debug_on = not debug_on
 	queue_redraw()
-	overlay.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _combat != null:
+		return
 	var press := Pointer.is_press(event)
 	var release := Pointer.is_release(event)
 	var drag := Pointer.is_drag(event)
@@ -409,7 +433,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_tray_down_at = pos
 		elif ELF.has_point(pos):
 			_repeat_question()
-		elif DEBUG_CORNER.has_point(pos):
+		elif OS.is_debug_build() and DEBUG_CORNER.has_point(pos):
 			_corner_down_ms = Time.get_ticks_msec()
 	else:
 		if _tray_down and ROLL_ON_TAP and tray_waiting:
@@ -437,6 +461,8 @@ func _key_rect(i: int) -> Rect2:
 # --- drawing ---------------------------------------------------------------
 
 func _draw() -> void:
+	if _combat != null:
+		return
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0.13, 0.09, 0.08))
 	var glow := 0.06 * sin(_t * 2.0)

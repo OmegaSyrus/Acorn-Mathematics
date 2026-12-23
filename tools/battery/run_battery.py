@@ -3,6 +3,7 @@
     python3 -I tools/battery/run_battery.py                 # everything
     python3 -I tools/battery/run_battery.py --suite play --levels 1,2
     python3 -I tools/battery/run_battery.py --suite quick   # unit + art + checks + Level 1 play
+    python3 -I tools/battery/run_battery.py --suite profile # optional, requires a display
     python3 -I tools/battery/run_battery.py --list
 
 Suites (combine with commas):
@@ -11,7 +12,8 @@ Suites (combine with commas):
   art      tools/battery/art_check.py (pixel grid, soft edges, dust, missing
            art files) against tools/battery/art_baseline.json.
   checks   every scene check in tools/*_check, touch_check, profile_touch,
-           voice probes: real screens driven by touch.
+           voice probes and production recordings. The Markdown report
+           includes the pending phone and tablet listening checks.
   play     tools/battery/playthrough.tscn: all five worlds at each Level in
            --levels, in each of --modes (right, mixed, lose).
   all      unit, art, checks, play (the default).
@@ -40,10 +42,12 @@ APP_DIR = "Acorn Mathematics (graybox)"
 
 CHECK_SCENES = [
     "tests/fight/weapon_smoke.tscn",
+    "tests/fight/impact_smoke.tscn",
     "tools/book_check/book_check.tscn",
     "tools/boss_flow_check/boss_flow_check.tscn",
     "tools/debug_check/debug_check.tscn",
     "tools/dice_check/dice_check.tscn",
+    "tools/energy_check/energy_check.tscn",
     "tools/first_turn_check/first_turn_check.tscn",
     "tools/level2_check/level2_check.tscn",
     "tools/level_resume_check/level_resume_check.tscn",
@@ -53,6 +57,7 @@ CHECK_SCENES = [
     "tools/reward_check/reward_check.tscn",
     "tools/touch_check/touch_check.tscn",
     "tools/voice_check/answer_probe.tscn",
+    "tools/voice_check/entrance_probe.tscn",
     "tools/voice_check/pip_probe.tscn",
 ]
 # scenes that make their own first-run state (no seeded child)
@@ -138,6 +143,12 @@ def run(name, cmd, timeout, env_extra=None, seed_child=True, cwd=ROOT):
 
 def plan(suites, levels, modes):
     jobs = []
+    if "profile" in suites:
+        # Opt in separately. A headless renderer cannot measure drawing.
+        jobs.append(("profile", [GODOT, "--path", ROOT, "--rendering-driver", "opengl3",
+                     "--resolution", "1340x800", "--audio-driver", "Dummy", "--disable-vsync",
+                     "res://tools/energy_check/profile.tscn", "--", "--seed=2", "--mobile-pacing"],
+                     120, None, True))
     if "unit" in suites:
         jobs.append(("unit-godot", godot_cmd("tests/run_tests.gd", script=True), 1800, {"FUZZ_COUNT": "20000"}, True))
         jobs.append(("unit-python-ref", [sys.executable, "-I", "tools/ref/test_ref.py"], 600, None, True))
@@ -146,9 +157,14 @@ def plan(suites, levels, modes):
         jobs.append(("art", [sys.executable, "-I", "tools/battery/art_check.py", "--report",
                              os.path.join(OUT, "art-report.md")], 900, None, True))
     if "checks" in suites:
+        jobs.append(("check-recordings", [sys.executable, "-I", "tools/voice/check_lines.py",
+                                           "--production"], 120, None, False))
         for sc in CHECK_SCENES:
             name = "check-" + os.path.splitext(os.path.basename(sc))[0]
-            jobs.append((name, godot_cmd("res://" + sc, window=True), 900, None, sc not in FRESH_SCENES))
+            args = ["--mobile-pacing"] if name == "check-energy_check" else []
+            # Keep real-time call timing independent of Xvfb rendering and shader startup.
+            window = name != "check-entrance_probe"
+            jobs.append((name, godot_cmd("res://" + sc, args, window=window), 900, None, sc not in FRESH_SCENES))
     if "play" in suites:
         for lv in levels:
             for m in modes:
@@ -213,6 +229,10 @@ def write_summary(results):
                 fh.write("Exit code %s.\n\n" % r["code"])
             for l in r["fails"] + r["errors"] + r["warns"]:
                 fh.write("    %s\n" % l)
+        if any(r["name"].startswith("check-") for r in results):
+            # Only the automated checks above contribute to the exit code.
+            with open(os.path.join(ROOT, "docs", "device-audio-checks.md"), encoding="utf-8") as checklist:
+                fh.write("\n" + checklist.read())
     with open(os.path.join(OUT, "summary.json"), "w") as fh:
         json.dump(results, fh, indent=1)
 

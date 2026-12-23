@@ -107,6 +107,7 @@ func _ready() -> void:
 		choice.present(rects, at)
 		var i: int = await choice.picked
 		if i == 0:
+			reaction.reset()
 			Beeper.tone(440.0, 0.08)
 			back.emit()
 			return
@@ -142,6 +143,10 @@ func _add_portraits(rects: Array) -> Array:
 
 func _face_rect() -> Rect2:
 	return Rect2(STRIP.position + Vector2(10, (STRIP.size.y - FACE_WIN.y) / 2.0), FACE_WIN)
+
+
+func needs_fast_frames() -> bool:
+	return reaction.active()
 
 
 func _process(delta: float) -> void:
