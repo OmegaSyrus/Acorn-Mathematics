@@ -1562,19 +1562,19 @@
     },
     {
       "id": "S2",
-      "text": "Not enough yet.",
+      "text": "Awww... not enough yet.",
       "target": "audio/voice/lines/S2.mp3",
-      "generation_id": "IW5r72OkZTkDvZ5gFfJm",
-      "prompt": "[reassuringly] Not enough yet.",
-      "sha256": "63571108e62a607d49b70743c14792ec8d6e267e1f5d530d803f7fcee349baff"
+      "generation_id": "rest-tts-2026-12-23",
+      "prompt": "[sad] [sighs] Awww... not enough yet.",
+      "sha256": "99f813ac44f1299ced7cad8de76c849f29788781453526adf539db49011e4114"
     },
     {
       "id": "S2_2",
-      "text": "Ooh, you need more for that one!",
+      "text": "Aww, you need more for that one.",
       "target": "audio/voice/lines/S2_2.mp3",
-      "generation_id": "D1m8169ZTocNBLnZL8Wc",
-      "prompt": "[reassuringly] Ooh, you need more for that one!",
-      "sha256": "26e63e4a105f316fa68d4f7348159575ac97f26b10eab115c22233a674eb95df"
+      "generation_id": "rest-tts-2026-12-23",
+      "prompt": "[sadly, softly] Aww, you need more for that one.",
+      "sha256": "d8ec7fa25586b3c2c39f381625301828763834cf9cbc157ee73e81a5e1e4aab9"
     },
     {
       "id": "S3",
