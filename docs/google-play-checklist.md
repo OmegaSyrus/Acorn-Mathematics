@@ -7,7 +7,8 @@
 - [x] Google Play listing and splash use **Acorn Math: Arithmetic**. Android launcher uses **Acorn Math**.
 - [x] Use the [closed-mouth feature graphic](store/play-feature.png), Bolt icon with separate adaptive artwork, and original in-game treasure room. The dragon can extend past the edge of a narrow display.
 - [x] Offer Lava Caves level 1 free. The rest of this game is paid.
-- [ ] Confirm the price, launch countries and currency. Proposed purchase is a single permanent full-game unlock for Arithmetic, shared across the child profiles on that installation. Decide how existing sideload families will be treated. Document what happens on a second device or a different Google account.
+- [x] Set the offer to US$4.99 once for all of Arithmetic on this installation. All child profiles share access. See [billing and restore](play-billing.md).
+- [ ] Confirm launch countries, local prices and migration for existing sideload families.
 - [ ] Check the Play Console account type, creation date, verification, payments profile, support address and intended age groups.
 
 ## 2. Protect existing saves and settle signing before the first upload
@@ -26,7 +27,8 @@
 
 ## 4. Implement and test the unlock
 
-- [ ] Create a non-consumable one-time product using Google Play Billing. Display the localized Play price and put purchase and restore controls in Grown-ups behind an adult gate. Distinguish real purchases from earned gems.
+- [x] Implement the full-game gate and PIN-protected purchase and restore controls. Keep earned gems separate.
+- [ ] Activate `acorn_arithmetic_full` at US$4.99 in Play, deploy the [verification service](play-billing.md), configure the public licensing key and upload signer, and check the localized price on a Play install.
 - [ ] Let a guest finish the entire first crossing, miniboss, boss, rewards and replays. Test map, level picker, deep links, resume and cloud restore so locked paths remain consistent without erasing progress.
 - [ ] Verify purchases and grant access only after payment completes. Acknowledge once, never consume. Restore ownership on launch, resume and reinstall. Test pending, canceled, declined, refunded and revoked purchases, account changes, network loss and duplicate events. Preserve verified offline play.
 - [ ] Test the same purchasing account on a second device and verify siblings' saves stay separate. Test a supervised device with an adult. Keep parent linking optional for guest play.

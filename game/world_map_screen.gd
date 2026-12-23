@@ -80,6 +80,7 @@ var _pats := 0
 ## with "Pick a world!" (P1) available by tapping.
 var lines: Array = []
 var _picked := false
+var access: RefCounted
 
 
 func setup(profile: Dictionary, world_list: Array, just_unlocked := -1, menu_level := 1, heroes := []) -> void:
@@ -126,7 +127,7 @@ func _ready() -> void:
 			return
 		Beeper.bad()
 		_shake[i] = SHAKE_S
-		if ell != null and not _unlocked(i):
+		if ell != null and _included(i) and not _unlocked(i):
 			ell.prompt("P2")  # locked: beat the one before it first
 
 
@@ -245,11 +246,15 @@ func node_rect(i: int) -> Rect2:
 
 
 func _open(i: int) -> bool:
-	return AreaFlow.world_open(save, worlds, i, level)
+	return _included(i) and AreaFlow.world_open(save, worlds, i, level)
 
 
 func _unlocked(i: int) -> bool:
-	return AreaFlow.world_unlocked(save, worlds, i, level)
+	return _included(i) and AreaFlow.world_unlocked(save, worlds, i, level)
+
+
+func _included(i: int) -> bool:
+	return access == null or access.allows_world(worlds[i], level)
 
 
 ## The hero stands on the last open world.
@@ -277,6 +282,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	_label(font, Vector2(120, 110), 720, "Level %d" % level, 56, Color(1.0, 0.7, 0.3))
+	if access != null and not access.full:
+		_label(font, Vector2(120, 519), 720, "Lava Caves level 1 is free. Full game in Grown-ups.", 21, INK)
 	var here := _hero_at()
 	for i in worlds.size():
 		_draw_world(font, i)

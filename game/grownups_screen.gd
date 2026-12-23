@@ -16,6 +16,7 @@ signal back
 signal children
 signal pin
 signal family
+signal full_game
 
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const M3 := preload("res://game/ui/m3.gd")
@@ -34,6 +35,7 @@ const CHILDREN_RECT := Rect2(530, 20, 150, 60)
 const PIN_RECT := Rect2(690, 20, 150, 60)
 ## Family shares the bottom row with the navigation tip.
 const FAMILY_RECT := Rect2(711, 479, 128, 56)
+const GAME_RECT := Rect2(121, 479, 176, 56)
 const ROW_Y := [160.0, 225.0, 290.0, 355.0, 420.0]
 ## The Level buttons, 1 to 10, on the row under the title.
 const LEVEL_X := 219.0
@@ -48,6 +50,7 @@ var level := 1
 var choice: ChoiceWidget
 ## A parent PIN is set (main.gd passes it; the PIN button says Set or Change).
 var family_enabled := false
+var access: RefCounted
 var has_pin := false
 ## The child this panel changes: their nickname and picture (Profiles).
 var child_name := ""
@@ -61,6 +64,12 @@ func setup(profile: Dictionary, world_list: Array, child := {}) -> void:
 	child_picture = str(child.get("picture", ""))
 	worlds = world_list.slice(0, ROW_Y.size())
 	level = clampi(int(save.get("difficulty", 1)), 1, AreaFlow.level_reached(save, world_list))
+	if _limited():
+		level = 1
+
+
+func _limited() -> bool:
+	return access != null and not access.full
 
 
 static func level_rect(n: int) -> Rect2:
@@ -69,6 +78,8 @@ static func level_rect(n: int) -> Rect2:
 
 ## What a world row says at the child's Level: "Done", "Next" or "Locked".
 func state_of(i: int) -> String:
+	if _limited() and not access.allows_world(worlds[i], level):
+		return "Full game"
 	if AreaFlow.world_beaten(save, String(worlds[i]["id"]), level):
 		return "Done"
 	if AreaFlow.world_open(save, worlds, i, level):
@@ -84,14 +95,24 @@ func _ready() -> void:
 	var rects := [BACK_RECT, CHILDREN_RECT, PIN_RECT]
 	if family_enabled:
 		rects.append(FAMILY_RECT)
+	var game_index := -1
+	if access != null and access.managed:
+		game_index = rects.size()
+		rects.append(GAME_RECT)
 	var first_level := rects.size()
-	for n in range(1, Content.LEVEL_COUNT + 1):
-		rects.append(level_rect(n))
+	if not _limited():
+		for n in range(1, Content.LEVEL_COUNT + 1):
+			rects.append(level_rect(n))
 	var first := 0
 	while true:
 		choice.present(rects, first)
 		var k: int = await choice.picked
+		if k == game_index:
+			full_game.emit()
+			return
 		if k >= first_level:
+			if _limited():
+				continue
 			level = k - first_level + 1
 			AreaFlow.pick_level(save, level)
 			Beeper.tone(660.0, 0.08)
@@ -123,7 +144,7 @@ func _draw() -> void:
 		var lr := level_rect(n)
 		RoundBox.fill(self, lr, GOLD.darkened(0.15) if n == level else GREY, 12.0)
 		draw_string(font, lr.position + Vector2(0, 37), str(n), HORIZONTAL_ALIGNMENT_CENTER, lr.size.x, 30,
-				Color(0.1, 0.07, 0.05) if n == level else INK)
+				Color(0.1, 0.07, 0.05) if n == level else (DIM.darkened(0.32) if _limited() else INK))
 	for i in worlds.size():
 		var w: Dictionary = worlds[i]
 		var c: Array = w.get("color", [1, 1, 1])
@@ -133,8 +154,13 @@ func _draw() -> void:
 		var st := state_of(i)
 		RoundBox.fill(self, r, GREEN if st == "Done" else (GREEN.darkened(0.35) if st == "Next" else GREY), 14.0)
 		draw_string(font, r.position + Vector2(0, 37), st, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, INK)
-	draw_string(font, Vector2(120, 520), "Pick a level. Beat a world to open the next one.",
-			HORIZONTAL_ALIGNMENT_LEFT, 580, 18, DIM)
+	if access != null and access.managed:
+		_button(font, GAME_RECT, "Full game", Color(0.1, 0.38, 0.34), 25)
+		var tip := "Lava Caves level 1 is free." if _limited() else "Full game unlocked."
+		draw_string(font, Vector2(310, 514), tip, HORIZONTAL_ALIGNMENT_CENTER, 387, 19, DIM)
+	else:
+		draw_string(font, Vector2(120, 520), "Pick a level. Beat a world to open the next one.",
+				HORIZONTAL_ALIGNMENT_LEFT, 580, 18, DIM)
 
 
 ## The title between Back and Children: "Grown-ups", and under it the child
