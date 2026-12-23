@@ -1564,7 +1564,7 @@
       "id": "S2",
       "text": "Awww... not enough yet.",
       "target": "audio/voice/lines/S2.mp3",
-      "generation_id": "rest-tts-2026-12-23",
+      "generation_id": "rest-tts-2026-12-23-S2",
       "prompt": "[sad] [sighs] Awww... not enough yet.",
       "sha256": "99f813ac44f1299ced7cad8de76c849f29788781453526adf539db49011e4114"
     },
@@ -1572,7 +1572,7 @@
       "id": "S2_2",
       "text": "Aww, you need more for that one.",
       "target": "audio/voice/lines/S2_2.mp3",
-      "generation_id": "rest-tts-2026-12-23",
+      "generation_id": "rest-tts-2026-12-23-S2_2",
       "prompt": "[sadly, softly] Aww, you need more for that one.",
       "sha256": "d8ec7fa25586b3c2c39f381625301828763834cf9cbc157ee73e81a5e1e4aab9"
     },
