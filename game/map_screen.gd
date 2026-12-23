@@ -87,6 +87,7 @@ const HOLD_S := 3.0
 const TITLE_EDGE := Color(0.2, 0.1, 0.05)
 
 var can_reset := false
+var full_game := true
 var save: Dictionary
 var area_id := "lava_1"
 var grades: Dictionary
@@ -183,7 +184,8 @@ func _ready() -> void:
 				ell.cue_play("M7")
 			first = i
 			continue
-		save["difficulty"] = grade_id
+		if full_game:
+			save["difficulty"] = grade_id
 		start.emit(grade_id, false)
 		return
 
@@ -191,7 +193,7 @@ func _ready() -> void:
 ## A mode button tapped: an open one loses its "New!" and opens (true);
 ## a locked one gives a soft "no" beep and the menu stays (false).
 func _tap_mode(mode: String) -> bool:
-	if not Modes.is_open(save, mode):
+	if not full_game or not Modes.is_open(save, mode):
 		Beeper.tone(220.0, 0.18, -14.0)
 		return false
 	Modes.mark_seen(save, mode)
@@ -406,7 +408,7 @@ func _draw_level_list(font: Font) -> void:
 ## tapped), grey with a padlock when locked.
 func _draw_mode(font: Font, r: Rect2, mode: String, label: String) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
-	if not Modes.is_open(save, mode):
+	if not full_game or not Modes.is_open(save, mode):
 		RoundBox.button(self, r, Color(0.3, 0.27, 0.26, 0.92), 14.0)
 		draw_string(font, r.position + Vector2(40, 39), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 42, 24,
 				Color(0.7, 0.66, 0.62))

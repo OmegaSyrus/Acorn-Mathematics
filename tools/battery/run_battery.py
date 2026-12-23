@@ -43,6 +43,7 @@ APP_DIR = "Acorn Mathematics (graybox)"
 CHECK_SCENES = [
     "tests/fight/weapon_smoke.tscn",
     "tests/fight/impact_smoke.tscn",
+    "tools/billing_check/billing_check.tscn",
     "tools/book_check/book_check.tscn",
     "tools/boss_flow_check/boss_flow_check.tscn",
     "tools/debug_check/debug_check.tscn",
@@ -157,6 +158,8 @@ def plan(suites, levels, modes):
         jobs.append(("art", [sys.executable, "-I", "tools/battery/art_check.py", "--report",
                              os.path.join(OUT, "art-report.md")], 900, None, True))
     if "checks" in suites:
+        jobs.append(("check-free-lava", godot_cmd("res://tools/boss_flow_check/boss_flow_check.tscn",
+                     ["--free-only", "--seed=1"]), 900, None, True))
         jobs.append(("check-recordings", [sys.executable, "-I", "tools/voice/check_lines.py",
                                            "--production"], 120, None, False))
         for sc in CHECK_SCENES:

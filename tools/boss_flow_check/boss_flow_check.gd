@@ -32,8 +32,23 @@ func _ready() -> void:
 			shot_dir = arg.substr(8)
 	Engine.time_scale = 4.0
 	main = MainScene.instantiate()
+	var free := "--free-only" in OS.get_cmdline_user_args()
+	if free:
+		main.access.bind_store(null, "Offline")
 	add_child(main)
 	await _frames(30)
+	if free:
+		var lava := Content.area("lava_scroll")
+		await _play_crossing("lava_caves", lava, true)
+		await _play_boss("lava_caves", str(lava.boss))
+		_check(main.screen is WorldMapScreen and main.screen._open(0) and not main.screen._open(1),
+				"free boss clear keeps Crystal locked")
+		main._enter_area()
+		await _frames(20)
+		_check(main.screen is ScrollScreen, "free Lava replay")
+		print("free Lava flow: %d failures" % failures)
+		await Finish.quit(get_tree(), 1 if failures > 0 else 0)
+		return
 	for w in Content.worlds():
 		var area := Content.area(w["area"])
 		main._debug_jump(str(area["id"]), 1, "boss")
@@ -81,8 +96,12 @@ func _play_boss(world: String, boss: String) -> void:
 
 
 ## One Level 1 crossing, every answer right, up to the boss duel.
-func _play_crossing(world: String, area: Dictionary) -> void:
-	main._debug_jump(str(area["id"]), 1, "")
+func _play_crossing(world: String, area: Dictionary, normal_entry := false) -> void:
+	if normal_entry:
+		main.area_id = str(area["id"])
+		main._enter_area()
+	else:
+		main._debug_jump(str(area["id"]), 1, "")
 	await _frames(20)
 	var mid := ""
 	var door_seen := false

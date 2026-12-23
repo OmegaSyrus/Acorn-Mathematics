@@ -3,6 +3,8 @@
 extends Node2D
 
 const InputSetup := preload("res://game/input_setup.gd")
+const GameAccess := preload("res://game/billing/game_access.gd")
+const FullGameScreen := preload("res://game/billing/full_game_screen.gd")
 const ContentPack := preload("res://game/content_pack.gd")
 const Content := preload("res://logic/core/content.gd")
 const AreaRun := preload("res://logic/path/area_run.gd")
@@ -63,12 +65,17 @@ var area_id := DEFAULT_AREA
 var play_grade := 1  # the main menu's difficulty (level 1 to 10), for the next area picked on the map
 var levels: Dictionary
 var modes = ModesFlow.new(self)
+var access := GameAccess.new()
+var _was_full := true
 ## Seconds to the next look at the parent's limits on a menu screen.
 var _limit_check := 1.0
 
 
 func _ready() -> void:
 	InputSetup.register()
+	access.start()
+	_was_full = access.full
+	access.changed.connect(_access_changed)
 	RenderingServer.set_default_clear_color(Color(0.05, 0.03, 0.03))
 	stage = Node2D.new()
 	add_child(stage)
@@ -450,7 +457,7 @@ func _swap(next: Node2D) -> void:
 	var fam := _family()
 	if fam != null:
 		# minutes count while a child plays, not on the grown-up screens
-		fam.counting = not (next is GrownUpsScreen or next is PinScreen or next is FamilyScreen or next is RestScreen)
+		fam.counting = not (next is GrownUpsScreen or next is PinScreen or next is FamilyScreen or next is RestScreen or next is FullGameScreen)
 	if not (next is MapScreen):
 		Ellwynn.menu_leave()
 	stage.add_child(screen)
@@ -461,7 +468,7 @@ func _swap(next: Node2D) -> void:
 
 ## The grown-up screens are silent: she stops when one opens.
 func _parents_only(next: Node2D) -> bool:
-	if next is DebugScreen or next is GrownUpsScreen or next is PinScreen:
+	if next is DebugScreen or next is GrownUpsScreen or next is PinScreen or next is FullGameScreen:
 		return true
 	if next is WhoScreen and next.manage:
 		return true
@@ -474,6 +481,21 @@ func _parents_only(next: Node2D) -> bool:
 var _menu_greet := ["", false]
 
 
+## Reconcile a purchase, account switch or refund without changing earned progress.
+func _access_changed() -> void:
+	if _was_full == access.full:
+		return
+	_was_full = access.full
+	if access.full:
+		play_grade = int(save.get("difficulty", play_grade))
+	if screen is MapScreen:
+		show_map()
+	elif screen is WorldMapScreen:
+		show_world_map()
+	elif screen is GrownUpsScreen:
+		_show_grown_ups_panel()
+
+
 func show_map() -> void:
 	_in_debug_jump = false
 	var fam := _family()
@@ -483,13 +505,15 @@ func show_map() -> void:
 		return
 	# the menu's Level (Phase 1, 2026-11-16): the child's Level, or any
 	# Level before it to replay; never one past it
-	var reached := AreaFlow.level_reached(save, Content.worlds())
+	var reached := AreaFlow.level_reached(save, Content.worlds()) if access.full else 1
 	play_grade = clampi(play_grade, 1, reached)
-	save["difficulty"] = play_grade
+	if access.full:
+		save["difficulty"] = play_grade
 	var shown := {}
 	for n in range(1, reached + 1):
 		shown[n] = {"id": n, "name": str(n), "available": true}
 	var m := MapScreen.new()
+	m.full_game = access.full
 	m.setup(save, shown, area_id)
 	m.frame_picker = frame_picker
 	m.can_reset = Profiles.has_pin(ProfileStore.roster)
@@ -536,6 +560,7 @@ func _confirm_reset() -> void:
 
 
 func _reset_save() -> void:
+	SaveStore.clear_parked(SaveStore.profile)
 	var fresh := SaveData.new_profile(SaveStore.profile)
 	save.clear()
 	save.merge(fresh)
@@ -570,13 +595,16 @@ func show_debug() -> void:
 func _debug_jump(to_area: String, level: int, stage: String) -> void:
 	if not OS.is_debug_build():
 		return
+	var area := Content.area(to_area)
+	var grade_id := Content.level_id(str(area.get("world", "lava_caves")), level)
+	if not access.allows(to_area, grade_id):
+		show_map()
+		return
 	_in_debug_jump = true
 	area_id = to_area
 	play_grade = level
 	save["difficulty"] = level
 	save["run"] = null
-	var area := Content.area(area_id)
-	var grade_id := Content.level_id(str(area.get("world", "lava_caves")), level)
 	if stage == "":
 		_on_start(grade_id, false, area)
 	else:
@@ -602,9 +630,13 @@ func show_grown_ups() -> void:
 
 func _show_grown_ups_panel() -> void:
 	var g := GrownUpsScreen.new()
+	g.access = access
 	g.setup(save, Content.worlds(), ProfileStore.active())
 	g.has_pin = Profiles.has_pin(ProfileStore.roster)
 	g.family_enabled = _family() != null
+	g.full_game.connect(func():
+		SaveStore.write(save)
+		_show_full_game.call_deferred())
 	g.back.connect(func():
 		play_grade = clampi(int(save.get("difficulty", play_grade)), 1, Content.LEVEL_COUNT)
 		SaveStore.write(save)
@@ -622,6 +654,19 @@ func _show_grown_ups_panel() -> void:
 				ProfileStore.write()
 			_show_grown_ups_panel()))
 	_swap.call_deferred(g)
+	menu.visible = false
+
+
+func _show_full_game() -> void:
+	if not access.managed:
+		return
+	if not Profiles.has_pin(ProfileStore.roster):
+		show_grown_ups()
+		return
+	var panel := FullGameScreen.new()
+	panel.access = access
+	panel.back.connect(_show_grown_ups_panel, CONNECT_ONE_SHOT)
+	_swap(panel)
 	menu.visible = false
 
 
@@ -661,7 +706,7 @@ func show_book() -> void:
 ## (Terrence 2026-11-07).
 func _on_play(grade_id: int, _resume: bool) -> void:
 	Ellwynn.menu_tap("play")
-	play_grade = grade_id
+	play_grade = grade_id if access.full else 1
 	SaveStore.write(save)
 	show_world_map()
 
@@ -678,6 +723,15 @@ func _enter_area() -> void:
 	if area.has("world") and levels.size() > 0:
 		# the menu's level number in this world (Lava 1 keeps id 1)
 		grade_id = Content.level_id(str(area["world"]), play_grade)
+	if not access.allows(area_id, grade_id):
+		show_world_map()
+		return
+	if not access.full and not SaveStore.park_if_needed(save, area_id, grade_id):
+		show_world_map()
+		return
+	if access.full and SaveStore.resume_parked(save, area_id, grade_id):
+		_on_start(grade_id, true, area)
+		return
 	var saved = save.get("run")
 	if saved is Dictionary and saved.get("area") == area_id:
 		# Only a run at the menu's Level picks up again. A run kept from
@@ -706,6 +760,9 @@ func _fight_of(id: int) -> Dictionary:
 func _on_start(grade_id: int, resume: bool, area: Dictionary = {}) -> void:
 	if area.is_empty():
 		area = Content.area(area_id)
+	if not access.allows(str(area.get("id", "")), grade_id):
+		show_world_map()
+		return
 	_log_place(area, grade_id)
 	PlayLog.event("run_resume" if resume else "run_start")
 	_play_level_music(area)
@@ -773,6 +830,9 @@ func _start_scroll(area: Dictionary, grade_id: int, resume: bool) -> void:
 ## if an area still names one) or the mini map. The step is saved before it starts, so the map's "Go"
 ## (after the app closes) opens the same step again.
 func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
+	if not access.allows(str(area.get("id", "")), grade_id):
+		show_map.call_deferred()
+		return
 	stage = AreaFlow.live_stage(area, stage)  # an old save's miniboss duel: the boss
 	var level := int(_grade(grade_id).get("num", play_grade))
 	_unlocked_before = AreaFlow.unlocked_list(save, Content.worlds(), level)
@@ -793,7 +853,7 @@ func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
 		_:
 			# finishing the pass (every world beaten at this Level, even one
 			# lower than a grown-up picked) moves on: the next Level at Lava
-			var next := AreaFlow.move_on_level(save, Content.worlds(), level, _beaten_before)
+			var next := AreaFlow.move_on_level(save, Content.worlds(), level, _beaten_before) if access.full else 0
 			# the first full pass of a Level wins its hero ("New hero!" on the map)
 			var heroes := Store.grant_level_rewards(Store.catalog(), save, Content.worlds())
 			if not heroes.is_empty():
@@ -808,7 +868,7 @@ func _start_stage(area: Dictionary, grade_id: int, stage: String) -> void:
 				show_world_map.call_deferred(0, heroes, Ellwynn.after_boss_lines(won, true, false, level))
 			else:
 				play_grade = level
-				var unlocked := _newly_unlocked(level)
+				var unlocked := _newly_unlocked(level) if access.full else -1
 				# The last Level still gets its congratulations even without a next Level.
 				show_world_map.call_deferred(unlocked, heroes, Ellwynn.after_boss_lines(won, won == "pass", unlocked >= 0, level))
 
@@ -885,6 +945,10 @@ func show_world_map(just_unlocked := -1, new_heroes := [], lines := []) -> void:
 	if _rest_if_due():
 		return
 	var w := WorldMapScreen.new()
+	w.access = access
+	if not access.full:
+		play_grade = 1
+		just_unlocked = -1
 	w.setup(save, Content.worlds(), just_unlocked, play_grade, new_heroes)
 	w.lines = lines
 	w.open_world.connect(func(world: Dictionary):
