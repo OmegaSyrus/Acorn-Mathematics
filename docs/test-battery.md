@@ -15,6 +15,14 @@ CI (`.github/workflows/tests.yml`) runs the same battery on every pull
 request and push to main, split into parallel jobs, and uploads the out
 folder as build artifacts.
 
+## Release checks on hardware
+
+Runs that include `--suite checks` (including `quick` and `all`) append the
+[phone and tablet checklist](device-audio-checks.md) to `summary.md`.
+Keep a completed copy with the candidate's release record. The battery
+reports automated results only. Speaker clarity, actual device suspension
+and update compatibility remain pending until tested on hardware.
+
 ## What it covers
 
 | Suite | What runs | Catches |
@@ -22,7 +30,7 @@ folder as build artifacts.
 | unit | `tests/run_tests.gd` (every `tests/**/test_*.gd`), the Python reference vectors, the family data contract | logic, ramps, fight bots, Level path, Ellwynn cues, profiles, family sync, shop and save rules |
 | unit (battery) | `tests/battery/test_battery_shop_save.gd` | every shop item drawn (hero art, half-size art, all six die faces), bought one short / exactly / twice, equipped, kept through save and load; a full-play save round trip; 50+ broken or half-written save texts; a save or roster caught mid-write (closed between temp file and rename) |
 | art | `tools/battery/art_check.py` | every PNG under art/: saved upscaled (off the pixel grid), half-transparent soft edges, 1-2 pixel dust islands, a sprite with a lost transparent background, backgrounds off the 480x270 2x grid, and every `res://art` / `res://audio` path in code pointing at a real file |
-| checks | the weapon smoke test and 15 scene checks in `tools/*_check`, `touch_check`, `profile_touch`, voice probes | Touch events, mobile frame limits and redraws, menu, Level drop-down, leave confirm, profiles, first turn, Debug jumps, boss flow, Level 2 dice, resume, rewards, book, dice effects and Ellwynn answer lines. |
+| checks | combat smoke tests, screen checks, voice probes and the production recording manifest | Touch events, mobile frame limits and redraws, menu, Level drop-down, leave confirm, profiles, first turn, Debug jumps, boss flow, Level 2 dice, resume, rewards, book, dice effects and Ellwynn answer lines. |
 | play | `tools/battery/playthrough.tscn` | all five worlds at all ten Levels, from the menu's Play through the world map, the crossing, its monster fights and mid-crossing miniboss, the door, the boss and back to the map; in three modes (all right; one answer in five wrong; lose before and after the checkpoint and retry both duels) |
 
 The playthrough checks on every question that the choices are different and
@@ -33,6 +41,16 @@ after a lost miniboss or boss, that nothing stalls, and that no engine or
 script error is printed anywhere (`tools/battery/error_catcher.gd`). It plays
 at 30x game speed and answers through the choice widgets, so a world takes
 about a minute of wall time.
+
+### Audio regression checks
+
+The checks suite verifies the approved recording hashes and exercises the
+real fight entrance for every roster entry at normal speed. A missing,
+duplicated, cut-off or overlapping call fails the probe. The combat scenes
+test the monster book's three reactions, weapon sounds, ambience transitions
+and Ellwynn's two frequency cuts and recovery. The answer and pip probes
+exercise counting and wrong answers. The unit suite checks the world
+playlists and loads the shipped sounds.
 
 ## Art baseline
 

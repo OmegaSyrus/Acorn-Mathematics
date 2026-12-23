@@ -22,7 +22,7 @@
 - [ ] Reconcile [main at 0.79.0, code 100](https://github.com/OmegaSyrus/Acorn-Mathematics/pull/86), release-readiness (0.75.0, code 96) and arithmetic-operations (1d4d79a). Check new dice, weapons, animations, UI, performance, branding and saved crossings. Verify all four operations across all worlds.
 - [ ] Check Play Console and Git for a free version code greater than 100 before allocating it. Align version, menu title, game metadata and parent reports. Keep the stable game identifier acorn-math.
 - [ ] Configure a Godot Gradle Android App Bundle export for Play alongside the existing sideload APK workflow. Check target API, supported architectures, native library compatibility and release configuration. Verify the actual Play-delivered app and certificate.
-- [ ] Run the full battery on the frozen revision. Record revision, artifact hashes, signing certificate, device models and results. Repeat clean install, update, resume, offline play, sound, PIN, shop, boss, 4:3 and wide-screen tests. Verify launcher masks and cold start.
+- [ ] Run the full battery on the frozen revision. Record revision, artifact hashes, signing certificate, device models and results. Complete the [phone and tablet regression and speaker checks](device-audio-checks.md). Repeat clean install, update, resume, offline play, PIN, shop, boss, 4:3 and wide-screen tests. Verify launcher masks and cold start.
 
 ## 4. Implement and test the unlock
 

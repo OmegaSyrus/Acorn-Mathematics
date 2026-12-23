@@ -12,7 +12,8 @@ Suites (combine with commas):
   art      tools/battery/art_check.py (pixel grid, soft edges, dust, missing
            art files) against tools/battery/art_baseline.json.
   checks   every scene check in tools/*_check, touch_check, profile_touch,
-           voice probes: real screens driven by touch.
+           voice probes and production recordings. The Markdown report
+           includes the pending phone and tablet listening checks.
   play     tools/battery/playthrough.tscn: all five worlds at each Level in
            --levels, in each of --modes (right, mixed, lose).
   all      unit, art, checks, play (the default).
@@ -41,6 +42,7 @@ APP_DIR = "Acorn Mathematics (graybox)"
 
 CHECK_SCENES = [
     "tests/fight/weapon_smoke.tscn",
+    "tests/fight/impact_smoke.tscn",
     "tools/book_check/book_check.tscn",
     "tools/boss_flow_check/boss_flow_check.tscn",
     "tools/debug_check/debug_check.tscn",
@@ -55,6 +57,7 @@ CHECK_SCENES = [
     "tools/reward_check/reward_check.tscn",
     "tools/touch_check/touch_check.tscn",
     "tools/voice_check/answer_probe.tscn",
+    "tools/voice_check/entrance_probe.tscn",
     "tools/voice_check/pip_probe.tscn",
 ]
 # scenes that make their own first-run state (no seeded child)
@@ -154,10 +157,14 @@ def plan(suites, levels, modes):
         jobs.append(("art", [sys.executable, "-I", "tools/battery/art_check.py", "--report",
                              os.path.join(OUT, "art-report.md")], 900, None, True))
     if "checks" in suites:
+        jobs.append(("check-recordings", [sys.executable, "-I", "tools/voice/check_lines.py",
+                                           "--production"], 120, None, False))
         for sc in CHECK_SCENES:
             name = "check-" + os.path.splitext(os.path.basename(sc))[0]
             args = ["--mobile-pacing"] if name == "check-energy_check" else []
-            jobs.append((name, godot_cmd("res://" + sc, args, window=True), 900, None, sc not in FRESH_SCENES))
+            # Keep real-time call timing independent of Xvfb rendering and shader startup.
+            window = name != "check-entrance_probe"
+            jobs.append((name, godot_cmd("res://" + sc, args, window=window), 900, None, sc not in FRESH_SCENES))
     if "play" in suites:
         for lv in levels:
             for m in modes:
@@ -222,6 +229,10 @@ def write_summary(results):
                 fh.write("Exit code %s.\n\n" % r["code"])
             for l in r["fails"] + r["errors"] + r["warns"]:
                 fh.write("    %s\n" % l)
+        if any(r["name"].startswith("check-") for r in results):
+            # Only the automated checks above contribute to the exit code.
+            with open(os.path.join(ROOT, "docs", "device-audio-checks.md"), encoding="utf-8") as checklist:
+                fh.write("\n" + checklist.read())
     with open(os.path.join(OUT, "summary.json"), "w") as fh:
         json.dump(results, fh, indent=1)
 
