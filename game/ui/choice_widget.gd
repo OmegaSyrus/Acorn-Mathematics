@@ -1,6 +1,7 @@
 ## The shared choice widget (plan section 12): big targets, one highlighted.
-## Touch or mouse picks on a fresh press inside a target; the d-pad or stick
-## moves the highlight and A picks. Nothing picks for 300 ms after present().
+## Touch or mouse picks on a fresh press inside a target; the arrow keys
+## move the highlight and Space or Enter picks (a gamepad taps through
+## game/pad_cursor.gd instead). Nothing picks for 300 ms after present().
 ## The owner draws the targets; this draws only the highlight.
 ## With confirm on, picking takes two taps: a tap selects a target (the
 ## highlight shows on it) and a Go button appears above it; tapping Go picks.
@@ -16,6 +17,8 @@ const RoundBox := preload("res://game/ui/round_box.gd")
 const WorldFrame := preload("res://game/ui/world_frame.gd")
 
 const PAD := 6.0
+## The controller cursor (game/pad_cursor.gd) finds the widgets in this group.
+const PAD_GROUP := &"pad_choice"
 const GO_SIZE := Vector2(150, 84)
 const GO_FONT := 48
 const GO_GREEN := Color(0.2, 0.62, 0.3)
@@ -43,6 +46,10 @@ var highlight := 0
 var chosen := -1  # the selected target in confirm mode, -1 before a tap
 var active := false
 var gate := InputGate.new()
+
+
+func _enter_tree() -> void:
+	add_to_group(PAD_GROUP)
 
 
 func present(target_rects: Array, start := 0) -> void:

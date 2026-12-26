@@ -28,6 +28,7 @@ const AppLife := preload("res://game/app_life.gd")
 const FramePacing := preload("res://game/frame_pacing.gd")
 const FramePicker := preload("res://game/ui/frame_rate_picker.gd")
 const DeviceId := preload("res://game/device_id.gd")
+const DesktopQuit := preload("res://game/desktop_quit.gd")
 const ProfileStore := preload("res://game/profile_store.gd")
 const Profiles := preload("res://logic/core/profiles.gd")
 const WhoScreen := preload("res://game/who_screen.gd")
@@ -65,6 +66,10 @@ var levels: Dictionary
 var modes = ModesFlow.new(self)
 ## Seconds to the next look at the parent's limits on a menu screen.
 var _limit_check := 1.0
+## The file whose appearance means "save and close" (tools/desktop/acorn-math),
+## "" when the game was not started that way.
+var _quit_file := ""
+var _quit_check := 0.25
 
 
 func _ready() -> void:
@@ -75,6 +80,10 @@ func _ready() -> void:
 	menu = GameMenu.new()
 	menu.visible = false
 	menu.home.connect(show_map)
+	menu.quit_game.connect(quit_game)
+	# PC launchers (MAXX on tester1) ask the game to close by making a file
+	_quit_file = DesktopQuit.file_from_args(OS.get_cmdline_user_args())
+	DesktopQuit.fill_screen_if_fullscreen.call_deferred()
 	stage.add_child(menu)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -420,6 +429,13 @@ func _layout() -> void:
 
 
 func _process(delta: float) -> void:
+	if _quit_file != "":
+		_quit_check -= delta / maxf(Engine.time_scale, 0.0001)
+		if _quit_check <= 0.0:
+			_quit_check = 0.25
+			if FileAccess.file_exists(_quit_file):
+				quit_game()
+				return
 	# limits reached on a menu screen stop play at once (in a level, at the next part)
 	_limit_check -= delta
 	if _limit_check <= 0.0:
@@ -429,6 +445,21 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("fullscreen"):
 		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## Quit from the in-game menu (PC), the window's close button, or the
+## launcher's stop: save this player, then close with code 0.
+func quit_game() -> void:
+	if is_queued_for_deletion():
+		return
+	SaveStore.write(save)
+	PlayLog.event("app_quit")
+	get_tree().quit(0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		SaveStore.write(save)
 
 
 func _swap(next: Node2D) -> void:
@@ -494,6 +525,7 @@ func show_map() -> void:
 	m.frame_picker = frame_picker
 	m.can_reset = Profiles.has_pin(ProfileStore.roster)
 	m.start.connect(_on_play)
+	m.quit_game.connect(quit_game)
 	m.level_changed.connect(func(grade_id: int):
 		play_grade = grade_id
 		save["difficulty"] = grade_id

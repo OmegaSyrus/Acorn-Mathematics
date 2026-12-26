@@ -91,6 +91,7 @@ func setup(area_run: AreaRun, profile: Dictionary, show_debug: bool) -> void:
 
 
 func _ready() -> void:
+	add_to_group(&"pad_focus")
 	for i in 2:
 		var d := DieView.new()
 		d.visible = false
@@ -411,6 +412,16 @@ func _process(delta: float) -> void:
 		_corner_down_ms = -1
 		debug_on = not debug_on
 	queue_redraw()
+
+
+## The controller cursor (game/pad_cursor.gd): the Roll box is a target, and
+## the hand jumps to it when a roll is wanted.
+func pad_targets() -> Array:
+	return [TRAY] if tray_waiting and _combat == null else []
+
+
+func pad_focus() -> Rect2:
+	return TRAY if tray_waiting and _combat == null else Rect2()
 
 
 func _unhandled_input(event: InputEvent) -> void:

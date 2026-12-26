@@ -1,0 +1,32 @@
+#!/bin/sh
+# Start file for the Linux build (MAXX on tester1 runs this from inside the
+# acorn-math folder). It stays alive until the game closes and hands back the
+# game's exit code. On SIGTERM or SIGINT it asks the game to save and close
+# (by making a file the game watches) and waits up to 4 s before killing it.
+cd "$(dirname "$0")" || exit 1
+QUIT="${XDG_RUNTIME_DIR:-/tmp}/acorn-math-$$.quit"
+rm -f "$QUIT"
+# --fullscreen goes to the game too (it fills the screen itself when no
+# window manager does)
+FULL=""
+for a in "$@"; do
+	[ "$a" = "--fullscreen" ] && FULL="--fullscreen"
+done
+./acorn-math.x86_64 "$@" -- $FULL --quit-file="$QUIT" &
+GAME=$!
+stop() {
+	touch "$QUIT"
+	n=0
+	while kill -0 "$GAME" 2>/dev/null && [ $n -lt 40 ]; do
+		sleep 0.1
+		n=$((n + 1))
+	done
+	kill -KILL "$GAME" 2>/dev/null
+	rm -f "$QUIT"
+	exit 0
+}
+trap stop TERM INT HUP
+wait "$GAME"
+CODE=$?
+rm -f "$QUIT"
+exit $CODE

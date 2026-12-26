@@ -24,6 +24,8 @@ signal book
 ## it (game/modes_flow.gd). Bounce left the menu 2026-12-08 (Terrence: "it
 ## doesn't work").
 signal arena
+## Quit (PC builds only): main.gd saves and closes the game.
+signal quit_game
 signal _answered(yes: bool)
 
 const SaveData := preload("res://logic/core/save_data.gd")
@@ -67,6 +69,9 @@ const EllwynnRef := preload("res://game/ellwynn.gd")
 const RESET_RECT := Rect2(712, 20, 112, 52)
 ## Debug (Terrence 2026-11-08): the same small grey button, left of Reset.
 const DEBUG_RECT := Rect2(588, 20, 112, 52)
+## Quit (PC builds: Windows, Linux, tester1), the same small button in red,
+## right of Reset. A tablet app is closed by the system instead.
+const QUIT_RECT := Rect2(836, 20, 112, 52)
 ## Grown-ups (Terrence 2026-11-17: the held grey padlock button looked
 ## blocked): a blue button, left of Debug, opened by a plain tap. The
 ## parent PIN keeps children out (main.gd: the PIN, or making one first).
@@ -128,6 +133,8 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		buttons.append({"rect": DEBUG_RECT, "label": "Debug", "debug": true, "resume": false})
 	buttons.append({"rect": GATE_RECT, "label": "Grown-ups", "gate": true, "resume": false})
+	if OS.has_feature("pc"):
+		buttons.append({"rect": QUIT_RECT, "label": "Quit", "quit": true, "resume": false})
 	buttons.append({"rect": BOOK_RECT, "label": "Scrapbook", "book": true, "resume": false})
 	buttons.append({"rect": ARENA_RECT, "label": "Arena", "mode": Modes.ARENA, "resume": false})
 	if not player.is_empty():
@@ -160,6 +167,9 @@ func _ready() -> void:
 			continue
 		if buttons[i].get("debug", false):
 			debug.emit()
+			return
+		if buttons[i].get("quit", false):
+			quit_game.emit()
 			return
 		if buttons[i].get("gate", false):
 			grown_ups.emit()
@@ -319,6 +329,11 @@ func _draw() -> void:
 			continue
 		if b.has("mode"):
 			_draw_mode(font, r, String(b["mode"]), String(b["label"]))
+			continue
+		if b.get("quit", false):
+			RoundBox.button(self, r, Color(0.62, 0.2, 0.16), 14.0)
+			draw_string(font, r.position + Vector2(0, 35), "Quit", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24,
+					Color(0.96, 0.94, 0.9))
 			continue
 		if b.get("reset", false):
 			RoundBox.button(self, r, Color(0.3, 0.27, 0.26), 14.0)

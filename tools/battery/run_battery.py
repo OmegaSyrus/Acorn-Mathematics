@@ -38,7 +38,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "tools", "battery", "out")
 GODOT = os.environ.get("GODOT", "godot")
-APP_DIR = "Acorn Mathematics (graybox)"
+APP_DIR = "acorn-math"
 
 CHECK_SCENES = [
     "tests/fight/weapon_smoke.tscn",
@@ -53,6 +53,7 @@ CHECK_SCENES = [
     "tools/level_resume_check/level_resume_check.tscn",
     "tools/menu_check/leave_confirm_check.tscn",
     "tools/menu_check/menu_level_check.tscn",
+    "tools/pad_check/pad_check.tscn",
     "tools/profile_touch/profile_touch.tscn",
     "tools/reward_check/reward_check.tscn",
     "tools/touch_check/touch_check.tscn",
@@ -61,7 +62,7 @@ CHECK_SCENES = [
     "tools/voice_check/pip_probe.tscn",
 ]
 # scenes that make their own first-run state (no seeded child)
-FRESH_SCENES = {"tools/profile_touch/profile_touch.tscn", "tools/first_turn_check/first_turn_check.tscn"}
+FRESH_SCENES = {"tools/pad_check/pad_check.tscn", "tools/profile_touch/profile_touch.tscn", "tools/first_turn_check/first_turn_check.tscn"}
 
 # printed by the engine in a cloud container with no sound card, GPU or speech
 # voice ("synth"), or at exit by every Godot run; not bugs in the game
@@ -83,7 +84,8 @@ ROSTER = {
 def job_dir(name, seed_child):
     d = os.path.join(OUT, "data", name)
     shutil.rmtree(d, ignore_errors=True)
-    app = os.path.join(d, "Godot" if os.name == "nt" else "godot", "app_userdata", APP_DIR)
+    # project.godot: on a PC user:// is <data home>/acorn-math (custom user dir)
+    app = os.path.join(d, APP_DIR)
     os.makedirs(app, exist_ok=True)
     if seed_child:
         with open(os.path.join(app, "profiles.json"), "w") as fh:

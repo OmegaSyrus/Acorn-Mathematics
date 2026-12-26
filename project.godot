@@ -14,6 +14,9 @@ boot_splash/bg_color=Color(0.095, 0.055, 0.14, 1)
 boot_splash/fullsize=true
 boot_splash/use_filter=true
 config/quit_on_go_back=false
+config/name.pc="Acorn Math"
+config/use_custom_user_dir.pc=true
+config/custom_user_dir_name.pc="acorn-math"
 
 [acorn_family]
 
@@ -28,6 +31,7 @@ Beeper="*res://game/beeper.gd"
 Music="*res://game/music.gd"
 Ellwynn="*res://game/ellwynn.gd"
 Family="*res://addons/acorn_family/family.gd"
+PadCursor="*res://game/pad_cursor.gd"
 
 [display]
 
