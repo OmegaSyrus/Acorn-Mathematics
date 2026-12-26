@@ -45,10 +45,15 @@ menu, F11 full screen.
 - **Full screen**: `--fullscreen` fills the screen even with no window
   manager (a borderless window the size of the screen).
 - **Clean stop**: Godot does not catch SIGTERM, so the Linux start file
-  `acorn-math` catches SIGTERM/SIGINT, makes a file the game watches
+  `acorn-math` starts the game with SIGTERM/SIGINT/SIGHUP ignored (MAXX
+  signals the whole process group), catches them itself, makes a file the game watches
   (`--quit-file=`), and the game saves and exits (about 0.5 s; killed after
   4 s if it hangs). The start file stays alive until the game closes and
   returns its exit code.
+
+- **Pads log**: every controller that connects is written to
+  `user://pads.log` (name, SDL GUID, known or not, USB ids). A GameSir (USB
+  vendor 0x3537) the game does not know gets the Xbox 360 (xpad) layout.
 
 ## Building
 
@@ -62,7 +67,9 @@ Needs Godot 4.7.2 and its `linux_release.x86_64` and
 
 - `build/acorn-math-linux-x86_64.tar.gz`: one folder `acorn-math/` with
   `acorn-math` (start file), `acorn-math.x86_64`, `acorn-math.pck`,
-  `maxx-app.json` and `cover.png` (1280x720, `tools/desktop/make_cover.py`).
+  `maxx-app.json` and `cover.png` (1104x784, picture in the upper half, no
+  title: MAXX crops a 276x196 tile from the middle and writes the name over
+  the faded lower half; `tools/desktop/make_cover.py`).
   For MAXX on tester1, unpack into `~/.local/share/maxx/apps/`.
 - `build/acorn-math-windows-x86_64.zip`: `AcornMath.exe` with the game data
   inside. Unsigned; MAXX wraps it into a signed `.maxxapp` with its own tool.

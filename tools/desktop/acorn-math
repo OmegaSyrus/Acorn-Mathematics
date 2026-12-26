@@ -12,7 +12,10 @@ FULL=""
 for a in "$@"; do
 	[ "$a" = "--fullscreen" ] && FULL="--fullscreen"
 done
-./acorn-math.x86_64 "$@" -- $FULL --quit-file="$QUIT" &
+# The game ignores SIGTERM/SIGINT/SIGHUP itself: a launcher may signal the
+# whole process group (MAXX does), and Godot would die without saving. The
+# signal reaches this script, which asks the game to save and close.
+(trap '' TERM INT HUP; exec ./acorn-math.x86_64 "$@" -- $FULL --quit-file="$QUIT") &
 GAME=$!
 stop() {
 	touch "$QUIT"

@@ -35,6 +35,9 @@ const REPEAT_NEXT := 0.16
 ## Start opens the menu on a press shorter than this (longer holds are left
 ## to the launcher).
 const START_TAP_MS := 600
+## GameSir pads (USB vendor 0x3537) in Xbox mode use the xpad layout.
+const GAMESIR_VENDOR := 0x3537
+const XPAD_LAYOUT := ",GameSir (Xbox layout),a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,lefttrigger:a2,rightx:a3,righty:a4,righttrigger:a5,platform:Linux"
 const INK := Color(0.07, 0.04, 0.08)
 const FILL := Color(1.0, 0.93, 0.55)
 
@@ -60,7 +63,28 @@ func _ready() -> void:
 	_hand.draw.connect(_draw_hand)
 	add_child(_hand)
 	pos = get_viewport().get_visible_rect().get_center()
-	Input.joy_connection_changed.connect(func(_id: int, _on: bool): _axes.clear())
+	Input.joy_connection_changed.connect(_on_pad)
+	for id in Input.get_connected_joypads():
+		_on_pad(id, true)
+
+
+## A pad comes or goes: write it down (user://pads.log, for checking a
+## launcher like MAXX), and give a GameSir in Xbox mode that SDL does not
+## know the standard Xbox 360 layout (the kernel's xpad driver).
+func _on_pad(id: int, connected: bool) -> void:
+	_axes.clear()
+	var info := Input.get_joy_info(id) if connected else {}
+	var known := Input.is_joy_known(id) if connected else false
+	if connected and not known and int(info.get("vendor_id", 0)) == GAMESIR_VENDOR:
+		Input.add_joy_mapping(Input.get_joy_guid(id) + XPAD_LAYOUT, true)
+		known = Input.is_joy_known(id)
+	var f := FileAccess.open("user://pads.log", FileAccess.READ_WRITE if FileAccess.file_exists("user://pads.log") else FileAccess.WRITE)
+	if f != null:
+		f.seek_end()
+		f.store_line("%s pad %d %s: %s guid=%s known=%s info=%s" % [Time.get_datetime_string_from_system(), id,
+				"on" if connected else "off", Input.get_joy_name(id) if connected else "",
+				Input.get_joy_guid(id) if connected else "", known, info])
+		f.close()
 
 
 # --- input -------------------------------------------------------------------
