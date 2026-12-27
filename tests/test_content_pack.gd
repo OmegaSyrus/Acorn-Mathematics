@@ -4,6 +4,7 @@ const Pack := preload("res://game/content_pack.gd")
 const HeroSwing := preload("res://game/ui/hero_swing.gd")
 const FighterAnim := preload("res://game/fight/fighter_anim.gd")
 const Look := preload("res://game/ui/look.gd")
+const FightFx := preload("res://game/fight/fight_fx.gd")
 const MUSHROOM := "grumpy giant mushroom"
 
 
@@ -69,7 +70,7 @@ func test_malformed_content_is_never_partly_applied() -> bool:
 	good["sounds"] = {"hit": sound}
 	check(Pack.decode(_body([good, other])).is_empty(), "aggregate audio bound")
 	check(Pack.decode(_body([good], 1)).is_empty(), "no v2 fields on v1")
-	for pack in [_body([good], 3), _body([good, good]), _body([null]), _body([{"kind":"enemy", "target":"../blorp", "display_name":"a"}]),
+	for pack in [_body([good], 4), _body([good, good]), _body([null]), _body([{"kind":"enemy", "target":"../blorp", "display_name":"a"}]),
 			_body([{"kind":"weapon", "target":"sword", "display_name":"a"}]), _body([good]).merged({"game":"other"}, true)]:
 		check(Pack.decode(pack).is_empty(), "invalid package rejected")
 	Pack.receive({"active": {"id": "ok", "pack": _body([good])}})
@@ -106,3 +107,39 @@ func test_clips_of_the_shipped_art_stand_aside() -> bool:
 	plain.call("restored")
 	Look.hero_id = was
 	return true
+
+
+func _frame(n: int, fill := "1") -> Array:
+	var rows := []
+	for y in n:
+		rows.append(fill.repeat(n) if y == n / 2 else "0".repeat(n))
+	return rows
+
+
+## v3 (2026-12-27): an enemy's own attack effect, its shot and its impact.
+func test_enemy_effect_v3() -> bool:
+	var effect := {"palette": ["#ff8031", "#ffe066"], "shot": [_frame(16)], "impact": [_frame(32), _frame(32, "2")]}
+	var sprite := {"kind": "enemy", "target": "surtling", "effect": effect}
+	check(Pack.decode(_body([sprite], 2)).is_empty(), "no effect before v3")
+	check(not Pack.decode(_body([sprite], 3)).is_empty(), "v3 effect accepted")
+	for bad in [{}, {"palette": effect.palette}, {"palette": [], "impact": effect.impact},
+			{"palette": effect.palette, "impact": [_frame(32)]}, {"palette": effect.palette, "impact": [_frame(32), _frame(16)]},
+			{"palette": effect.palette, "shot": [_frame(40)]}, {"palette": effect.palette, "impact": [_frame(16, "0"), _frame(16, "0")]},
+			{"palette": effect.palette, "impact": [_frame(16, "3"), _frame(16)]}, {"palette": effect.palette, "sparks": effect.impact}]:
+		check(Pack.decode(_body([{"kind": "enemy", "target": "surtling", "effect": bad}], 3)).is_empty(), "bad effect rejected")
+	check(Pack.decode(_body([{"kind": "weapon", "target": "sword", "effect": effect}], 3)).is_empty(), "enemies only")
+	Pack.receive({"active": {"id": "fx", "pack": _body([sprite], 3)}})
+	Pack.commit()
+	eq(Pack.effect("surtling", "impact").size(), 2, "impact frames")
+	eq(Pack.effect("surtling", "shot")[0].get_size(), Vector2(16, 16), "shot keeps its canvas")
+	check(Pack.effect("craggy", "impact").is_empty(), "only that enemy")
+	var fx := FightFx.new()
+	var w := FightFx.weapon("surtling")
+	fx.burst(w, 0.0, Vector2(100, 100), false)
+	check(fx.bursts.back().has("frames"), "the family's impact wins over the shipped strip")
+	fx.burst(FightFx.weapon("craggy"), 0.0, Vector2(100, 100), false)
+	check(fx.bursts.back().has("strip"), "others keep the shipped strip")
+	Pack.clear()
+	check(Pack.effect("surtling", "impact").is_empty(), "restored")
+	return true
+

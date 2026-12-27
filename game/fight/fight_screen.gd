@@ -619,6 +619,7 @@ func _update_charge(out: Dictionary) -> void:
 			shown_hero_hearts = fight.hero_hearts
 			if out.healed:
 				Beeper.play("weapon_magic_staff", -5.0)
+				fx.play_strip("heart/gain", _t, Vector2(140 + 36 * (fight.hero_hearts - 1), 30))
 				_say("+1 heart!"))
 
 
@@ -649,7 +650,10 @@ func _bash() -> void:
 	else:
 		await _tween_prop("hero_dx", 230.0, 0.16)
 	clang = 1.0
-	impact.burst(_t, _hit_point() if _ranged() else HERO_POS + Vector2(hero_dx + 66.0, -42), true)
+	var hit_at: Vector2 = _hit_point() if _ranged() else HERO_POS + Vector2(hero_dx + 66.0, -42)
+	impact.burst(_t, hit_at, true)
+	# the weapon's own PixelLab hit (art/fx/hero/<weapon>.png), where it lands
+	fx.play_strip("hero/" + weapon, _t, hit_at + Vector2(24, -12))
 	var own_hit := _enemy_sound("hit")
 	if not own_hit:
 		if weapon in ["sword", "warhammer", "frost_wand"]:
@@ -1475,6 +1479,13 @@ func _outlined(font: Font, pos: Vector2, text: String, width: float, size: int) 
 
 ## The low-health phase: a red glow beats behind the last hearts.
 func _draw_heart_beat(row: Vector2, have: int) -> void:
+	# the PixelLab heartbeat (art/fx/heart/pulse.png) behind each heart
+	var pulse := FightFx.strip("heart/pulse")
+	if not pulse.is_empty():
+		var i := int(_t * float(pulse.get("fps", 10)))
+		for k in have:
+			fx.draw_frame(self, pulse, i, row + Vector2(36 * k, 0))
+		return
 	var beat := pow(maxf(0.0, sin(_t * 5.0)), 6.0)
 	for i in have:
 		draw_circle(row + Vector2(36 * i, 0), 18.0 + beat * 6.0, Color(1.0, 0.15, 0.1, 0.25 + 0.35 * beat))
@@ -1504,6 +1515,14 @@ func _draw_breaking_heart(slot: Vector2, p: float) -> void:
 		draw_texture_rect(HEART_TEX, Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0), false, Color(glow, glow, glow))
 		return
 	var q := (p - 0.5) / 0.5            # 0..1 over the fall
+	# the PixelLab break (art/fx/heart/break.png) from its crack on, at the
+	# same whole-pixel size the heart swelled to
+	var brk := FightFx.strip("heart/break")
+	if not brk.is_empty():
+		var n := int(brk.get("frames", 1))
+		var first := mini(3, n - 1)
+		fx.draw_frame(self, brk, first + mini(int(q * (n - first)), n - first - 1), c, px)
+		return
 	var spread := roundf(q * 40.0 + 6.0)
 	var drop := roundf(q * q * 160.0)
 	var a := 1.0 - q

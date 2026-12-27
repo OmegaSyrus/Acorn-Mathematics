@@ -57,7 +57,7 @@ static func _matches(value: Variant, pattern: String) -> bool:
 
 
 static func decode(pack: Variant) -> Dictionary:
-	if not pack is Dictionary or pack.size() != 4 or not pack.get("v") is int or pack.v not in [1, 2] \
+	if not pack is Dictionary or pack.size() != 4 or not pack.get("v") is int or pack.v not in [1, 2, 3] \
 			or pack.get("game") != "acorn-math" or not _matches(pack.get("name"), "^[A-Za-z0-9][A-Za-z0-9 '._-]{0,39}\\z") \
 			or not pack.get("sprites") is Array or pack.sprites.is_empty() or pack.sprites.size() > 8:
 		return {}
@@ -78,7 +78,7 @@ static func decode(pack: Variant) -> Dictionary:
 				return {}
 			slot["image"] = image
 			count += 2
-		if pack.v == 2 and s.kind == "enemy":
+		if pack.v >= 2 and s.kind == "enemy":
 			if s.has("display_name"):
 				if not _matches(s.display_name, "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} '’!-]{0,23}\\z") or s.display_name.ends_with(" "):
 					return {}
@@ -109,6 +109,12 @@ static func decode(pack: Variant) -> Dictionary:
 					sounds[cue] = wav
 				slot["sounds"] = sounds
 				count += 1
+		if pack.v == 3 and s.kind == "enemy" and s.has("effect"):
+			var effect := _effect(s.effect)
+			if effect.is_empty():
+				return {}
+			slot["effect"] = effect
+			count += 1
 		if count != s.size() or slot.is_empty():
 			return {}
 		slots[key] = slot
@@ -136,6 +142,65 @@ static func _image(palette: Variant, rows: Variant) -> Image:
 			image.set_pixel(x, y, colors[i])
 	var bounds := image.get_used_rect()
 	return image.get_region(bounds) if bounds.has_area() else null
+
+
+## v3: an enemy's own attack effect, {"palette", "shot"?, "impact"?}. "shot"
+## is 1-4 square frames of 8-32 pixels drawn facing right (the shot flies
+## left, mirrored, like the shipped ones) and is used only by an enemy that
+## throws its attack; "impact" is 2-8 square frames of 16-64 pixels played
+## at 12 fps where the blow lands. Frames keep their full canvas (centred).
+const EFFECT_PARTS := {"shot": [1, 4, 8, 32], "impact": [2, 8, 16, 64]}
+
+
+static func _effect(effect: Variant) -> Dictionary:
+	if not effect is Dictionary or not effect.has("palette") or effect.size() < 2:
+		return {}
+	var palette = effect.palette
+	if not palette is Array or palette.is_empty() or palette.size() > 15:
+		return {}
+	var colors := [Color.TRANSPARENT]
+	for value in palette:
+		if not _matches(value, "^#[0-9a-fA-F]{6}\\z"):
+			return {}
+		colors.append(Color(value))
+	var out := {}
+	for part in effect:
+		if part == "palette":
+			continue
+		if not EFFECT_PARTS.has(part) or not effect[part] is Array:
+			return {}
+		var lim: Array = EFFECT_PARTS[part]
+		var frames: Array = effect[part]
+		if frames.size() < lim[0] or frames.size() > lim[1]:
+			return {}
+		var textures := []
+		var size := -1
+		var seen := false
+		for rows in frames:
+			if not rows is Array or rows.size() < lim[2] or rows.size() > lim[3] or (size >= 0 and rows.size() != size):
+				return {}
+			size = rows.size()
+			var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+			for y in size:
+				if not rows[y] is String or rows[y].length() != size:
+					return {}
+				for x in size:
+					var i := HEX.find(rows[y][x])
+					if i < 0 or i >= colors.size():
+						return {}
+					if i > 0:
+						seen = true
+						image.set_pixel(x, y, colors[i])
+			textures.append(ImageTexture.create_from_image(image))
+		if not seen:
+			return {}
+		out[part] = textures
+	return out
+
+
+## A family pack's frames for an enemy's attack ("shot" or "impact"), or [].
+static func effect(id: String, part: String) -> Array:
+	return _slot("enemy/" + id).get("effect", {}).get(part, [])
 
 
 static func _slot(key: String) -> Dictionary:
