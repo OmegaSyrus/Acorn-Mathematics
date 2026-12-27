@@ -94,3 +94,22 @@ func test_streak() -> bool:
 	fx.answer(false, 1.0)
 	check(FightFx.streak_count == 0 and fx.streak_lost_from == 5, "a miss puffs it out")
 	return true
+
+
+## Every enemy weapon has its PixelLab impact, every thrown one its cast flash
+## (2026-12-27), and every strip in content/fight_fx.json loads with whole frames.
+func test_fight_fx_strips() -> bool:
+	for w in FighterAnim.data().get("weapons", {}):
+		check(not FightFx.strip("impact/" + w).is_empty(), "impact strip for " + w)
+		if str(FighterAnim.data().weapons[w].get("kind", "")) == "projectile":
+			check(not FightFx.strip("cast/" + w).is_empty(), "cast strip for " + w)
+	for k in ["hero/block", "heart/pulse", "heart/break", "heart/gain", "hero/basic_shield", "hero/acorn_shield", "hero/sword",
+			"hero/bow", "hero/warhammer", "hero/frost_wand", "hero/magic_staff", "hero/boomerang"]:
+		check(not FightFx.strip(k).is_empty(), k)
+	for k in FightFx.strips():
+		var st := FightFx.strip(k)
+		var t: Texture2D = load(st.path)
+		eq(t.get_width() % int(st.frames), 0, k + " whole frames")
+		eq(Vector2i(t.get_width() / int(st.frames), t.get_height()), Vector2i(st.size[0], st.size[1]), k + " frame size")
+	return true
+

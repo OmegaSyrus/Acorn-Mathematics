@@ -1,0 +1,540 @@
+{
+ "_notes": "",
+ "strips": {
+  "cast/bonefire": {
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    96,
+    64
+   ]
+  },
+  "cast/boulder": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/comet": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/darkbolt": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/fireball": {
+   "fps": 12,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/icebolt": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/leaf": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/lightorb": {
+   "fps": 12,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/mist": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/moonrock": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/mudball": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/shard": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/sparkle": {
+   "fps": 12,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/star": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/tealwisp": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/waterball": {
+   "center": [
+    36,
+    32
+   ],
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "cast/wispgreen": {
+   "fps": 12,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "heart/break": {
+   "center": [
+    48,
+    35
+   ],
+   "fps": 10,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "heart/gain": {
+   "center": [
+    32,
+    35
+   ],
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    64,
+    64
+   ]
+  },
+  "heart/pulse": {
+   "center": [
+    24,
+    36
+   ],
+   "fps": 10,
+   "frames": 8,
+   "loop": true,
+   "size": [
+    48,
+    48
+   ]
+  },
+  "hero/acorn_shield": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/basic_shield": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/block": {
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/boomerang": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/bow": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/frost_wand": {
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/magic_staff": {
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/sword": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "hero/warhammer": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/bite": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/bonefire": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/boulder": {
+   "center": [
+    48,
+    56
+   ],
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/claw": {
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/club": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/comet": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/darkbolt": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/fire_fist": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/fire_sword": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/fireball": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/hammer": {
+   "fps": 12,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/horns": {
+   "fps": 12,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/icebolt": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/leaf": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/lightorb": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/mist": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/moonrock": {
+   "center": [
+    104,
+    97
+   ],
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/mudball": {
+   "center": [
+    48,
+    40
+   ],
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/pickaxe": {
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/shard": {
+   "center": [
+    36,
+    21
+   ],
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    63,
+    112
+   ]
+  },
+  "impact/sparkle": {
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/star": {
+   "center": [
+    21,
+    22
+   ],
+   "fps": 12,
+   "frames": 7,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/sword": {
+   "fps": 12,
+   "frames": 5,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/tealwisp": {
+   "fps": 12,
+   "frames": 6,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  },
+  "impact/waterball": {
+   "center": [
+    25,
+    17
+   ],
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    50,
+    106
+   ]
+  },
+  "impact/wispgreen": {
+   "fps": 12,
+   "frames": 8,
+   "loop": false,
+   "size": [
+    96,
+    96
+   ]
+  }
+ }
+}

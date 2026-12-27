@@ -23,6 +23,11 @@ func _ready() -> void:
 		if arg.begins_with("--only="):
 			var keep := arg.substr(7).split(",")
 			plan = plan.filter(func(p) -> bool: return keep.has(p[0]))
+		if arg.begins_with("--ids="):
+			# any fighters, as plain fights (2026-12-27: film the PixelLab effects)
+			plan = []
+			for id in arg.substr(6).split(","):
+				plan.append([id, false])
 	stage = Node2D.new()
 	add_child(stage)
 	stage.position = ((get_viewport_rect().size - Vector2(960, 540)) / 2.0).round()
