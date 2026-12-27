@@ -27,6 +27,9 @@ func _init(main_node) -> void:
 
 ## The Arena from the main menu: a new round at the menu's Level.
 func arena() -> void:
+	if not host.access.full:
+		host.show_map()
+		return
 	SaveStore.write(host.save)  # "New!" came off the button
 	var run := ArenaRun.new(Book.arena_monsters(host.save), host.play_grade, host._new_seed(),
 			ScrollRun.fights_setting(host.save))
@@ -61,6 +64,9 @@ func _arena_screen(run: ArenaRun, paid: int) -> void:
 ## One fight of the round: the math the path asks for this monster at the
 ## Level, the hearts brought from the fight before.
 func _arena_fight(run: ArenaRun) -> void:
+	if not host.access.full:
+		host.show_map()
+		return
 	var fg := run.fight_now()
 	var mon := run.monster_now()
 	_log_arena(run)
