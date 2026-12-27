@@ -5,6 +5,7 @@ extends Node2D
 
 signal finished
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const AreaRun := preload("res://logic/path/area_run.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const InputGate := preload("res://logic/core/input_gate.gd")
@@ -42,7 +43,7 @@ var run: AreaRun
 var save: Dictionary
 var debug_on := false:
 	set(value):
-		debug_on = OS.is_debug_build() and value
+		debug_on = BuildInfo.test_tools() and value
 		if overlay != null:
 			overlay.queue_redraw()
 
@@ -407,9 +408,9 @@ func _process(delta: float) -> void:
 		rolled.emit()
 	if Input.is_action_just_pressed("repeat"):
 		_repeat_question()
-	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
+	if BuildInfo.test_tools() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
-	if OS.is_debug_build() and _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
+	if BuildInfo.test_tools() and _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
 		_corner_down_ms = -1
 		debug_on = not debug_on
 	queue_redraw()
@@ -445,7 +446,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_tray_down_at = pos
 		elif ELF.has_point(pos):
 			_repeat_question()
-		elif OS.is_debug_build() and DEBUG_CORNER.has_point(pos):
+		elif BuildInfo.test_tools() and DEBUG_CORNER.has_point(pos):
 			_corner_down_ms = Time.get_ticks_msec()
 	else:
 		if _tray_down and ROLL_ON_TAP and tray_waiting:

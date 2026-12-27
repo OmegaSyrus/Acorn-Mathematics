@@ -1,14 +1,29 @@
 extends "res://tests/support/test_case.gd"
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const WorldTheme := preload("res://game/ui/world_theme.gd")
 const FighterAnim := preload("res://game/fight/fighter_anim.gd")
 
 
 func test_overlay_shortcuts_follow_the_build() -> bool:
 	preload("res://game/input_setup.gd").register()
-	eq(InputMap.has_action("debug"), OS.is_debug_build(), "debug action")
-	if OS.is_debug_build():
+	eq(InputMap.has_action("debug"), BuildInfo.test_tools(), "debug action")
+	if BuildInfo.test_tools():
 		eq(InputMap.action_get_events("debug").size(), 2, "keyboard and controller")
+	return true
+
+
+## Only the Deck's test build carries the Debug menu into a finished game: the
+## tablet, Linux and Windows presets, which are what a store would get, do not.
+func test_debug_menu_only_in_the_test_preset() -> bool:
+	var cfg := ConfigFile.new()
+	eq(cfg.load("res://export_presets.cfg"), OK, "export presets")
+	for section in cfg.get_sections():
+		if section.ends_with(".options"):
+			continue
+		var name := str(cfg.get_value(section, "name"))
+		var has := BuildInfo.TEST_TOOLS in str(cfg.get_value(section, "custom_features", "")).split(",")
+		eq(has, name == "Steam Deck test", "Debug menu in " + name)
 	return true
 
 

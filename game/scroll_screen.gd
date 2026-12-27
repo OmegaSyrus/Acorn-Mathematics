@@ -8,6 +8,7 @@ extends Node2D
 signal finished
 signal rolled
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const AreaFlow := preload("res://logic/path/area_flow.gd")
 const ContentPack := preload("res://game/content_pack.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
@@ -156,7 +157,7 @@ var run: ScrollRun
 var save: Dictionary
 var debug_on := false:
 	set(value):
-		debug_on = OS.is_debug_build() and value
+		debug_on = BuildInfo.test_tools() and value
 		if overlay != null:
 			overlay.queue_redraw()
 var debug_jump := false  # true when launched from Debug screen; does not add cards to the scrapbook
@@ -373,7 +374,10 @@ func _ready() -> void:
 	Ellwynn.clear_prompt()
 	# the crossing opens: the world's arrival line, then (once) the job
 	tutor.event(FirstTurn.world_number_cue("W", str(run.area.get("world", WorldTheme.DEFAULT))))
-	tutor.teach("T1")
+	if tutor.taught("T5"):
+		# a child from before TURN_STEPS were marked together
+		tutor.close(FirstTurn.TURN_STEPS)
+	tutor.teach("T1", func() -> bool: return tray_waiting, true)
 	_resume_position()
 	if run.phase == ScrollRun.AWAIT_FIGHT:
 		revealed = run.pos
@@ -422,8 +426,7 @@ func _loop() -> void:
 		var asked_ms := Time.get_ticks_msec()
 		var pick: int = await choice.picked
 		offering = false
-		for id in ["T3", "T4", "T5"]:
-			tutor.finish(id)
+		tutor.close(FirstTurn.TURN_STEPS)
 		drag_off = 0.0
 		var out := run.choose(pick)
 		PlayLog.answer("stone", PlayLog.stone_shown(p), int(p["answer"]), int(p["choices"][pick]),
@@ -450,7 +453,7 @@ func _loop() -> void:
 			# Say the answer as the dragon moves on, with an occasional cheer.
 			Ellwynn.say_right(int(p["answer"]))
 			tutor.numbers(0.0, 2.2)
-			tutor.teach("T6")
+			tutor.teach("T6", _walking, true)
 			await _happy(HAPPY_JUMPS)
 			stone_from = -1
 			await _play_walk(out)
@@ -514,7 +517,7 @@ func _play_walk(w: Dictionary) -> void:
 			if tutor.taught("T11"):
 				tutor.event("R1")
 			else:
-				tutor.teach("T11")
+				tutor.teach("T11", _walking)
 			await _take_heart(i)
 	await _bounce()
 	match w["result"]:
@@ -939,7 +942,7 @@ func _open_chest(space: int, n: int) -> void:
 	_cheer("+%d" % n)
 	Beeper.tone(880.0, 0.08, -8.0)
 	Ellwynn.chest_opened()
-	tutor.teach("T8")
+	tutor.teach("T8", _walking)
 	var total := GEM_LAND + GEM_STAGGER * (n - 1) + 0.15
 	while gem_fly < total:
 		await get_tree().process_frame
@@ -1030,8 +1033,21 @@ func _on_pip_tapped(_count: int) -> void:
 		tutor.numbers(0.0, 0.9)
 	# Finish emits step_done and queues the stone instructions immediately.
 	# Put the first count ahead of them, after the spoken number.
-	tutor.teach("T15")
+	tutor.teach("T15", func() -> bool: return offering and _lit_pips() < 2, true)
 	tutor.finish("T3")
+
+
+func _lit_pips() -> int:
+	var n := 0
+	for d in dice:
+		n += d.lit.count(true) if d.visible else 0
+	return n
+
+
+## The hero is on the way over the stones: not at the next question yet, and
+## not in a fight. What a walk brings (gems, a heart) is told then or not at all.
+func _walking() -> bool:
+	return not offering and _combat == null
 
 
 ## After a wrong stone (Phase 2): Ellwynn counts on from the first die while
@@ -1194,9 +1210,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("repeat") and question != "":
 		_say(question)
 		tutor.replay()
-	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
+	if BuildInfo.test_tools() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
-	if OS.is_debug_build() and _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
+	if BuildInfo.test_tools() and _corner_down_ms >= 0 and Time.get_ticks_msec() - _corner_down_ms > 1500:
 		_corner_down_ms = -1
 		debug_on = not debug_on
 	back.queue_redraw()
@@ -1257,7 +1273,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not tray_waiting:
 				_say(question)
 			tutor.replay()
-		elif OS.is_debug_build() and DEBUG_CORNER.has_point(pos):
+		elif BuildInfo.test_tools() and DEBUG_CORNER.has_point(pos):
 			_corner_down_ms = Time.get_ticks_msec()
 	else:
 		if _tray_down and tray_waiting:

@@ -3,6 +3,7 @@
 ## Prints each step and fails (exit 1) when the taught steps come out of
 ## order or a taught child still gets a hand. With --out it saves stills
 ## of each hint (needs a display: xvfb-run).
+## A second new child, quicker than Ellwynn's lines, gets no lesson late.
 ##   godot --headless --path . res://tools/first_turn_check/first_turn_check.tscn
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 960x540 \
 ##       res://tools/first_turn_check/first_turn_check.tscn -- --out=/tmp/first_turn
@@ -10,6 +11,7 @@ extends Node2D
 
 const Finish := preload("res://tools/battery/finish.gd")
 
+const FirstTurn := preload("res://logic/core/first_turn.gd")
 const Content := preload("res://logic/core/content.gd")
 const ScrollRun := preload("res://logic/path/scroll_run.gd")
 const ScrollScreen := preload("res://game/scroll_screen.gd")
@@ -34,6 +36,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SaveStore.dir)
 	await _new_child_crossing()
 	await _taught_child_crossing()
+	await _quick_child_crossing()
 	await _first_fight()
 	await _first_duel()
 	print("first turn check: %s" % ("ok" if failures == 0 else "%d failed" % failures))
@@ -104,6 +107,51 @@ func _taught_child_crossing() -> void:
 	s.queue_free()
 	Ellwynn.stop_voice()
 	await _wait(0.25)
+
+
+## A child quicker than her lines (Terrence, 2026-12-27, on the Steam Deck):
+## Roll and a stone at once, no dot counted. The whole tutorial still belongs
+## to the first turn: nothing of it may turn up on the second.
+func _quick_child_crossing() -> void:
+	var mine := save
+	save = {"gems": 0}
+	var s := _crossing(7)
+	var said := []
+	var note := func() -> void:
+		if s.tutor.steps.current != "" and not said.has(s.tutor.steps.current):
+			said.append(s.tutor.steps.current)
+	get_tree().process_frame.connect(note)
+	await _until(func(): return s.tray_waiting, 10.0)
+	await _wait(0.4)
+	await _tap(s, s.TRAY.get_center())
+	await _until(func(): return s.choice.active, 10.0)
+	await _wait(0.4)
+	await _tap(s.choice, s.choice._rect(int(s.run.problem["answer_index"])).get_center())
+	await _wait(0.3)
+	_check(s.tutor.is_on("T5"), "quick child: a stone selected leads to Go (T5)")
+	await _tap(s.choice, s.choice.go_rect().get_center())
+	await _wait(0.3)
+	for id in FirstTurn.TURN_STEPS:
+		_check(Ellwynn.was_taught(id, save), "quick child: %s is done with the first turn" % id)
+	said.clear()
+	await _until(func(): return s.tray_waiting, 20.0)
+	await _tap(s, s.TRAY.get_center())
+	await _until(func(): return s.choice.active, 10.0)
+	await _wait(1.5)
+	_check(said.is_empty(), "quick child: no lesson on the second turn (got %s)" % [said])
+	get_tree().process_frame.disconnect(note)
+	s.queue_free()
+	Ellwynn.stop_voice()
+	await _wait(0.25)
+	# a child from before the steps were marked together: T4 was missed then
+	save = {"gems": 0, "taught": {"T1": true, "T2": true, "T3": true, "T5": true}}
+	s = _crossing(7)
+	await _until(func(): return s.tray_waiting, 10.0)
+	_check(Ellwynn.was_taught("T4", save), "older save: a missed T4 does not come back")
+	s.queue_free()
+	Ellwynn.stop_voice()
+	await _wait(0.25)
+	save = mine
 
 
 func _first_fight() -> void:

@@ -91,6 +91,10 @@ As soon as a file with the cue's id is in the folder, it plays instead.
 
 ### Teaching prompts
 
+The tutorial's crossing steps (T1 to T5) belong to a child's first turn. Once a
+stone is picked they are all marked, said or not, so a quick child never gets
+one late. T9 and T10 come in the first fight, T13 at the first miniboss.
+
 The game remembers taught cues per child. **Debug > Teach again** clears
 those flags for the active child. N12–N20 are quiet until recordings exist
 and remain eligible for teaching when installed. The current roll determines

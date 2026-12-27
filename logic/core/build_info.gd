@@ -8,10 +8,20 @@ const JsonUtil := preload("res://logic/core/json_util.gd")
 ## The permanent game id (docs/contract/README.md, Ids).
 const GAME := "acorn-math"
 const TITLE := "Acorn Math: Arithmetic"
-const APP := "0.88.0"
-const CODE := 109
+const APP := "0.90.0"
+const CODE := 111
+
+## An export with this custom feature is a finished build for testing: it keeps
+## the Debug menu, its shortcuts and its switches. A store build has none.
+const TEST_TOOLS := "test_tools"
 
 static var _cv := 0
+
+
+## Is the Debug menu in this build: the editor, a debug build, or a finished
+## build made for testing (the Steam Deck package, tools/desktop/build_desktop.sh).
+static func test_tools() -> bool:
+	return OS.is_debug_build() or OS.has_feature(TEST_TOOLS)
 
 
 ## The content version: content/levels.json's "version".

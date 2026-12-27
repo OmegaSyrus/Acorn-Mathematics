@@ -2,6 +2,7 @@
 ## screen shows (960 on 16:9, 864 on 16:10, 720 on 4:3) and swaps screens.
 extends Node2D
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const InputSetup := preload("res://game/input_setup.gd")
 const GameAccess := preload("res://game/billing/game_access.gd")
 const FullGameScreen := preload("res://game/billing/full_game_screen.gd")
@@ -415,7 +416,7 @@ func _log_place(area: Dictionary, grade_id: int) -> void:
 
 ## `godot --path . -- --area=lava_1_fights` plays another area file.
 func _area_from_args() -> String:
-	if not OS.is_debug_build():
+	if not BuildInfo.test_tools():
 		return DEFAULT_AREA
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--area="):
@@ -605,7 +606,7 @@ func _reset_save() -> void:
 ## world's crossing, miniboss or boss at any level, or open every world on
 ## the map. Back returns to the main menu.
 func show_debug() -> void:
-	if not OS.is_debug_build():
+	if not BuildInfo.test_tools():
 		return
 	var d := DebugScreen.new()
 	d.setup(save, Content.worlds())
@@ -625,7 +626,7 @@ func show_debug() -> void:
 ## A Debug jump: a fresh crossing, duel or boss in that world at that level
 ## number (any saved run is dropped). What follows plays as usual.
 func _debug_jump(to_area: String, level: int, stage: String) -> void:
-	if not OS.is_debug_build():
+	if not BuildInfo.test_tools():
 		return
 	var area := Content.area(to_area)
 	var grade_id := Content.level_id(str(area.get("world", "lava_caves")), level)

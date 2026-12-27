@@ -4,6 +4,7 @@
 ## roll/choose/resolve_fight on input and animates the returned outcome.
 extends RefCounted
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const Rng := preload("res://logic/core/rng.gd")
 const Monsters := preload("res://logic/fight/monsters.gd")
 const MoveGen := preload("res://logic/core/move_gen.gd")
@@ -194,7 +195,7 @@ static func monster_fight(area_data: Dictionary, grade_data: Dictionary, monster
 ## The Debug fight switch's setting kept in a save, checked (no setting or
 ## an unknown value reads as the default, FIGHTS_LEVEL).
 static func fights_setting(save: Dictionary) -> String:
-	if not OS.is_debug_build():
+	if not BuildInfo.test_tools():
 		return FIGHTS_LEVEL
 	var v := String(save.get(FIGHTS_KEY, FIGHTS_LEVEL))
 	return v if FIGHTS_ALL.has(v) else FIGHTS_LEVEL

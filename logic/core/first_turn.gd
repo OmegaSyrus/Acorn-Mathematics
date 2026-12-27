@@ -20,6 +20,11 @@ const T3_MOVE_ON_S := 2.5
 
 ## The first crossing, in the order a new child meets it.
 const FIRST_TURN := ["T1", "T2", "T3", "T4", "T5", "T6"]
+## All of them but the cheer belong to one turn, a child's first. Once a
+## stone is picked the child is past them, so they are marked together: a
+## child quicker than her lines never gets one on a later turn (Terrence
+## 2026-12-21 and 2026-12-27: the tutorial came late).
+const TURN_STEPS := ["T1", "T2", "T3", "T4", "T5"]
 ## Steps that wait for the child (a hint shows until they are done); the
 ## other T lines are said once at their moment.
 const HINTED := ["T2", "T3", "T4", "T5", "T9", "T10", "T12", "T13", "T16",

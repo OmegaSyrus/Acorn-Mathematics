@@ -10,6 +10,7 @@ extends Node2D
 
 signal done(won: bool)
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const Fight := preload("res://logic/fight/fight.gd")
 const ContentPack := preload("res://game/content_pack.gd")
 const WeaponArt := preload("res://game/ui/weapon_art.gd")
@@ -142,7 +143,7 @@ var persist := true
 var bucket: GemBucket
 var debug_on := false:
 	set(value):
-		debug_on = OS.is_debug_build() and value
+		debug_on = BuildInfo.test_tools() and value
 
 var dice: Array = []
 var fact_tray: FactTray
@@ -1118,7 +1119,7 @@ func _process(delta: float) -> void:
 		a.play("low", _t, true)
 	elif a != null and a.kind == "low" and not _is_low():
 		a.stop()
-	if OS.is_debug_build() and Input.is_action_just_pressed("debug"):
+	if BuildInfo.test_tools() and Input.is_action_just_pressed("debug"):
 		debug_on = not debug_on
 	if Input.is_action_just_pressed("repeat"):
 		tutor.replay()
@@ -1150,7 +1151,11 @@ func _open_voice() -> void:
 		tutor.event(cues[0])
 		if cues.size() > 1:
 			tutor.opening_lesson(cues[1], func() -> bool: return _swing <= 1 and fight.exchange_count == 0)
-	var step: String = WEAPON_STEPS.get(weapon, "T13" if is_duel else "T9")
+	var miniboss := is_duel and not is_boss
+	var step: String = WEAPON_STEPS.get(weapon, "T13" if miniboss else "T9")
+	if miniboss and step != "T13":
+		# met with another weapon: "a big monster!" is for the first one only
+		Ellwynn.mark_taught("T13", save)
 	# The first shield lesson already introduces the monster.
 	if not tutor.begin(step, _shields_rect, "sweep_down") and not is_duel and not is_boss:
 		tutor.event("F1")
