@@ -82,6 +82,11 @@ func reveal() -> void:
 	queue_redraw()
 
 
+## The controller's target (game/pad_cursor.gd): the groups under the sum.
+func pad_targets() -> Array:
+	return [HINT] if ready_to_count and not answered else []
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not ready_to_count or answered or not Pointer.is_press(event):
 		return

@@ -61,6 +61,9 @@ def kind_of(rel, w, h):
     # meant to fly apart from the burst, so they are not dust.
     if os.path.dirname(rel) in ("art/fx/impact", "art/fx/cast", "art/fx/hero", "art/fx/heart"):
         return "vfx"
+    # world-frame middles: full opaque tiles under the nine-slice frame
+    if os.path.dirname(rel) == "art/ui/frames" and os.path.basename(rel).startswith("fill-"):
+        return "texture"
     words = os.path.splitext(os.path.basename(rel))[0].replace("_", "-").split("-")
     if ("bg" in words or "backdrop" in words or "strip" in words or "room" in words
             or (w, h) in ((480, 270), (320, 180), (960, 540))

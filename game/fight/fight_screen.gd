@@ -252,6 +252,7 @@ func _ready() -> void:
 	ContentPack.commit()
 	ContentPack.updates.changed.connect(_refresh_content)
 	add_to_group("combat_screen")
+	add_to_group(&"pad_repeat")
 	z_index = 5
 	for i in MAX_DICE:
 		var d := DieView.new()

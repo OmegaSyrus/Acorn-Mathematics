@@ -1415,7 +1415,7 @@
   "size": "432x432"
  },
  "art/icon/icon-foreground.png": {
-  "colours": 132891,
+  "colours": 136861,
   "dust": 0,
   "hard": [],
   "kind": "branding",
@@ -1426,18 +1426,18 @@
   "size": "432x432"
  },
  "art/icon/icon-monochrome.png": {
-  "colours": 8,
+  "colours": 1,
   "dust": 0,
   "hard": [],
   "kind": "branding",
-  "near": 8,
+  "near": 0,
   "opaque_bg": false,
-  "partial": 18899,
+  "partial": 1532,
   "scale": 1,
   "size": "432x432"
  },
  "art/icon/icon.png": {
-  "colours": 169651,
+  "colours": 174617,
   "dust": 0,
   "hard": [],
   "kind": "branding",
@@ -1448,7 +1448,7 @@
   "size": "512x512"
  },
  "art/icon/splash.png": {
-  "colours": 39935,
+  "colours": 44429,
   "dust": 0,
   "hard": [],
   "kind": "branding",

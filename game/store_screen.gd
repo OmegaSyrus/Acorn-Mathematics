@@ -93,6 +93,11 @@ func setup(profile: Dictionary) -> void:
 	save = profile
 
 
+## What a controller's B taps (game/pad_cursor.gd).
+func pad_back_rect() -> Rect2:
+	return BACK_RECT
+
+
 func _ready() -> void:
 	add_child(CozyScene.make(0.42))  # the cozy oak den behind the screen
 	cat = Store.catalog()
@@ -122,6 +127,12 @@ func _voice(cue: String) -> void:
 	var ell := EllwynnRef.here(self)
 	if ell != null:
 		ell.cue_play(cue)
+
+
+## What a controller's L1 and R1 tap: the tab before or after this one.
+func pad_shoulder(step: int) -> Rect2:
+	var tabs: Array = TAB_RECTS.keys()
+	return TAB_RECTS[tabs[posmod(tabs.find(tab) + step, tabs.size())]]
 
 
 func _loop() -> void:

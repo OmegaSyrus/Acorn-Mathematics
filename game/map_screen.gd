@@ -24,8 +24,11 @@ signal book
 ## it (game/modes_flow.gd). Bounce left the menu 2026-12-08 (Terrence: "it
 ## doesn't work").
 signal arena
+## Quit (PC builds only): main.gd saves and closes the game.
+signal quit_game
 signal _answered(yes: bool)
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const FramePicker := preload("res://game/ui/frame_rate_picker.gd")
@@ -67,6 +70,13 @@ const EllwynnRef := preload("res://game/ellwynn.gd")
 const RESET_RECT := Rect2(712, 20, 112, 52)
 ## Debug (Terrence 2026-11-08): the same small grey button, left of Reset.
 const DEBUG_RECT := Rect2(588, 20, 112, 52)
+## Quit (PC builds: Windows, Linux, tester1, Steam Deck), the same small
+## button in red, right of Reset. A tablet app is closed by the system
+## instead. A Deck's 16:10 screen shows x 48 to 912, so on a PC the row moves
+## left: the player's build (no Debug) fits it in the tablet's two places, a
+## debug build in three narrower ones.
+const PC_CORNER := [DEBUG_RECT, RESET_RECT]
+const PC_DEBUG_CORNER := [Rect2(576, 20, 96, 52), Rect2(680, 20, 96, 52), Rect2(784, 20, 96, 52)]
 ## Grown-ups (Terrence 2026-11-17: the held grey padlock button looked
 ## blocked): a blue button, left of Debug, opened by a plain tap. The
 ## parent PIN keeps children out (main.gd: the PIN, or making one first).
@@ -87,6 +97,7 @@ const HOLD_S := 3.0
 const TITLE_EDGE := Color(0.2, 0.1, 0.05)
 
 var can_reset := false
+var full_game := true
 var save: Dictionary
 var area_id := "lava_1"
 var grades: Dictionary
@@ -110,7 +121,47 @@ func setup(profile: Dictionary, grade_table: Dictionary, area: String) -> void:
 	Look.apply(save)  # the store's hero and dice, for the screens to come
 
 
+## The controller's targets (game/pad_cursor.gd). The choice widget lists the
+## buttons; the reset question and the open Level list take over from them.
+func pad_targets() -> Array:
+	if asking:
+		return [NO_RECT, YES_RECT]
+	if list_open:
+		return range(available.size()).map(_row_rect)
+	return []
+
+
+func pad_modal() -> bool:
+	return asking or list_open
+
+
+func pad_focus() -> Rect2:
+	return NO_RECT if asking else _row_rect(maxi(available.find(grade_id), 0))
+
+
+## B: No in the question, or a tap beside the open Level list, which shuts it.
+func pad_back_rect() -> Rect2:
+	if asking:
+		return NO_RECT
+	return Rect2(470, 270, 20, 20) if list_open else Rect2()
+
+
+static func debug_rect() -> Rect2:
+	return PC_DEBUG_CORNER[0] if OS.has_feature("pc") else DEBUG_RECT
+
+
+static func reset_rect() -> Rect2:
+	if not OS.has_feature("pc"):
+		return RESET_RECT
+	return PC_DEBUG_CORNER[1] if OS.is_debug_build() else PC_CORNER[0]
+
+
+static func quit_rect() -> Rect2:
+	return PC_DEBUG_CORNER[2] if OS.is_debug_build() else PC_CORNER[1]
+
+
 func _ready() -> void:
+	add_to_group(&"pad_modal")
 	add_child(MenuScene.new())
 	for gid in grades:
 		if grades[gid]["available"]:
@@ -124,10 +175,12 @@ func _ready() -> void:
 	var first := 0
 	buttons.append({"rect": SHOP_RECT, "label": "Shop", "shop": true, "resume": false})
 	if can_reset:
-		buttons.append({"rect": RESET_RECT, "label": "Reset", "reset": true, "resume": false})
+		buttons.append({"rect": reset_rect(), "label": "Reset", "reset": true, "resume": false})
 	if OS.is_debug_build():
-		buttons.append({"rect": DEBUG_RECT, "label": "Debug", "debug": true, "resume": false})
+		buttons.append({"rect": debug_rect(), "label": "Debug", "debug": true, "resume": false})
 	buttons.append({"rect": GATE_RECT, "label": "Grown-ups", "gate": true, "resume": false})
+	if OS.has_feature("pc"):
+		buttons.append({"rect": quit_rect(), "label": "Quit", "quit": true, "resume": false})
 	buttons.append({"rect": BOOK_RECT, "label": "Scrapbook", "book": true, "resume": false})
 	buttons.append({"rect": ARENA_RECT, "label": "Arena", "mode": Modes.ARENA, "resume": false})
 	if not player.is_empty():
@@ -161,6 +214,9 @@ func _ready() -> void:
 		if buttons[i].get("debug", false):
 			debug.emit()
 			return
+		if buttons[i].get("quit", false):
+			quit_game.emit()
+			return
 		if buttons[i].get("gate", false):
 			grown_ups.emit()
 			return
@@ -183,7 +239,8 @@ func _ready() -> void:
 				ell.cue_play("M7")
 			first = i
 			continue
-		save["difficulty"] = grade_id
+		if full_game:
+			save["difficulty"] = grade_id
 		start.emit(grade_id, false)
 		return
 
@@ -191,7 +248,7 @@ func _ready() -> void:
 ## A mode button tapped: an open one loses its "New!" and opens (true);
 ## a locked one gives a soft "no" beep and the menu stays (false).
 func _tap_mode(mode: String) -> bool:
-	if not Modes.is_open(save, mode):
+	if not full_game or not Modes.is_open(save, mode):
 		Beeper.tone(220.0, 0.18, -14.0)
 		return false
 	Modes.mark_seen(save, mode)
@@ -291,8 +348,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	# the backdrop is the MenuScene child; the title gets a dark edge to read on the sky
-	draw_string_outline(font, Vector2(120, 140), "Acorn Math", HORIZONTAL_ALIGNMENT_CENTER, 720, 52, 12, TITLE_EDGE)
-	draw_string(font, Vector2(120, 140), "Acorn Math", HORIZONTAL_ALIGNMENT_CENTER, 720, 52, Color(1.0, 0.6, 0.25))
+	draw_string_outline(font, Vector2(120, 140), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, 12, TITLE_EDGE)
+	draw_string(font, Vector2(120, 140), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, Color(1.0, 0.6, 0.25))
 	for b in buttons:
 		var r: Rect2 = b["rect"]
 		if b.get("rate", false):
@@ -319,6 +376,11 @@ func _draw() -> void:
 			continue
 		if b.has("mode"):
 			_draw_mode(font, r, String(b["mode"]), String(b["label"]))
+			continue
+		if b.get("quit", false):
+			RoundBox.button(self, r, Color(0.62, 0.2, 0.16), 14.0)
+			draw_string(font, r.position + Vector2(0, 35), "Quit", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24,
+					Color(0.96, 0.94, 0.9))
 			continue
 		if b.get("reset", false):
 			RoundBox.button(self, r, Color(0.3, 0.27, 0.26), 14.0)
@@ -406,7 +468,7 @@ func _draw_level_list(font: Font) -> void:
 ## tapped), grey with a padlock when locked.
 func _draw_mode(font: Font, r: Rect2, mode: String, label: String) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
-	if not Modes.is_open(save, mode):
+	if not full_game or not Modes.is_open(save, mode):
 		RoundBox.button(self, r, Color(0.3, 0.27, 0.26, 0.92), 14.0)
 		draw_string(font, r.position + Vector2(40, 39), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 42, 24,
 				Color(0.7, 0.66, 0.62))

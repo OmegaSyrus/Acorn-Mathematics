@@ -17,3 +17,13 @@ Slice margins and the overhang live in `game/ui/world_frame.gd`.
 The first Bog take (8758d4ac-73dd-4ce7-8013-672f5a426cf6, seed 7103) filled the
 canvas with a 25-35 px border, too thick for a 34 px name box; it was redone
 smaller. Stills: `tools/stills/frame_stills.tscn`.
+
+## Textured middles (2026-12-23)
+
+Terrence: the "Bash again!" box was "still flat". Each frame's flat middle
+is now see-through (flood-filled from the centre) and `fill-<world>.png`
+is tiled under it at 2:1, inside the frame's `hole` in
+`game/ui/world_frame.gd`. Fills are PixelLab pixflux 128x128 textures
+(seeds 7201 lava, 7202 crystal, 7213 bog, 7204 mushroom, 7215 space),
+blended toward the old panel colour so text still reads, then mirror-tiled
+to 256x256 so they repeat without seams.
