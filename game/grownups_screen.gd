@@ -76,6 +76,11 @@ func state_of(i: int) -> String:
 	return "Locked"
 
 
+## What a controller's B taps (game/pad_cursor.gd).
+func pad_back_rect() -> Rect2:
+	return BACK_RECT
+
+
 func _ready() -> void:
 	if child_picture != "":
 		Look.hero_texture_half(child_picture)  # loaded before _draw

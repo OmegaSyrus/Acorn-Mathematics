@@ -281,6 +281,8 @@ func _refresh_content() -> void:
 
 
 func _ready() -> void:
+	add_to_group(&"pad_focus")
+	add_to_group(&"pad_repeat")
 	ContentPack.commit()
 	for f in ["marker-treasure", "marker-enemy", "tile-wall-basalt", "chest-closed", "chest-open"]:
 		tex[f] = load(ART + f + ".png")
@@ -1200,6 +1202,29 @@ func _process(delta: float) -> void:
 	back.queue_redraw()
 	world.queue_redraw()
 	hud.queue_redraw()
+
+
+## The controller cursor (game/pad_cursor.gd): the Roll box is a target, and
+## the hand jumps to it when a roll is wanted.
+func pad_targets() -> Array:
+	return [TRAY] if tray_waiting and _combat == null else []
+
+
+func pad_focus() -> Rect2:
+	return TRAY if tray_waiting and _combat == null else Rect2()
+
+
+## The d-pad asked for a stone past the screen's edge: scrolls it to the
+## middle, as a drag would. Returns how far the stones moved on screen.
+func pad_reveal(r: Rect2) -> Vector2:
+	if _combat != null or not offering or not _can_drag():
+		return Vector2.ZERO
+	var was := cam_x
+	drag_off = clampf(drag_off + (r.get_center().x - 480.0) / zoom, _drag_min(), _drag_max())
+	cam_x = _cam_target()
+	dragged = true
+	choice.rects = _stone_rects()
+	return Vector2((was - cam_x) * zoom, 0)
 
 
 func _unhandled_input(event: InputEvent) -> void:

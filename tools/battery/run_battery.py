@@ -38,7 +38,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "tools", "battery", "out")
 GODOT = os.environ.get("GODOT", "godot")
-APP_DIR = "Acorn Mathematics (graybox)"
+APP_DIR = "acorn-math"
 
 CHECK_SCENES = [
     "tests/fight/weapon_smoke.tscn",
@@ -46,6 +46,7 @@ CHECK_SCENES = [
     "tools/book_check/book_check.tscn",
     "tools/boss_flow_check/boss_flow_check.tscn",
     "tools/debug_check/debug_check.tscn",
+    "tools/deck_check/deck_check.tscn",
     "tools/dice_check/dice_check.tscn",
     "tools/energy_check/energy_check.tscn",
     "tools/first_turn_check/first_turn_check.tscn",
@@ -53,6 +54,7 @@ CHECK_SCENES = [
     "tools/level_resume_check/level_resume_check.tscn",
     "tools/menu_check/leave_confirm_check.tscn",
     "tools/menu_check/menu_level_check.tscn",
+    "tools/pad_check/pad_check.tscn",
     "tools/profile_touch/profile_touch.tscn",
     "tools/reward_check/reward_check.tscn",
     "tools/touch_check/touch_check.tscn",
@@ -61,7 +63,7 @@ CHECK_SCENES = [
     "tools/voice_check/pip_probe.tscn",
 ]
 # scenes that make their own first-run state (no seeded child)
-FRESH_SCENES = {"tools/profile_touch/profile_touch.tscn", "tools/first_turn_check/first_turn_check.tscn"}
+FRESH_SCENES = {"tools/pad_check/pad_check.tscn", "tools/deck_check/deck_check.tscn", "tools/profile_touch/profile_touch.tscn", "tools/first_turn_check/first_turn_check.tscn"}
 
 # printed by the engine in a cloud container with no sound card, GPU or speech
 # voice ("synth"), or at exit by every Godot run; not bugs in the game
@@ -83,7 +85,8 @@ ROSTER = {
 def job_dir(name, seed_child):
     d = os.path.join(OUT, "data", name)
     shutil.rmtree(d, ignore_errors=True)
-    app = os.path.join(d, "Godot" if os.name == "nt" else "godot", "app_userdata", APP_DIR)
+    # project.godot: on a PC user:// is <data home>/acorn-math (custom user dir)
+    app = os.path.join(d, APP_DIR)
     os.makedirs(app, exist_ok=True)
     if seed_child:
         with open(os.path.join(app, "profiles.json"), "w") as fh:
@@ -152,6 +155,9 @@ def plan(suites, levels, modes):
     if "unit" in suites:
         jobs.append(("unit-godot", godot_cmd("tests/run_tests.gd", script=True), 1800, {"FUZZ_COUNT": "20000"}, True))
         jobs.append(("unit-python-ref", [sys.executable, "-I", "tools/ref/test_ref.py"], 600, None, True))
+        if os.name != "nt":
+            jobs.append(("unit-deck-installer", [sys.executable, "-I", "tools/desktop/steam-deck/test_install.py"],
+                         120, None, True))
         jobs.append(("unit-contract", [sys.executable, "-I", "tools/contract/check.py"], 600, None, True))
     if "art" in suites:
         jobs.append(("art", [sys.executable, "-I", "tools/battery/art_check.py", "--report",
@@ -161,10 +167,14 @@ def plan(suites, levels, modes):
                                            "--production"], 120, None, False))
         for sc in CHECK_SCENES:
             name = "check-" + os.path.splitext(os.path.basename(sc))[0]
-            args = ["--mobile-pacing"] if name == "check-energy_check" else []
+            args = ["--mobile-pacing"] if name in ("check-energy_check", "check-deck_check") else []
             # Keep real-time call timing independent of Xvfb rendering and shader startup.
             window = name != "check-entrance_probe"
             jobs.append((name, godot_cmd("res://" + sc, args, window=window), 900, None, sc not in FRESH_SCENES))
+        if shutil.which("xdotool") and shutil.which("xvfb-run"):
+            # real clicks, the way Steam sends a finger on a Deck
+            jobs.append(("check-deck_touch", godot_cmd("res://tools/deck_check/deck_check.tscn",
+                         ["--part=touch"], window=True), 900, None, False))
     if "play" in suites:
         for lv in levels:
             for m in modes:

@@ -32,7 +32,7 @@ func _ready() -> void:
 		for st in ["", "boss"]:
 			m = main.screen
 			_check(m.get_script().resource_path.ends_with("map_screen.gd"), "main menu showing")
-			await _tap(m, m.DEBUG_RECT.get_center())
+			await _tap(m, m.debug_rect().get_center())
 			await _frames(20)
 			var d: Node2D = main.screen
 			_check(d.get_script().resource_path.ends_with("debug_screen.gd"), "Debug opened the debug screen")
