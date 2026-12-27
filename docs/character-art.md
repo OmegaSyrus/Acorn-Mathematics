@@ -88,6 +88,32 @@ Every hero with every weapon has an attack and a hit clip, 8 frames each, in
   else appears", which gave far fewer bursts over the hero than "a heavy blow
   lands on the chest".
 
+### The bow shot, from PixelLab key poses (2026-12-27)
+
+Terrence: "some of our bow animations are a bit weak". The 12-22 shot cut every
+pose out of PixelLab's first eight bow frames, so the body never moved and the
+bow hardly bent. `tools/art/bow_keys.py` replaces it for every hero in
+`tools/art/bow_keys.json`:
+
+- `bow_keys.py key HERO nock|full|pull|loose` asks edit-images-v2 for one real
+  pose made from the ready frame (pull is made from full): the hand at the
+  string, the half draw, the full draw with the bow bent hard, and the release
+  with the back hand flung open. Kept in `tools/art/bow_keys/HERO/`.
+- `bow_keys.py hit HERO` animates the hit reaction again from the ready frame
+  with the bow kept upright (the first takes let it fall flat into a stick).
+- `bow_keys.py build [HERO ...] [--sheet DIR]` lines each key up on the ready
+  frame by the feet, puts it on the hero's colours, draws the arrow at "hand"
+  (and the string, unless PixelLab's own is kept with `"string": false`), takes
+  PixelLab's broken strings off the release and hit frames and draws whole ones,
+  and writes 9 attack frames + 8 hit frames. The grid can grow up and left for
+  the raised bow; `ready_anchor` in hero_swings.json keeps the old anchor so a
+  rebuild gives the same result.
+- `"hit_wide": true` also clears white flashes PixelLab drew along the bow.
+- Cost: about 25 generations a key and 48 a hit clip, ~150 a hero.
+
+Do not run `bow_draw.py` for a hero listed in bow_keys.json: it would put the
+old shot back.
+
 ### The bow shot (2026-12-22)
 
 Terrence: "fix the bow draw frames so the character draws the bow then

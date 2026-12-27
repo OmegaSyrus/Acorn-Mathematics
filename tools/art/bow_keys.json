@@ -1,0 +1,747 @@
+{
+ "fox": {
+  "size": 166,
+  "nock": {
+   "hand": [
+    104,
+    100
+   ],
+   "fist": [
+    97,
+    100,
+    6
+   ]
+  },
+  "pull": {
+   "hand": [
+    73,
+    98
+   ],
+   "fist": [
+    68,
+    98,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    64,
+    98
+   ],
+   "fist": [
+    59,
+    98,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "badger": {
+  "size": 162,
+  "nock": {
+   "hand": [
+    107,
+    61
+   ],
+   "fist": [
+    102,
+    61,
+    5
+   ]
+  },
+  "pull": {
+   "hand": [
+    65,
+    60
+   ],
+   "fist": [
+    60,
+    60,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    57,
+    61
+   ],
+   "fist": [
+    52,
+    61,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "bear": {
+  "size": 158,
+  "nock": {
+   "hand": [
+    65,
+    95
+   ],
+   "fist": [
+    60,
+    95,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    58,
+    90
+   ],
+   "fist": [
+    53,
+    90,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    51,
+    88
+   ],
+   "fist": [
+    46,
+    88,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "bunny": {
+  "size": 141,
+  "nock": {
+   "hand": [
+    70,
+    63
+   ],
+   "fist": [
+    74,
+    63,
+    4
+   ]
+  },
+  "pull": {
+   "hand": [
+    46,
+    63
+   ],
+   "fist": [
+    41,
+    63,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    39,
+    64
+   ],
+   "fist": [
+    34,
+    64,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "eagle": {
+  "size": 162,
+  "nock": {
+   "hand": [
+    66,
+    75
+   ],
+   "fist": [
+    61,
+    75,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    64,
+    69
+   ],
+   "fist": [
+    59,
+    69,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    54,
+    68
+   ],
+   "fist": [
+    49,
+    68,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "elf_mage": {
+  "size": 154,
+  "nock": {
+   "hand": [
+    35,
+    51
+   ],
+   "fist": [
+    30,
+    51,
+    5
+   ]
+  },
+  "pull": {
+   "hand": [
+    56,
+    52
+   ],
+   "fist": [
+    51,
+    52,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    53,
+    51
+   ],
+   "fist": [
+    48,
+    51,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "fawn": {
+  "size": 145,
+  "nock": {
+   "hand": [
+    61,
+    85
+   ],
+   "fist": [
+    56,
+    85,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    52,
+    85
+   ],
+   "fist": [
+    47,
+    85,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    48,
+    84
+   ],
+   "fist": [
+    43,
+    84,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "frog": {
+  "size": 148,
+  "nock": {
+   "hand": [
+    69,
+    62
+   ],
+   "fist": [
+    64,
+    62,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    61,
+    60
+   ],
+   "fist": [
+    56,
+    60,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    48,
+    56
+   ],
+   "fist": [
+    43,
+    56,
+    5
+   ],
+   "string": false
+  },
+  "loose": {}
+ },
+ "gryphon": {
+  "size": 174,
+  "nock": {
+   "hand": [
+    78,
+    99
+   ],
+   "fist": [
+    73,
+    99,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    60,
+    98
+   ],
+   "fist": [
+    55,
+    98,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    42,
+    97
+   ],
+   "fist": [
+    37,
+    97,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  },
+  "hit_wide": true
+ },
+ "hedgehog": {
+  "size": 136,
+  "nock": {
+   "hand": [
+    58,
+    64
+   ],
+   "fist": [
+    53,
+    64,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    46,
+    63
+   ],
+   "fist": [
+    41,
+    63,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    45,
+    56
+   ],
+   "fist": [
+    40,
+    56,
+    5
+   ],
+   "string": false
+  },
+  "loose": {}
+ },
+ "mole": {
+  "size": 154,
+  "nock": {
+   "hand": [
+    70,
+    52
+   ],
+   "fist": [
+    64,
+    52,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    56,
+    49
+   ],
+   "fist": [
+    51,
+    49,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    45,
+    47
+   ],
+   "fist": [
+    40,
+    47,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "mouse": {
+  "size": 156,
+  "nock": {
+   "hand": [
+    57,
+    103
+   ],
+   "fist": [
+    52,
+    103,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    48,
+    102
+   ],
+   "fist": [
+    43,
+    102,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    46,
+    101
+   ],
+   "fist": [
+    41,
+    101,
+    5
+   ],
+   "string": false
+  },
+  "loose": {}
+ },
+ "otter": {
+  "size": 146,
+  "nock": {
+   "hand": [
+    63,
+    47
+   ],
+   "fist": [
+    58,
+    47,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    52,
+    46
+   ],
+   "fist": [
+    47,
+    46,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    51,
+    47
+   ],
+   "fist": [
+    46,
+    47,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "owl": {
+  "size": 146,
+  "nock": {
+   "hand": [
+    48,
+    92
+   ],
+   "string": false,
+   "fist": [
+    43,
+    92,
+    5
+   ]
+  },
+  "pull": {
+   "hand": [
+    51,
+    86
+   ],
+   "fist": [
+    46,
+    86,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    42,
+    87
+   ],
+   "fist": [
+    37,
+    87,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "robodragon": {
+  "size": 166,
+  "nock": {
+   "hand": [
+    66,
+    62
+   ],
+   "string": false,
+   "fist": [
+    61,
+    62,
+    5
+   ]
+  },
+  "pull": {
+   "hand": [
+    70,
+    60
+   ],
+   "fist": [
+    65,
+    60,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    62,
+    60
+   ],
+   "fist": [
+    57,
+    60,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "slime_knight": {
+  "size": 135,
+  "nock": {
+   "hand": [
+    62,
+    56
+   ],
+   "fist": [
+    57,
+    56,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    46,
+    53
+   ],
+   "fist": [
+    41,
+    53,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    37,
+    52
+   ],
+   "fist": [
+    32,
+    52,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  },
+  "hit_wide": true
+ },
+ "turtle": {
+  "size": 168,
+  "nock": {
+   "hand": [
+    86,
+    87
+   ],
+   "fist": [
+    81,
+    87,
+    5
+   ],
+   "string": false
+  },
+  "pull": {
+   "hand": [
+    70,
+    84
+   ],
+   "fist": [
+    65,
+    84,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    63,
+    82
+   ],
+   "fist": [
+    58,
+    82,
+    5
+   ],
+   "string": false
+  },
+  "loose": {
+   "string": false
+  }
+ },
+ "viking": {
+  "size": 140,
+  "nock": {
+   "hand": [
+    80,
+    52
+   ],
+   "fist": [
+    76,
+    52,
+    5
+   ]
+  },
+  "pull": {
+   "hand": [
+    54,
+    53
+   ],
+   "fist": [
+    49,
+    53,
+    5
+   ],
+   "string": false
+  },
+  "full": {
+   "hand": [
+    50,
+    51
+   ],
+   "fist": [
+    45,
+    51,
+    5
+   ],
+   "string": false
+  },
+  "loose": {}
+ }
+}
