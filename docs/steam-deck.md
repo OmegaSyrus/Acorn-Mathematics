@@ -5,9 +5,11 @@ Deck's buttons, on its touch screen, or both, at 1280x800. The controller
 itself is described in [desktop.md](desktop.md); this page is what is special
 to the Deck.
 
-**Not yet run on a real Deck.** Everything below was tested on a PC Linux at
-1280x800 with a made-up gamepad, real X clicks and a made-up Steam. See
-"Still to try on a real Deck".
+Installed and played on a real Deck on 2026-12-27 (Steam Deck OLED, SteamOS
+3.9.8, Game Mode): the installer added the Steam shortcut and its pictures,
+the game found the built-in controller and drew with OpenGL 3, and Lava Caves
+was played to the first miniboss. The rest of the checks below ran on a PC
+Linux at 1280x800 with a made-up gamepad, real X clicks and a made-up Steam.
 
 ## Installing (Desktop Mode, once)
 
@@ -79,4 +81,9 @@ python3 -I tools/desktop/steam-deck/test_install.py
 
 `deck_check` (in the battery) makes a player, visits every screen and beats
 Lava Caves with a gamepad only; with `--part=touch` it does it with X clicks.
-`tools/desktop/build_desktop.sh` makes `build/acorn-math-steam-deck.tar.gz`.
+`tools/desktop/build_desktop.sh` makes `build/acorn-math-steam-deck.tar.gz`,
+a test build: the finished game with the Debug menu kept on (Debug on the main
+menu, the View button in a crossing or a fight). `--store` makes it without,
+for selling. The switch is the `test_tools` feature of the "Steam Deck test"
+export preset (`BuildInfo.test_tools()`); the tablet, Linux and Windows
+presets don't have it.

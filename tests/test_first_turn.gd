@@ -26,6 +26,14 @@ func _mark(save: Dictionary, id: String) -> void:
 	save["taught"][id] = true
 
 
+## The tutorial is one turn long (Terrence 2026-12-27): every step the first
+## turn can show is closed with it, so none is left for a later turn.
+func test_first_turn_steps_close_together() -> bool:
+	for id in FirstTurn.FIRST_TURN:
+		eq(FirstTurn.TURN_STEPS.has(id), id != "T6", "%s closes with the first turn" % id)
+	return true
+
+
 func test_cue_ids_are_on_the_sheet() -> bool:
 	var cues := _cues()
 	for id in FirstTurn.FIRST_TURN + FirstTurn.HINTED:

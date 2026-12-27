@@ -80,10 +80,19 @@ func opening_lesson(id: String, valid: Callable) -> void:
 
 ## A once-per-child line (T, N cues) with no hint: said once when she is
 ## free (Ellwynn.teach marks it), or kept for next time if it never fits.
-func teach(id: String, valid := Callable()) -> void:
+## only_now: this moment does not come back (the first roll, the first dot),
+## so a line that misses it is marked taught instead of turning up later.
+func teach(id: String, valid := Callable(), only_now := false) -> void:
 	if Ellwynn.was_taught(id, save):
 		return
-	_add("teach", id, valid)
+	_add("teach", id, valid, only_now)
+
+
+## The child is past these steps, said or not: none of them comes back.
+func close(ids: Array) -> void:
+	for id in ids:
+		finish(id)
+	Ellwynn.mark_all_taught(ids, save)
 
 
 ## True when this child has had that taught line.
@@ -107,8 +116,14 @@ func replay() -> void:
 		Ellwynn.replay_prompt()
 
 
-func _add(kind: String, id: String, valid: Callable) -> void:
-	_queue.append({"kind": kind, "id": id, "valid": valid, "waited": 0.0})
+func _add(kind: String, id: String, valid: Callable, only_now := false) -> void:
+	_queue.append({"kind": kind, "id": id, "valid": valid, "waited": 0.0, "only_now": only_now})
+
+
+## A line left out: gone for good when its moment does not come back.
+func _missed(q: Dictionary) -> void:
+	if q["only_now"]:
+		Ellwynn.mark_taught(String(q["id"]), save)
 
 
 func _run_queue(delta: float) -> void:
@@ -116,7 +131,7 @@ func _run_queue(delta: float) -> void:
 		var q: Dictionary = _queue[0]
 		var valid: Callable = q["valid"]
 		if valid.is_valid() and not bool(valid.call()):
-			_queue.pop_front()
+			_missed(_queue.pop_front())
 			continue
 		q["waited"] = float(q["waited"]) + delta
 		var what := VoiceTurns.decide(String(q["kind"]), float(q["waited"]), Time.get_ticks_msec(),
@@ -128,6 +143,7 @@ func _run_queue(delta: float) -> void:
 		if what == "skip":
 			if q["kind"] == "prompt":
 				Ellwynn.remember_prompt(id)
+			_missed(q)
 			continue
 		match String(q["kind"]):
 			"prompt":

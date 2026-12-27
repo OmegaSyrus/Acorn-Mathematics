@@ -4,10 +4,14 @@
 #       tester1 (start file acorn-math, maxx-app.json, cover.png)
 #   build/acorn-math-windows-x86_64.zip   AcornMath.exe (game data inside)
 #   build/acorn-math-steam-deck.tar.gz    the Linux game with an installer
-#       for SteamOS (docs/steam-deck.md)
+#       for SteamOS (docs/steam-deck.md). It is a test build: the same
+#       release game with the Debug menu on (the "test_tools" feature,
+#       logic/core/build_info.gd). --store makes it without, for selling.
 # Needs Godot 4.7.2 with the linux_release.x86_64 and
 # windows_release_x86_64.exe export templates.
 set -e
+STORE=""
+[ "$1" = "--store" ] && STORE=1
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
 rm -rf build/linux build/windows build/steam-deck
@@ -21,7 +25,13 @@ tar -C build/linux -czf build/acorn-math-linux-x86_64.tar.gz acorn-math
 # Steam Deck: the same game, with Steam's pictures instead of MAXX's files
 DECK=build/steam-deck/acorn-math-steam-deck
 mkdir -p "$DECK/game"
-cp build/linux/acorn-math/acorn-math build/linux/acorn-math/acorn-math.x86_64 build/linux/acorn-math/*.pck "$DECK/game/"
+if [ -n "$STORE" ]; then
+	cp build/linux/acorn-math/acorn-math.x86_64 build/linux/acorn-math/*.pck "$DECK/game/"
+else
+	"$GODOT" --headless --path . --export-release "Steam Deck test" "$DECK/game/acorn-math.x86_64" </dev/null
+fi
+cp tools/desktop/acorn-math "$DECK/game/"
+chmod +x "$DECK/game/acorn-math" "$DECK/game/acorn-math.x86_64"
 cp tools/desktop/steam-deck/add_to_steam.py "$DECK/game/"
 mkdir "$DECK/game/steam-art"
 cp tools/desktop/steam-art/*.png "$DECK/game/steam-art/"

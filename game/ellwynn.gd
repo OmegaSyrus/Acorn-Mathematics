@@ -645,13 +645,19 @@ static func here(from: Node) -> Node:
 ## Marks a taught cue without saying it: the child did the step before she
 ## could say it (game/ui/tutor.gd), so it never comes back for them.
 func mark_taught(cue: String, save: Dictionary = {}) -> void:
+	mark_all_taught([cue], save)
+
+
+## The same for several cues, written once.
+func mark_all_taught(list: Array, save: Dictionary = {}) -> void:
 	var sv: Dictionary = save if not save.is_empty() else _save_ref
-	var id := resolve(cue)
-	if was_taught(id, sv):
+	var left := list.filter(func(cue): return not was_taught(cue, sv))
+	if left.is_empty():
 		return
 	if typeof(sv.get("taught")) != TYPE_DICTIONARY:
 		sv["taught"] = {}
-	sv["taught"][id] = true
+	for cue in left:
+		sv["taught"][resolve(cue)] = true
 	if sv.has("profile"):
 		SaveStoreRef.write(sv)
 

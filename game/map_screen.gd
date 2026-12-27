@@ -153,11 +153,11 @@ static func debug_rect() -> Rect2:
 static func reset_rect() -> Rect2:
 	if not OS.has_feature("pc"):
 		return RESET_RECT
-	return PC_DEBUG_CORNER[1] if OS.is_debug_build() else PC_CORNER[0]
+	return PC_DEBUG_CORNER[1] if BuildInfo.test_tools() else PC_CORNER[0]
 
 
 static func quit_rect() -> Rect2:
-	return PC_DEBUG_CORNER[2] if OS.is_debug_build() else PC_CORNER[1]
+	return PC_DEBUG_CORNER[2] if BuildInfo.test_tools() else PC_CORNER[1]
 
 
 func _ready() -> void:
@@ -176,7 +176,7 @@ func _ready() -> void:
 	buttons.append({"rect": SHOP_RECT, "label": "Shop", "shop": true, "resume": false})
 	if can_reset:
 		buttons.append({"rect": reset_rect(), "label": "Reset", "reset": true, "resume": false})
-	if OS.is_debug_build():
+	if BuildInfo.test_tools():
 		buttons.append({"rect": debug_rect(), "label": "Debug", "debug": true, "resume": false})
 	buttons.append({"rect": GATE_RECT, "label": "Grown-ups", "gate": true, "resume": false})
 	if OS.has_feature("pc"):

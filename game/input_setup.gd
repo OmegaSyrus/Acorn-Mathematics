@@ -5,6 +5,8 @@
 ## so they are not bound to pick or move here, or a press would count twice.
 extends RefCounted
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
+
 const DEADZONE := 0.5
 
 
@@ -12,7 +14,7 @@ static func register() -> void:
 	_action("pick", [], [KEY_SPACE, KEY_ENTER])
 	_action("back", [JOY_BUTTON_B], [KEY_ESCAPE, KEY_BACKSPACE])
 	_action("repeat", [JOY_BUTTON_Y], [KEY_R])
-	if OS.is_debug_build():
+	if BuildInfo.test_tools():
 		_action("debug", [JOY_BUTTON_BACK], [KEY_F1])
 	_action("fullscreen", [], [KEY_F11])
 	_action("move_left", [], [KEY_LEFT, KEY_A])

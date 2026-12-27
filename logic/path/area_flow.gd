@@ -10,6 +10,7 @@
 ## duel, the boss). Pure data, no nodes.
 extends RefCounted
 
+const BuildInfo := preload("res://logic/core/build_info.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const Content := preload("res://logic/core/content.gd")
 
@@ -76,7 +77,7 @@ static func enter(save: Dictionary, area: Dictionary, grade_id: int, stage: Stri
 static func world_unlocked(save: Dictionary, worlds: Array, i: int, level := 1) -> bool:
 	if i < 0 or i >= worlds.size():
 		return false
-	if (OS.is_debug_build() and bool(save.get("debug_unlock", false))):
+	if (BuildInfo.test_tools() and bool(save.get("debug_unlock", false))):
 		return true
 	if not level_open(save, worlds, level):
 		return false
@@ -155,7 +156,7 @@ static func level_beaten(save: Dictionary, worlds: Array, n: int) -> bool:
 static func level_open(save: Dictionary, worlds: Array, n: int) -> bool:
 	if n < 1 or n > Content.LEVEL_COUNT:
 		return false
-	if n == 1 or (OS.is_debug_build() and bool(save.get("debug_unlock", false))) or n <= grown_up_level(save):
+	if n == 1 or (BuildInfo.test_tools() and bool(save.get("debug_unlock", false))) or n <= grown_up_level(save):
 		return true
 	return worlds_beaten_count(save, worlds, n - 1) >= ZONES_TO_UNLOCK_NEXT or level_beaten(save, worlds, n - 1)
 
