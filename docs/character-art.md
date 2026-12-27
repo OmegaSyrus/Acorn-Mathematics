@@ -88,6 +88,32 @@ Every hero with every weapon has an attack and a hit clip, 8 frames each, in
   else appears", which gave far fewer bursts over the hero than "a heavy blow
   lands on the chest".
 
+### The bow shot, from PixelLab key poses (2026-12-27)
+
+Terrence: "some of our bow animations are a bit weak". The 12-22 shot cut every
+pose out of PixelLab's first eight bow frames, so the body never moved and the
+bow hardly bent. `tools/art/bow_keys.py` replaces it for every hero in
+`tools/art/bow_keys.json`:
+
+- `bow_keys.py key HERO nock|full|pull|loose` asks edit-images-v2 for one real
+  pose made from the ready frame (pull is made from full): the hand at the
+  string, the half draw, the full draw with the bow bent hard, and the release
+  with the back hand flung open. Kept in `tools/art/bow_keys/HERO/`.
+- `bow_keys.py hit HERO` animates the hit reaction again from the ready frame
+  with the bow kept upright (the first takes let it fall flat into a stick).
+- `bow_keys.py build [HERO ...] [--sheet DIR]` lines each key up on the ready
+  frame by the feet, puts it on the hero's colours, draws the arrow at "hand"
+  (and the string, unless PixelLab's own is kept with `"string": false`), takes
+  PixelLab's broken strings off the release and hit frames and draws whole ones,
+  and writes 9 attack frames + 8 hit frames. The grid can grow up and left for
+  the raised bow; `ready_anchor` in hero_swings.json keeps the old anchor so a
+  rebuild gives the same result.
+- `"hit_wide": true` also clears white flashes PixelLab drew along the bow.
+- Cost: about 25 generations a key and 48 a hit clip, ~150 a hero.
+
+Do not run `bow_draw.py` for a hero listed in bow_keys.json: it would put the
+old shot back.
+
 ### The bow shot (2026-12-22)
 
 Terrence: "fix the bow draw frames so the character draws the bow then
@@ -107,8 +133,15 @@ the arrow leaves at 0.9 s.
   touched a bow clip: they write the old eight attack frames. If the frames
   themselves changed, copy them to `bow_src` first and check the pose list.
 - The griffin has no free hand, so he pulls the string with his beak.
-- space_cat, lion, templar and phoenix have no clips yet and keep the
-  code-drawn pull.
+- space_cat, lion, templar and phoenix got their clips on 2026-12-27 and
+  have no pose list in `bow_draw.json` yet: their bow plays PixelLab's own
+  eight frames, held by an `order` and `release` written by hand in
+  `content/hero_swings.json` (the arrow leaves at 0.63 s).
+
+Gryphon and bunny keep the older shot (`bow_draw.py`): it looked better than
+the new one. The bunny's frames are then tidied with
+`python3 tools/art/edge_clean.py bunny bow`; run that again if anything
+rewrites them.
 
 ## Fight reaction clips (2026-12-21)
 
@@ -145,6 +178,36 @@ melee weapon lunges in on the clip's hit frame; a projectile (art in
 from the fighter's hand to the hero's shield (blocked: it glances off) or
 body. Each names an impact style drawn in code and its sounds (`audio/sfx`).
 Expressions are 32x32 PixelLab icons in `art/fx/emote/`.
+
+### PixelLab effect strips (2026-12-27)
+
+Terrence: "there are effects that are missing pixellations from pixellab ...
+the pulsing heart or the fire blast from the surtling". The impacts, cast
+flashes and heart effects that were drawn in code are now PixelLab VFX strips
+(`POST /v2/vfx`, the "lite" artist, 1 generation each up to 128 px):
+
+- `art/fx/impact/<weapon>.png`: one per enemy weapon in
+  `content/fighter_anims.json`, where the blow lands. `art/fx/cast/<weapon>.png`:
+  a flash at the hand for every thrown weapon (the Surtling's fire blast is
+  `cast/fireball` + `impact/fireball`). `art/fx/hero/block.png` on a block,
+  `art/fx/hero/<weapon>.png` where the hero's weapon lands, and
+  `art/fx/heart/pulse.png` (the low-health heartbeat behind each heart),
+  `break.png` (a lost heart from its crack on, at the heart's swollen size) and
+  `gain.png` (+1 heart).
+- Frames run left to right, 1:1, at the strip's own fps (12) stretched by the
+  fight's SLOW. `content/fight_fx.json` lists frames, size, fps and `center`
+  (the artist's anchor, where the effect sits on the hit point).
+- Make one: `python3 tools/art/pl_vfx.py RAW_DIR/<group> <name> "description"`
+  (say the canvas size, frame count, "plays once and ends empty", flat pixel
+  colours, no blur); change one for 1 generation with `--effect ID
+  --conversation-file F` from its `.result.json` and `.conversation.txt`.
+  Then `python3 tools/art/fx_strip.py RAW_DIR art/fx --sheet sheet.png`.
+  Raw results for the first set: project files `sum-dungeon/fight-fx-2026-12-27/`.
+- `game/fight/fight_fx.gd` picks, in order: a family pack's own frames for
+  that enemy (`ContentPack.effect`, pack v3), the PixelLab strip, then the old
+  code-drawn style, so a missing file never breaks a fight.
+- The art check counts no dust in these folders: their sparks fly apart on
+  purpose.
 
 ## Shop weapons and answer art (2026-12-21)
 

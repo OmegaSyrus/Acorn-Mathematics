@@ -195,14 +195,20 @@ or `{"active":{"id":"<opaque id>","pack":{...}}}` for a reviewed selection.
 This is a complete replacement. Discard on a scope change or failed check.
 The ID belongs only to this pairing, installation, child and game.
 
-Arithmetic accepts `v` 1 or 2, `game` equal to `acorn-math`, a short pack
+Arithmetic accepts `v` 1, 2 or 3, `game` equal to `acorn-math`, a short pack
 `name` and `sprites` naming one to eight distinct allowed slots. Each has
 `kind` and `target`. Image changes use `palette` (1–15 RGB hex colours) and
 `rows` (square, 8–64 lowercase hex indices, zero transparent). In v2 an
 enemy can independently change its image, `display_name` or `sounds`.
 Allowed cues are `appear`, `attack`, `hit` and `defeat`. Each uses canonical
 base64 of 16 kHz signed mono PCM16LE without a header, 50–2,000 ms each,
-eight seconds total. Playback uses quarter amplitude. The
+eight seconds total. Playback uses quarter amplitude. In v3 an enemy can
+also bring its own attack `effect`: `palette` (1–15 RGB hex colours) plus
+`shot` (1–4 square frames of 8–32 pixels, drawn facing right; only enemies
+that throw their attack use it) and/or `impact` (2–8 square frames of 16–64
+pixels, played at 12 fps where the attack lands). Each frame is a `rows` grid
+like a sprite, every frame of a part the same size; a part left out keeps
+the shipped PixelLab effect. The
 [decoder](../../game/content_pack.gd) contains the exact slot list and limits.
 The slot ID remains unchanged in game logic, saves and events.
 

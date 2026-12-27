@@ -9,10 +9,21 @@
 ## Weapons come from content/fighter_anims.json ("weapons"): a "melee"
 ## weapon lands where the fighter lunges; a "projectile" weapon flies from
 ## the fighter's hand to the hero's shield or body. Each names an impact
-## style (drawn here in code, in the weapon's colour) and its sounds.
+## style and its sounds.
+##
+## Impacts and cast flashes are PixelLab VFX strips (2026-12-27, Terrence:
+## "effects that are missing pixellations from pixellab"): art/fx/impact/
+## <weapon>.png, art/fx/cast/<weapon>.png, art/fx/hero/block.png, listed with
+## their frame counts in content/fight_fx.json (tools/art/fx_strip.py). A
+## weapon without a strip falls back to the impact style drawn here in code.
+## A family's approved pack can give an enemy its own shot and impact frames
+## (ContentPack.effect), which win over both.
 extends RefCounted
 
 const FighterAnim := preload("res://game/fight/fighter_anim.gd")
+const ContentPack := preload("res://game/content_pack.gd")
+const STRIPS_PATH := "res://content/fight_fx.json"
+static var _strips := {}
 
 const EMOTES := {
 	"anger": "res://art/fx/emote/anger.png",
@@ -50,9 +61,36 @@ func _init(slow_by := 1.0) -> void:
 	slow = slow_by
 
 
+## The fighter's weapon, with "id" (the weapon) and "who" (the fighter) added
+## so its strips and a family pack's frames can be found.
 static func weapon(id: String) -> Dictionary:
 	var w: String = str(FighterAnim.entry(id).get("weapon", ""))
-	return FighterAnim.data().get("weapons", {}).get(w, {})
+	var d: Dictionary = FighterAnim.data().get("weapons", {}).get(w, {}).duplicate()
+	if not d.is_empty() or ContentPack.effect(id, "impact").size() > 0:
+		d["id"] = w
+		d["who"] = id
+	return d
+
+
+static func strips() -> Dictionary:
+	if _strips.is_empty():
+		var f := FileAccess.open(STRIPS_PATH, FileAccess.READ)
+		var d = JSON.parse_string(f.get_as_text()) if f != null else null
+		_strips = d.get("strips", {}) if d is Dictionary else {"": {}}
+	return _strips
+
+
+## A strip's entry ({frames, size, fps}) with its "path", or {} when missing.
+static func strip(key: String) -> Dictionary:
+	var e: Dictionary = strips().get(key, {})
+	if e.is_empty():
+		return {}
+	var path := "res://art/fx/%s.png" % key
+	if not ResourceLoader.exists(path):
+		return {}
+	var d := e.duplicate()
+	d["path"] = path
+	return d
 
 
 static func is_projectile(id: String) -> bool:
@@ -77,13 +115,41 @@ static func color_of(w: Dictionary, fallback := Color(1.0, 0.6, 0.25)) -> Color:
 func shoot(w: Dictionary, now: float, from: Vector2, to: Vector2, blocked: bool) -> float:
 	var dur := FLIGHT * slow * float(w.get("flight", 1.0))
 	shots.append({"w": w, "start": now, "dur": dur, "from": from, "to": to, "blocked": blocked})
+	# the flash where it leaves the hand
+	var cast := strip("cast/" + str(w.get("id", "")))
+	if not cast.is_empty():
+		bursts.append({"strip": cast, "start": now, "at": from})
 	return dur
 
 
-## An impact burst in the weapon's style.
+## An impact burst in the weapon's style: the family pack's frames, else the
+## weapon's PixelLab strip, else the style drawn in code. A block adds the
+## shield's golden flash.
 func burst(w: Dictionary, now: float, at: Vector2, blocked: bool) -> void:
-	bursts.append({"style": str(w.get("impact", "smash")), "color": color_of(w), "start": now, "at": at,
-			"blocked": blocked})
+	var b := {"style": str(w.get("impact", "smash")), "color": color_of(w), "start": now, "at": at,
+			"blocked": blocked}
+	var own: Array = ContentPack.effect(str(w.get("who", "")), "impact")
+	if not own.is_empty():
+		b["frames"] = own
+	else:
+		var st := strip("impact/" + str(w.get("id", "")))
+		if not st.is_empty():
+			b["strip"] = st
+	if blocked:
+		var bl := strip("hero/block")
+		if not bl.is_empty():
+			bursts.append({"strip": bl, "start": now, "at": at})
+			b["blocked"] = false
+	bursts.append(b)
+
+
+## A strip at `at` (centred), started at `now`, e.g. the hero's weapon hit.
+func play_strip(key: String, now: float, at: Vector2) -> bool:
+	var st := strip(key)
+	if st.is_empty():
+		return false
+	bursts.append({"strip": st, "start": now, "at": at})
+	return true
 
 
 ## An emote over a head for `dur` seconds (0 = until replaced or cleared).
@@ -148,6 +214,18 @@ func draw(ci: CanvasItem, now: float) -> void:
 	shots = keep
 	keep = []
 	for b in bursts:
+		if b.has("frames"):
+			var fr: Array = b["frames"]
+			var i := int((now - float(b["start"])) * 12.0 / slow)
+			if i < fr.size():
+				var t: Texture2D = fr[i]
+				ci.draw_texture(t, (b["at"] - t.get_size() / 2.0).round())
+				keep.append(b)
+			continue
+		if b.has("strip"):
+			if _draw_strip(ci, b, now):
+				keep.append(b)
+			continue
 		var p: float = (now - float(b["start"])) / (0.55 * slow)
 		if p < 1.0:
 			_draw_burst(ci, b, p)
@@ -171,7 +249,34 @@ func draw(ci: CanvasItem, now: float) -> void:
 	pops = keep
 
 
+## One frame of a strip, 1:1 and centred; false once it has played out.
+func _draw_strip(ci: CanvasItem, b: Dictionary, now: float) -> bool:
+	var st: Dictionary = b["strip"]
+	var i := int((now - float(b["start"])) * float(st.get("fps", 12)) / slow)
+	if i >= int(st.get("frames", 1)):
+		return false
+	return draw_frame(ci, st, i, b["at"])
+
+
+## Frame i of a strip with its centre (its "center", else the middle of the
+## frame) on `at`, at a whole-pixel scale.
+func draw_frame(ci: CanvasItem, st: Dictionary, i: int, at: Vector2, scale := 1) -> bool:
+	var t := tex(str(st.get("path", "")))
+	if t == null:
+		return false
+	var n := int(st.get("frames", 1))
+	var fw := t.get_width() / n
+	var fh := t.get_height()
+	var c: Array = st.get("center", [fw / 2, fh / 2])
+	var pos := (at - Vector2(float(c[0]), float(c[1])) * scale).round()
+	ci.draw_texture_rect_region(t, Rect2(pos, Vector2(fw, fh) * scale), Rect2(fw * (i % n), 0, fw, fh))
+	return true
+
+
 func _shot_tex(w: Dictionary, now: float) -> Texture2D:
+	var own: Array = ContentPack.effect(str(w.get("who", "")), "shot")
+	if not own.is_empty():
+		return own[int(now * 12.0) % own.size()]
 	var arts: Array = w.get("art", [])
 	if arts.is_empty():
 		return null
