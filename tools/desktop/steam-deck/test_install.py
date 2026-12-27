@@ -119,13 +119,15 @@ class Install(unittest.TestCase):
     def test_game_is_running(self):
         os.makedirs(self.game)
         exe = os.path.join(self.game, "acorn-math.x86_64")
-        shutil.copy(shutil.which("sleep"), exe)
-        running = subprocess.Popen([exe, "20"])
+        # a shell waiting for a line: some systems' sleep will not run under another name
+        shutil.copy(shutil.which("sh"), exe)
+        running = subprocess.Popen([exe, "-c", "read line"], stdin=subprocess.PIPE)
         try:
             r = self.install()
+            self.assertIsNone(running.poll(), "the stand-in for the game stopped by itself")
         finally:
             running.kill()
-            running.wait()
+            running.communicate()
         self.assertEqual(r.returncode, 1)
         self.assertIn("is running", r.stdout)
         self.assertEqual(os.listdir(self.game), ["acorn-math.x86_64"])
