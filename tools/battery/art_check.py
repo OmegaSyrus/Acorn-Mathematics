@@ -13,7 +13,8 @@ What it measures per file (see docs/art-grid-plan.md for the grid rules):
   near      colours that sit within NEAR_DIST of another colour in the same
             file: the speckle of almost-equal shades AI pixel art leaves.
   colours   distinct opaque colours.
-  dust      tiny islands (1-2 opaque pixels) floating apart from the body.
+  dust      tiny islands (1-2 opaque pixels) floating apart from the body
+            (not counted for VFX strips in art/fx/impact, cast, hero, heart).
   opaque_bg a sprite whose four corners are opaque (a lost transparent
             background). Backgrounds and dice face textures are allowed to be opaque.
   canvas    backgrounds must be 480 tall x 270, or 270 tall when they tile
@@ -56,6 +57,10 @@ def kind_of(rel, w, h):
         return "branding"
     if os.path.dirname(rel) == "art/dice":
         return "texture"
+    # PixelLab VFX strips (impacts, cast flashes, hearts): their sparks are
+    # meant to fly apart from the burst, so they are not dust.
+    if os.path.dirname(rel) in ("art/fx/impact", "art/fx/cast", "art/fx/hero", "art/fx/heart"):
+        return "vfx"
     words = os.path.splitext(os.path.basename(rel))[0].replace("_", "-").split("-")
     if ("bg" in words or "backdrop" in words or "strip" in words or "room" in words
             or (w, h) in ((480, 270), (320, 180), (960, 540))
@@ -182,7 +187,7 @@ def measure(path):
         "colours": len(colours),
         "near": near_count(colours.keys()) if len(colours) < 4000 else -1,
         "scale": pixel_scale(im.load(), w, h),
-        "dust": 0 if bg else dust_count(alpha, w, h),
+        "dust": 0 if bg or kind == "vfx" else dust_count(alpha, w, h),
         "opaque_bg": kind == "sprite" and all(a == 255 for a in corners),
     }
     return rel, m

@@ -2952,6 +2952,618 @@
     ],
     "body_x": 32
    }
+  },
+  "space_cat": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/space_cat/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     64,
+     139
+    ],
+    "body_x": 54
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/space_cat/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     78,
+     160
+    ],
+    "body_x": 54
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/space_cat/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     61,
+     161
+    ],
+    "body_x": 54
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/space_cat/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16,
+     "order": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      7
+     ],
+     "release": 10,
+     "load": [
+      0,
+      1
+     ]
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     64,
+     148
+    ],
+    "body_x": 54
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/space_cat/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     53,
+     155
+    ],
+    "body_x": 54
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/space_cat/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     55,
+     154
+    ],
+    "body_x": 54
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/space_cat/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     55,
+     159
+    ],
+    "body_x": 54
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/space_cat/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     60,
+     111
+    ],
+    "body_x": 54
+   }
+  },
+  "lion": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/lion/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     71,
+     154
+    ],
+    "body_x": 52
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/lion/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     66,
+     150
+    ],
+    "body_x": 52
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/lion/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16,
+     "order": [
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      7
+     ],
+     "release": 10,
+     "load": [
+      0,
+      1
+     ]
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     58,
+     127
+    ],
+    "body_x": 52
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/lion/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     75,
+     162
+    ],
+    "body_x": 52
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/lion/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     72,
+     190
+    ],
+    "body_x": 52
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/lion/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     75,
+     161
+    ],
+    "body_x": 52
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/lion/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     64,
+     122
+    ],
+    "body_x": 52
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/lion/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     62,
+     157
+    ],
+    "body_x": 52
+   }
+  },
+  "templar": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/templar/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     55,
+     174
+    ],
+    "body_x": 36
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/templar/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     52,
+     167
+    ],
+    "body_x": 36
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/templar/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16,
+     "order": [
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      7
+     ],
+     "release": 10,
+     "load": [
+      0,
+      1
+     ]
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     46,
+     189
+    ],
+    "body_x": 36
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/templar/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     40,
+     151
+    ],
+    "body_x": 36
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/templar/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     50,
+     160
+    ],
+    "body_x": 36
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/templar/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     72,
+     167
+    ],
+    "body_x": 36
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/templar/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     73,
+     117
+    ],
+    "body_x": 36
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/templar/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     55,
+     175
+    ],
+    "body_x": 36
+   }
+  },
+  "phoenix": {
+   "basic_shield": {
+    "dir": "res://art/heroes/clips/phoenix/basic_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     76,
+     190
+    ],
+    "body_x": 60
+   },
+   "acorn_shield": {
+    "dir": "res://art/heroes/clips/phoenix/acorn_shield/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     71,
+     147
+    ],
+    "body_x": 60
+   },
+   "sword": {
+    "dir": "res://art/heroes/clips/phoenix/sword/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     66,
+     157
+    ],
+    "body_x": 60
+   },
+   "bow": {
+    "dir": "res://art/heroes/clips/phoenix/bow/",
+    "attack": {
+     "frames": 8,
+     "fps": 16,
+     "order": [
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      6,
+      6,
+      7,
+      7,
+      7
+     ],
+     "release": 10,
+     "load": [
+      0,
+      1
+     ]
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     62,
+     107
+    ],
+    "body_x": 60
+   },
+   "warhammer": {
+    "dir": "res://art/heroes/clips/phoenix/warhammer/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     64,
+     150
+    ],
+    "body_x": 60
+   },
+   "frost_wand": {
+    "dir": "res://art/heroes/clips/phoenix/frost_wand/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     72,
+     160
+    ],
+    "body_x": 60
+   },
+   "magic_staff": {
+    "dir": "res://art/heroes/clips/phoenix/magic_staff/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     86,
+     197
+    ],
+    "body_x": 60
+   },
+   "boomerang": {
+    "dir": "res://art/heroes/clips/phoenix/boomerang/",
+    "attack": {
+     "frames": 8,
+     "fps": 16
+    },
+    "hit": {
+     "frames": 8,
+     "fps": 14
+    },
+    "anchor": [
+     66,
+     148
+    ],
+    "body_x": 60
+   }
   }
  }
 }
