@@ -138,6 +138,11 @@ the arrow leaves at 0.9 s.
   eight frames, held by an `order` and `release` written by hand in
   `content/hero_swings.json` (the arrow leaves at 0.63 s).
 
+Gryphon and bunny keep the older shot (`bow_draw.py`): it looked better than
+the new one. The bunny's frames are then tidied with
+`python3 tools/art/edge_clean.py bunny bow`; run that again if anything
+rewrites them.
+
 ## Fight reaction clips (2026-12-21)
 
 Terrence: "animate the enemies on hits and getting hit. Add low health phase

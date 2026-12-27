@@ -123,47 +123,6 @@
    "string": false
   }
  },
- "bunny": {
-  "size": 141,
-  "nock": {
-   "hand": [
-    70,
-    63
-   ],
-   "fist": [
-    74,
-    63,
-    4
-   ]
-  },
-  "pull": {
-   "hand": [
-    46,
-    63
-   ],
-   "fist": [
-    41,
-    63,
-    5
-   ],
-   "string": false
-  },
-  "full": {
-   "hand": [
-    39,
-    64
-   ],
-   "fist": [
-    34,
-    64,
-    5
-   ],
-   "string": false
-  },
-  "loose": {
-   "string": false
-  }
- },
  "eagle": {
   "size": 162,
   "nock": {
@@ -328,49 +287,6 @@
    "string": false
   },
   "loose": {}
- },
- "gryphon": {
-  "size": 174,
-  "nock": {
-   "hand": [
-    78,
-    99
-   ],
-   "fist": [
-    73,
-    99,
-    5
-   ],
-   "string": false
-  },
-  "pull": {
-   "hand": [
-    60,
-    98
-   ],
-   "fist": [
-    55,
-    98,
-    5
-   ],
-   "string": false
-  },
-  "full": {
-   "hand": [
-    42,
-    97
-   ],
-   "fist": [
-    37,
-    97,
-    5
-   ],
-   "string": false
-  },
-  "loose": {
-   "string": false
-  },
-  "hit_wide": true
  },
  "hedgehog": {
   "size": 136,

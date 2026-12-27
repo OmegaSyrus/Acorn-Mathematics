@@ -893,30 +893,30 @@
    "bow": {
     "dir": "res://art/heroes/clips/bunny/bow/",
     "attack": {
-     "frames": 9,
+     "frames": 10,
      "fps": 16,
      "order": [
       2,
       2,
       3,
-      3,
-      4,
-      4,
       4,
       5,
       5,
-      5,
-      4,
-      4,
       5,
       5,
       6,
       6,
-      7,
+      5,
+      5,
+      6,
+      6,
       7,
       7,
       8,
-      8
+      8,
+      8,
+      9,
+      9
      ],
      "release": 14,
      "load": [
@@ -926,8 +926,8 @@
       2
      ],
      "shot": [
-      66,
-      64
+      68,
+      60
      ]
     },
     "hit": {
@@ -935,14 +935,10 @@
      "fps": 14
     },
     "anchor": [
-     51,
-     106
-    ],
-    "body_x": 36,
-    "ready_anchor": [
      50,
      106
-    ]
+    ],
+    "body_x": 36
    },
    "warhammer": {
     "dir": "res://art/heroes/clips/bunny/warhammer/",
@@ -1397,30 +1393,30 @@
    "bow": {
     "dir": "res://art/heroes/clips/gryphon/bow/",
     "attack": {
-     "frames": 9,
+     "frames": 10,
      "fps": 16,
      "order": [
       2,
       2,
       3,
-      3,
-      4,
-      4,
       4,
       5,
       5,
-      5,
-      4,
-      4,
       5,
       5,
       6,
       6,
-      7,
+      5,
+      5,
+      6,
+      6,
       7,
       7,
       8,
-      8
+      8,
+      8,
+      9,
+      9
      ],
      "release": 14,
      "load": [
@@ -1430,8 +1426,8 @@
       2
      ],
      "shot": [
-      68,
-      141
+      109,
+      93
      ]
     },
     "hit": {
@@ -1440,13 +1436,9 @@
     },
     "anchor": [
      70,
-     194
-    ],
-    "body_x": 60,
-    "ready_anchor": [
-     70,
      150
-    ]
+    ],
+    "body_x": 60
    },
    "warhammer": {
     "dir": "res://art/heroes/clips/gryphon/warhammer/",
