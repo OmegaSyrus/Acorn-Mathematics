@@ -422,8 +422,8 @@
       2
      ],
      "shot": [
-      63,
-      96
+      65,
+      53
      ]
     },
     "hit": {
@@ -431,8 +431,8 @@
      "fps": 14
     },
     "anchor": [
-     44,
-     145
+     46,
+     102
     ],
     "body_x": 34,
     "ready_anchor": [
@@ -2943,7 +2943,7 @@
      ],
      "shot": [
       74,
-      121
+      122
      ]
     },
     "hit": {
@@ -2952,7 +2952,7 @@
     },
     "anchor": [
      48,
-     174
+     175
     ],
     "body_x": 32,
     "ready_anchor": [
@@ -3077,17 +3077,19 @@
    "bow": {
     "dir": "res://art/heroes/clips/space_cat/bow/",
     "attack": {
-     "frames": 8,
+     "frames": 9,
      "fps": 16,
      "order": [
-      1,
       2,
       2,
       3,
       3,
-      3,
       4,
       4,
+      4,
+      5,
+      5,
+      5,
       4,
       4,
       5,
@@ -3096,12 +3098,20 @@
       6,
       7,
       7,
-      7
+      7,
+      8,
+      8
      ],
-     "release": 10,
+     "release": 14,
      "load": [
       0,
-      1
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      83,
+      130
      ]
     },
     "hit": {
@@ -3110,9 +3120,13 @@
     },
     "anchor": [
      64,
-     148
+     186
     ],
-    "body_x": 54
+    "body_x": 54,
+    "ready_anchor": [
+     64,
+     148
+    ]
    },
    "warhammer": {
     "dir": "res://art/heroes/clips/space_cat/warhammer/",
@@ -3215,29 +3229,41 @@
    "bow": {
     "dir": "res://art/heroes/clips/lion/bow/",
     "attack": {
-     "frames": 8,
+     "frames": 9,
      "fps": 16,
      "order": [
-      1,
+      2,
       2,
       3,
       3,
       4,
       4,
+      4,
       5,
       5,
+      5,
+      4,
+      4,
       5,
       5,
       6,
       6,
       7,
       7,
-      7
+      7,
+      8,
+      8
      ],
-     "release": 10,
+     "release": 14,
      "load": [
       0,
-      1
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      83,
+      122
      ]
     },
     "hit": {
@@ -3246,9 +3272,13 @@
     },
     "anchor": [
      58,
-     127
+     171
     ],
-    "body_x": 52
+    "body_x": 52,
+    "ready_anchor": [
+     58,
+     127
+    ]
    },
    "warhammer": {
     "dir": "res://art/heroes/clips/lion/warhammer/",
@@ -3367,17 +3397,19 @@
    "bow": {
     "dir": "res://art/heroes/clips/templar/bow/",
     "attack": {
-     "frames": 8,
+     "frames": 9,
      "fps": 16,
      "order": [
-      1,
       2,
       2,
       3,
       3,
-      3,
       4,
       4,
+      4,
+      5,
+      5,
+      5,
       4,
       4,
       5,
@@ -3386,12 +3418,20 @@
       6,
       7,
       7,
-      7
+      7,
+      8,
+      8
      ],
-     "release": 10,
+     "release": 14,
      "load": [
       0,
-      1
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      81,
+      162
      ]
     },
     "hit": {
@@ -3399,10 +3439,14 @@
      "fps": 14
     },
     "anchor": [
+     52,
+     225
+    ],
+    "body_x": 36,
+    "ready_anchor": [
      46,
      189
-    ],
-    "body_x": 36
+    ]
    },
    "warhammer": {
     "dir": "res://art/heroes/clips/templar/warhammer/",
@@ -3537,29 +3581,41 @@
    "bow": {
     "dir": "res://art/heroes/clips/phoenix/bow/",
     "attack": {
-     "frames": 8,
+     "frames": 9,
      "fps": 16,
      "order": [
-      1,
+      2,
       2,
       3,
       3,
       4,
       4,
+      4,
       5,
       5,
+      5,
+      4,
+      4,
       5,
       5,
       6,
       6,
       7,
       7,
-      7
+      7,
+      8,
+      8
      ],
-     "release": 10,
+     "release": 14,
      "load": [
       0,
-      1
+      1,
+      1,
+      2
+     ],
+     "shot": [
+      88,
+      88
      ]
     },
     "hit": {
@@ -3568,9 +3624,13 @@
     },
     "anchor": [
      62,
-     107
+     151
     ],
-    "body_x": 60
+    "body_x": 60,
+    "ready_anchor": [
+     62,
+     107
+    ]
    },
    "warhammer": {
     "dir": "res://art/heroes/clips/phoenix/warhammer/",

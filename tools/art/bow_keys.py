@@ -54,8 +54,9 @@ PLAY = {"fps": 16, "load": [0, 1, 1, 2],
 NAMES = {
     "robodragon": "little robot dragon", "elf_mage": "young mage", "slime_knight": "slime knight in armour",
     "gryphon": "gryphon", "fawn": "fawn", "viking": "viking", "eagle": "eagle",
+    "space_cat": "space cat in a space suit", "templar": "templar knight", "phoenix": "phoenix", "lion": "lion",
 }
-HAND = {"robodragon": "claw", "gryphon": "talon", "eagle": "wing feathers", "elf_mage": "hand", "viking": "hand",
+HAND = {"phoenix": "wing feathers", "templar": "gauntlet", "space_cat": "glove", "robodragon": "claw", "gryphon": "talon", "eagle": "wing feathers", "elf_mage": "hand", "viking": "hand",
         "slime_knight": "hand"}
 POSES = {
     "nock": "NOCKING, before the draw: the front arm holds the wooden longbow out in front to the right, the back "
@@ -127,7 +128,7 @@ def hit_frames(hero, room=44, wide=False):
         big = 1 + int(np.argmax(size))
         # bits of string PixelLab left floating: thin lines and specks off the hero
         drop = [k + 1 for k, s_ in enumerate(sl) if k + 1 != big and
-                (size[k] < 25 or min(s_[0].stop - s_[0].start, s_[1].stop - s_[1].start) <= 2)]
+                (size[k] < 40 or min(s_[0].stop - s_[0].start, s_[1].stop - s_[1].start) <= 2)]
         a[np.isin(lab, drop)] = 0
         if wide and i:
             # white flashes PixelLab drew along and above the bow
@@ -142,6 +143,17 @@ def hit_frames(hero, room=44, wide=False):
             # PixelLab's string comes and goes and pokes past the bow: draw one
             tips = bow_tips(a)
             im = bd.string(unstring(im, tips, wide), tips)
+            # specks that hung on PixelLab's string until it came off
+            b = np.array(im)
+            lab, n = ndimage.label(b[..., 3] > 0, np.ones((3, 3)))
+            if n > 1:
+                size = ndimage.sum(b[..., 3] > 0, lab, range(1, n + 1))
+                big = 1 + int(np.argmax(size))
+                cx = ndimage.center_of_mass(b[..., 3] > 0, lab, range(1, n + 1))
+                far = min(t[0] for t in tips) - 15  # motion lines left of the bow
+                b[np.isin(lab, [k + 1 for k, s_ in enumerate(size) if k + 1 != big and
+                                (s_ < 40 or (s_ < 120 and cx[k][1] < far))])] = 0
+                im = Image.fromarray(b)
         frames.append(bd.tidy(im))
     # trim the extra room nobody used
     alpha = np.any([np.array(f)[..., 3] > 0 for f in frames], axis=0)
@@ -200,9 +212,10 @@ def line_up(ready, im, guess):
 
 
 def palette(hero):
-    paths = [os.path.join(KEYS, hero, "ready.png")]
-    clip = os.path.join(OUT, hero, "bow")
-    paths += [os.path.join(clip, f) for f in sorted(os.listdir(clip)) if f.startswith("hit_")]
+    # the ready frame, the hero's own sprite and the bow: not the clip's other
+    # frames, which this script writes itself
+    import hero_clips
+    paths = [os.path.join(KEYS, hero, "ready.png"), hero_clips.hero_art(hero), os.path.join(ROOT, "art/weapons/bow.png")]
     cols = set()
     for p in paths:
         a = np.array(Image.open(p).convert("RGBA"))
