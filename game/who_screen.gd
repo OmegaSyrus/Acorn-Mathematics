@@ -101,6 +101,11 @@ func targets() -> Array:
 	return out
 
 
+## What a controller's B taps (game/pad_cursor.gd).
+func pad_back_rect() -> Rect2:
+	return M3.top_bar_back_rect() if can_back else Rect2()
+
+
 func _ready() -> void:
 	add_child(CozyScene.make(0.5))  # the cozy oak den behind the screen
 	var list := entries(roster, manage)

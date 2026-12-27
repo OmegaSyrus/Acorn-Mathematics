@@ -49,6 +49,7 @@ const Pointer := preload("res://game/ui/pointer.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const EllwynnRef := preload("res://game/ellwynn.gd")
 const WhoScreen := preload("res://game/who_screen.gd")
+const NameKeys := preload("res://game/ui/name_keys.gd")
 
 const TILE := 96.0
 const COLS := 7
@@ -87,6 +88,7 @@ var _spoken := -1  # the step she last spoke for
 
 var choice: ChoiceWidget
 var line: LineEdit
+var keys: NameKeys  # on a PC: letters to tap (a tablet brings its own keyboard)
 var _live: Array = []  # target names ChoiceWidget is showing, by index
 
 
@@ -173,11 +175,25 @@ func dialog_rects() -> Array:
 
 
 func _dialog_body() -> Array:
-	return ["Hold Remove for 3 seconds.", "Stars and gems on this tablet go too."]
+	return ["Hold Remove for 3 seconds.", "Their stars and gems here go too."]
 
 
 func _shows_top_back() -> bool:
 	return not (first_run and step == Step.PICK)
+
+
+## What a controller's B taps (game/pad_cursor.gd): out of the letters first,
+## then the dialog, then the screen.
+func pad_back_rect() -> Rect2:
+	if keys != null and keys.visible:
+		return keys.pad_back_rect()
+	if dialog_open:
+		return dialog_rects()[0]
+	return M3.top_bar_back_rect() if _shows_top_back() and not refused else Rect2()
+
+
+func pad_x_rect() -> Rect2:
+	return keys.pad_x_rect() if keys != null and keys.visible else Rect2()
 
 
 ## Every tap target now on screen: [{name, rect}]. Names: back (top bar),
@@ -200,6 +216,8 @@ func targets() -> Array:
 			out.append({"name": "remove", "rect": remove_action_rect()})
 		out.append({"name": "field", "rect": EDIT_FIELD})
 		out.append({"name": "save", "rect": save_button_rect()})
+		if keys != null and keys.visible:
+			return out  # the letters cover the pictures
 		for i in Profiles.PICTURES.size():
 			out.append({"name": "tile_%d" % i, "rect": tile_rect(i, EDIT_TILE_Y)})
 		return out
@@ -334,6 +352,18 @@ func _ready() -> void:
 		_refresh())
 	line.focus_exited.connect(_stop_typing)
 	add_child(line)
+	if OS.has_feature("pc"):
+		keys = NameKeys.new()
+		keys.typed.connect(set_name_text)
+		# letters from a real keyboard (or Steam's own): this one makes room
+		line.text_changed.connect(func(_t: String) -> void:
+			keys.close()
+			_refresh())
+		keys.done.connect(func() -> void:
+			_beep_tone()
+			_stop_typing()
+			_refresh())
+		add_child(keys)
 	if refused:
 		back.emit.call_deferred()
 		return
@@ -355,7 +385,17 @@ func _refresh() -> void:
 	if rects.is_empty():
 		choice.close()
 	else:
-		choice.present(rects, 0)
+		choice.present(rects, maxi(_live.find(_start_on()), 0))
+
+
+## The target the keyboard and the controller start on: the picture in use, or
+## the way on.
+func _start_on() -> String:
+	if dialog_open:
+		return "dialog_back"
+	if mode == Mode.AVATAR or (mode == Mode.CREATE and step == Step.PICK):
+		return "tile_%d" % Profiles.PICTURES.find(picture)
+	return "save" if mode == Mode.EDIT else "next"
 
 
 ## The step's prompt, once each time the step opens.
@@ -391,6 +431,10 @@ func _start_typing() -> void:
 	line.text = name_text
 	line.visible = true
 	line.grab_focus()
+	choice.keys_on = false
+	if keys != null and not keys.visible:
+		keys.open(name_text, Profiles.NAME_MAX)
+		_refresh()
 	queue_redraw()
 
 
@@ -398,6 +442,9 @@ func _stop_typing() -> void:
 	if line == null or not line.visible:
 		return
 	name_text = line.text.left(Profiles.NAME_MAX)
+	choice.keys_on = true
+	if keys != null:
+		keys.close()
 	line.visible = false
 	if line.has_focus():
 		line.release_focus()

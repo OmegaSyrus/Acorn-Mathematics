@@ -99,6 +99,13 @@ func _exit_tree() -> void:
 		DisplayServer.screen_set_keep_on(true)
 
 
+## The controller's hand is gliding over a screen that is otherwise still.
+## Through the tree, so the unit tests load this without the autoloads.
+func _hand_moves() -> bool:
+	var pad := get_node_or_null("/root/PadCursor")
+	return pad != null and pad.moving()
+
+
 func show_screen(next: Node) -> void:
 	_is_animating = Callable(next, &"needs_fast_frames") if next.has_method(&"needs_fast_frames") else Callable()
 	_boost()
@@ -123,7 +130,7 @@ func _process(_delta: float) -> void:
 			_check_power()
 			_next_check = now + POWER_CHECK_MS
 		if not get_tree().paused:
-			if _is_animating.is_valid() and _is_animating.call():
+			if (_is_animating.is_valid() and _is_animating.call()) or _hand_moves():
 				_last_activity = now
 			active = now - _last_activity < SETTLE_MS
 	# Protect thinking time, then let the tablet use its own screen timeout.

@@ -47,6 +47,7 @@ var _panel_time := 0.0
 
 func _ready() -> void:
 	add_to_group(&"pad_menu")
+	add_to_group(&"pad_modal")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 100
 	get_viewport().size_changed.connect(queue_redraw)
@@ -77,7 +78,17 @@ func pad_targets() -> Array:
 
 
 func pad_modal() -> bool:
-	return is_open
+	return is_open and not _picking_rate()
+
+
+## Where the hand starts: No in the question, else Play (back to the game).
+func pad_focus() -> Rect2:
+	return NO_RECT if asking else PLAY_RECT
+
+
+## The frame rate picker is open on top of the menu.
+func _picking_rate() -> bool:
+	return frame_picker != null and frame_picker.visible
 
 
 func open() -> void:
@@ -150,7 +161,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 ## Escape, or a controller's Start (game/pad_cursor.gd): a question steps
 ## back, an open menu closes, a closed one opens.
 func pad_toggle() -> void:
-	if not visible:
+	if not visible or _picking_rate():
 		return
 	if asking:
 		asking = false
@@ -161,10 +172,13 @@ func pad_toggle() -> void:
 		open()
 
 
-## A controller's B (or Luna's Back): steps back out of the menu only.
-func pad_back() -> void:
-	if visible and is_open:
-		pad_toggle()
+## A controller's B (or Luna's Back): steps back out of the menu. False when
+## there was nothing here to step out of.
+func pad_back() -> bool:
+	if not visible or not is_open or _picking_rate():
+		return false
+	pad_toggle()
+	return true
 
 
 func _menu_panel() -> Rect2:

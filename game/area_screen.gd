@@ -92,6 +92,7 @@ func setup(area_run: AreaRun, profile: Dictionary, show_debug: bool) -> void:
 
 func _ready() -> void:
 	add_to_group(&"pad_focus")
+	add_to_group(&"pad_repeat")
 	for i in 2:
 		var d := DieView.new()
 		d.visible = false

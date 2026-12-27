@@ -83,7 +83,7 @@ func _ready() -> void:
 	menu.quit_game.connect(quit_game)
 	# PC launchers (MAXX on tester1) ask the game to close by making a file
 	_quit_file = DesktopQuit.file_from_args(OS.get_cmdline_user_args())
-	DesktopQuit.fill_screen_if_fullscreen.call_deferred()
+	DesktopQuit.fill_screen.call_deferred(get_tree())
 	stage.add_child(menu)
 	get_viewport().size_changed.connect(_layout)
 	_layout()

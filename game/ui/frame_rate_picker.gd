@@ -17,6 +17,7 @@ var _focus := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(&"pad_modal")
 	pacing.changed.connect(queue_redraw)
 	hide()
 
@@ -56,8 +57,30 @@ func option_rect(i: int) -> Rect2:
 	return Rect2(216 + (i % 2) * 270, 154 + floori(i / 2.0) * 74, 258, 62)
 
 
+## The controller's targets (game/pad_cursor.gd), and nothing else while the
+## picker is up. The hand starts on the rate in use.
+func pad_targets() -> Array:
+	var out := [BACK]
+	for i in Pacing.OPTIONS.size():
+		out.append(option_rect(i))
+	return out
+
+
+func pad_modal() -> bool:
+	return visible
+
+
+func pad_focus() -> Rect2:
+	return option_rect(maxi(Pacing.OPTIONS.find(pacing.preference), 0))
+
+
+func pad_back_rect() -> Rect2:
+	return BACK if visible else Rect2()
+
+
 func _input(event: InputEvent) -> void:
-	if not visible:
+	# a controller taps through its hand cursor, which needs these itself
+	if not visible or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		return
 	get_viewport().set_input_as_handled()
 	if Pointer.is_press(event):

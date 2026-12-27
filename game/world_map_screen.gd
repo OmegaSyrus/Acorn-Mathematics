@@ -38,6 +38,7 @@ const REWARD_ICONS := ["gems", "crystals", "brooches", "leaves", "feathers"]
 const BURST_COLORS := [Color("#ff885c"), Color("#cba8ff"), Color("#6cdddb"), Color("#bce674"), Color("#88bdff")]
 const EllwynnRef := preload("res://game/ellwynn.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
+const GameMenu := preload("res://game/ui/game_menu.gd")
 ## The "Level N" title: a tap says the prompt again.
 const TITLE_RECT := Rect2(300, 56, 360, 72)
 const LEVELS := Content.LEVEL_COUNT
@@ -154,6 +155,12 @@ func _speak() -> void:
 	if _picked or not is_inside_tree():
 		return
 	ell.prompt("P1")
+
+
+## What a controller's B taps (game/pad_cursor.gd): the corner menu button,
+## where Main Menu is.
+func pad_back_rect() -> Rect2:
+	return GameMenu.button_rect(get_viewport()) if _pop_hero == "" else Rect2()
 
 
 func _unhandled_input(event: InputEvent) -> void:

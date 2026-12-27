@@ -69,9 +69,13 @@ const EllwynnRef := preload("res://game/ellwynn.gd")
 const RESET_RECT := Rect2(712, 20, 112, 52)
 ## Debug (Terrence 2026-11-08): the same small grey button, left of Reset.
 const DEBUG_RECT := Rect2(588, 20, 112, 52)
-## Quit (PC builds: Windows, Linux, tester1), the same small button in red,
-## right of Reset. A tablet app is closed by the system instead.
-const QUIT_RECT := Rect2(836, 20, 112, 52)
+## Quit (PC builds: Windows, Linux, tester1, Steam Deck), the same small
+## button in red, right of Reset. A tablet app is closed by the system
+## instead. A Deck's 16:10 screen shows x 48 to 912, so on a PC the row moves
+## left: the player's build (no Debug) fits it in the tablet's two places, a
+## debug build in three narrower ones.
+const PC_CORNER := [DEBUG_RECT, RESET_RECT]
+const PC_DEBUG_CORNER := [Rect2(576, 20, 96, 52), Rect2(680, 20, 96, 52), Rect2(784, 20, 96, 52)]
 ## Grown-ups (Terrence 2026-11-17: the held grey padlock button looked
 ## blocked): a blue button, left of Debug, opened by a plain tap. The
 ## parent PIN keeps children out (main.gd: the PIN, or making one first).
@@ -115,7 +119,47 @@ func setup(profile: Dictionary, grade_table: Dictionary, area: String) -> void:
 	Look.apply(save)  # the store's hero and dice, for the screens to come
 
 
+## The controller's targets (game/pad_cursor.gd). The choice widget lists the
+## buttons; the reset question and the open Level list take over from them.
+func pad_targets() -> Array:
+	if asking:
+		return [NO_RECT, YES_RECT]
+	if list_open:
+		return range(available.size()).map(_row_rect)
+	return []
+
+
+func pad_modal() -> bool:
+	return asking or list_open
+
+
+func pad_focus() -> Rect2:
+	return NO_RECT if asking else _row_rect(maxi(available.find(grade_id), 0))
+
+
+## B: No in the question, or a tap beside the open Level list, which shuts it.
+func pad_back_rect() -> Rect2:
+	if asking:
+		return NO_RECT
+	return Rect2(470, 270, 20, 20) if list_open else Rect2()
+
+
+static func debug_rect() -> Rect2:
+	return PC_DEBUG_CORNER[0] if OS.has_feature("pc") else DEBUG_RECT
+
+
+static func reset_rect() -> Rect2:
+	if not OS.has_feature("pc"):
+		return RESET_RECT
+	return PC_DEBUG_CORNER[1] if OS.is_debug_build() else PC_CORNER[0]
+
+
+static func quit_rect() -> Rect2:
+	return PC_DEBUG_CORNER[2] if OS.is_debug_build() else PC_CORNER[1]
+
+
 func _ready() -> void:
+	add_to_group(&"pad_modal")
 	add_child(MenuScene.new())
 	for gid in grades:
 		if grades[gid]["available"]:
@@ -129,12 +173,12 @@ func _ready() -> void:
 	var first := 0
 	buttons.append({"rect": SHOP_RECT, "label": "Shop", "shop": true, "resume": false})
 	if can_reset:
-		buttons.append({"rect": RESET_RECT, "label": "Reset", "reset": true, "resume": false})
+		buttons.append({"rect": reset_rect(), "label": "Reset", "reset": true, "resume": false})
 	if OS.is_debug_build():
-		buttons.append({"rect": DEBUG_RECT, "label": "Debug", "debug": true, "resume": false})
+		buttons.append({"rect": debug_rect(), "label": "Debug", "debug": true, "resume": false})
 	buttons.append({"rect": GATE_RECT, "label": "Grown-ups", "gate": true, "resume": false})
 	if OS.has_feature("pc"):
-		buttons.append({"rect": QUIT_RECT, "label": "Quit", "quit": true, "resume": false})
+		buttons.append({"rect": quit_rect(), "label": "Quit", "quit": true, "resume": false})
 	buttons.append({"rect": BOOK_RECT, "label": "Scrapbook", "book": true, "resume": false})
 	buttons.append({"rect": ARENA_RECT, "label": "Arena", "mode": Modes.ARENA, "resume": false})
 	if not player.is_empty():

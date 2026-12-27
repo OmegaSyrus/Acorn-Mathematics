@@ -45,6 +45,9 @@ var rects: Array = []
 var highlight := 0
 var chosen := -1  # the selected target in confirm mode, -1 before a tap
 var active := false
+## false while a name is being typed: its letters, Space and Enter belong to
+## the text box, not to the buttons.
+var keys_on := true
 var gate := InputGate.new()
 
 
@@ -70,7 +73,7 @@ func close() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not active:
+	if not active or not keys_on:
 		return
 	for dir in ["move_left", "move_right", "move_up", "move_down"]:
 		if Input.is_action_just_pressed(dir):
