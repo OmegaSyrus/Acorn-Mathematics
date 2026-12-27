@@ -921,6 +921,11 @@ func _process(delta: float) -> void:
 		_fig.queue_redraw()
 
 
+## The controller's target (game/pad_cursor.gd): herself, on the main menu.
+func pad_targets() -> Array:
+	return [Rect2(MENU_POS + BODY_TAP.position, BODY_TAP.size)] if mode == "menu" else []
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if mode != "menu" or not Pointer.is_press(event):
 		return

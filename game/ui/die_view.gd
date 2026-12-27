@@ -468,13 +468,32 @@ func pip_points() -> Array:
 	return out
 
 
+## The controller's targets (game/pad_cursor.gd): a covered die whole (A
+## peeks), else the next dot to count, so A, A, A counts them one by one.
+func pad_targets() -> Array:
+	if not (face_on and visible):
+		return []
+	if cover != "" and cover_alpha > 0.5:
+		return [_cover_rect()]
+	if countable:
+		var pts := pip_points()
+		for i in pts.size():
+			if not lit[i]:
+				return [Rect2(pts[i] - Vector2(10, 10), Vector2(20, 20))]
+	return []
+
+
+func _cover_rect() -> Rect2:
+	return Rect2(offset - Vector2(52, 52), Vector2(104, 104))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (face_on and visible) or not Pointer.is_press(event):
 		return
 	var local := Pointer.local_pos(self, event)
 	if cover != "" and cover_alpha > 0.5:
 		# a covered die: a tap anywhere on it peeks at the dots
-		if Rect2(offset - Vector2(52, 52), Vector2(104, 104)).has_point(local):
+		if _cover_rect().has_point(local):
 			get_viewport().set_input_as_handled()
 			peek()
 			peeked.emit()

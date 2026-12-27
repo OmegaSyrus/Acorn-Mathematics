@@ -152,12 +152,12 @@ func _ready() -> void:
 	main.save["gems"] = 7
 	main.save["owned"] = ["bolt_red"]
 	var m: Node2D = main.screen
-	await _tap(m, m.RESET_RECT.get_center())
+	await _tap(m, m.reset_rect().get_center())
 	_check(m.asking, "Reset asks first")
 	_shot("8-reset-question")
 	await _tap(m, m.NO_RECT.get_center())
 	_check(not m.asking and int(main.save["gems"]) == 7, "No keeps the save")
-	await _tap(m, m.RESET_RECT.get_center())
+	await _tap(m, m.reset_rect().get_center())
 	await _tap(m, m.YES_RECT.get_center())
 	_check(m.asking and int(main.save["gems"]) == 7, "a quick tap on Yes does nothing")
 	var yes_at: Vector2 = get_viewport().get_screen_transform() * m.get_global_transform_with_canvas() * m.YES_RECT.get_center()

@@ -51,6 +51,11 @@ func _refresh_content() -> void:
 	queue_redraw()
 
 
+## What a controller's B taps (game/pad_cursor.gd).
+func pad_back_rect() -> Rect2:
+	return BACK_RECT
+
+
 func _ready() -> void:
 	add_child(MenuScene.new())
 	ContentPack.updates.changed.connect(_refresh_content)

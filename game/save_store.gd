@@ -81,6 +81,45 @@ static func write_to(p: String, text: String) -> void:
 
 
 static func remove_profile(profile_id: String) -> void:
+	clear_parked(profile_id)
 	var p := path_for(profile_id)
 	if FileAccess.file_exists(p):
 		DirAccess.remove_absolute(p)
+
+
+## A revoked/refunded game or a temporarily unverified installation still lets
+## a child replay Lava 1. Preserve the existing paid checkpoint on this device.
+static func park_if_needed(save: Dictionary, area: String, grade: int) -> bool:
+	var run = save.get("run")
+	if not run is Dictionary or (run.get("area") == area and int(run.get("grade", 0)) == grade):
+		return true
+	var p := path_for(str(save["profile"])) + ".parked"
+	var text := JSON.stringify(run, "", true)
+	write_to(p, text)
+	if read_text(p) != text:
+		return false
+	save["run"] = null
+	return true
+
+
+static func resume_parked(save: Dictionary, area: String, grade: int) -> bool:
+	var id := str(save["profile"])
+	var p := path_for(id) + ".parked"
+	var text := read_text(p)
+	if not _is_save_text(text):
+		return false
+	var run: Dictionary = preload("res://logic/core/json_util.gd").normalize(JSON.parse_string(text))
+	if run.get("area") != area or int(run.get("grade", 0)) != grade:
+		return false
+	save["run"] = run
+	write(save)
+	if read_text(path_for(id)) == SaveData.to_text(save):
+		clear_parked(id)
+	return true
+
+
+static func clear_parked(id: String) -> void:
+	for suffix in [".parked", ".parked.tmp"]:
+		var p := path_for(id) + str(suffix)
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
