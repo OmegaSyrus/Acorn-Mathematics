@@ -92,6 +92,11 @@ func _refresh_content() -> void:
 	queue_redraw()
 
 
+## What a controller's B taps (game/pad_cursor.gd).
+func pad_back_rect() -> Rect2:
+	return BACK_RECT
+
+
 func _ready() -> void:
 	ContentPack.updates.changed.connect(_refresh_content)
 	add_child(CozyScene.make(0.42))  # the cozy oak den behind the screen
@@ -123,6 +128,11 @@ func _ready() -> void:
 			set_process(false)
 			Beeper.tone(523.0, 0.07)
 		queue_redraw()
+
+
+## What a controller's L1 and R1 tap: the world before or after this page.
+func pad_shoulder(step: int) -> Rect2:
+	return tab_rect(posmod(page + step, worlds.size())) if not worlds.is_empty() else Rect2()
 
 
 func _add_portraits(rects: Array) -> Array:

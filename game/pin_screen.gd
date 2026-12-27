@@ -75,7 +75,18 @@ func _has_side() -> bool:
 	return (stage == "enter" and not for_reset) or (mode == Mode.SET and Profiles.has_pin(roster) and stage == "new")
 
 
+## What a controller's B taps (game/pad_cursor.gd).
+func pad_back_rect() -> Rect2:
+	return BACK_RECT
+
+
+## The controller starts in the middle of the digits, not on OK.
+func pad_focus() -> Rect2:
+	return key_rect(KEYS.find("5"))
+
+
 func _ready() -> void:
+	add_to_group(&"pad_focus")
 	choice = ChoiceWidget.new()
 	# This is one continuous keypad, not a new question for each digit.
 	choice.gate.lockout_ms = 0
@@ -104,6 +115,11 @@ func _ready() -> void:
 			continue
 		if _key(KEYS[k - 1]):
 			return
+
+
+## What a controller's X taps: Clear.
+func pad_x_rect() -> Rect2:
+	return key_rect(KEYS.find("C"))
 
 
 ## Physical number row and numpad. The choice widget handles Enter.

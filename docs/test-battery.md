@@ -27,10 +27,10 @@ and update compatibility remain pending until tested on hardware.
 
 | Suite | What runs | Catches |
 |---|---|---|
-| unit | `tests/run_tests.gd` (every `tests/**/test_*.gd`), the Python reference vectors, the family data contract | logic, ramps, fight bots, Level path, Ellwynn cues, profiles, family sync, shop and save rules |
+| unit | `tests/run_tests.gd` (every `tests/**/test_*.gd`), the Python reference vectors, the family data contract, the Steam Deck installer | logic, ramps, fight bots, Level path, Ellwynn cues, profiles, family sync, shop and save rules |
 | unit (battery) | `tests/battery/test_battery_shop_save.gd` | every shop item drawn (hero art, half-size art, all six die faces), bought one short / exactly / twice, equipped, kept through save and load; a full-play save round trip; 50+ broken or half-written save texts; a save or roster caught mid-write (closed between temp file and rename) |
 | art | `tools/battery/art_check.py` | every PNG under art/: saved upscaled (off the pixel grid), half-transparent soft edges, 1-2 pixel dust islands, a sprite with a lost transparent background, backgrounds off the 480x270 2x grid, and every `res://art` / `res://audio` path in code pointing at a real file |
-| checks | combat smoke tests, screen checks, voice probes and the production recording manifest | Touch events, mobile frame limits and redraws, menu, Level drop-down, leave confirm, profiles, first turn, Debug jumps, boss flow, Level 2 dice, resume, rewards, book, dice effects and Ellwynn answer lines. |
+| checks | combat smoke tests, screen checks, voice probes and the production recording manifest | Touch events, mobile frame limits and redraws, menu, Level drop-down, leave confirm, profiles, first turn, Debug jumps, boss flow, Level 2 dice, resume, rewards, book, dice effects and Ellwynn answer lines; the whole game at a Steam Deck's size with a gamepad only, and with taps as Steam sends them (needs xdotool). |
 | play | `tools/battery/playthrough.tscn` | all five worlds at all ten Levels, from the menu's Play through the world map, the crossing, its monster fights and mid-crossing miniboss, the door, the boss and back to the map; in three modes (all right; one answer in five wrong; lose before and after the checkpoint and retry both duels) |
 
 The playthrough checks on every question that the choices are different and

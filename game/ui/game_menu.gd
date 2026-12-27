@@ -10,6 +10,8 @@
 extends Node2D
 
 signal home
+## Quit (PC builds only): main.gd saves and closes the game.
+signal quit_game
 
 const Pointer := preload("res://game/ui/pointer.gd")
 const FramePicker := preload("res://game/ui/frame_rate_picker.gd")
@@ -26,6 +28,9 @@ const HOME_RECT := Rect2(340, 196, 280, 88)
 const PLAY_RECT := Rect2(340, 302, 280, 88)
 const YES_RECT := Rect2(330, 312, 140, 84)
 const NO_RECT := Rect2(490, 312, 140, 84)
+## On a PC the panel grows by a Quit row under Play.
+const QUIT_RECT := Rect2(340, 406, 280, 72)
+const QUIT_GROW := 92.0
 const INK := Color(0.96, 0.94, 0.9)
 const DARK := Color(0.07, 0.04, 0.08)
 
@@ -33,12 +38,16 @@ var is_open := false
 var frame_picker: FramePicker
 ## "Main Menu" asks "Leave the game?" first (a fight or crossing in progress).
 var ask_first := false
+## A Quit button (Windows and Linux; a tablet app is closed by the system).
+var can_quit := OS.has_feature("pc")
 ## The question is up instead of the menu.
 var asking := false
 var _panel_time := 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"pad_menu")
+	add_to_group(&"pad_modal")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 100
 	get_viewport().size_changed.connect(queue_redraw)
@@ -51,6 +60,35 @@ static func button_rect(vp: Viewport) -> Rect2:
 	var shown_w := vp.get_visible_rect().size.x
 	var right := minf(960.0, 480.0 + shown_w / 2.0) - MARGIN
 	return Rect2(right - SIZE, MARGIN, SIZE, SIZE)
+
+
+## The controller cursor's targets (game/pad_cursor.gd): the corner button,
+## or the open panel's buttons (and nothing else while it is open).
+func pad_targets() -> Array:
+	if not is_open:
+		return [button_rect(get_viewport())]
+	if asking:
+		return [YES_RECT, NO_RECT]
+	var out := [HOME_RECT, PLAY_RECT]
+	if frame_picker != null:
+		out.push_front(RATE_RECT)
+	if can_quit:
+		out.append(QUIT_RECT)
+	return out
+
+
+func pad_modal() -> bool:
+	return is_open and not _picking_rate()
+
+
+## Where the hand starts: No in the question, else Play (back to the game).
+func pad_focus() -> Rect2:
+	return NO_RECT if asking else PLAY_RECT
+
+
+## The frame rate picker is open on top of the menu.
+func _picking_rate() -> bool:
+	return frame_picker != null and frame_picker.visible
 
 
 func open() -> void:
@@ -103,6 +141,9 @@ func _input(event: InputEvent) -> void:
 				return
 			close()
 			home.emit()
+		elif can_quit and QUIT_RECT.has_point(pos):
+			close()
+			quit_game.emit()
 		elif PLAY_RECT.has_point(pos) or not _menu_panel().has_point(pos):
 			close()
 		return
@@ -113,18 +154,40 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
-		if asking:
-			asking = false
-			queue_redraw()
-		elif is_open:
-			close()
-		else:
-			open()
+		pad_toggle()
 		get_viewport().set_input_as_handled()
 
 
+## Escape, or a controller's Start (game/pad_cursor.gd): a question steps
+## back, an open menu closes, a closed one opens.
+func pad_toggle() -> void:
+	if not visible or _picking_rate():
+		return
+	if asking:
+		asking = false
+		queue_redraw()
+	elif is_open:
+		close()
+	else:
+		open()
+
+
+## A controller's B (or Luna's Back): steps back out of the menu. False when
+## there was nothing here to step out of.
+func pad_back() -> bool:
+	if not visible or not is_open or _picking_rate():
+		return false
+	pad_toggle()
+	return true
+
+
 func _menu_panel() -> Rect2:
-	return RATE_PANEL if frame_picker != null and not asking else PANEL
+	if asking:
+		return PANEL
+	var p := RATE_PANEL if frame_picker != null else PANEL
+	if can_quit:
+		p.size.y += QUIT_GROW
+	return p
 
 
 func _draw() -> void:
@@ -153,6 +216,9 @@ func _draw() -> void:
 	_label(font, HOME_RECT.position + Vector2(0, 58), HOME_RECT.size.x, "Main Menu", 40)
 	RoundBox.button(self, PLAY_RECT, Color(0.2, 0.62, 0.3), 18.0)
 	_label(font, PLAY_RECT.position + Vector2(0, 58), PLAY_RECT.size.x, "Play", 40)
+	if can_quit:
+		RoundBox.button(self, QUIT_RECT, Color(0.62, 0.2, 0.16), 18.0)
+		_label(font, QUIT_RECT.position + Vector2(0, 50), QUIT_RECT.size.x, "Quit", 36)
 
 
 ## A round dark button with three bars, in the fiery boxes' rim colour.

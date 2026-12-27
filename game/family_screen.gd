@@ -18,6 +18,7 @@ signal back
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const M3 := preload("res://game/ui/m3.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
+const SteamDeck := preload("res://game/steam_deck.gd")
 const FamilyPairing := preload("res://addons/acorn_family/family_pairing.gd")
 
 const LEFT := 136.0
@@ -160,6 +161,12 @@ func _targets() -> Array:
 	return out
 
 
+## What a controller's B taps (game/pad_cursor.gd): the top bar's arrow, or
+## Cancel in the Unlink question. Both come first in the targets.
+func pad_back_rect() -> Rect2:
+	return targets[0]["rect"] if not targets.is_empty() else Rect2()
+
+
 func _refresh() -> void:
 	targets = _targets()
 	var sig := view + mode() + str(targets.size())
@@ -226,7 +233,7 @@ func _draw() -> void:
 		_:
 			_draw_idle()
 	if view == "unlink":
-		M3.dialog(self, "Unlink this tablet?", ["It stops sending play records here.",
+		M3.dialog(self, "Unlink this %s?" % SteamDeck.device_word(), ["It stops sending play records here.",
 				"The parent app lists it until a", "grown-up removes it there."], ["Cancel", "Unlink"], true)
 
 
@@ -239,7 +246,7 @@ func _lines(at_y: float, lines: Array, size := M3.BODY, col := M3.ON_SURFACE_VAR
 
 
 func _draw_idle() -> void:
-	var y := _lines(112, ["Link this tablet to the parent app, so a grown-up", "can see play records on their phone and keep",
+	var y := _lines(112, ["Link this %s to the parent app, so a grown-up" % SteamDeck.device_word(), "can see play records on their phone and keep",
 			"saves safe. Nothing is sent until you say so."])
 	if family != null and (mode() == "expired" or mode() == "offline"):
 		_lines(y + 24, [family.pairing.describe(family.clock)], M3.BODY, M3.PRIMARY)
@@ -261,7 +268,7 @@ func _draw_waiting() -> void:
 
 
 func _draw_linked() -> void:
-	M3.text_left(self, Rect2(LEFT, 84, WIDE, 32), "This tablet: %s" % family.device_name(), M3.BODY, M3.ON_SURFACE)
+	M3.text_left(self, Rect2(LEFT, 84, WIDE, 32), "This %s: %s" % [SteamDeck.device_word(), family.device_name()], M3.BODY, M3.ON_SURFACE)
 	# the consent switch
 	var on: bool = family.consent()
 	RoundBox.fill(self, CONSENT_RECT, M3.SURFACE_CONTAINER_HIGHEST, M3.SHAPE_M)
@@ -296,7 +303,7 @@ func _draw_linked() -> void:
 	M3.text_center(self, CONTENT_RECT, "Allow custom content" if family.originals_only() else "Use originals",
 			M3.SMALL, M3.ON_SECONDARY_CONTAINER)
 	RoundBox.frame(self, UNLINK_RECT.grow(-1), M3.ERROR, 2.0, UNLINK_RECT.size.y / 2.0 - 1)
-	M3.text_center(self, UNLINK_RECT, "Unlink this tablet", M3.SMALL, M3.ERROR)
+	M3.text_center(self, UNLINK_RECT, "Unlink this %s" % SteamDeck.device_word(), M3.SMALL, M3.ERROR)
 
 
 func _draw_pick() -> void:

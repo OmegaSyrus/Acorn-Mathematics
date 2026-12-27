@@ -1,0 +1,1 @@
+{ "id": "acorn-math", "name": "Acorn Math", "run": "acorn-math", "args": ["--fullscreen"], "cover": "cover.png" }

@@ -10,13 +10,22 @@
 extends RefCounted
 
 ## Per world: the art, its slice margins [left, top, right, bottom] in art
-## pixels, and how much of that border hangs outside the box.
+## pixels, and how much of that border hangs outside the box. The frame's
+## middle is see-through; the world's own textured fill (PixelLab, Terrence
+## 2026-12-23: the flat dark middle read as "flat") is tiled under it, inside
+## `hole` (the border's inner edge, in art pixels from each side).
+## Fills are drawn 2:1 like the backdrops.
 const FRAMES := {
-	"lava_caves": {"path": "res://art/ui/frames/frame-lava.png", "margin": [26, 25, 26, 25], "out": 12},
-	"crystal_mines": {"path": "res://art/ui/frames/frame-crystal.png", "margin": [32, 32, 32, 32], "out": 10},
-	"bog": {"path": "res://art/ui/frames/frame-bog.png", "margin": [24, 20, 24, 18], "out": 8},
-	"mushroom_forest": {"path": "res://art/ui/frames/frame-mushroom.png", "margin": [34, 30, 34, 30], "out": 16},
-	"space": {"path": "res://art/ui/frames/frame-space.png", "margin": [26, 26, 26, 26], "out": 10},
+	"lava_caves": {"path": "res://art/ui/frames/frame-lava.png", "margin": [26, 25, 26, 25], "out": 12,
+			"fill": "res://art/ui/frames/fill-lava.png", "hole": [20, 18, 20, 19]},
+	"crystal_mines": {"path": "res://art/ui/frames/frame-crystal.png", "margin": [32, 32, 32, 32], "out": 10,
+			"fill": "res://art/ui/frames/fill-crystal.png", "hole": [19, 16, 19, 17]},
+	"bog": {"path": "res://art/ui/frames/frame-bog.png", "margin": [24, 20, 24, 18], "out": 8,
+			"fill": "res://art/ui/frames/fill-bog.png", "hole": [8, 10, 10, 7]},
+	"mushroom_forest": {"path": "res://art/ui/frames/frame-mushroom.png", "margin": [34, 30, 34, 30], "out": 16,
+			"fill": "res://art/ui/frames/fill-mushroom.png", "hole": [25, 23, 23, 22]},
+	"space": {"path": "res://art/ui/frames/frame-space.png", "margin": [26, 26, 26, 26], "out": 10,
+			"fill": "res://art/ui/frames/fill-space.png", "hole": [14, 14, 15, 15]},
 }
 
 static var _tex := {}
@@ -78,6 +87,17 @@ static func draw(ci: CanvasItem, r: Rect2, world_id: String, s := 1.0, fill := 1
 	mr *= kx
 	mt *= ky
 	mb *= ky
+	if fill > 0.0 and f.has("fill"):
+		var key: String = world_id + ":fill"
+		if not _tex.has(key):
+			_tex[key] = load(f["fill"])
+		var ft: Texture2D = _tex[key]
+		if ft != null:
+			var h: Array = f["hole"]
+			var inner := Rect2(box.position + Vector2(float(h[0]) * s * kx, float(h[1]) * s * ky),
+					box.size - Vector2(float(h[0] + h[2]) * s * kx, float(h[1] + h[3]) * s * ky))
+			if inner.size.x > 0.0 and inner.size.y > 0.0:
+				_tile(ci, ft, Rect2(Vector2.ZERO, ft.get_size()), inner, 2.0 * s, true, true, Color(1, 1, 1, fill))
 	var ts := tex.get_size()
 	# source columns and rows of the nine pieces (art pixels)
 	var sx: Array[float] = [0.0, float(m[0]), ts.x - float(m[2]), ts.x]
