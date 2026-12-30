@@ -43,11 +43,11 @@ func test_catalog_is_well_formed() -> bool:
 	eq(Store.shop_items(cat, "weapon").size(), 8, "four weapons per row")
 	for kind in Store.KINDS:
 		check(Store.default_id(cat, kind) != "", "a free %s to start with" % kind)
-		# the store shows 12 cards a page (game/store_screen.gd PER_PAGE, page
-		# arrows since 2026-12-21); keep a tab to three pages for a child
-		check(Store.shop_items(cat, kind).size() <= 36, "%s tab fits three pages (%d)" % [kind, Store.shop_items(cat, kind).size()])
-	# the Level tab never pages: 7 by 2 (LEVEL_COLS), heroes over their toppers
-	check(Store.level_tab_items(cat).size() <= 14, "the Level tab fits the 7 by 2 grid")
+		# the store shows 8 cards a page (game/store_screen.gd PER_PAGE, wide
+		# oak cards since 2026-12-30); keep a tab to four pages for a child
+		check(Store.shop_items(cat, kind).size() <= 32, "%s tab fits four pages (%d)" % [kind, Store.shop_items(cat, kind).size()])
+	# the Level tab: seven on top (six heroes and "None"), their toppers under
+	check(Store.level_tab_items(cat).size() <= 14, "the Level tab fits seven columns")
 	# every dice skin has its own ROLL badge (2026-12-21) and every art face
 	# texture is there
 	for it in Store.items(cat, "dice"):

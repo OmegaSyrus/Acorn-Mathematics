@@ -1,5 +1,5 @@
 ## The store (2026-11-05, Terrence): spend gems on heroes and dice skins.
-## Two tabs (heroes, dice) of big cards, six by two a page with a page arrow
+## Two tabs (heroes, dice) of big cards, four by two a page with a page arrow
 ## at each side when a tab holds more (2026-12-21), all inside what a 4:3
 ## tablet shows (x 120..840). Each dice card shows the skin's own ROLL badge. Each card: the picture, the price with its
 ## currency's icon, and what a tap does:
@@ -23,7 +23,7 @@ const CozyScene := preload("res://game/ui/cozy_scene.gd")
 const Store := preload("res://logic/core/store.gd")
 const SaveStore := preload("res://game/save_store.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
-const RoundBox := preload("res://game/ui/round_box.gd")
+const Oak := preload("res://game/ui/oak.gd")
 const DiceSkins := preload("res://game/ui/dice_skins.gd")
 const DiceEffects := preload("res://game/ui/dice_effects.gd")
 const Look := preload("res://game/ui/look.gd")
@@ -39,23 +39,18 @@ const BACK_RECT := Rect2(128, 10, 112, 80)
 const TAB_RECTS := {"hero": Rect2(246, 10, 74, 80), "dice": Rect2(326, 10, 74, 80),
 		"weapon": Rect2(406, 10, 74, 80), "level": Rect2(486, 10, 74, 80)}
 const GEMS_BOX := Rect2(564, 8, 272, 88)
-const GEMS_STEP := 86.0
-## 2026-12-21: more heroes and dice than one screen holds, so twelve cards a
-## page between two page arrows (x 128..168 and 796..836).
-const COLS := 6
-const PER_PAGE := 12
-const CARD := Vector2(100, 205)
+const GEMS_STEP := 80.0
+## Eight cards a page between two page arrows (2026-12-30: four wide cards a
+## row, so the widest hero stands inside the oak rim; it was six).
+const COLS := 4
+const PER_PAGE := 8
+const CARD := Vector2(136, 207)
 const GAP := 4.0
-const GRID_X := 172.0  # 6 cards end at x 792, inside the 4:3 view
-## The Level tab never pages, so it keeps the seven-by-two grid: the six Level
-## heroes and "None" on top, each Level's topper under its hero (2026-12-21).
-const LEVEL_COLS := 7
-const LEVEL_CARD := Vector2(96, 205)
-const LEVEL_GAP := 6.0
-const LEVEL_GRID_X := 128.0  # 7 cards end at x 836, inside the 4:3 view
-const PREV_RECT := Rect2(128, 104, 40, 421)
-const NEXT_RECT := Rect2(796, 104, 40, 421)
-const GRID_YS := [104.0, 320.0]
+const GRID_X := 204.0
+const WEAPON_GRID_X := 128.0
+const PREV_RECT := Rect2(128, 100, 72, 418)
+const NEXT_RECT := Rect2(764, 100, 72, 418)
+const GRID_YS := [100.0, 311.0]
 const INK := Color(0.96, 0.94, 0.9)
 const DARK := Color(0.07, 0.04, 0.08)
 const BG := Color(0.13, 0.09, 0.08)
@@ -67,8 +62,8 @@ const CARD_COL := {
 	Store.LOCKED: Color(0.19, 0.17, 0.2),
 	Store.LEVEL: Color(0.22, 0.19, 0.16),
 }
-const BUY_GREEN := Color(0.2, 0.62, 0.3)
-const USE_BLUE := Color(0.22, 0.45, 0.78)
+const BUY_GREEN := Color.TRANSPARENT  # the plank art's own leaf green
+const USE_BLUE := Color(0.35, 0.62, 1.0)
 const GOLD := Color(1.0, 0.82, 0.35)
 const SHAKE_S := 0.45
 
@@ -241,8 +236,22 @@ func _saved() -> void:
 
 func _tab_items() -> Array:
 	if tab == "level":
-		return Store.level_tab_items(cat)
+		return _level_pages(Store.level_tab_items(cat))
 	return Store.shop_items(cat, tab)
+
+
+## The Level tab's list (six heroes, "None", six toppers) dealt into pages of
+## four columns, each topper still under its own hero: Levels 1 to 4, then
+## 5, 6 and "None".
+func _level_pages(flat: Array) -> Array:
+	var top := flat.slice(0, 7)
+	var under := flat.slice(7)
+	var out := []
+	for from in range(0, top.size(), COLS):
+		for row in [top, under]:
+			for k in range(from, from + COLS):
+				out.append(row[k] if k < row.size() else {})
+	return out
 
 
 ## How many pages the tab has (one at least).
@@ -250,9 +259,8 @@ func pages() -> int:
 	return maxi(1, ceili(_tab_items().size() / float(_per_page())))
 
 
-## Cards a page: 14 on the Level tab (7 by 2), 12 on the others (6 by 2).
 func _per_page() -> int:
-	return LEVEL_COLS * 2 if tab == "level" else PER_PAGE
+	return PER_PAGE
 
 
 ## The cards on the page showing.
@@ -268,22 +276,19 @@ func _page_to(id: String) -> void:
 
 func _card_rect(i: int) -> Rect2:
 	if tab == "weapon":
-		return Rect2(LEVEL_GRID_X + 179 * (i % 4), GRID_YS[i / 4], 171, CARD.y)
+		return Rect2(WEAPON_GRID_X + 179 * (i % 4), GRID_YS[i / 4], 171, CARD.y)
 	i = i % _per_page()
-	if tab == "level":
-		var lc := i % LEVEL_COLS
-		return Rect2(LEVEL_GRID_X + lc * (LEVEL_CARD.x + LEVEL_GAP), GRID_YS[mini(i / LEVEL_COLS, 1)], LEVEL_CARD.x, LEVEL_CARD.y)
 	var col := i % COLS
 	var row := i / COLS
 	return Rect2(GRID_X + col * (CARD.x + GAP), GRID_YS[mini(row, 1)], CARD.x, CARD.y)
 
 
-## The big Buy button over a picked card's lower half.
+## The Buy button of a picked card.
 func _buy_rect(i: int) -> Rect2:
 	var r := _card_rect(i)
 	if tab == "weapon":
-		return Rect2(r.end.x - 99, r.end.y - 50, 92, 46)
-	return Rect2(r.position.x - 6, r.position.y + 156, r.size.x + 12, 52)
+		return Rect2(r.end.x - 98, r.end.y - 52, 82, 36)
+	return Rect2(r.position.x + 14, r.end.y - 55, r.size.x - 29, 40)
 
 
 ## Rebuilds the targets (the Buy button first, so it wins where it overlaps
@@ -363,8 +368,8 @@ func _draw() -> void:
 		_star(s["pos"], 7.0, Color(s["col"], a), Color(DARK, a * 0.6))
 
 
-## The page arrows (only where there is a page that way) and one dot a
-## page under the cards, the page showing filled.
+## The page arrows (only where there is a page that way) and one acorn
+## a page under the cards, the page showing lit.
 func _draw_pages() -> void:
 	var n := pages()
 	if n < 2:
@@ -374,28 +379,21 @@ func _draw_pages() -> void:
 		if not on:
 			continue
 		var r: Rect2 = PREV_RECT if k == "prev" else NEXT_RECT
-		RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 14.0)
-		var c := r.get_center() + Vector2(sin(_t * 4.0) * 2.0 * (1.0 if k == "next" else -1.0), 0)
-		var d := 1.0 if k == "next" else -1.0
-		var tri := PackedVector2Array([c + Vector2(12 * d, 0), c + Vector2(-9 * d, -18), c + Vector2(-9 * d, 18)])
-		draw_colored_polygon(tri, GOLD)
-		draw_polyline(tri + PackedVector2Array([tri[0]]), DARK, 2.0)
+		Oak.panel(self, r, Color(0.42, 0.36, 0.33))
+		# a gentle nudge the way it goes, in whole pixels
+		var nudge := roundf(sin(_t * 4.0) * 2.0) * (1.0 if k == "next" else -1.0)
+		Oak.icon(self, "next", r.get_center() + Vector2(nudge, 0), k == "prev")
 	for k in n:
-		var c := Vector2(482 + (k - (n - 1) / 2.0) * 22, 532)
-		draw_circle(c, 6.0, DARK)
-		draw_circle(c, 4.5, GOLD if k == page else Color(0.5, 0.46, 0.44))
+		var c := Vector2(482 + (k - (n - 1) / 2.0) * 22, 529)
+		Oak.icon(self, "acorn", c, false, false, Color.WHITE if k == page else Color(0.42, 0.4, 0.42))
 
 
 func _draw_back(font: Font) -> void:
 	var r := BACK_RECT
-	RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 18.0)
-	var c := r.position + Vector2(24, r.size.y / 2.0)
-	var arrow := PackedVector2Array([c + Vector2(-14, 0), c + Vector2(2, -15), c + Vector2(2, -7), c + Vector2(15, -7),
-			c + Vector2(15, 7), c + Vector2(2, 7), c + Vector2(2, 15)])
-	draw_colored_polygon(arrow, GOLD)
-	draw_polyline(arrow + PackedVector2Array([arrow[0]]), DARK, 2.0)
-	var text_x := 42.0
-	var avail_w := r.size.x - text_x - 8.0
+	Oak.panel(self, r, Color(0.42, 0.36, 0.33))
+	Oak.icon(self, "back", r.position + Vector2(30, r.size.y / 2.0))
+	var text_x := 46.0
+	var avail_w := r.size.x - text_x - 16.0
 	var size := 22
 	while size > 14 and font.get_string_size("Back", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > avail_w:
 		size -= 1
@@ -408,47 +406,46 @@ func _draw_tabs() -> void:
 	for k in TAB_RECTS:
 		var r: Rect2 = TAB_RECTS[k]
 		var on: bool = k == tab
-		RoundBox.button(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18), 18.0)
+		Oak.panel(self, r, Color(0.5, 0.4, 0.34) if on else Color(0.24, 0.19, 0.18))
 		if k == "level":
-			var ts := Trophy.size(4)
-			Trophy.draw(self, r.get_center() - ts / 2.0, true, 4, 1.0 if on else 0.7)
+			var ts := Trophy.size(3)
+			Trophy.draw(self, r.get_center() - ts / 2.0, true, 3, 1.0 if on else 0.7)
 		elif k == "weapon":
 			var tint := Color.WHITE if on else Color(0.8, 0.8, 0.8)
-			WeaponArt.icon(self, "acorn_shield", r.get_center() + Vector2(-8, -3), 52.0, tint)
-			WeaponArt.icon(self, "sword", r.get_center() + Vector2(8, 4), 64.0, tint)
+			WeaponArt.icon(self, "acorn_shield", r.get_center() + Vector2(-6, -2), 40.0, tint)
+			WeaponArt.icon(self, "sword", r.get_center() + Vector2(8, 0), 48.0, tint)
 		elif k == "hero":
 			var tex := Look.hero_texture()
-			var s := minf(66.0 / tex.get_height(), 68.0 / tex.get_width())
+			var s := minf(50.0 / tex.get_height(), 46.0 / tex.get_width())
 			var size := tex.get_size() * s
-			draw_texture_rect(tex, Rect2(r.get_center() - size / 2.0 + Vector2(0, 2), size), false,
+			draw_texture_rect(tex, Rect2(r.get_center() - size / 2.0, size), false,
 					Color.WHITE if on else Color(0.7, 0.7, 0.7))
 		else:
 			var m := Color.WHITE if on else Color(0.7, 0.7, 0.7)
-			draw_texture_rect(DiceSkins.face(Look.dice_id, 5), Rect2(r.get_center() + Vector2(-33, -30), Vector2(42, 42)), false, m)
-			draw_texture_rect(DiceSkins.face(Look.dice_id, 2, true), Rect2(r.get_center() + Vector2(-4, -7), Vector2(37, 37)), false, m)
+			draw_texture_rect(DiceSkins.face(Look.dice_id, 5), Rect2(r.get_center() + Vector2(-23, -24), Vector2(30, 30)), false, m)
+			draw_texture_rect(DiceSkins.face(Look.dice_id, 2, true), Rect2(r.get_center() + Vector2(-3, -5), Vector2(26, 26)), false, m)
 
 
 ## Every open currency's balance: gems, crystals and brooches on top,
 ## leaves and feathers under them, each with its icon.
 func _draw_gems(font: Font) -> void:
 	var r := GEMS_BOX
-	RoundBox.button(self, r, Color(0.1, 0.06, 0.1, 0.9), 16.0)
-	RoundBox.frame(self, r, Color(1.0, 0.6, 0.25), 3.0, 16.0)
+	Oak.panel(self, r, Color(0.1, 0.06, 0.1, 0.9))
 	var ids := Store.open_currencies(cat)
 	for k in ids.size():
 		var cid: String = ids[k]
 		var row := k / 3
 		var col := k % 3
-		var c := r.position + Vector2(24 + col * GEMS_STEP, 24 + row * 40)
+		var c := r.position + Vector2(32 + col * GEMS_STEP, 28 + row * 31)
 		if not CurrencyIcon.draw(self, cid, c, 30.0):
 			_currency_icon(cid, c, 26.0)
 		var v: float = shown.get(cid, float(Store.balance(save, cid)))
 		if cid == "gems":
 			v = shown_gems
 		var n := str(roundi(v))
-		var at := c + Vector2(20, 11)
-		draw_string_outline(font, at, n, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, DARK)
-		draw_string(font, at, n, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.86, 0.5))
+		var at := c + Vector2(17, 9)
+		draw_string_outline(font, at, n, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, DARK)
+		draw_string(font, at, n, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.86, 0.5))
 
 
 func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
@@ -461,11 +458,9 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	if _pop.has(id):
 		pop = sin(clampf(1.0 - _pop[id] / 0.6, 0.0, 1.0) * PI) * 0.12
 	var bg: Color = CARD_COL[st]
-	RoundBox.button(self, r, bg, 16.0)
-	if st == Store.EQUIPPED:
-		RoundBox.frame(self, r, Color(0.55, 0.95, 0.5), 3.0, 16.0)
+	Oak.panel(self, r, bg)
 	# the picture, standing on the card's middle line
-	var pic := Rect2(r.position + Vector2(4, 6), Vector2(r.size.x - 8, 126))
+	var pic := Rect2(r.position + Vector2(12, 13), Vector2(r.size.x - 24, 118))
 	var tint := Color.WHITE
 	if st == Store.LOCKED or st == Store.LEVEL:
 		# dim, but still easy to make out: something to look forward to
@@ -484,21 +479,18 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 			bob = absf(sin(_t * 2.4)) * 3.0
 		var size := tex.get_size() * s
 		var feet := Vector2(pic.get_center().x, pic.end.y - bob)
-		draw_set_transform(Vector2(feet.x, pic.end.y - 3), 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.25))
-		draw_set_transform(Vector2.ZERO)
 		draw_texture_rect(tex, Rect2(feet - Vector2(size.x / 2.0, size.y), size), false, tint)
 	elif it["kind"] == "topper":
 		# the topper big (placeholder look), bobbing once it is in use
 		var bob := absf(sin(_t * 2.4)) * 3.0 if st == Store.EQUIPPED else 0.0
 		var bottom := Vector2(pic.get_center().x, pic.get_center().y + 30 - bob)
 		if HeadTopper.grid(id).is_empty():
-			_none_mark(pic.get_center() + Vector2(0, 6), 30.0, tint)
+			draw_string(font, Vector2(r.position.x, pic.get_center().y + 12), "None", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 32, INK)
 		else:
 			HeadTopper.draw_at(self, id, bottom, 6.0 * (1.0 + pop), tint)
 	else:
-		var big := 74.0 * (1.0 + pop)
-		var c := pic.get_center() + Vector2(-8, -24)
+		var big := 64.0 * (1.0 + pop)
+		var c := pic.get_center() + Vector2(-10, -20)
 		var theme: String = DiceEffects.THEMES.get(id, "")
 		var idle := DiceEffects.idle_kind(id)
 		if idle != "":
@@ -518,8 +510,8 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 			draw_set_transform(c, 0.0, Vector2.ONE * big / DiceSkins.SIZE)
 			DiceEffects.draw(self, theme, preview)
 			draw_set_transform(Vector2.ZERO)
-		var small := 44.0 * (1.0 + pop)
-		var c2 := c + Vector2(36, 14)
+		var small := 40.0 * (1.0 + pop)
+		var c2 := c + Vector2(34, 12)
 		draw_texture_rect(DiceSkins.face(id, 2, true), Rect2(c2 - Vector2(small, small) / 2.0, Vector2(small, small)), false, tint)
 		# the skin's own ROLL badge on the dice faces, 1:1
 		DiceSkins.draw_roll_badge(self, id, Vector2(r.get_center().x, pic.end.y - 30), 1, tint)
@@ -527,23 +519,23 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 	var mid := r.position.x + r.size.x / 2.0
 	match st:
 		Store.EQUIPPED:
-			_check(Vector2(mid, r.position.y + 168), 24.0)
+			Oak.icon(self, "check", Vector2(mid, r.position.y + 166))
 		Store.OWNED:
-			_pill(font, Rect2(r.position + Vector2(8, 148), Vector2(r.size.x - 16, 46)), USE_BLUE, "Use", INK)
+			_pill(font, Rect2(r.position + Vector2(14, 148), Vector2(r.size.x - 29, 42)), USE_BLUE, "Use", INK)
 		Store.LEVEL:
 			# no price: a lock and the Level that wins it
-			_lock(Vector2(mid, r.position.y + 150), 26.0)
-			var at := Vector2(r.position.x, r.position.y + 194)
+			Oak.icon(self, "padlock", Vector2(mid, r.position.y + 146))
+			var at := Vector2(r.position.x, r.position.y + 183)
 			var words := "Level %d" % Store.reward_level(it)
 			draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, 6, DARK)
 			draw_string(font, at, words, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, GOLD)
 		_:
-			_draw_price(font, it["price"], Vector2(mid, r.position.y + 148), st == Store.LOCKED)
-			var pr := Rect2(r.position + Vector2(10, 164), Vector2(r.size.x - 20, 34))
+			_draw_price(font, it["price"], Vector2(mid, r.position.y + 151), st == Store.LOCKED)
+			var pr := Rect2(r.position + Vector2(22, 157), Vector2(r.size.x - 45, 34))
 			if st == Store.LOCKED:
-				_lock(Vector2(mid, pr.get_center().y + 2), 30.0)
+				Oak.icon(self, "padlock", Vector2(mid, pr.get_center().y))
 			elif st == Store.SHORT:
-				_pill(font, pr, Color(0.4, 0.38, 0.38), "Buy", Color(0.62, 0.6, 0.6))
+				_pill(font, pr, Color(0.5, 0.48, 0.48), "Buy", Color(0.62, 0.6, 0.6))
 			elif selected == id:
 				_draw_buy_button(font, _buy_rect(i))
 			else:
@@ -551,35 +543,35 @@ func _draw_card(font: Font, it: Dictionary, r: Rect2, i: int) -> void:
 
 
 func _draw_weapon(font: Font, it: Dictionary, r: Rect2, pop: float, tint: Color, st: String, i: int) -> void:
-	draw_string(font, r.position + Vector2(0, 25), it["name"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, INK)
+	draw_string(font, r.position + Vector2(0, 32), it["name"], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 20, INK)
 	# the art's own height (1:1) for most; the tall staff and the small shields fit the card
 	var h := float(WeaponArt.texture(it.id).get_height())
 	match it.id:
 		"basic_shield", "acorn_shield":
 			h = 60.0
 		"magic_staff":
-			h = 76.0
-	WeaponArt.icon(self, it["id"], r.get_center() - Vector2(0, 41), h * (1.0 + pop * 0.5), tint)
+			h = 60.0
+	WeaponArt.icon(self, it["id"], r.get_center() - Vector2(0, 36), h * (1.0 + pop * 0.5), tint)
 	for j in it["rules"].size():
-		var at := r.position + Vector2(0, 109 + 19 * j)
+		var at := r.position + Vector2(0, 111 + 18 * j)
 		draw_string(font, at, it["rules"][j], HORIZONTAL_ALIGNMENT_CENTER, r.size.x,
-				16 if j == 0 else 14, GOLD if j == 0 else INK)
+				15 if j == 0 else 13, GOLD if j == 0 else INK)
 	match st:
 		Store.EQUIPPED:
-			_check(r.get_center() + Vector2(0, 75), 19.0)
+			Oak.icon(self, "check", r.get_center() + Vector2(0, 70))
 		Store.OWNED:
-			_pill(font, Rect2(r.position + Vector2(18, 156), Vector2(135, 42)), USE_BLUE, "Use", INK)
+			_pill(font, Rect2(r.position + Vector2(20, 152), Vector2(130, 40)), USE_BLUE, "Use", INK)
 		_:
-			_draw_price(font, it.price, r.position + Vector2(37, 186), st == Store.LOCKED)
+			_draw_price(font, it.price, r.position + Vector2(44, 184), st == Store.LOCKED)
 			var buy := _buy_rect(i)
 			if st == Store.LOCKED:
-				_lock(buy.get_center(), 30.0)
+				Oak.icon(self, "padlock", buy.get_center())
 			elif st == Store.SHORT:
-				_pill(font, buy.grow(-3), Color("534445"), "Buy", Color("cebec1"))
+				_pill(font, buy, Color(0.5, 0.48, 0.48), "Buy", Color(0.75, 0.72, 0.72))
 			elif selected == it.id:
 				_draw_buy_button(font, buy)
 			else:
-				_pill(font, buy.grow(-3), BUY_GREEN, "Buy", INK)
+				_pill(font, buy, BUY_GREEN, "Buy", INK)
 
 
 ## The price: the currency's icon and the amount.
@@ -592,40 +584,19 @@ func _draw_price(font: Font, price: Dictionary, c: Vector2, dim: bool) -> void:
 			Color(0.75, 0.72, 0.72) if dim else INK)
 
 
-func _pill(font: Font, r: Rect2, col: Color, text: String, ink: Color) -> void:
-	RoundBox.fill(self, r, col, r.size.y / 2.0)
-	draw_string(font, Vector2(r.position.x, r.get_center().y + 10), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, ink)
+## A small plank button; no colour is the art's own leaf green.
+func _pill(font: Font, r: Rect2, col: Color, text: String, ink: Color, size := 24) -> void:
+	Oak.plank(self, r, col)
+	var at := Vector2(r.position.x, r.get_center().y + size * 0.33)
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size, 5, DARK)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size, ink)
 
 
-## The Buy button a first tap brings up: big, green, breathing, like Go.
+## The Buy button a first tap brings up: wider, with bigger letters, and
+## glowing gold and green in turn. It never changes size (one pixel grid).
 func _draw_buy_button(font: Font, r: Rect2) -> void:
-	var s := 1.0 + 0.05 * sin(_t * 5.0)
-	r = Rect2(r.get_center() - r.size * s / 2.0, r.size * s)
-	RoundBox.fill(self, r.grow(2), DARK, 20.0)
-	RoundBox.button(self, r, BUY_GREEN, 18.0)
-	var at := Vector2(r.position.x, r.get_center().y + 13)
-	draw_string_outline(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, 7, DARK)
-	draw_string(font, at, "Buy", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 38, INK)
-
-
-func _check(c: Vector2, rad: float) -> void:
-	draw_circle(c, rad + 3.0, DARK)
-	draw_circle(c, rad, Color(0.3, 0.75, 0.32))
-	var pts := PackedVector2Array([c + Vector2(-11, 1), c + Vector2(-3, 9), c + Vector2(12, -8)])
-	draw_polyline(pts, INK, 6.0, true)
-
-
-## A padlock: a gold body with a keyhole under a grey shackle.
-func _lock(c: Vector2, size: float) -> void:
-	var w := size
-	var h := size * 0.75
-	var body := Rect2(c.x - w / 2.0, c.y - h / 2.0 + size * 0.12, w, h)
-	draw_arc(Vector2(c.x, body.position.y), w * 0.3, PI, TAU, 16, DARK, size * 0.26)
-	draw_arc(Vector2(c.x, body.position.y), w * 0.3, PI, TAU, 16, Color(0.75, 0.75, 0.8), size * 0.14)
-	RoundBox.fill(self, body.grow(2), DARK, 6.0)
-	RoundBox.fill(self, body, GOLD, 5.0)
-	draw_circle(body.get_center() + Vector2(0, -3), size * 0.1, DARK)
-	draw_rect(Rect2(body.get_center() + Vector2(-size * 0.04, -3), Vector2(size * 0.08, size * 0.22)), DARK)
+	var lit := sin(_t * 5.0) > 0.0
+	_pill(font, r, Color(0.98, 0.78, 0.25) if lit else BUY_GREEN, "Buy", INK, 32)
 
 
 ## Currency icons, drawn from the catalog's icon spec (shape and colours),
@@ -683,10 +654,3 @@ func _star(c: Vector2, r: float, col: Color, rim: Color) -> void:
 	var ring := p.duplicate()
 	ring.append(p[0])
 	draw_polyline(ring, rim, 1.5, true)
-
-
-## "None" on the Level tab: a ring with a slash, a topper-free head.
-func _none_mark(c: Vector2, r: float, tint: Color) -> void:
-	var col := Color(0.78, 0.74, 0.72) * tint
-	draw_arc(c, r, 0.0, TAU, 32, col, 6.0)
-	draw_line(c + Vector2(-r, r).rotated(0.0) * 0.7, c + Vector2(r, -r) * 0.7, col, 6.0)
