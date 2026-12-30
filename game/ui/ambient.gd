@@ -25,6 +25,10 @@ static var enabled := true
 ## spark or a glint is the same size on screen at every level.
 static var _k := 1.0
 static var _u := PX
+## The backdrop pixel the crossing details snap to: PX, or 1 for a 960x540
+## backdrop drawn 1:1 (the stitched Lava backdrop, 2026-12-30).
+static var _px := PX
+static var _bg_px_cache := {}
 
 static var _spots := {}
 static var _soft_tex: Texture2D
@@ -39,7 +43,7 @@ static func crossing(ci: CanvasItem, world_id: String, t: float, x0: float, x1: 
 		bg := "", bg_x0 := 0.0, zoom := 1.0) -> void:
 	if not enabled:
 		return
-	_scale(1.0 / zoom)
+	_scale(1.0 / zoom, _bg_px(bg))
 	var sp := sqrt(_k)  # a little further apart when everything is half size
 	match world_id:
 		"lava_caves":
@@ -160,7 +164,7 @@ static func _lava_streaks(ci: CanvasItem, t: float, x0: float, x1: float) -> voi
 		var phase := fposmod(t * speed / SP + _h(j, 22), 1.0)
 		var x := j * SP + phase * SP
 		var y := 396.0 + _h(j, 23) * 138.0
-		var len := (12.0 + floorf(_h(j, 24) * 7.0) * PX) * _k
+		var len := (12.0 + floorf(_h(j, 24) * 7.0) * _px) * _k
 		var a := sin(PI * phase)
 		if _h(j, 25) > 0.45:
 			# a bright vein of hotter lava
@@ -394,13 +398,25 @@ static func _soft_texture() -> Texture2D:
 
 # --- helpers -------------------------------------------------------------------
 
-static func _scale(k: float) -> void:
+static func _scale(k: float, px := PX) -> void:
 	_k = k
-	_u = PX * k
+	_px = px
+	_u = px * k
 
 
 static func _snap(p: Vector2) -> Vector2:
-	return Vector2(floorf(p.x / PX) * PX, floorf(p.y / PX) * PX)
+	return Vector2(floorf(p.x / _px) * _px, floorf(p.y / _px) * _px)
+
+
+## Screen units per pixel of a crossing backdrop: 540 / its height (2 for the
+## 480x270 tiles, 1 for a 960x540 one).
+static func _bg_px(bg: String) -> float:
+	if bg == "" or not ResourceLoader.exists(bg):
+		return PX
+	if not _bg_px_cache.has(bg):
+		var tex: Texture2D = load(bg)
+		_bg_px_cache[bg] = 540.0 / float(tex.get_height()) if tex != null else PX
+	return _bg_px_cache[bg]
 
 
 ## A steady 0..1 number for slot `i` (the same every frame).
