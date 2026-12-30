@@ -32,22 +32,22 @@ const BuildInfo := preload("res://logic/core/build_info.gd")
 const SaveData := preload("res://logic/core/save_data.gd")
 const ChoiceWidget := preload("res://game/ui/choice_widget.gd")
 const FramePicker := preload("res://game/ui/frame_rate_picker.gd")
-const RoundBox := preload("res://game/ui/round_box.gd")
+const Oak := preload("res://game/ui/oak.gd")
 const Look := preload("res://game/ui/look.gd")
 const Trophy := preload("res://game/ui/trophy.gd")
 
 ## The store button, bottom right (inside the 4:3 band, x 120..840). Just
 ## "Shop", no gem count (Terrence 2026-12-13).
-const SHOP_RECT := Rect2(624, 392, 200, 120)
+const SHOP_RECT := Rect2(616, 372, 216, 144)
 ## Right of Ellwynn (bottom left, x 150..310): buttons stay right of x 380.
 ## (Phase 6: 30 higher, to make room for the row of small buttons below.)
-const DIFF_RECT := Rect2(604, 166, 200, 96)
+const DIFF_RECT := Rect2(616, 166, 216, 96)
 ## The row of small buttons between the Level box and Play (Phase 6):
 ## the Scrapbook (as wide as Play, 2026-12-13, so the longer word fits),
 ## then the Arena lined up over the Shop.
-const ROW_Y := 312.0
-const BOOK_RECT := Rect2(396, ROW_Y, 200, 60)
-const PLAY_RECT := Rect2(396, 392, 200, 120)
+const ROW_Y := 274.0
+const BOOK_RECT := Rect2(368, ROW_Y, 236, 86)
+const PLAY_RECT := Rect2(368, 372, 236, 144)
 const Pointer := preload("res://game/ui/pointer.gd")
 ## The oak on the hill, birds and wandering animals (drawn behind the buttons).
 const MenuScene := preload("res://game/ui/menu_scene.gd")
@@ -56,38 +56,38 @@ const Modes := preload("res://logic/modes/modes.gd")
 ## The Arena (Phase 6), in the row of small buttons between the Level box
 ## and Play, after the Scrapbook, over the Shop. Locked ones show a lock and
 ## beep "no"; a mode just opened wears "New!" until first tapped.
-const ARENA_RECT := Rect2(624, ROW_Y, 136, 60)
+const ARENA_RECT := Rect2(616, ROW_Y, 216, 86)
 ## The Level drop-down (Terrence 2026-12-13): one row per Level reached, 64
 ## tall (over the 56 touch minimum), opening under the Level box; a long
 ## list moves up so its last row stays above LIST_BOTTOM.
 const ROW_H := 64.0
-const LIST_BOTTOM := 530.0
+const LIST_BOTTOM := 522.0
 const EllwynnRef := preload("res://game/ellwynn.gd")
 
 ## Reset (Terrence 2026-11-07): a small grey button top right; it opens a
 ## question, and "Yes" only works if held down for HOLD_S seconds, so a child
 ## tapping around can't wipe the save by accident.
-const RESET_RECT := Rect2(712, 20, 112, 52)
+const RESET_RECT := Rect2(712, 14, 112, 64)
 ## Debug (Terrence 2026-11-08): the same small grey button, left of Reset.
-const DEBUG_RECT := Rect2(588, 20, 112, 52)
+const DEBUG_RECT := Rect2(588, 14, 112, 64)
 ## Quit (PC builds: Windows, Linux, tester1, Steam Deck), the same small
 ## button in red, right of Reset. A tablet app is closed by the system
 ## instead. A Deck's 16:10 screen shows x 48 to 912, so on a PC the row moves
 ## left: the player's build (no Debug) fits it in the tablet's two places, a
 ## debug build in three narrower ones.
 const PC_CORNER := [DEBUG_RECT, RESET_RECT]
-const PC_DEBUG_CORNER := [Rect2(576, 20, 96, 52), Rect2(680, 20, 96, 52), Rect2(784, 20, 96, 52)]
+const PC_DEBUG_CORNER := [Rect2(578, 14, 104, 64), Rect2(686, 14, 104, 64), Rect2(794, 14, 104, 64)]
 ## Grown-ups (Terrence 2026-11-17: the held grey padlock button looked
 ## blocked): a blue button, left of Debug, opened by a plain tap. The
 ## parent PIN keeps children out (main.gd: the PIN, or making one first).
-const GATE_RECT := Rect2(416, 20, 152, 52)
+const GATE_RECT := Rect2(412, 14, 160, 64)
 ## Who is playing (parent app plan v2): the player's picture and name, top
-## left; a tap opens the profile page (S3: Play, Swap, Edit). 72 tall
-## (2026-11-17) so the picture shows 40% more and the fox's ears fit.
-const PLAYER_RECT := Rect2(120, 10, 270, 72)
-const RATE_RECT := Rect2(136, 166, 222, 72)
+## left; a tap opens the profile page (S3: Play, Swap, Edit). 98 tall
+## (2026-12-30) so the whole picture sits inside the oak rim.
+const PLAYER_RECT := Rect2(120, 4, 284, 98)
+const RATE_RECT := Rect2(136, 166, 230, 88)
 ## The part of the profile picture shown on the player button, at 1:1.
-const FACE := Vector2(73, 62)
+const FACE := Vector2(100, 66)
 const M3 := preload("res://game/ui/m3.gd")
 const WhoScreen := preload("res://game/who_screen.gd")
 const PANEL := Rect2(310, 120, 520, 320)  # right of Ellwynn (x 130..290)
@@ -288,7 +288,7 @@ func _pick_level() -> bool:
 func _row_rect(k: int) -> Rect2:
 	var cols := 2 if available.size() > 7 else 1
 	var rows := ceili(float(available.size()) / cols)
-	var top := DIFF_RECT.end.y + 4.0
+	var top := DIFF_RECT.end.y + 14.0
 	if top + ROW_H * rows > LIST_BOTTOM:
 		# Cover the whole selector instead of clipping its number and arrow.
 		top = minf(DIFF_RECT.position.y, LIST_BOTTOM - ROW_H * rows)
@@ -348,8 +348,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	# the backdrop is the MenuScene child; the title gets a dark edge to read on the sky
-	draw_string_outline(font, Vector2(120, 140), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, 12, TITLE_EDGE)
-	draw_string(font, Vector2(120, 140), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, Color(1.0, 0.6, 0.25))
+	draw_string_outline(font, Vector2(120, 148), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, 12, TITLE_EDGE)
+	draw_string(font, Vector2(120, 148), BuildInfo.TITLE, HORIZONTAL_ALIGNMENT_CENTER, 720, 48, Color(1.0, 0.6, 0.25))
 	for b in buttons:
 		var r: Rect2 = b["rect"]
 		if b.get("rate", false):
@@ -359,7 +359,7 @@ func _draw() -> void:
 			_draw_difficulty(font, r)
 			continue
 		if b.get("play", false):
-			RoundBox.button(self, r, Color(0.2, 0.62, 0.3), 18.0)
+			Oak.panel(self, r, Color(0.2, 0.62, 0.3))
 			draw_string(font, r.position + Vector2(0, r.size.y / 2 + 16), "Play", HORIZONTAL_ALIGNMENT_CENTER,
 					r.size.x, 48, Color(0.96, 0.94, 0.9))
 			continue
@@ -370,28 +370,28 @@ func _draw() -> void:
 			_draw_book(font, r)
 			continue
 		if b.get("debug", false):
-			RoundBox.button(self, r, Color(0.3, 0.27, 0.26), 14.0)
-			draw_string(font, r.position + Vector2(0, 35), "Debug", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24,
+			Oak.panel(self, r, Color(0.3, 0.27, 0.26))
+			draw_string(font, r.position + Vector2(0, 39), "Debug", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22,
 					Color(0.8, 0.76, 0.72))
 			continue
 		if b.has("mode"):
 			_draw_mode(font, r, String(b["mode"]), String(b["label"]))
 			continue
 		if b.get("quit", false):
-			RoundBox.button(self, r, Color(0.62, 0.2, 0.16), 14.0)
-			draw_string(font, r.position + Vector2(0, 35), "Quit", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24,
+			Oak.panel(self, r, Color(0.62, 0.2, 0.16))
+			draw_string(font, r.position + Vector2(0, 39), "Quit", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22,
 					Color(0.96, 0.94, 0.9))
 			continue
 		if b.get("reset", false):
-			RoundBox.button(self, r, Color(0.3, 0.27, 0.26), 14.0)
-			draw_string(font, r.position + Vector2(0, 35), "Reset", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24,
+			Oak.panel(self, r, Color(0.3, 0.27, 0.26))
+			draw_string(font, r.position + Vector2(0, 39), "Reset", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22,
 					Color(0.8, 0.76, 0.72))
 			continue
 	_draw_gate(font)
 	_draw_player(font)
 	var stickers := "stickers: %d" % save["stickers"].size()
-	draw_string_outline(font, Vector2(330, 520), stickers, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, TITLE_EDGE)
-	draw_string(font, Vector2(330, 520), stickers, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.85, 0.82, 0.76))
+	draw_string_outline(font, Vector2(278, 530), stickers, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, TITLE_EDGE)
+	draw_string(font, Vector2(278, 530), stickers, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.85, 0.82, 0.76))
 	if list_open:
 		_draw_level_list(font)
 	if asking:
@@ -402,16 +402,16 @@ func _draw() -> void:
 ## a ring fills while it is held).
 func _draw_reset_question(font: Font) -> void:
 	draw_rect(Rect2(-480, -100, 1920, 740), Color(0, 0, 0, 0.6))
-	RoundBox.button(self, PANEL, Color(0.16, 0.11, 0.1), 24.0)
+	Oak.panel(self, PANEL, Color(0.16, 0.11, 0.1))
 	var ink := Color(0.96, 0.94, 0.9)
 	draw_string(font, PANEL.position + Vector2(0, 70), "Reset this player?", HORIZONTAL_ALIGNMENT_CENTER, PANEL.size.x, 44, ink)
 	draw_string(font, PANEL.position + Vector2(0, 116), "This clears their progress, gems and gear.", HORIZONTAL_ALIGNMENT_CENTER,
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))
 	draw_string(font, PANEL.position + Vector2(0, 148), "Hold Yes, then enter the parent PIN.", HORIZONTAL_ALIGNMENT_CENTER,
 			PANEL.size.x, 22, Color(0.8, 0.76, 0.72))
-	RoundBox.button(self, NO_RECT, Color(0.3, 0.6, 0.35), 18.0)
+	Oak.panel(self, NO_RECT, Color(0.3, 0.6, 0.35))
 	draw_string(font, NO_RECT.position + Vector2(0, 64), "No", HORIZONTAL_ALIGNMENT_CENTER, NO_RECT.size.x, 44, ink)
-	RoundBox.button(self, YES_RECT, Color(0.62, 0.2, 0.18), 18.0)
+	Oak.panel(self, YES_RECT, Color(0.62, 0.2, 0.18))
 	draw_string(font, YES_RECT.position + Vector2(0, 64), "Yes", HORIZONTAL_ALIGNMENT_CENTER, YES_RECT.size.x, 44, ink)
 	if holding:
 		var c := YES_RECT.get_center()
@@ -425,22 +425,20 @@ func _draw_difficulty(font: Font, r: Rect2) -> void:
 	var at := Vector2(r.position.x - 224, r.position.y + r.size.y / 2 + 12)
 	draw_string_outline(font, at, "Level:", HORIZONTAL_ALIGNMENT_RIGHT, 210, 34, 9, TITLE_EDGE)
 	draw_string(font, at, "Level:", HORIZONTAL_ALIGNMENT_RIGHT, 210, 34, ink)
-	RoundBox.button(self, r, Color(0.42, 0.36, 0.33), 18.0)
+	Oak.panel(self, r, Color(0.42, 0.36, 0.33))
 	var gname: String = grades[grade_id]["name"] if grades.has(grade_id) else "?"
 	if available.size() < 2:
 		draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
 				r.size.x, 34, ink)
 		return
-	RoundBox.frame(self, r, Color(1.0, 0.82, 0.35), 3.0, 18.0)
-	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
-			r.size.x - 56, 34, ink)
-	_draw_arrow(r.position + Vector2(r.size.x - 40, r.size.y / 2), not list_open, ink)
+	draw_string(font, r.position + Vector2(20, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
+			r.size.x - 72, 34, ink)
+	_draw_arrow(r.position + Vector2(r.size.x - 38, r.size.y / 2), not list_open)
 
 
-## A filled triangle 24 wide: pointing down (list shut) or up (list open).
-func _draw_arrow(c: Vector2, down: bool, ink: Color) -> void:
-	var s := 1.0 if down else -1.0
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -7 * s), c + Vector2(12, -7 * s), c + Vector2(0, 8 * s)]), ink)
+## The drop-down's arrow: pointing down (list shut) or up (list open).
+func _draw_arrow(c: Vector2, down: bool) -> void:
+	Oak.icon(self, "down", c, false, not down)
 
 
 ## The open Level list: a dark panel of rows under the Level box, the
@@ -449,16 +447,15 @@ func _draw_level_list(font: Font) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
 	var all := _row_rect(0).merge(_row_rect(available.size() - 1))
 	all.size.x = DIFF_RECT.size.x
-	RoundBox.button(self, all.grow(4), Color(0.16, 0.11, 0.1), 16.0)
-	RoundBox.frame(self, all.grow(4), Color(1.0, 0.82, 0.35), 3.0, 16.0)
+	Oak.panel(self, all.grow(14), Color(0.16, 0.11, 0.1))
 	for k in available.size():
 		var r := _row_rect(k)
 		var gid := int(available[k])
 		var here := gid == grade_id
 		if here:
-			RoundBox.fill(self, r.grow(-3), Color(0.62, 0.46, 0.16), 12.0)
+			Oak.plank(self, r.grow(-2), Color(0.8, 0.6, 0.2))
 		elif r.position.y > all.position.y:
-			draw_line(r.position + Vector2(14, 0), r.position + Vector2(r.size.x - 14, 0), Color(0.42, 0.36, 0.33), 2.0)
+			draw_rect(Rect2(r.position.round() + Vector2(14, -1), Vector2(r.size.x - 28, 2)), Color(0.42, 0.36, 0.33))
 		var gname: String = grades[gid]["name"] if grades.has(gid) else str(gid)
 		draw_string(font, r.position + Vector2(0, r.size.y / 2 + 12), gname, HORIZONTAL_ALIGNMENT_CENTER,
 				r.size.x, 34, Color(1.0, 0.9, 0.55) if here else ink)
@@ -469,30 +466,22 @@ func _draw_level_list(font: Font) -> void:
 func _draw_mode(font: Font, r: Rect2, mode: String, label: String) -> void:
 	var ink := Color(0.96, 0.94, 0.9)
 	if not full_game or not Modes.is_open(save, mode):
-		RoundBox.button(self, r, Color(0.3, 0.27, 0.26, 0.92), 14.0)
-		draw_string(font, r.position + Vector2(40, 39), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 42, 24,
-				Color(0.7, 0.66, 0.62))
-		var c := r.position + Vector2(22, 32)
-		draw_arc(c + Vector2(0, -4), 9.0, PI, TAU, 12, TITLE_EDGE, 5.0)
-		RoundBox.fill(self, Rect2(c + Vector2(-13, -4), Vector2(26, 20)), TITLE_EDGE, 4.0)
-		draw_circle(c + Vector2(0, 5), 3.0, Color(0.7, 0.66, 0.62))
+		Oak.panel(self, r, Color(0.3, 0.27, 0.26, 0.92))
+		_icon_and_word(font, r, "padlock", label, 28, Color(0.7, 0.66, 0.62))
 		return
-	RoundBox.button(self, r, Color(0.8, 0.42, 0.14), 14.0)
-	draw_string(font, r.position + Vector2(0, 41), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, ink)
+	Oak.panel(self, r, Color(0.8, 0.42, 0.14))
+	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, ink)
 	if Modes.is_new(save, mode):
-		var tag := Rect2(r.end.x - 58, r.position.y - 14, 64, 28)
-		RoundBox.fill(self, tag, Color(0.85, 0.15, 0.2), 10.0)
-		RoundBox.frame(self, tag, ink, 2.0, 10.0)
-		draw_string(font, tag.position + Vector2(0, 21), "New!", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, ink)
+		var tag := Rect2(r.end.x - 72, r.position.y - 12, 76, 34)
+		Oak.plank(self, tag, Color(1.0, 0.25, 0.3))
+		draw_string(font, tag.position + Vector2(0, 23), "New!", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, ink)
 
 
-## The Grown-ups button: blue like the Grown-ups panel's own buttons, with
-## a light frame, so it reads as a button to tap.
+## The Grown-ups button: blue like the Grown-ups panel's own buttons.
 func _draw_gate(font: Font) -> void:
 	var r := GATE_RECT
-	RoundBox.button(self, r, Color(0.24, 0.34, 0.5), 14.0)
-	RoundBox.frame(self, r, Color(0.75, 0.85, 1.0), 2.0, 14.0)
-	draw_string(font, r.position + Vector2(0, 34), "Grown-ups", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22,
+	Oak.panel(self, r, Color(0.24, 0.34, 0.5))
+	draw_string(font, r.position + Vector2(0, 39), "Grown-ups", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22,
 			Color(0.96, 0.94, 0.9))
 
 
@@ -502,38 +491,41 @@ func _draw_player(font: Font) -> void:
 	if player.is_empty():
 		return
 	var r := PLAYER_RECT
-	RoundBox.button(self, r, Color(0.22, 0.36, 0.26, 0.9), 14.0)
+	Oak.panel(self, r, Color(0.22, 0.36, 0.26, 0.9))
 	var tex := WhoScreen.picture(str(player.get("picture", "")))
 	if tex != null:
 		var w := minf(FACE.x, tex.get_width())
 		var src := Rect2(roundf(tex.get_width() / 2.0 - w / 2.0), 0, w, FACE.y)
-		draw_texture_rect_region(tex, Rect2(r.position + Vector2(6 + roundf((FACE.x - w) / 2.0), 5), src.size), src)
+		draw_texture_rect_region(tex, Rect2(Vector2(r.position.x + 18 + roundf((FACE.x - w) / 2.0), Oak.inner(r).end.y - FACE.y), src.size), src)
 	var nickname := str(player.get("nickname", ""))
-	var name_box := Rect2(r.position + Vector2(FACE.x + 16, 0), Vector2(r.size.x - FACE.x - 24, r.size.y))
+	var name_box := Rect2(r.position + Vector2(FACE.x + 28, 0), Vector2(r.size.x - FACE.x - 48, r.size.y))
 	M3.text_left(self, name_box, nickname, M3.name_size(nickname, name_box.size.x), Color(0.96, 0.94, 0.9))
 
 
 ## The Scrapbook button: a red-brown box with a little closed book and
 ## "Scrapbook" (was "Book" until 2026-12-13).
 func _draw_book(font: Font, r: Rect2) -> void:
-	RoundBox.button(self, r, Color(0.56, 0.26, 0.2), 14.0)
-	var b := Rect2(r.position + Vector2(14, 13), Vector2(28, 34))
-	draw_rect(b.grow(2), TITLE_EDGE)
-	draw_rect(b, Color(0.3, 0.62, 0.38))
-	draw_rect(Rect2(b.position + Vector2(4, 0), Vector2(2, b.size.y)), Color(0.18, 0.4, 0.24))
-	draw_rect(Rect2(b.position + Vector2(10, 9), Vector2(13, 9)), Color(1.0, 0.82, 0.35))
-	# the word shrinks a little if a font runs wide, never cut off
-	var room := r.size.x - 58
-	var size := 28
-	while size > 20 and font.get_string_size("Scrapbook", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+	Oak.panel(self, r, Color(0.56, 0.26, 0.2))
+	_icon_and_word(font, r, "book", "Scrapbook", 26, Color(0.96, 0.94, 0.9))
+
+
+## An icon and a word, centered together in a button and kept well clear of
+## the oak rim: the word shrinks a little if a font runs wide.
+func _icon_and_word(font: Font, r: Rect2, icon: String, word: String, size: int, ink: Color) -> void:
+	var gap := 10.0
+	var iw := Oak.icon_size(icon).x
+	var room := Oak.inner(r, 20.0).size.x - iw - gap
+	while size > 18 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
 		size -= 1
-	draw_string(font, r.position + Vector2(50, 40), "Scrapbook", HORIZONTAL_ALIGNMENT_CENTER, room, size,
-			Color(0.96, 0.94, 0.9))
+	var w := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var x := roundf(r.get_center().x - (iw + gap + w) / 2.0)
+	Oak.icon(self, icon, Vector2(x + iw / 2.0, r.get_center().y))
+	draw_string(font, Vector2(x + iw + gap, r.get_center().y + size * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, size, ink)
 
 
 ## The Shop button: a gem-purple box and "Shop" (no gem count, Terrence
 ## 2026-12-13; the Shop itself shows the gems).
 func _draw_shop(font: Font, r: Rect2) -> void:
-	RoundBox.button(self, r, Color(0.46, 0.28, 0.6), 18.0)
+	Oak.panel(self, r, Color(0.46, 0.28, 0.6))
 	draw_string(font, r.position + Vector2(0, r.size.y / 2 + 16), "Shop", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 48,
 			Color(0.96, 0.94, 0.9))

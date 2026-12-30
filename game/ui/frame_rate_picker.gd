@@ -5,6 +5,7 @@ extends Node2D
 signal dismissed
 
 const Pacing := preload("res://game/frame_pacing.gd")
+const Oak := preload("res://game/ui/oak.gd")
 const M3 := preload("res://game/ui/m3.gd")
 const RoundBox := preload("res://game/ui/round_box.gd")
 const Pointer := preload("res://game/ui/pointer.gd")
@@ -42,15 +43,14 @@ func _label(rate: int) -> String:
 
 
 func draw_button(ci: CanvasItem, r: Rect2) -> void:
-	RoundBox.button(ci, r, M3.SURFACE_CONTAINER_HIGHEST, 14.0)
+	Oak.panel(ci, r, M3.SURFACE_CONTAINER_HIGHEST)
 	var value := "Saver · 30 FPS" if pacing.system_saver else _label(pacing.preference)
 	var text := Rect2(r.position + Vector2(4, 0), Vector2(r.size.x - 28, r.size.y))
 	text.position.y -= 13
 	M3.text_center(ci, text, "Frame rate", 18, M3.ON_SURFACE)
 	text.position.y += 24
 	M3.text_center(ci, text, value, 22, M3.PRIMARY)
-	var c := Vector2(r.end.x - 23, r.get_center().y)
-	ci.draw_colored_polygon([c + Vector2(-9, -4), c + Vector2(9, -4), c + Vector2(0, 6)], M3.PRIMARY)
+	Oak.icon(ci, "down", Vector2(r.end.x - 28, r.get_center().y))
 
 
 func option_rect(i: int) -> Rect2:
